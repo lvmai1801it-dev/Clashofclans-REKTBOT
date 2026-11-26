@@ -19,7 +19,10 @@ def app_root():
         return Path(launch_dir).resolve()
     if getattr(sys, 'frozen', False):
         return Path(sys.executable).resolve().parent
-    return Path(__file__).resolve().parent.parent
+    root = Path(__file__).resolve().parent.parent
+    if (root.parent / 'runtime').is_dir() and (root.parent / 'runtime' / 'profiles').is_dir():
+        return (root.parent / 'runtime').resolve()
+    return root
 
 
 def resolve_resource_path(relative_path):

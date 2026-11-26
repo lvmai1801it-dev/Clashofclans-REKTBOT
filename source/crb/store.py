@@ -97,7 +97,7 @@ class SettingsStore:
             data = {}
         prefs = data.get('crb_ui') if isinstance(data, dict) else None
         out = {'scheme': 'night', 'text_scale': 1.0, 'reduce_motion': False, 'window': None,
-               'last_page': 'dashboard'}
+               'last_page': 'dashboard', 'lang': 'vi'}
         if isinstance(prefs, dict):
             out.update(prefs)
         return out

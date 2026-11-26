@@ -19,6 +19,12 @@ COC_PACKAGE = 'com.supercell.clashofclans'
 _state = {'next_break': None, 'session_start': time.time()}
 
 
+def reset():
+    """Reset scheduler state on fresh start."""
+    _state['next_break'] = None
+    _state['session_start'] = time.time()
+
+
 def _log(msg):
     print(f'[SCHEDULE] {msg}')
 
@@ -71,7 +77,10 @@ def end_condition(stats, cfg):
 
 def _schedule_next_break(cfg):
     low, high = _range(cfg, 'SCHED_BREAK_EVERY_MIN', 'SCHED_BREAK_EVERY_MAX', 40, 90)
-    _state['next_break'] = time.time() + 60 * random.uniform(low, high)
+    delay_sec = 60 * random.uniform(low, high)
+    _state['next_break'] = time.time() + delay_sec
+    target_dt = datetime.now() + timedelta(seconds=delay_sec)
+    _log(f'Next random break scheduled at {target_dt.strftime("%H:%M:%S")} (in {delay_sec / 60:.1f} mins)')
 
 
 def _idle(seconds, reason, pause_if_needed=None):
@@ -113,5 +122,15 @@ def gate(stats, cfg, pause_if_needed=None):
             length = 60 * random.uniform(low, high)
             _schedule_next_break(cfg)
             _state['next_break'] += length
-            return 'RECOVERY' if _idle(length, 'Taking a break', pause_if_needed) else 'END_CONDITION'
+            # Multi-village: switch account immediately instead of idling
+            if cfg.get('MULTI_VILLAGE_ENABLED', False) or cfg.get('SWITCH_ON_BREAK', False):
+                _log('Break time -> switching to next profile instead of idling')
+                return 'PROFILE_SWITCH'
+            if _idle(length, 'Taking a break', pause_if_needed):
+                return 'RECOVERY'
+            return 'END_CONDITION'
+        else:
+            remaining = _state['next_break'] - time.time()
+            if int(remaining) % 60 == 0:
+                _log(f'Time until next random break: {remaining / 60:.1f} mins')
     return None

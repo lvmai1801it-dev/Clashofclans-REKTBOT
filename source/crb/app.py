@@ -76,12 +76,17 @@ def cleanup_children():
 
 def run(window_hook=None):
     app = create_app()
-    from crb.window import MainWindow
-    window = MainWindow()
-    if window_hook:
-        window_hook(window)
-    window.show()
-    code = app.exec()
+    from crb.form_window import FormMainWindow as WindowClass
+    code = 0
+    while True:
+        window = WindowClass()
+        if window_hook:
+            window_hook(window)
+        window.show()
+        code = app.exec()
+        if not getattr(window, 'restart_requested', False):
+            break
+        # The language was changed (Appearance page): rebuild the window in the new language.
     cleanup_children()
     # uiautomator2's reader thread sits in a native read until its adb child (just ended above) closes;
     # give it a moment, and keep faulthandler from logging the process teardown itself (an access

@@ -222,6 +222,9 @@ def idle_gate(cfg, vision, full, pause_if_needed=None):
         return None
     if cfg.get('UPGRADE_WALLS') and (vision.read_builders_free() or 0) > 0:
         return None                                # walls will take the overflow in a moment
+    # ponytail: let profile-switch handle full storages when multi-village is active
+    if cfg.get('MULTI_VILLAGE_ENABLED') and cfg.get('SWITCH_ON_LOOT_FULL'):
+        return None
     import scheduler
     minutes = int(cfg.get('SMART_ECON_IDLE_MINUTES', 30) or 30)
     ok = scheduler._idle(minutes * 60, 'Every storage is full, nothing more can be kept', pause_if_needed)

@@ -537,6 +537,16 @@ def main(stats):
                     print('[STARTUP] No frame available yet, retrying')
                     time.sleep(1)
                     continue
+                fh, fw = frame.shape[:2]
+                if (fw, fh) != adb.EXPECTED_SIZE:
+                    # Regions/taps are calibrated for 1600x900 only; on any other size every
+                    # template region can fall outside the frame and crash OpenCV. Stop cleanly
+                    # instead of crash-looping through the watchdog (seen 22 Nov, 860x732 MEmu).
+                    print(f'[STARTUP] The emulator screen is {fw}x{fh}, but the bot is built for '
+                          f'{adb.EXPECTED_SIZE[0]}x{adb.EXPECTED_SIZE[1]} (landscape). Set the '
+                          f'emulator resolution to 1600x900 (DPI 300), restart the emulator, then '
+                          f'press Start again. Stopping the bot.')
+                    return
                 pause_if_needed()
                 if vision.match_template(frame, 'app_loading'):
                     print('[STARTUP] Loading screen detected, waiting 5s')
@@ -595,6 +605,8 @@ def main(stats):
 
             print('[STARTUP]App ready')
             globals()['GLOBAL_STATS'] = stats
+            import scheduler
+            scheduler.reset()
             profile_manager = ProfileManager(vision)
             config_manager = ConfigManager()
             global_config = config_manager.load()
@@ -611,29 +623,38 @@ def main(stats):
 
             # ---- Multi-village (profile) setup ----
             if active_config.get('MULTI_VILLAGE_ENABLED', False):
-                village_count = active_config.get('VILLAGE_COUNT', 0)
-                calibrated_count = profile_manager.get_calibrated_profile_count()
-                if not profile_manager.profiles_initialized() or village_count > calibrated_count:
-                    print('[PROFILES]Calibrating profiles')
-                    profile_manager.calibrate_profiles(village_count)
-                    BotControl.emit_config(active_config, None)
-                    print('[PROFILES]Closing profile screen')
-                    tap(*fp.HOME_CLOSE_PROFILES)
-                    time.sleep(1)
-                    tap(*fp.HOME_CLOSE_SETTINGS)
-                    time.sleep(1)
-                    tap(*fp.SAFE_CLOSE_POINT)
-                    time.sleep(2)
-                    calib_start = time.time()
-                    while not vision.is_home_village():
-                        pause_if_needed()
-                        if time.time() - calib_start > 30:
-                            print('[WATCHDOG] Calibration home timeout')
-                            recovery.run(adb, vision, pause_if_needed)
-                            return None
-                        print('[PROFILES]Waiting for home village after calibration')
+                from profiles.shared_prefs import SharedPrefsManager
+                sp = SharedPrefsManager()
+                sp_saved = sp.list_saved_profiles()
+                has_sp = len(sp_saved) >= 2 and sp.root_mode()
+
+                if not has_sp:
+                    village_count = active_config.get('VILLAGE_COUNT', 0)
+                    calibrated_count = profile_manager.get_calibrated_profile_count()
+                    if not profile_manager.profiles_initialized() or village_count > calibrated_count:
+                        print('[PROFILES]Calibrating profiles')
+                        profile_manager.calibrate_profiles(village_count)
+                        BotControl.emit_config(active_config, None)
+                        print('[PROFILES]Closing profile screen')
+                        tap(*fp.HOME_CLOSE_PROFILES)
                         time.sleep(1)
-                active_profiles = profile_manager.get_enabled_profiles()
+                        tap(*fp.HOME_CLOSE_SETTINGS)
+                        time.sleep(1)
+                        tap(*fp.SAFE_CLOSE_POINT)
+                        time.sleep(2)
+                        calib_start = time.time()
+                        while not vision.is_home_village():
+                            pause_if_needed()
+                            if time.time() - calib_start > 30:
+                                print('[WATCHDOG] Calibration home timeout')
+                                recovery.run(adb, vision, pause_if_needed)
+                                return None
+                            print('[PROFILES]Waiting for home village after calibration')
+                            time.sleep(1)
+                    active_profiles = profile_manager.get_enabled_profiles()
+                else:
+                    print(f'[PROFILES] Using Shared_prefs multi-account rotation: {sp_saved}')
+                    active_profiles = sp_saved
                 if active_profiles:
                     if active_config.get('START_PROFILE') in active_profiles:
                         current_profile_index = active_profiles.index(active_config.get('START_PROFILE'))

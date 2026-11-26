@@ -13,6 +13,7 @@ import adb
 
 # RECON: these three were stored with STORE_GLOBAL at module level (module-scope `global` decl).
 _EXTERNAL_UI2_DIR = None
+_PIP_UI2_DIR = None      # pip-installed uiautomator2 (site-packages) kept as an asset fallback
 u2 = None
 RPCUnknownError = Exception  # placeholder until uiautomator2.exceptions.RPCUnknownError is imported
 UI2_DEBUG = False
@@ -67,6 +68,12 @@ def _patch_uiautomator2_resource_lookup():
         if external.exists():
             yield external
             return
+        pip_file = _PIP_UI2_DIR / name if _PIP_UI2_DIR else None
+        if pip_file is not None and pip_file.exists():
+            # The external folder ships without binaries (git-ignored): fall back to the pip copy.
+            _ui2_log(f'Using pip package asset for {name}')
+            yield pip_file
+            return
         with original(name) as res:
             yield res
 
@@ -77,7 +84,7 @@ def _patch_uiautomator2_resource_lookup():
 
 def _import_external_uiautomator2():
     """Load the uiautomator2 package from <_EXTERNAL_UI2_DIR>/__init__.py, replacing any cached copy."""
-    global u2, RPCUnknownError
+    global u2, RPCUnknownError, _PIP_UI2_DIR
     if _EXTERNAL_UI2_DIR is None:
         return False
     init_py = _EXTERNAL_UI2_DIR / '__init__.py'
@@ -85,6 +92,16 @@ def _import_external_uiautomator2():
         _ui2_log(f'External package missing: {init_py}')
         return False
     try:
+        pip_mod = sys.modules.get('uiautomator2')
+        if pip_mod is not None and getattr(pip_mod, '__file__', None):
+            _PIP_UI2_DIR = Path(pip_mod.__file__).resolve().parent
+        if _PIP_UI2_DIR is None:
+            import importlib.util as _ilu
+            spec = _ilu.find_spec('uiautomator2')
+            if spec is not None and spec.submodule_search_locations:
+                cand = Path(list(spec.submodule_search_locations)[0])
+                if cand != _EXTERNAL_UI2_DIR and (cand / 'assets').is_dir():
+                    _PIP_UI2_DIR = cand
         for mod_name in list(sys.modules.keys()):
             if mod_name == 'uiautomator2' or mod_name.startswith('uiautomator2.'):
                 del sys.modules[mod_name]

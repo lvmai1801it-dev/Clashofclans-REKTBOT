@@ -192,8 +192,20 @@ class ClanGames:
         if isinstance(disabled, str):
             disabled = [item.strip() for item in disabled.split(',') if item.strip()]
         if not isinstance(disabled, (list, tuple, set)):
-            return set()
+            disabled = []
         keys = {self._normalize_cg_challenge_key(item) for item in disabled if str(item).strip()}
+
+        # CG_SELECTED_CHALLENGES: whitelist - anything NOT selected is disabled
+        selected_raw = str(self.active_config.get('CG_SELECTED_CHALLENGES', '') or '').strip()
+        if selected_raw:
+            selected = {s.strip().lower() for s in selected_raw.split(',') if s.strip()}
+            all_keys = set()
+            for name in self.vision.cg_templates:
+                all_keys.add(self._normalize_cg_challenge_key(name))
+            for name in self.vision.cg_super_templates:
+                all_keys.add(self._normalize_cg_challenge_key(name))
+            keys |= (all_keys - selected)
+
         keys |= self._session_skipped
         keys.discard('')
         return keys

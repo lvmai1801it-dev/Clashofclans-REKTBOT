@@ -12,6 +12,7 @@ from ui2_zoom import zoom_out, zoom_out_home
 from attack import edragon as attack_edragon
 from attack import dragon as attack_dragon
 from attack import csv_script as attack_csv
+from attack import alltroops as attack_alltroops
 import war
 import builder_base
 import ranked
@@ -30,6 +31,7 @@ import smart
 from attack import scripted as attack_scripted
 from attack import lootmax as attack_lootmax
 ATTACK_STRATEGY_MODULES = {'edragon': attack_edragon, 'dragon': attack_dragon, 'csv': attack_csv,
+                           'alltroops': attack_alltroops,
                            **attack_scripted.strategy_modules()}
 MIN_HOME_GOLD_BEFORE_ATTACK = 1700
 LOW_GOLD_RECHECK_SECONDS = 180
@@ -744,6 +746,22 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
                         retry_count = 0
                         state = BATTLE_END
                         break
+                    # The battle must be over by now (240 s beats any battle, even unfastforwarded):
+                    # the end screen is probably up in a look the templates no longer match (seen
+                    # 23 Nov: victory screen after AllTroops, return_home best 0.389). tap_return_home
+                    # falls back to the fixed Return Home spot; if the game is home afterwards, keep
+                    # farming instead of force-restarting the emulator.
+                    tap_return_home(adb, vision)
+                    time.sleep(3)
+                    if vision.is_home_village():
+                        print('[WATCHDOG] The Return Home spot ended the battle; loot not counted')
+                        print(f"[BATTLE] Result: unreadable, loot not counted ({strategy or '?'})")
+                        stats.total_attacks += 1
+                        dismiss_home_star_bonus(adb, vision)
+                        vision.cached_siege_tab = None
+                        retry_count = 0
+                        state = HOME
+                        break
                     return 'RECOVERY'
                 if not fast_forwarded:
                     screen = vision.grab()
@@ -812,5 +830,8 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
             if cg:
                 if stars >= 1:
                     cg.mark_cg_army_attack_completed()
+            if cfg.get('SWITCH_AFTER_ATTACK', False) and cfg.get('MULTI_VILLAGE_ENABLED', False):
+                print('[FARMING] Battle finished, SWITCH_AFTER_ATTACK active -> switching profile')
+                return 'PROFILE_SWITCH'
             state = HOME
             continue

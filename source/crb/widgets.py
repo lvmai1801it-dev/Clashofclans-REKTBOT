@@ -5,11 +5,12 @@
 # visible -/+ buttons (no tiny spin arrows) and accept typing; hit targets are >= 36 px.
 from PySide6.QtCore import Property, QEasingCurve, QPropertyAnimation, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPen
-from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QComboBox, QFrame,
+from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFrame,
                                QHBoxLayout, QLabel, QLineEdit, QPushButton, QSizePolicy,
                                QVBoxLayout, QWidget)
 
 from crb import icons, theme
+from crb.i18n import t
 
 _REDUCE_MOTION = {'on': False}
 
@@ -122,8 +123,8 @@ class Stepper(QWidget):
         self.box.editingFinished.connect(self._typed)
         self.minus.clicked.connect(lambda: self._step_by(-1))
         self.plus.clicked.connect(lambda: self._step_by(1))
-        self.minus.setAccessibleName('Decrease')
-        self.plus.setAccessibleName('Increase')
+        self.minus.setAccessibleName(t('Decrease'))
+        self.plus.setAccessibleName(t('Increase'))
         lay.addWidget(self.minus)
         lay.addWidget(self.box)
         lay.addWidget(self.plus)
@@ -259,6 +260,86 @@ class TextField(QLineEdit):
         self.setText('' if v is None else str(v))
 
 
+class MultiCheck(QWidget):
+    """A button that opens a dialog of checkboxes; the value is a comma list of the ticked
+    choices ('' = everything). Used for the upgrade-type filter."""
+    valueChanged = Signal(object)
+
+    def __init__(self, choices, dialog_title='', all_label=None, parent=None):
+        super().__init__(parent)
+        self._choices = [(str(v), l) for v, l in choices]
+        self._dialog_title = dialog_title
+        self._all_label = all_label or dialog_title
+        self._value = ''
+        self.btn = QPushButton()
+        self.btn.setCursor(Qt.PointingHandCursor)
+        self.btn.setMinimumWidth(220)
+        self.btn.setToolTip(dialog_title)
+        self.btn.clicked.connect(self._open)
+        lay = QHBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.addWidget(self.btn)
+        self._show()
+
+    def value(self):
+        return self._value
+
+    def setValue(self, v):
+        self._value = '' if v is None else str(v).strip().lower()
+        self._show()
+
+    def _checked(self):
+        if not self._value:
+            return [v for v, _l in self._choices]
+        picked = {x.strip() for x in self._value.split(',') if x.strip()}
+        return [v for v, _l in self._choices if v in picked]
+
+    def _show(self):
+        checked = self._checked()
+        if len(checked) == len(self._choices):
+            self.btn.setText(f'  {self._all_label}')
+        else:
+            labels = [l for v, l in self._choices if v in set(checked)]
+            text = ', '.join(labels)
+            self.btn.setText(f'  {len(checked)}: {text[:44]}{"..." if len(text) > 44 else ""}')
+
+    def _open(self):
+        dlg = QDialog(self.window())
+        dlg.setWindowTitle(self._dialog_title)
+        dlg.setMinimumWidth(320)
+        lay = QVBoxLayout(dlg)
+        lay.setSpacing(8)
+        boxes = {}
+        checked = set(self._checked())
+        for value, label in self._choices:
+            cb = QCheckBox(label)
+            cb.setChecked(value in checked)
+            lay.addWidget(cb)
+            boxes[value] = cb
+        row = QHBoxLayout()
+        row.addStretch(1)
+        sel = QPushButton(t('Select all'))
+        sel.clicked.connect(lambda: [cb.setChecked(True) for cb in boxes.values()])
+        row.addWidget(sel)
+        lay.addLayout(row)
+        bb = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
+        bb.button(QDialogButtonBox.Save).setText(t('Save'))
+        bb.button(QDialogButtonBox.Cancel).setText(t('Cancel'))
+        bb.accepted.connect(dlg.accept)
+        bb.rejected.connect(dlg.reject)
+        lay.addWidget(bb)
+        if dlg.exec() != QDialog.Accepted:
+            return
+        picked = [v for v, cb in boxes.items() if cb.isChecked()]
+        new = '' if len(picked) == len(self._choices) else ', '.join(sorted(picked))
+        if new != self._value:
+            self._value = new
+            self._show()
+            self.valueChanged.emit(new)
+        else:
+            self._show()
+
+
 class Card(QFrame):
     """A titled section card."""
 
@@ -329,7 +410,9 @@ class SettingRow(QWidget):
         self.control.setEnabled(ok)
         self.title.setEnabled(ok)
         base = self.control.accessibleDescription()
-        self.help.setText(base if ok else (f'{base}  (Needs: {reason})' if reason else base))
+        if not ok and reason:
+            base = f'{base}  {t("(Needs: {})").format(reason)}'
+        self.help.setText(base)
 
 
 class StatTile(QFrame):
@@ -362,23 +445,174 @@ class StatTile(QFrame):
         self.sub.setText(sub)
 
 
+class MultiCheckTree(QWidget):
+    """A button that opens a two-level tick tree (category -> items); the value is a comma list
+    of picked keys ('' = everything). Ticking a parent ticks all its children; a partly ticked
+    parent is stored as its ticked children only."""
+    valueChanged = Signal(object)
+
+    def __init__(self, tree, dialog_title='', all_label=None, parent=None):
+        super().__init__(parent)
+        self._tree = [(str(k), l, [(str(ck), cl) for ck, cl in kids]) for k, l, kids in tree]
+        self._dialog_title = dialog_title
+        self._all_label = all_label or dialog_title
+        self._value = ''
+        self.btn = QPushButton()
+        self.btn.setCursor(Qt.PointingHandCursor)
+        self.btn.setMinimumWidth(240)
+        self.btn.setToolTip(dialog_title)
+        self.btn.clicked.connect(self._open)
+        lay = QHBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.addWidget(self.btn)
+        self._show()
+
+    def value(self):
+        return self._value
+
+    def setValue(self, v):
+        self._value = '' if v is None else str(v).strip().lower()
+        self._show()
+
+    def _picked(self):
+        if not self._value:
+            return {k for k, _l, _kids in self._tree} | {ck for _k, _l, kids in self._tree for ck, _cl in kids}
+        return {x.strip() for x in self._value.split(',') if x.strip()}
+
+    def _show(self):
+        picked = self._picked()
+        everything = picked >= ({k for k, _l, _kids in self._tree}
+                                | {ck for _k, _l, kids in self._tree for ck, _cl in kids})
+        if everything:
+            self.btn.setText(f'  {self._all_label}')
+            return
+        names = []
+        for key, label, kids in self._tree:
+            if key in picked:
+                names.append(label)
+            else:
+                names.extend(cl for ck, cl in kids if ck in picked)
+        text = ', '.join(names)
+        self.btn.setText(f'  {len(names)}: {text[:46]}{"..." if len(text) > 46 else ""}')
+
+    def _open(self):
+        from PySide6.QtWidgets import QTreeWidget, QTreeWidgetItem
+        dlg = QDialog(self.window())
+        dlg.setWindowTitle(self._dialog_title)
+        dlg.setMinimumSize(360, 420)
+        lay = QVBoxLayout(dlg)
+        lay.setSpacing(8)
+        tw = QTreeWidget()
+        tw.setHeaderHidden(True)
+        picked = self._picked()
+        parents = {}
+        for key, label, kids in self._tree:
+            pit = QTreeWidgetItem([label])
+            # No Qt.ItemIsAuto* flag: on_item_changed() below handles the tri-state by hand
+            # (parent -> children, children -> parent), which also works when PySide6 lacks it.
+            pit.setFlags(pit.flags() | Qt.ItemIsUserCheckable)
+            kids_checked = [ck for ck, _cl in kids if ck in picked]
+            state = Qt.Checked if len(kids_checked) == len(kids) else (
+                Qt.PartiallyChecked if kids_checked else Qt.Unchecked)
+            pit.setCheckState(0, state)
+            parents[key] = (pit, kids)
+            for ckey, clabel in kids:
+                cit = QTreeWidgetItem([clabel])
+                cit.setFlags(cit.flags() | Qt.ItemIsUserCheckable)
+                cit.setCheckState(0, Qt.Checked if ckey in picked else Qt.Unchecked)
+                pit.addChild(cit)
+            tw.addTopLevelItem(pit)
+        tw.expandAll()
+        lay.addWidget(tw, 1)
+
+        def on_item_changed(item, _col):
+            if item.parent() is None:                      # a parent: push the state to the children
+                state = item.checkState(0)
+                if state == Qt.PartiallyChecked:
+                    state = Qt.Checked
+                tw.blockSignals(True)
+                for i in range(item.childCount()):
+                    item.child(i).setCheckState(0, state)
+                tw.blockSignals(False)
+            else:                                           # a child: refresh the parent's state
+                pit = item.parent()
+                states = [pit.child(i).checkState(0) for i in range(pit.childCount())]
+                tw.blockSignals(True)
+                if all(s == Qt.Checked for s in states):
+                    pit.setCheckState(0, Qt.Checked)
+                elif any(s == Qt.Checked for s in states):
+                    pit.setCheckState(0, Qt.PartiallyChecked)
+                else:
+                    pit.setCheckState(0, Qt.Unchecked)
+                tw.blockSignals(False)
+
+        tw.itemChanged.connect(on_item_changed)
+        row = QHBoxLayout()
+        row.addStretch(1)
+        sel = QPushButton(t('Select all'))
+        sel.clicked.connect(lambda: _set_all(Qt.Checked))
+        non = QPushButton(t('Clear all'))
+        non.clicked.connect(lambda: _set_all(Qt.Unchecked))
+        row.addWidget(non)
+        row.addWidget(sel)
+        lay.addLayout(row)
+        bb = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
+        bb.button(QDialogButtonBox.Save).setText(t('Save'))
+        bb.button(QDialogButtonBox.Cancel).setText(t('Cancel'))
+        bb.accepted.connect(dlg.accept)
+        bb.rejected.connect(dlg.reject)
+        lay.addWidget(bb)
+
+        def _set_all(state):
+            tw.blockSignals(True)
+            for key, _label, _kids in self._tree:
+                parents[key][0].setCheckState(0, state)
+                for i in range(parents[key][0].childCount()):
+                    parents[key][0].child(i).setCheckState(0, state)
+            tw.blockSignals(False)
+
+        if dlg.exec() != QDialog.Accepted:
+            return
+        picked = []
+        for key, _label, kids in self._tree:
+            pit = parents[key][0]
+            states = [pit.child(i).checkState(0) for i in range(pit.childCount())]
+            if all(s == Qt.Checked for s in states):
+                picked.append(key)
+            else:
+                for i, (ckey, _clabel) in enumerate(kids):
+                    if states[i] == Qt.Checked:
+                        picked.append(ckey)
+        new = '' if len(picked) == len(_ALL := [k for k, _l, _kids in self._tree]
+                                     + [ck for _k, _l, kids in self._tree for ck, _cl in kids]) \
+            else ', '.join(sorted(picked))
+        if new != self._value:
+            self._value = new
+            self._show()
+            self.valueChanged.emit(new)
+        else:
+            self._show()
+
+
 class StatusPill(QLabel):
     """Status text in a coloured pill: the text always says the state (not colour only)."""
 
     def __init__(self, scheme='night', parent=None):
         super().__init__(parent)
         self._scheme = scheme
+        self._state = 'Idle'
         self.set_state('Idle')
 
     def set_scheme(self, scheme):
         self._scheme = scheme
-        self.set_state(self.text().strip('● '))
+        self.set_state(self._state)
 
     def set_state(self, state):
+        self._state = state
         c = theme.colors(self._scheme)
         color = {'Running': c['success'], 'Paused': c['warning'], 'Stopped': c['muted'],
                  'Idle': c['muted'], 'Error': c['danger'], 'Starting': c['info']}.get(state, c['info'])
-        self.setText(f'● {state}')
-        self.setAccessibleName(f'Bot status: {state}')
+        self.setText(f'● {t(state)}')
+        self.setAccessibleName(f'{t("Bot status: ")}{t(state)}')
         self.setStyleSheet(f'QLabel {{ color: {color}; border: 1px solid {color}; border-radius: 12px;'
                            f' padding: 4px 12px; font-weight: 700; }}')

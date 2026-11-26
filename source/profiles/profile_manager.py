@@ -430,6 +430,30 @@ class ProfileManager:
         return (cx, cy)
 
     def switch_to_profile(self, name, retries=2):
+        # 1. Fast switch via shared_prefs if available
+        try:
+            from profiles.shared_prefs import SharedPrefsManager
+            sp = SharedPrefsManager()
+            if sp.has_profile(name) and sp.root_mode():
+                print(f"[PROFILES] Fast switching via shared_prefs: {name}")
+                curr = getattr(self, 'current_profile', '')
+                sp.switch_profile(curr, name)
+                self.current_profile = name
+                loaded_by = time.time() + 60
+                while time.time() < loaded_by:
+                    if self.vision.is_home_village():
+                        print('[PROFILES] Profile loaded OK via shared_prefs')
+                        return True
+                    try:
+                        from actions import dismiss_home_popups
+                        dismiss_home_popups(adb, self.vision)
+                    except Exception:
+                        pass
+                    time.sleep(1.5)
+                print('[PROFILES] Home not detected after shared_prefs switch, trying SCID fallback')
+        except Exception as exc:
+            print(f"[PROFILES] shared_prefs switch fallback: {exc}")
+
         profile_png = os.path.join(PROFILE_DIR, name, 'profile.png')
         profile_cfg = ConfigManager().load(name)
         threshold = profile_cfg.get('PROFILE_MATCH_THRESHOLD', 0.9)

@@ -46,9 +46,14 @@ def _adb_candidates():
     # Bundled adb first: Tools/adb (Windows release) or Tools/platform-tools (fetched by the launcher on
     # macOS / Linux / Windows), then the PATH (see _resolve_adb_path), then loose copies.
     exe = 'adb.exe' if os.name == 'nt' else 'adb'
+    from utils.runtime_paths import app_root
+    parent = app_root().parent
     return [
         resolve_resource_path(f'Tools/adb/{exe}'),
         resolve_resource_path(f'Tools/platform-tools/{exe}'),
+        parent / f'runtime/Tools/platform-tools/{exe}',
+        parent / f'runtime/Tools/adb/{exe}',
+        parent / f'.crb/venv/Lib/site-packages/adbutils/binaries/{exe}',
         resolve_resource_path(f'adb/{exe}'),
         resolve_resource_path(exe),
     ]

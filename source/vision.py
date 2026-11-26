@@ -1019,6 +1019,13 @@ class Vision:
         else:
             roi = img
             offset = (0, 0)
+        if roi is None or roi.size == 0:
+            # An out-of-frame region (e.g. a 1600x900 region on a smaller screen) must mean
+            # "no match", never an OpenCV assertion crash.
+            if VISION_DEBUG:
+                print(f'[VISION] {key} skipped: empty region {box} for image '
+                      f'{(img.shape[1], img.shape[0]) if img is not None else None}')
+            return None
         roi_gray = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)
         if len(tpl['img'].shape) == 3:
             tpl_gray = cv2.cvtColor(tpl['img'], cv2.COLOR_BGR2GRAY)

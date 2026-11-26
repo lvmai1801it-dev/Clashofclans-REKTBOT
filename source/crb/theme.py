@@ -207,6 +207,17 @@ QScrollBar:horizontal {{ background: transparent; height: 12px; margin: 2px; }}
 QScrollBar::handle:horizontal {{ background: {c['surface3']}; border-radius: 5px; min-width: 30px; }}
 QToolTip {{ background: {c['surface3']}; color: {c['text']}; border: 1px solid {c['border']}; padding: 6px 8px; border-radius: 6px; }}
 QMessageBox, QDialog {{ background: {c['surface']}; }}
-QTabBar::tab {{ background: transparent; padding: 8px 14px; color: {c['muted']}; border-bottom: 3px solid transparent; }}
+QTabWidget::pane {{ border: none; background: transparent; }}
+QTabBar::tab {{
+    background: transparent; padding: 8px 18px; color: {c['muted']};
+    border-bottom: 3px solid transparent; font-weight: 600; font-size: {pt(10.5)};
+}}
 QTabBar::tab:selected {{ color: {c['text']}; border-bottom: 3px solid {c['primary']}; }}
+QTabBar::tab:hover {{ color: {c['text']}; }}
+QTabWidget#UpgradeSubTabs > QTabBar::tab {{
+    padding: 6px 14px; font-size: {pt(9.8)};
+}}
+QTabWidget#UpgradeSubTabs > QTabBar::tab:selected {{
+    color: {c['primary']}; border-bottom: 2px solid {c['primary']};
+}}
 """

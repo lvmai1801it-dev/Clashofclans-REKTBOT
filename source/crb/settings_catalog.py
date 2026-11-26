@@ -104,9 +104,10 @@ STRATEGY_CHOICES = [  # (config value, old UI label) -- MainWindow.strategy_map,
     ('sbarb', 'Super Barbarian'),
     ('barch', 'BArch / Goblin'),
     ('thrower', 'Thrower Smash'),
+    ('alltroops', 'AllTroops (any army)'),
     ('csv', 'Custom Script (CSV)'),
 ]
-# Backend dispatch: farming.ATTACK_STRATEGY_MODULES = {'edragon','dragon','csv'} + attack.scripted
+# Backend dispatch: farming.ATTACK_STRATEGY_MODULES = {'edragon','dragon','csv','alltroops'} + attack.scripted
 # STRATEGY_SCRIPTS: valkyrie->'ACBot-Valkyrie Quake', sminion->'ACBot-SuperMinion Quake',
 # sbarb->'ACBot-Super Barb', barch->'ACBot-BArch Goblin', thrower->'PHMOD-Thrower Smash'.
 
@@ -136,6 +137,10 @@ STRATEGY_HELP = {
     'sbarb': '• Super Barbarians (any count)\n• Wall Breakers optional\n• 2+ Rage\n• Heroes and any siege\n• Script: CSV\\Attack\\ACBot-Super Barb.csv',
     'barch': '• Barbarians, Archers and/or Goblins (normal or super)\n• No spells needed\n• Spreads all around the base to farm outside collectors\n• Script: CSV\\Attack\\ACBot-BArch Goblin.csv',
     'thrower': '• Throwers with the army in the script NOTE lines\n• Script: CSV\\Attack\\PHMOD-Thrower Smash.csv',
+    'alltroops': '• Works with any army, no script needed\n• Wave 1: tanks and wall breakers, siege machine '
+                 'first\n• Wave 2: healers, then every other troop and event card\n• Wave 3: heroes, then '
+                 'their abilities\n• Spells are never used\n• Drop points come from the deploy-zone model '
+                 '(models/deploy_zone.onnx): just outside the red zone, all around the base',
     'csv': '• Runs a MyBot/PHMOD-format attack script from CSV\\Attack\n• Train the army listed in the script (TRAIN lines / NOTE header)\n• Troops missing from your bar are skipped\n• Add your own scripts by dropping .csv files into CSV\\Attack',
 }
 
@@ -182,6 +187,9 @@ SETTINGS = [
        'Prefer super-troop (cgsuper_*) Clan Games challenges, falling back to regular ones.',
        depends_on='CLAN_GAMES', widget='cg_troop_challenges', saved_by='update_general',
        notes='force-unchecked + disabled when CLAN_GAMES is off (Q18)'),
+    _s('CG_SELECTED_CHALLENGES', 'Selected Clan Games Challenges', 'text', '', P, 'General: Clan Games',
+       'Comma-separated list of selected challenge keys to accept. If empty, all non-disabled challenges are accepted.',
+       depends_on='CLAN_GAMES'),
 
     # ------------------------------------------------------------------ Attack Army page
     _s('HERO_TAP_DELAY_ENABLED', 'Hero Re-Tap Delay', 'bool', False, P, 'Attack Army: Attack Settings',
@@ -284,6 +292,11 @@ SETTINGS = [
     _s('AUTO_UPGRADE_KEEP_BUILDERS', 'Keep this many builders free (e.g. for walls)', 'int', 0, P, 'Pro: Auto Upgrades (first affordable upgrade in the game Build menu list)',
        'Builders reserved (not used) by building auto-upgrades.', depends_on='AUTO_UPGRADE_BUILDINGS',
        min=0, max=6, step=1, widget="pro_widgets['AUTO_UPGRADE_KEEP_BUILDERS']", saved_by='update_pro_features'),
+    _s('AUTO_UPGRADE_TYPES', 'Only upgrade these types', 'text', '', P, 'Pro: Auto Upgrades (first affordable upgrade in the game Build menu list)',
+       'Tick whole groups, or single buildings inside them (for example only the King and the '
+       'Queen under Heroes). Everything ticked off = every building. Walls are upgraded by the '
+       'separate wall switch below, not by this tree.',
+       depends_on='AUTO_UPGRADE_BUILDINGS', widget="pro_widgets['AUTO_UPGRADE_TYPES']", saved_by='update_pro_features'),
     _s('AUTO_UPGRADE_LAB', 'Laboratory research (troops, spells, sieges)', 'bool', False, P, 'Pro: Auto Upgrades (first affordable upgrade in the game Build menu list)',
        'Every 30 min starts the first affordable Laboratory research.',
        widget="pro_widgets['AUTO_UPGRADE_LAB']", saved_by='update_pro_features'),
@@ -339,16 +352,18 @@ SETTINGS = [
        widget="pro_widgets['SCHED_BREAKS_ENABLED']", saved_by='update_pro_features'),
     _s('SCHED_BREAK_EVERY_MIN', 'Break every ... minutes, from', 'int', 40, P, 'Pro: Schedule',
        'Lower bound (minutes) of random play time between breaks.', depends_on='SCHED_BREAKS_ENABLED',
-       min=10, max=600, step=5, widget="pro_widgets['SCHED_BREAK_EVERY_MIN']", saved_by='update_pro_features'),
+       min=1, max=600, step=1, widget="pro_widgets['SCHED_BREAK_EVERY_MIN']", saved_by='update_pro_features'),
     _s('SCHED_BREAK_EVERY_MAX', '... to', 'int', 90, P, 'Pro: Schedule',
        'Upper bound (minutes) of random play time between breaks.', depends_on='SCHED_BREAKS_ENABLED',
-       min=10, max=600, step=5, widget="pro_widgets['SCHED_BREAK_EVERY_MAX']", saved_by='update_pro_features'),
+       min=1, max=600, step=1, widget="pro_widgets['SCHED_BREAK_EVERY_MAX']", saved_by='update_pro_features'),
     _s('SCHED_BREAK_LENGTH_MIN', 'Break length in minutes, from', 'int', 5, P, 'Pro: Schedule',
        'Lower bound (minutes) of a break.', depends_on='SCHED_BREAKS_ENABLED',
        min=1, max=240, step=1, widget="pro_widgets['SCHED_BREAK_LENGTH_MIN']", saved_by='update_pro_features'),
     _s('SCHED_BREAK_LENGTH_MAX', '... to', 'int', 15, P, 'Pro: Schedule',
        'Upper bound (minutes) of a break.', depends_on='SCHED_BREAKS_ENABLED',
        min=1, max=240, step=1, widget="pro_widgets['SCHED_BREAK_LENGTH_MAX']", saved_by='update_pro_features'),
+    _s('SWITCH_ON_BREAK', 'Switch profile on break', 'bool', False, P, 'Pro: Schedule',
+       'Switch to the next account when taking a break in multi-account mode.'),
     _s('DEVICE_CONFLICT_WAIT_MINUTES', 'Wait before reconnecting (minutes)', 'int', 2, P, 'Schedule: Another device',
        'When the game says "Another device is connecting to this Village" (you opened it on your phone), '
        'the bot waits this many minutes and then reconnects by itself. 0 reconnects at once.',
