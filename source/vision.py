@@ -489,8 +489,9 @@ class Vision:
         patch = roi[loc[1]:loc[1] + tpl_gray.shape[0], loc[0]:loc[0] + tpl_gray.shape[1]]
         return float(patch.mean()) >= min_ratio * float(tpl_gray.mean())
 
-    def is_home_village(A):
-        screen = A.grab()
+    def is_home_village(A, screen=None):
+        if screen is None:
+            screen = A.grab()
         h, w, _c = screen.shape
         region = (int(w * 0.5), int(h * 0.5), w, h)       # bottom-right quadrant
         roi = crop(screen, region)
@@ -573,8 +574,9 @@ class Vision:
             return cx, cy
         return None
 
-    def find_wall_upgrade(O, full_screen=False):
-        screen = O.grab()
+    def find_wall_upgrade(O, full_screen=False, screen=None):
+        if screen is None:
+            screen = O.grab()
         gray = cv2.cvtColor(screen, cv2.COLOR_BGR2GRAY)
         x1, y1, x2, y2 = fp.UPGRADE_LIST_REGION
         roi = gray[y1:y2, x1:x2]
@@ -599,6 +601,13 @@ class Vision:
                 continue
             px = left + peak_loc[0]
             py = top + peak_loc[1]
+            label = screen[y1 + py:y1 + py + tpl['h'], x1 + px:x1 + px + tpl['w']].astype(np.int16)
+            b, g, r = label.transpose(2, 0, 1)
+            white = (b > 175) & (g > 175) & (r > 175) & (np.abs(r - b) < 55)
+            green = (g > 135) & (g > r + 20) & (g > b + 35)
+            # A green "Wall" entry places a new segment instead of selecting an existing one.
+            if white.mean() < 0.1 or green.sum() >= white.sum():
+                continue
             candidates.append((px, py, float(peak)))
         if VISION_DEBUG:
             print(f'[VISION] wall_upgrade candidate groups: {len(candidates)}')
@@ -698,9 +707,10 @@ class Vision:
 
     # ------------------------------------------------------------------ loot / digit reading
 
-    def read_loot(I):
+    def read_loot(I, screen=None):
         """Home-village gold/elixir counters (top-right) via white-glyph segmentation + digit templates."""
-        screen = I.grab()
+        if screen is None:
+            screen = I.grab()
         gold_region = fp.HOME_GOLD_REGION
         elixir_region = fp.HOME_ELIXIR_REGION
 
@@ -858,12 +868,12 @@ class Vision:
         ratios = A.get_loot_bar_fill_ratios()
         return {k: v >= A._LOOT_BAR_THRESHOLD for k, v in ratios.items()}
 
-    def read_builders_free(I, screen=None):
+    def read_builders_free(I, screen=None, region=None):
         """Read the 'free/total' builder counter; returns the number left of the slash glyph."""
         img = screen
         if img is None:
             img = I.grab()
-        x1, y1, x2, y2 = fp.HOME_BUILDER_COUNT_REGION
+        x1, y1, x2, y2 = region or fp.HOME_BUILDER_COUNT_REGION
         roi = img[y1:y2, x1:x2]
         if roi.size == 0:
             return None
@@ -878,6 +888,19 @@ class Vision:
         if len(boxes) < 3:
             return None
         slash_idx = min(range(len(boxes)), key=lambda i: boxes[i][4])   # lowest fill ratio = '/' glyph
+        if region is not None:
+            # Build tab counters fit one digit on either side of the slash.
+            if len(boxes) != 3 or slash_idx != 1:
+                return None
+            digits = []
+            for x, y, w, h, _fill in (boxes[0], boxes[2]):
+                glyph = cv2.copyMakeBorder(mask[y:y + h, x:x + w], 4, 4, 4, 4, cv2.BORDER_CONSTANT, value=0)
+                digits.append(I.match_digit_battle(glyph))
+            if all(digits):
+                free, total = map(int, digits)
+                if 0 <= free <= total and total > 0:
+                    return free
+            return None
         text = ''
         for idx, (x, y, w, h, _fill) in enumerate(boxes):
             if idx >= slash_idx:
@@ -1214,9 +1237,9 @@ class Vision:
             ts = int(time.time() * 1000)
             cv2.imwrite(f'debug_th_grid_{ts}.png', img)
 
-    def is_cost_red(D, region):
+    def is_cost_red(D, region, screen=None):
         """True when >5% of the region's pixels are red (cost text shown red = not affordable)."""
-        roi = D.capture_region(region)
+        roi = D.capture_region(region) if screen is None else crop(screen, region)
         if roi is None or roi.size == 0:
             return False
         hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)

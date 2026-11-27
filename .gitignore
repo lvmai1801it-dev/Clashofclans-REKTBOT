@@ -2,9 +2,11 @@
 __pycache__/
 *.pyc
 runtime/logs/
+/logs/
 runtime/profiles/
 runtime/bot.config
 runtime/treasureloot/
+runtime/upgrade_templates/
 runtime/Tools/platform-tools/
 dist/
 runtime/instances/

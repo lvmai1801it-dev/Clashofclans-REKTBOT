@@ -125,18 +125,29 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
         fails = 0
 
         def F():
-            click_point(adb, fp.SAFE_CLOSE_POINT)
-            click_point(adb, fp.SAFE_CLOSE_POINT)
-            gold, _elixir = vision.read_loot()
-            return gold
+            dismiss_home_popups(adb, vision)
+            for _ in range(3):
+                screen = vision.grab()
+                if vision.is_home_village(screen):
+                    gold, _elixir = vision.read_loot(screen)
+                    if gold:
+                        return gold
+                    home_read = 0
+                else:
+                    home_read = None
+                time.sleep(0.5)
+            return home_read
 
         gold = F()
-        if gold < MIN_HOME_GOLD_BEFORE_ATTACK:
+        if gold is None or gold < MIN_HOME_GOLD_BEFORE_ATTACK:
             # a full-screen reward scene (Star Bonus Snack Pack: it opens a moment after the village was
             # confirmed) hides the gold counter, which then reads 0: open the reward and read again
             if resolve_reward_scene(adb, vision, allow_hits=True) is not None:
                 time.sleep(1.0)
                 gold = F()
+        if gold is None:
+            print('[STATUS] Home HUD unavailable, recovering before checking gold')
+            return 'RECOVERY'
         if gold >= MIN_HOME_GOLD_BEFORE_ATTACK:
             return True
         fails += 1
@@ -153,7 +164,8 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
                 continue
             if resolve_reward_scene(adb, vision, allow_hits=True) is not None:
                 time.sleep(1.0)
-                if F() >= MIN_HOME_GOLD_BEFORE_ATTACK:
+                gold = F()
+                if gold is not None and gold >= MIN_HOME_GOLD_BEFORE_ATTACK:
                     print('[STATUS] Reward screen was hiding the gold counter, resuming attacks')
                     low_gold_recovery = False
                     return True
@@ -168,6 +180,9 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
             else:
                 print('[STATUS] No gold collector found')
             gold = F()
+            if gold is None:
+                print('[STATUS] Home HUD unavailable after collector check, recovering')
+                return 'RECOVERY'
             if gold >= MIN_HOME_GOLD_BEFORE_ATTACK:
                 print('[STATUS] Sufficient gold, resuming attacks')
                 return True

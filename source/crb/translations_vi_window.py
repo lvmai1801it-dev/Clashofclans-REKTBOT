@@ -5,6 +5,60 @@
 # translations_vi.VI_SETTINGS.
 
 VI_WINDOW = {
+    'Upgrade templates': 'Mẫu ảnh nâng cấp',
+    'Test upgrade templates': 'Test nhận diện nâng cấp',
+    'Capture at least one building name template first.': 'Hãy lưu ít nhất một mẫu tên công trình trước.',
+    'Build menu could not be identified on page {page}.':
+        'Không nhận diện được menu Build ở trang {page}.',
+    'Open Build → Buildings & Heroes at the top of the list. Early stop taps the first eligible row without confirming the upgrade.':
+        'Mở Build → Buildings & Heroes ở đầu danh sách. Chế độ dừng sớm bấm vào hàng đủ điều kiện đầu tiên và để bạn xem cửa sổ nâng cấp.',
+    'Scan emulator': 'Quét giả lập',
+    'Test screenshot': 'Test ảnh có sẵn',
+    'Stop scan': 'Dừng quét',
+    'Stop at the first affordable selected building': 'Dừng ở công trình đã chọn đầu tiên đủ điều kiện',
+    'Free builders to test': 'Builder đang rảnh (để test)',
+    'Building to test': 'Công trình cần test',
+    'Use current upgrade selection': 'Dùng lựa chọn nâng cấp hiện tại',
+    'The selected building template is unavailable.': 'Không tìm thấy mẫu của công trình đã chọn.',
+    'No builders available after applying the reserve.': 'Hết builder có thể dùng sau khi trừ số giữ lại.',
+    'Page {page}: {name} meets the test conditions.': 'Trang {page}: {name} đủ điều kiện test.',
+    'Stopped on page {page} and tapped {name}.': 'Đã dừng ở trang {page} và bấm vào {name}.',
+    'Scrolls': 'Số lần cuộn',
+    'Scanning upgrade rows…': 'Đang quét danh sách nâng cấp…',
+    'Stopping scan…': 'Đang dừng quét…',
+    'Scan stopped.': 'Đã dừng quét.',
+    'Scan finished.': 'Đã quét xong.',
+    'Page {page} · {matched}/{rows} matched': 'Trang {page} · khớp {matched}/{rows} hàng',
+    'Page {page} · {matched}/{rows} match the selected building':
+        'Trang {page} · {matched}/{rows} hàng khớp công trình đã chọn',
+    '{name} matched, but no matching row had enough resources.':
+        '{name} đã khớp mẫu, nhưng các hàng khớp đều thiếu tài nguyên.',
+    '{name} was not the closest template on any scanned row.':
+        'Không có hàng nào nhận {name} là mẫu gần nhất.',
+    '{name}: best score {score:.3f} is below the required {threshold:.2f}.':
+        '{name}: điểm cao nhất {score:.3f}, dưới ngưỡng {threshold:.2f}.',
+    '{name} matched ambiguously with another template.': '{name} khớp mơ hồ với mẫu khác.',
+    '{pages} pages, {matched}/{rows} rows matched (including repeated rows).':
+        '{pages} trang, khớp {matched}/{rows} hàng (tính cả hàng lặp).',
+    'For a restricted selection, capture building names in Debug → Upgrade templates.':
+        'Khi chỉ chọn một số công trình, hãy cắt tên tương ứng ở Debug → Mẫu ảnh nâng cấp.',
+    'Crop upgrade templates': 'Cắt mẫu ảnh nâng cấp',
+    'Open Build → Buildings & Heroes and capture or open a 1600 × 900 screenshot. Select only the building name.':
+        'Mở Build → Buildings & Heroes rồi chụp giả lập hoặc mở ảnh 1600 × 900. Chỉ khoanh phần tên công trình.',
+    'Capture emulator': 'Chụp giả lập',
+    'Open screenshot': 'Mở ảnh chụp',
+    'Save full screenshot': 'Lưu ảnh gốc',
+    'Could not save the screenshot.': 'Không lưu được ảnh chụp.',
+    'Screenshot saved': 'Đã lưu ảnh chụp',
+    'Save template': 'Lưu mẫu',
+    'A 1600 × 900 screenshot is required.': 'Cần ảnh chụp kích thước 1600 × 900.',
+    'Capturing emulator…': 'Đang chụp giả lập…',
+    'Crop tightly around the building name, leaving out the icon, level and price.':
+        'Khoanh sát tên công trình, tránh lấy biểu tượng, cấp độ và giá.',
+    'Choose a building or enter a name using letters and numbers.':
+        'Chọn công trình hoặc nhập tên không dấu bằng chữ và số.',
+    'Template saved': 'Đã lưu mẫu',
+    'Stop the bot and Debug Attack before capturing.': 'Dừng bot và Debug Attack trước khi chụp.',
     # ------------------------------------------------------------------ sidebar
     'Clash Rekt Bot logo': 'Logo Clash Rekt Bot',
     '  Start bot': '  Khởi động bot',

@@ -555,6 +555,7 @@ class FormMainWindow(QMainWindow):
         from upgrades import UPGRADE_TREE
         type_tabs = QTabWidget()
         type_tabs.setStyleSheet('QTabBar::tab { padding: 3px 6px; font-size: 11px; }')
+        type_tabs.setToolTip(t('For a restricted selection, capture building names in Debug → Upgrade templates.'))
 
         for cat_key, cat_label, kids in UPGRADE_TREE:
             type_tabs.addTab(self._build_tree_cat_page(cat_key, cat_label, kids), cat_label)
@@ -627,7 +628,8 @@ class FormMainWindow(QMainWindow):
             cb.blockSignals(False)
 
         for cat_key, (all_cb, kid_cbs) in self._type_cat_cbs.items():
-            all_checked = all(cb.isChecked() for _k, cb in kid_cbs)
+            all_checked = (all(cb.isChecked() for _k, cb in kid_cbs) if kid_cbs
+                           else not raw or cat_key in p_raw)
             all_cb.blockSignals(True)
             all_cb.setChecked(all_checked)
             all_cb.blockSignals(False)
@@ -635,12 +637,20 @@ class FormMainWindow(QMainWindow):
     def _on_type_changed(self):
         checked = [k for k, cb in self._type_cbs.items() if cb.isChecked()]
         for cat_key, (all_cb, kid_cbs) in self._type_cat_cbs.items():
+            if not kid_cbs:
+                if all_cb.isChecked():
+                    checked.append(cat_key)
+                continue
             all_checked = all(cb.isChecked() for _k, cb in kid_cbs)
             all_cb.blockSignals(True)
             all_cb.setChecked(all_checked)
             all_cb.blockSignals(False)
+            if cat_key == 'other' and all_checked:
+                checked.append(cat_key)
 
-        new_val = '' if len(checked) == len(self._type_cbs) else ', '.join(sorted(checked))
+        all_checked = (all(cb.isChecked() for cb in self._type_cbs.values())
+                       and all(cb.isChecked() for cb, kids in self._type_cat_cbs.values() if not kids))
+        new_val = '' if all_checked else ', '.join(sorted(checked)) or 'none'
         self._ctl_changed('AUTO_UPGRADE_TYPES', new_val)
 
     def _upg_sub_army(self):
@@ -1543,6 +1553,16 @@ class FormMainWindow(QMainWindow):
         lay.setContentsMargins(4, 4, 4, 4)
         lay.setSpacing(6)
 
+        crop_box = QGroupBox(t('Upgrade templates'))
+        crop_layout = QHBoxLayout(crop_box)
+        crop_button = QPushButton(t('Crop upgrade templates'))
+        crop_button.clicked.connect(self._open_upgrade_crop)
+        crop_layout.addWidget(crop_button)
+        test_button = QPushButton(t('Test upgrade templates'))
+        test_button.clicked.connect(lambda: self._open_upgrade_crop(test=True))
+        crop_layout.addWidget(test_button)
+        lay.addWidget(crop_box)
+
         box = QGroupBox(t('Debug Attack'))
         b_lay = QVBoxLayout(box)
         b_lay.setContentsMargins(8, 8, 8, 8)
@@ -1598,6 +1618,20 @@ class FormMainWindow(QMainWindow):
 
         self._debug_thread = None
         return page
+
+    def _open_upgrade_crop(self, test=False):
+        if self.worker.isRunning() or (self._debug_thread and self._debug_thread.isRunning()):
+            QMessageBox.information(self, t('Upgrade templates'), t('Stop the bot and Debug Attack before capturing.'))
+            return
+        self.store.apply_emulator()
+        if test:
+            from crb.upgrade_debug import UpgradeDebugDialog
+
+            UpgradeDebugDialog(self, self.store.load()).exec()
+        else:
+            from crb.upgrade_crop import UpgradeCropDialog
+
+            UpgradeCropDialog(self).exec()
 
     def _start_debug_attack(self):
         if self._debug_thread and self._debug_thread.isRunning():

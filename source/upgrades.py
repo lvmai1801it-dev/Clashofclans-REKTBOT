@@ -10,7 +10,6 @@
 # A row's cost is white when affordable and red when not. Tapping a row opens "Upgrade X to Level
 # N?" with a green Confirm button showing the cost. Lab / pet windows also offer "Confirm Hammer of
 # ..." (spends a magic item) - only the GREEN resource Confirm is ever pressed.
-import os
 import time
 
 import cv2
@@ -28,6 +27,8 @@ TABS = {'builders': (1222, 850), 'lab': (1330, 850), 'equipment': (1440, 850), '
         'bb_builders': (1275, 850), 'bb_lab': (1493, 850)}
 COUNTER_BOX = 45                     # half width of the "free/total" counter under each tab icon
 COUNTER_Y = (846, 880)
+BUILDERS_TAB_COUNTER = (TABS['builders'][0] - COUNTER_BOX, COUNTER_Y[0],
+                        TABS['builders'][0] + COUNTER_BOX, COUNTER_Y[1])
 LIST_X = (1175, 1598)
 LIST_Y = (60, 800)
 CARD_PROBE_X = 1183                  # left edge inside the cards: brown = upgradable, green = running
@@ -44,34 +45,7 @@ INTERVAL_SECONDS = 1800
 
 _state = {'next_run': {}, 'skip_rows': set()}
 
-# Build-menu rows are filtered by building type (AUTO_UPGRADE_TYPES). The category comes from
-# the OCR'd window title ("Upgrade Archer Tower to Level N?"), so only English game names work.
-# KEYWORDS ARE CHECKED IN ORDER - first hit wins: 'bomb tower' must reach defense before 'bomb'
-# reaches trap, 'gold mine' must not reach trap via 'air mine', and so on. Unknown = 'other'.
-CATEGORY_KEYWORDS = {
-    'hero': ('barbarian king', 'archer queen', 'grand warden', 'royal champion',
-             'minion prince', 'duke', 'king altar', 'queen altar', 'warden altar',
-             'champion altar', 'prince altar', 'altar'),
-    'wall': ('wall',),
-    'defense': ('cannon', 'archer tower', 'mortar', 'air defense', 'wizard tower',
-                'air sweeper', 'tesla', 'bomb tower', 'x-bow', 'x bow', 'xbow',
-                'inferno tower', 'eagle artillery', 'scattershot', 'tower',
-                'ricochet', 'multi-gear', 'flask', 'monolith', 'doomsphere',
-                'wise guardian', 'star deleter', 'spirit fox', 'blast bow',
-                'rocket artillery', 'spike thrower'),
-    'trap': ('bomb', 'trap', 'air mine', 'mine sweeper'),
-    'resource': ('gold mine', 'gold storage', 'elixir collector', 'elixir storage',
-                 'dark elixir drill', 'dark elixir storage', 'collector'),
-    'army': ('army camp', 'barracks', 'dark barracks', 'laboratory',
-             'spell factory', 'clan castle', 'workshop', 'blacksmith',
-             'pet house', 'forge'),
-}
-TITLE_OCR_REGION = (180, 40, 900, 200)   # "Upgrade <name> to Level N?" top-left/center banner
-
-# The upgrade picker tree: (category key, label, [(item key, label), ...]).
-# Item keys are phrases the window-title OCR must contain; categories also work as picked keys
-# (picking a parent allows the whole group). Order matters: defense comes before trap so
-# 'bomb tower' is a defense before plain 'bomb' is a trap.
+# Picker keys are also used to look up Build-row templates.
 UPGRADE_TREE = [
     ('defense', 'Defense', [
         ('cannon', 'Cannon'), ('archer tower', 'Archer Tower'), ('mortar', 'Mortar'),
@@ -103,9 +77,10 @@ UPGRADE_TREE = [
         ('air bomb', 'Air Bomb'), ('seeking air mine', 'Seeking Air Mine'),
         ('skeleton trap', 'Skeleton Trap'), ('tornado trap', 'Tornado Trap'),
     ]),
-    ('other', 'Other', [
-        ('town hall', 'Town Hall'), ('builder', "Builder's Hut"),
+    ('other', 'Permanent', [
+        ('town hall', 'Town Hall'), ('builder', "Builder's Hut"),('wall', "Wall")
     ]),
+    ('new', 'New', []),
 ]
 
 _ALL_TREE_KEYS = {k for k, _l, _kids in UPGRADE_TREE} | {ck for _k, _l, kids in UPGRADE_TREE for ck, _cl in kids}
@@ -117,32 +92,88 @@ def _allowed_types(cfg):
     raw = str(cfg.get('AUTO_UPGRADE_TYPES', '') or '').strip().lower()
     if not raw:
         return None
+    if raw == 'none':
+        return set()
     keys = {k.strip() for k in raw.split(',') if k.strip()}
     unknown = keys - _ALL_TREE_KEYS
     if unknown:
         print(f'[UPGRADE] unknown upgrade types ignored: {sorted(unknown)}')
     keys &= _ALL_TREE_KEYS
-    return keys or None
+    return keys
 
 
-def _ocr_attempts(crop_bgr):
-    """OCR one crop several ways (scales / thresholds / psms) and return the combined lowercase
-    text. Game fonts are stylised, so single-shot Tesseract often misses the name; the union of
-    attempts maximises the chance a keyword shows up."""
-    import pytesseract
-    gray = cv2.cvtColor(crop_bgr, cv2.COLOR_BGR2GRAY)
-    texts = []
-    for scale in (2, 3):
-        big = cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC)
-        variants = [big, cv2.threshold(big, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)[1]]
-        for v in variants:
-            for psm in (6, 7):
-                try:
-                    txt = pytesseract.image_to_string(v, lang='eng', config=f'--psm {psm}').lower()
-                    texts.append(' '.join(txt.split()))
-                except Exception:
-                    pass
-    return ' '.join(t for t in texts if t)
+TEMPLATE_GROUPS = ('army', 'defense', 'hero', 'resource', 'new', 'permanent')
+# The Build row name starts after the building portrait and level badge.
+TEMPLATE_X = (1235, 1500)
+TEMPLATE_TOP_PADDING = 4
+TEMPLATE_THRESHOLD = 0.88
+TEMPLATE_MARGIN = 0.03
+TEMPLATE_FOLDERS = {'trap': 'defense', 'other': 'permanent'}
+
+
+def upgrade_template_root():
+    return resolve_writable_path('upgrade_templates')
+
+
+def template_item_slug(name):
+    return '-'.join(name.lower().replace('-', ' ').split())
+
+
+def _load_building_templates():
+    item_keys = {template_item_slug(key): (category, key)
+                 for category, _, children in UPGRADE_TREE for key, _ in children}
+    templates = []
+    for group in TEMPLATE_GROUPS:
+        for path in sorted((upgrade_template_root() / group).glob('*/*.png')):
+            mapped = item_keys.get(path.parent.name)
+            category, item = mapped if mapped else (group, path.parent.name)
+            if mapped and TEMPLATE_FOLDERS.get(category, category) != group:
+                category, item = group, path.parent.name
+            selector = 'other' if group == 'permanent' else category
+            try:
+                image = cv2.imdecode(np.frombuffer(path.read_bytes(), np.uint8), cv2.IMREAD_COLOR)
+            except (OSError, cv2.error):
+                image = None
+            if (image is None or min(image.shape[:2]) < 8 or image.shape[1] > TEMPLATE_X[1] - TEMPLATE_X[0]
+                    or not image.std(axis=(0, 1)).any()):
+                _log(f'builders: invalid upgrade template {path}')
+                continue
+            templates.append(((group, item), {selector, item}, image))
+    return templates
+
+
+def building_name_region(card):
+    # The card probe runs through the rounded left edge, below the top of some name crops.
+    y1, y2 = card
+    x1, x2 = TEMPLATE_X
+    return x1, max(LIST_Y[0], y1 - TEMPLATE_TOP_PADDING), x2, y2
+
+
+def building_card_match(screen, card, templates):
+    """Return the best identity, selectors, score and recognition status for one row."""
+    x1, y1, x2, y2 = building_name_region(card)
+    region = screen[y1:y2, x1:x2]
+    scores = {}
+    for identity, selectors, image in templates:
+        height, width = image.shape[:2]
+        if height > region.shape[0] or width > region.shape[1]:
+            continue
+        score = cv2.minMaxLoc(cv2.matchTemplate(region, image, cv2.TM_CCOEFF_NORMED))[1]
+        if identity not in scores or score > scores[identity][0]:
+            scores[identity] = (score, selectors)
+    ranked = sorted(scores.items(), key=lambda result: result[1][0], reverse=True)
+    if not ranked:
+        return None, set(), None, 'no-template'
+    identity, (score, selectors) = ranked[0]
+    if score < TEMPLATE_THRESHOLD:
+        return identity, set(), score, 'low-score'
+    if len(ranked) > 1 and score - ranked[1][1][0] < TEMPLATE_MARGIN:
+        return identity, set(), score, 'ambiguous'
+    return identity, selectors, score, 'matched'
+
+
+def _match_building_card(screen, card, templates):
+    return building_card_match(screen, card, templates)[1]
 
 
 def _debug_dir() -> Path:
@@ -165,72 +196,6 @@ def _save_debug(image, tag: str, caption: str = "") -> str:
     return str(filepath)
 
 
-def _row_match(vision, window, screen=None, card=None):
-    """(category, building_key, ocr_text) of an upgrade row. Two sources of text, because the
-    window banner font is stylised and often unreadable: the window title band AND the row's own
-    name strip in the Build menu list (plain white text, far easier for Tesseract).
-    (None, None, '') when nothing could be read - the caller then does not filter the row."""
-    text = ''
-    try:
-        x1, y1, x2, y2 = TITLE_OCR_REGION
-        text = _ocr_attempts(window[y1:y2, x1:x2])
-    except Exception as exc:
-        print(f'[UPGRADE] window title OCR failed: {exc.__class__.__name__}: {exc}')
-    if screen is not None and card is not None:
-        try:
-            ry1, ry2 = card
-            crop = screen[ry1 + 4:ry2 - 4, 1225:1520]
-            if crop.size:
-                text += ' ' + _ocr_attempts(crop)
-        except Exception:
-            pass
-    text = ' '.join(text.split())
-
-    # Build annotated debug image
-    dbg = window.copy()
-    x1, y1, x2, y2 = TITLE_OCR_REGION
-    cv2.rectangle(dbg, (x1, y1), (x2, y2), (255, 255, 0), 2)
-    if screen is not None and card is not None:
-        cv2.rectangle(dbg, (1225, card[0]), (1520, card[1]), (0, 255, 255), 2)
-
-    if not text:
-        _save_debug(dbg, "ocr_empty", "OCR: [NO TEXT DETECTED]")
-        return None, None, ''
-
-    for cat, _label, children in UPGRADE_TREE:
-        for ckey, _clabel in children:
-            if ckey in text:
-                _save_debug(dbg, f"ocr_{cat}_{ckey.replace(' ', '_')}", f"OCR: '{text}' -> Category: {cat}, Key: {ckey}")
-                return cat, ckey, text
-    for cat, words in CATEGORY_KEYWORDS.items():
-        if any(w in text for w in words):
-            _save_debug(dbg, f"ocr_{cat}", f"OCR: '{text}' -> Category: {cat}")
-            return cat, None, text
-
-    _save_debug(dbg, "ocr_other", f"OCR: '{text}' -> Other (not in catalog)")
-    return 'other', None, text
-
-
-def _card_matches_allowed(screen, card, allowed):
-    """Pre-filter cards directly from the menu before tapping/opening popup windows.
-    Returns (is_allowed, matched_name, ocr_text)."""
-    if allowed is None:
-        return True, None, ''
-    ry1, ry2 = card
-    crop = screen[ry1 + 4:ry2 - 4, 1225:1520]
-    txt = _ocr_attempts(crop)
-    if not txt:
-        return True, None, ''  # fallback: if unreadable on menu, allow tap to read inside popup
-    for cat, _label, children in UPGRADE_TREE:
-        for ckey, _clabel in children:
-            if ckey in txt:
-                return (cat in allowed or ckey in allowed), ckey, txt
-    for cat, words in CATEGORY_KEYWORDS.items():
-        if any(w in txt for w in words):
-            return (cat in allowed), cat, txt
-    return ('other' in allowed), 'other', txt
-
-
 def _log(msg):
     print(f'[UPGRADE] {msg}')
 
@@ -247,10 +212,12 @@ def _menu_open(vision):
 
 
 def open_menu(vision):
-    if not _menu_open(vision):
+    for _ in range(2):
+        if not _close_window(vision):
+            return False
+        if _menu_open(vision):
+            return True
         tap(*BUILD_BUTTON)
-        # FIX: a fixed 1.5 s wait was too short on MEmu ("Build menu did not open" with the menu
-        # opening a moment later). Poll for up to 4.5 s.
         for _ in range(6):
             time.sleep(0.75)
             if _menu_open(vision):
@@ -278,9 +245,10 @@ def _save_counter_debug(kind, crop):
         if n >= 2:
             return
         _counter_debug_saves[kind] = n + 1
-        os.makedirs('logs', exist_ok=True)
+        path = resolve_writable_path(f"logs/counter_{kind}_{time.strftime('%H-%M-%S')}.png")
+        path.parent.mkdir(parents=True, exist_ok=True)
         big = cv2.resize(crop, None, fx=4, fy=4, interpolation=cv2.INTER_NEAREST)
-        cv2.imwrite(os.path.join('logs', f"counter_{kind}_{time.strftime('%H-%M-%S')}.png"), big)
+        cv2.imwrite(str(path), big)
     except Exception:
         pass
 
@@ -294,9 +262,9 @@ def _counter_templates():
     try:
         base = resolve_resource_path('templates/counter')
         for d in ('0', '1', '2', '3'):
-            p = os.path.join(str(base), f'digit_{d}_4x.png')
-            if os.path.exists(p):
-                img = cv2.imread(p, cv2.IMREAD_GRAYSCALE)
+            p = base / f'digit_{d}_4x.png'
+            if p.is_file():
+                img = cv2.imread(str(p), cv2.IMREAD_GRAYSCALE)
                 if img is not None and img.size:
                     tpls[int(d)] = img
     except Exception:
@@ -500,17 +468,16 @@ def _close_window(vision):
     for _ in range(2):
         x = vision.match_template_region(WINDOW_CLOSE_REGION, 'upgrade_window_close', 0.55)
         if not x:
-            return
+            return True
         tap(*x)
         time.sleep(0.8)
-
-
-def _save(screen, tag):
-    return _save_debug(screen, tag)
+    return not vision.match_template_region(WINDOW_CLOSE_REGION, 'upgrade_window_close', 0.55)
 
 
 def _free_count(vision, kind, screen=None):
     """Free builders / lab / pet slots for the success check (None when unreadable)."""
+    if kind == 'builders' and screen is not None:
+        return vision.read_builders_free(screen, region=BUILDERS_TAB_COUNTER)
     if kind in ('builders', 'bb_builders'):
         return vision.read_builders_free(screen)
     if kind in ('lab', 'pets', 'bb_lab'):
@@ -518,12 +485,17 @@ def _free_count(vision, kind, screen=None):
     return None
 
 
-def _try_card(vision, screen, card, kind, dry_run, free_before=None, allowed=None):
+def tap_building_card(card):
+    y1, y2 = card
+    tap((LIST_X[0] + LIST_X[1]) // 2, (y1 + y2) // 2)
+
+
+def _try_card(vision, screen, card, kind, dry_run, free_before=None):
     sig = _signature(screen, card)
     if sig in _state['skip_rows']:
         return False
-    y1, y2 = card
-    tap((LIST_X[0] + LIST_X[1]) // 2, (y1 + y2) // 2)
+    y1 = card[0]
+    tap_building_card(card)
     time.sleep(1.5)
     window = vision.grab()
     # With no builder free the row only selects the building (no window): never "confirm" there.
@@ -535,20 +507,6 @@ def _try_card(vision, screen, card, kind, dry_run, free_before=None, allowed=Non
         return False
 
     _save_debug(window, f"window_{kind}", f"[{kind}] Upgrade popup opened for row at y={y1}")
-
-    if allowed is not None:
-        cat, bkey, ocr_text = _row_match(vision, window, screen, card)
-        if cat is not None and cat not in allowed and bkey not in allowed:
-            _state['skip_rows'].add(sig)
-            what = bkey if bkey else f'{cat} upgrade'
-            _log(f"{kind}: '{ocr_text[:44]}' ({what}) - not in the chosen types, skip")
-            _state['filter_saves'] = _state.get('filter_saves', 0) + 1
-            _save_debug(window, f"filter_skip_{kind}", f"[{kind}] Filtered out: '{what}' (allowed: {sorted(allowed)})")
-            _close_window(vision)
-            return False
-    else:
-        # Run OCR even when all allowed to log and debug
-        _row_match(vision, window, screen, card)
 
     import smart
     if planner.block_hero_upgrade(smart.config(), vision, window):   # Smart page: no hero upgrades in a war
@@ -579,12 +537,14 @@ def _try_card(vision, screen, card, kind, dry_run, free_before=None, allowed=Non
     tap(*confirm)
     time.sleep(1.5)
     after = vision.grab()
-    if vision.match_template_region(WINDOW_CLOSE_REGION, 'upgrade_window_close', 0.55):
-        # Still open: a follow-up (gems / not enough resources). Never buy with gems.
-        _log(f'{kind}: confirm did not go through, popup still open')
-        _save_debug(after, f"stuck_{kind}", f"[{kind}] Confirm blocked (gem purchase / resource shortage)")
-        _close_window(vision)
-        return False
+    kept_window = vision.match_template(after, 'upgrade_window_close', 0.55, region=WINDOW_CLOSE_REGION)
+    if kept_window:
+        # Lab may replace Confirm with progress and leave the same window open.
+        closed_window = _close_window(vision)
+        if not closed_window or kind not in ('lab', 'pets', 'bb_lab') or free_before is None:
+            _log(f'{kind}: could not verify confirmation while the window stayed open')
+            _save_debug(after, f"stuck_{kind}", f"[{kind}] Confirmation could not be verified")
+            return False
     close_menu(vision)
     time.sleep(1.0)
     now = None
@@ -597,6 +557,9 @@ def _try_card(vision, screen, card, kind, dry_run, free_before=None, allowed=Non
             time.sleep(1.0)
         else:
             now = _free_count(vision, kind)
+        if kept_window and now is None:
+            _log(f'{kind}: could not verify the slot after closing the progress window')
+            return False
         if now is not None and now >= free_before:
             _state['skip_rows'].add(sig)
             _log(f'{kind}: counter did not drop ({free_before} -> {now}), upgrade not started')
@@ -610,6 +573,20 @@ def _try_card(vision, screen, card, kind, dry_run, free_before=None, allowed=Non
 def run_tab(vision, cfg, kind, free=None, dry_run=False):
     """Start up to `free` upgrades from one tab. Returns how many were started."""
     _state['next_run'][kind] = time.time() + planner.interval(cfg, INTERVAL_SECONDS)
+    allowed = _allowed_types(cfg) if kind == 'builders' else None
+    if allowed == set():
+        _log('builders: no building types selected')
+        return 0
+    templates = _load_building_templates() if allowed else []
+    if allowed is not None:
+        covered = {key for _, selectors, _ in templates for key in selectors}
+        missing = allowed - covered
+        if missing:
+            _log(f'builders: no template for {", ".join(sorted(missing))}')
+        if not covered & allowed:
+            _log('builders: capture the selected buildings in Debug before testing upgrades')
+            return 0
+        _log(f'builders: selected upgrade filter: {", ".join(sorted(allowed))}')
     if not open_menu(vision):
         _log('Build menu did not open')
         return 0
@@ -622,47 +599,45 @@ def run_tab(vision, cfg, kind, free=None, dry_run=False):
         _log(f'{kind}: nothing free')
         close_menu(vision)
         return 0
+    limit = min(free, MAX_PER_RUN)
+    if allowed and len(allowed) == 1 and any(allowed & {key for key, _ in children}
+                                             for _, _, children in UPGRADE_TREE):
+        limit = 1
+    reserve = int(cfg.get('AUTO_UPGRADE_KEEP_BUILDERS', 0) or 0) if kind == 'builders' else 0
     started = 0
-    allowed = _allowed_types(cfg) if kind == 'builders' else None
-    if allowed is not None:
-        print(f'[UPGRADE] {kind}: only upgrading types: {sorted(allowed)}')
-        _state['filter_saves'] = 0
     tried_y = set()            # rows already opened in this run (some rows animate, e.g. crafting)
     scrolled = 0
     for _scroll in range(MAX_SCROLLS + 4):
         raw_cards = find_cards(screen)
+        if allowed is not None:
+            raw_cards = [card for card in raw_cards
+                         if _match_building_card(screen, card, templates) & allowed]
+        affordability = {card: card_affordable(screen, card) for card in raw_cards}
         dbg_cards = screen.copy()
-        for c in raw_cards:
-            aff = card_affordable(screen, c)
+        for c, aff in affordability.items():
             color = (0, 255, 0) if aff else (0, 0, 255)
             cv2.rectangle(dbg_cards, (LIST_X[0], c[0]), (LIST_X[1], c[1]), color, 2)
             cv2.putText(dbg_cards, "OK" if aff else "RED $", (LIST_X[0] + 10, c[0] + 25),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.55, color, 2)
         _save_debug(dbg_cards, f"menu_{kind}_s{scrolled}", f"[{kind.upper()}] Found {len(raw_cards)} upgrade cards (Scroll {scrolled})")
 
-        for card in planner.order_cards(cfg, screen, raw_cards):
+        eligible = [card for card in raw_cards if affordability[card]
+                    and (scrolled, card[0] // 20) not in tried_y
+                    and _signature(screen, card) not in _state['skip_rows']]
+        for card in planner.order_cards(cfg, screen, eligible):
             key_y = (scrolled, card[0] // 20)
-            if (not card_affordable(screen, card) or key_y in tried_y
-                    or _signature(screen, card) in _state['skip_rows']):
-                continue
-            if allowed is not None:
-                is_match, item_name, ocr_name = _card_matches_allowed(screen, card, allowed)
-                if not is_match:
-                    _state['skip_rows'].add(_signature(screen, card))
-                    _log(f"{kind}: card '{ocr_name[:24]}' ({item_name}) not in allowed types, skipping tap")
-                    continue
             tried_y.add(key_y)
             free_before = None if dry_run else _free_count(vision, kind, screen)
-            if free_before == 0:
+            if free_before is not None and free_before <= reserve:
                 # The tab's own counter says an upgrade is already running (e.g. the Pet House is
                 # busy): every row window would show "House Required" / no green Confirm. Stop the
                 # whole pass instead of tapping every row and saving a screenshot per row (23 Nov).
-                _log(f'{kind}: an upgrade is already running (0 free), skipping this cycle')
+                _log(f'{kind}: no free slots beyond the reserve, ending this cycle')
                 close_menu(vision)
                 return started
-            if _try_card(vision, screen, card, kind, dry_run, free_before, allowed):
+            if _try_card(vision, screen, card, kind, dry_run, free_before):
                 started += 1
-                if dry_run or started >= min(free, MAX_PER_RUN):
+                if dry_run or started >= limit:
                     close_menu(vision)
                     return started
             # Closing an upgrade window also closes the Build menu: reopen it on the same tab

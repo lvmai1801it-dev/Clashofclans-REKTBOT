@@ -4,8 +4,9 @@ import time
 import random
 import numpy as np
 import cv2
-from actions import click_point, click_point_raw, open_home_menu, close_home_menu, close_home_menu_and_reset
+from actions import click_point, click_point_raw, close_home_menu_and_reset, is_home_menu_open
 import fixed_points as fp
+from utils.runtime_paths import resolve_writable_path
 
 MAX_SCROLLS = 8
 MAX_SEARCH_LOOPS = 11
@@ -18,14 +19,41 @@ COST_CHECK_X_OFFSET = 30
 ADD1_CHECK_X_OFFSET = 0
 ADD1_CHECK_Y_OFFSET = 52
 WALL_COST_ROI_DEBUG = False
-WALL_UPGRADE_BOTTOM_THRESHOLD = 0.85
-WALL_NO_SCROLL_Y_CENTER_THRESHOLD = 690
 WALL_LOOT_BAR_READY_THRESHOLD = 0.9
 # FIX: once every wall is at the highest level the game allows, "Wall" disappears from the upgrade
 # list. Storages then stay full, so the original searched the whole list (~2.5 min) before every
 # attack and found nothing. After a search finds no wall at all, skip the wall step for this long.
 WALL_NONE_RECHECK_SECONDS = 3600
 _no_walls_until = 0.0
+WALL_ACTION_REGION = (207, 550, 1407, 880)
+WALL_NAME_REGION = (250, 440, 1150, 690)
+WALL_CONFIRM_TITLE_REGION = (450, 30, 1150, 95)
+WALL_BATCH_TITLE_REGION = (590, 240, 1010, 310)
+WALL_BATCH_OKAY_REGION = (805, 500, 1140, 660)
+
+
+def _wall_frame(vision):
+    for attempt in range(6):
+        screen = vision.grab()
+        sample = screen[100:700:16, 200:1400:16]
+        if sample.size:
+            dark, light = np.percentile(sample, (5, 95))
+            if light - dark >= 18:
+                return screen
+        if attempt < 5:
+            time.sleep(0.35)
+    return None
+
+
+class _WallScreenUnavailable(RuntimeError):
+    pass
+
+
+def _wall_cost_red(vision, region):
+    screen = _wall_frame(vision)
+    if screen is None:
+        raise _WallScreenUnavailable()
+    return vision.is_cost_red(region, screen=screen)
 
 
 def _random_point_in_region(region):
@@ -104,9 +132,44 @@ def _get_storage_fill_ratios(vision):
     return {'gold': ratios.get('gold', 0.0), 'elixir': ratios.get('elixir', 0.0)}
 
 
-def find_upgrade_buttons(vision):
+def _wall_name_visible(vision, screen, region, scales):
+    template = vision.templates.get('wall_upgrade')
+    if template is None:
+        return False
+    x1, y1, x2, y2 = region
+    gray = cv2.cvtColor(screen[y1:y2, x1:x2], cv2.COLOR_BGR2GRAY)
+    for scale in scales:
+        name = cv2.resize(template['img'], None, fx=scale, fy=scale)
+        if name.shape[0] <= gray.shape[0] and name.shape[1] <= gray.shape[1]:
+            score = cv2.minMaxLoc(cv2.matchTemplate(gray, name, cv2.TM_CCOEFF_NORMED))[1]
+            if score >= 0.75:
+                return True
+    return False
+
+
+def _wall_confirmation(vision, screen):
+    from upgrades import WINDOW_CLOSE_REGION, _green_confirm
+
+    if _wall_name_visible(vision, screen, WALL_BATCH_TITLE_REGION, (2.5,)):
+        okay = vision.match_template(screen, 'okay_button', 0.90, region=WALL_BATCH_OKAY_REGION)
+        if okay:
+            x, y = okay
+            button = cv2.cvtColor(screen[y - 40:y + 40, x - 90:x + 90], cv2.COLOR_BGR2HSV)
+            green = (button[:, :, 0] >= 35) & (button[:, :, 0] <= 85) & (button[:, :, 1] >= 90)
+            if green.mean() >= 0.35:
+                return 'batch', okay
+        return 'batch', None
+    if vision.match_template(screen, 'upgrade_window_close', 0.55, region=WINDOW_CLOSE_REGION):
+        if _wall_name_visible(vision, screen, WALL_CONFIRM_TITLE_REGION, (2.0, 2.25)):
+            return 'single', _green_confirm(vision, screen)
+        return 'other', None
+    return None, None
+
+
+def find_upgrade_buttons(vision, screen=None):
     v = vision
-    screen = v.grab()
+    if screen is None:
+        screen = v.grab()
     buttons = v.match_two_templates(screen, 'wall_chain', 0.8)
     if not buttons:
         buttons = v.match_two_templates(screen, 'wall_single', 0.8)
@@ -119,229 +182,222 @@ def find_upgrade_buttons(vision):
     return (gold_btn, elixir_btn)
 
 
-def find_wall_adjust_buttons(vision):
+def find_wall_adjust_buttons(vision, screen=None):
     v = vision
-    add1_btn = v.match_template_region(fp.WALL_BUTTON_REGION, 'wall_add1', 0.7)
-    add10_btn = v.match_template_region(fp.WALL_BUTTON_REGION, 'wall_add10', 0.7)
+    if screen is None:
+        screen = v.grab()
+    add1_btn = v.match_template(screen, 'wall_add1', 0.7, region=fp.WALL_BUTTON_REGION)
+    add10_btn = v.match_template(screen, 'wall_add10', 0.7, region=fp.WALL_BUTTON_REGION)
     if add1_btn and add10_btn and add10_btn[0] >= add1_btn[0]:
         add10_btn = None
-    remove_btn = v.match_template_region(fp.WALL_BUTTON_REGION, 'wall_remove', 0.7)
+    remove_btn = v.match_template(screen, 'wall_remove', 0.7, region=fp.WALL_BUTTON_REGION)
     return (add1_btn, add10_btn, remove_btn)
 
 
-def should_scroll_wall_list(vision):
-    # RECON: bytecode body is only `return True` (source lines 44-53 were compiled
-    # away as unreachable). co_names still reference match_template_region,
-    # fp.WALL_UPGRADE_BOTTOM_SEARCH_REGION, WALL_UPGRADE_BOTTOM_THRESHOLD,
-    # WALL_DEBUG, print and WALL_NO_SCROLL_Y_CENTER_THRESHOLD, i.e. a disabled
-    # "small panel" detector existed in source but is dead code in this build.
-    return True
-
-
 def find_wall_entry(adb, vision, pause_if_needed=None):
+    from upgrades import open_menu
+
+    def menu_visible(screen):
+        return screen is not None and (is_home_menu_open(screen) or vision.match_template(
+            screen, 'upgrade_menu_close', 0.8, region=(1540, 5, 1600, 55)) is not None)
+
     pause = pause_if_needed
     v = vision
     dev = adb
+    selection_failed = False
     for attempt in range(2):
-        open_home_menu(dev)
-        can_scroll = should_scroll_wall_list(v)
-        if can_scroll:
-            # Scroll builder/upgrade list fully to the bottom first.
-            for _ in range(MAX_SCROLLS):
-                _scroll_wall_list_down(dev)
-                time.sleep(0.5)
+        if not open_menu(v):
+            print('[WALL] Build menu did not open for wall search')
+            return None
+        click_point_raw(dev, fp.HOME_MENU_BUILDERS_TAB)
+        time.sleep(0.9)
+        # Prefer the wall entries near the bottom of the Build list.
+        for _ in range(MAX_SCROLLS):
+            _scroll_wall_list_down(dev)
+            time.sleep(0.5)
         for _ in range(MAX_SEARCH_LOOPS):
             if callable(pause):
                 pause()
             time.sleep(1)
-            wall_pos = v.find_wall_upgrade()
+            for _ in range(3):
+                screen = _wall_frame(v)
+                if menu_visible(screen):
+                    break
+                time.sleep(0.5)
+            else:
+                print('[WALL] Could not verify the Build menu after scrolling')
+                selection_failed = True
+                break
+            wall_pos = v.find_wall_upgrade(screen=screen)
             if wall_pos:
                 print('[WALL]Found wall upgrade')
+                selection_failed = True
                 click_point_raw(dev, wall_pos)
-                time.sleep(0.5)
-                close_home_menu(dev)
-                time.sleep(1)
-                level = v.detect_wall_level()
-                print(f'[WALL]Detected level {level} wall')
-                more_btn = v.match_template_region(fp.WALL_BUTTON_REGION, 'upgrade_more', 0.85)
-                if more_btn:
-                    screen = v.grab()
-                    bx, by = more_btn
-                    pad = 10
-                    x1 = max(bx - pad, 0)
-                    y1 = max(by - pad, 0)
-                    x2 = min(bx + pad, screen.shape[1])
-                    y2 = min(by + pad, screen.shape[0])
-                    roi = screen[y1:y2, x1:x2]
-                    h, w = roi.shape[:2]
-                    roi = roi[h // 4:3 * h // 4, w // 4:3 * w // 4]
-                    avg = roi.mean(axis=(0, 1))
-                    b, g, r = avg
-                    if WALL_DEBUG:
-                        print(f'[WALL] avg BGR at button: {avg}')
-                    if r > 180 and r > g + 40:
-                        # "Select more" button is red -> only a single wall can be afforded.
-                        if WALL_DEBUG:
-                            print('[WALL] RED button → upgrading single')
-                        gold_btn, elixir_btn = find_upgrade_buttons(v)
-                        if gold_btn is not None:
-                            click_point(dev, gold_btn)
-                            time.sleep(0.3)
-                            click_point(dev, fp.WALL_CONFIRM_BUTTON)
-                            time.sleep(0.5)
-                            print('[WALL] Final wall upgraded')
+                time.sleep(0.8)
+                screen = _wall_frame(v)
+                for _ in range(3):
+                    if screen is not None and not menu_visible(screen):
+                        break
+                    if menu_visible(screen):
+                        click_point_raw(dev, fp.HOME_MENU_CLOSE)
+                    time.sleep(0.5)
+                    screen = _wall_frame(v)
+                if screen is not None and not menu_visible(screen):
+                    for _ in range(3):
+                        screen = _wall_frame(v)
+                        if screen is None:
+                            continue
+                        more_btn = v.match_template(screen, 'upgrade_more', 0.85, region=WALL_ACTION_REGION)
+                        if any(find_upgrade_buttons(v, screen)) and (
+                                more_btn or _wall_name_visible(v, screen, WALL_NAME_REGION, (2.25, 2.0))):
+                            if more_btn:
+                                bx, by = more_btn
+                                center = screen[by - 5:by + 5, bx - 5:bx + 5]
+                                b, g, r = center.mean(axis=(0, 1))
+                                if not (r > 180 and r > g + 40):
+                                    click_point(dev, more_btn)
+                                    time.sleep(0.5)
                             return True
-                        # RECON: falls through to the scroll logic below when no gold button found
-                    else:
-                        if WALL_DEBUG:
-                            print('[WALL] GREY button → opening more')
-                        click_point(dev, more_btn)
                         time.sleep(0.5)
-                        return True
-            if not can_scroll:
-                print('[WALL]Scroll disabled in small panel mode')
+                print('[WALL] Wall row found, but the selected wall controls could not be verified')
                 break
             _scroll_wall_list_up(dev)
             time.sleep(1.5)
         if attempt == 0:
-            print('[WALL]Wall not found on first pass, retrying search')
+            print('[WALL] Retrying wall search')
         if callable(pause):
             pause()
+    if selection_failed:
+        return None
     print('[WALL]No more walls')
-    close_home_menu_and_reset(dev, v)
     return False
+
+
+def _confirm_wall_purchase(adb, vision, stats, button, cost_region, count, resource):
+    from upgrades import _close_window
+
+    if _wall_cost_red(vision, cost_region):
+        print(f'[WALL] {resource} price is red')
+        return 'aborted'
+    click_point(adb, button)
+    confirm = None
+    window_open = None
+    last_screen = None
+    reason = 'ADB did not return a usable game frame'
+    for _ in range(4):
+        time.sleep(0.45)
+        screen = _wall_frame(vision)
+        if screen is None:
+            continue
+        last_screen = screen
+        window_open, confirm = _wall_confirmation(vision, screen)
+        if not window_open:
+            reason = 'the upgrade window did not open'
+            continue
+        if window_open == 'other':
+            reason = 'the upgrade window title did not match Wall'
+            continue
+        if confirm:
+            break
+        reason = 'the wall window lacked an affordable green confirmation button'
+    if not confirm:
+        print(f'[WALL] {resource}: {reason}')
+        if last_screen is not None:
+            path = resolve_writable_path(f'logs/wall-confirm-failed-{time.time_ns()}.png')
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if cv2.imwrite(str(path), last_screen):
+                print(f'[WALL] Saved failure frame: {path}')
+        if window_open in ('single', 'other'):
+            _close_window(vision)
+        return 'aborted'
+    click_point_raw(adb, confirm)
+    time.sleep(1.0)
+    after = _wall_frame(vision)
+    if after is None:
+        print(f'[WALL] {resource} purchase result could not be verified after tapping Confirm')
+        return 'aborted'
+    after_window, _ = _wall_confirmation(vision, after)
+    if after_window:
+        print(f'[WALL] {resource} confirmation stayed open')
+        if after_window != 'batch':
+            _close_window(vision)
+        return 'aborted'
+    print(f'[WALL] Confirmed {count} wall segment(s) using {resource}')
+    if stats is not None:
+        stats.walls_upgraded += count
+    return 'upgraded'
 
 
 def perform_wall_upgrade(adb, vision, stats, use_gold, use_elixir):
     v = vision
     dev = adb
-    gold_btn, elixir_btn = find_upgrade_buttons(v)
-    if gold_btn is None and elixir_btn is None:
-        print('[WALL]Upgrade buttons not detected')
+    for _ in range(3):
+        screen = _wall_frame(v)
+        if screen is None:
+            raise _WallScreenUnavailable()
+        gold_btn, elixir_btn = find_upgrade_buttons(v, screen)
+        if gold_btn is not None or elixir_btn is not None:
+            break
+        time.sleep(0.5)
+    if use_gold and gold_btn is not None:
+        button = gold_btn
+        cost_region = cost_region_from_gold_button(button)
+        resource, adjust_delay = 'GOLD', 0.1
+    elif use_elixir and elixir_btn is not None:
+        button = elixir_btn
+        cost_region = cost_region_from_elixir_button(button)
+        resource, adjust_delay = 'ELIXIR', 0.15
+    else:
+        print('[WALL] Requested resource upgrade button not detected')
         return None
-    if gold_btn is not None and elixir_btn is None:
-        if use_elixir and not use_gold:
-            print('[WALL]Elixir upgrade not available')
-            return None
-        use_elixir = False
 
-    add1_btn, add10_btn, remove_btn = find_wall_adjust_buttons(v)
+    add1_btn, add10_btn, remove_btn = find_wall_adjust_buttons(v, screen)
     if not add1_btn or not remove_btn:
-        print('[WALL]Adjust buttons not detected')
-        return None
+        single_wall = (v.match_two_templates(screen, 'wall_single', 0.8)
+                       and not v.match_two_templates(screen, 'wall_chain', 0.8)
+                       and (v.match_template(screen, 'upgrade_more', 0.85, region=WALL_ACTION_REGION)
+                            or _wall_name_visible(v, screen, WALL_NAME_REGION, (2.25, 2.0))))
+        if not single_wall:
+            print('[WALL] Could not verify a single selected wall')
+            return 'aborted'
+        return _confirm_wall_purchase(dev, v, stats, button, cost_region, 1, resource)
 
-    gold_region = cost_region_from_gold_button(gold_btn) if gold_btn is not None else None
-    elixir_region = cost_region_from_elixir_button(elixir_btn) if elixir_btn is not None else None
+    prefix = resource.lower()
     add1_region = cost_region_from_add_button(add1_btn)
-    add10_region = cost_region_from_add_button(add10_btn) if add10_btn is not None else None
-    if gold_region is not None:
-        save_cost_roi_debug_image(v, gold_region, 'gold_base')
-    if elixir_region is not None:
-        save_cost_roi_debug_image(v, elixir_region, 'elixir_base')
+    add10_region = cost_region_from_add_button(add10_btn) if add10_btn else None
+    save_cost_roi_debug_image(v, cost_region, f'{prefix}_base')
     save_cost_roi_debug_image(v, add1_region, 'add1_base')
     if add10_region is not None:
         save_cost_roi_debug_image(v, add10_region, 'add10_base')
 
-    # ---------------- GOLD ----------------
-    if use_gold and gold_btn is not None:
-        count = 0
-        while True:
-            can_add10 = add10_btn is not None and not v.is_cost_red(add10_region)
-            if add10_btn is not None and not can_add10:
-                save_cost_roi_debug_image(v, add10_region, 'gold_add10_blocked')
-            if can_add10:
+    count = 0
+    for _ in range(MAX_CLICKS):
+        if add10_region is not None:
+            if not _wall_cost_red(v, add10_region):
                 click_point(dev, add10_btn)
                 count += 10
-                time.sleep(0.1)
+                time.sleep(adjust_delay)
                 continue
-            if v.is_cost_red(add1_region):
-                save_cost_roi_debug_image(v, add1_region, 'gold_add1_blocked')
-                if v.is_cost_red(gold_region):
-                    save_cost_roi_debug_image(v, gold_region, 'gold_upgrade_blocked')
-                    while count > 0 and v.is_cost_red(gold_region):
-                        click_point(dev, remove_btn)
-                        count -= 1
-                        time.sleep(0.2)
-                    time.sleep(0.3)
-                break
+            save_cost_roi_debug_image(v, add10_region, f'{prefix}_add10_blocked')
+        add1_blocked = _wall_cost_red(v, add1_region)
+        if add1_blocked:
+            save_cost_roi_debug_image(v, add1_region, f'{prefix}_add1_blocked')
+        else:
             click_point(dev, add1_btn)
             count += 1
-            time.sleep(0.1)
-            if v.is_cost_red(gold_region):
-                save_cost_roi_debug_image(v, gold_region, 'gold_upgrade_blocked')
-                while count > 0 and v.is_cost_red(gold_region):
-                    click_point(dev, remove_btn)
-                    count -= 1
-                    time.sleep(0.2)
-                time.sleep(0.3)
-                break
-        if count <= 0 and v.is_cost_red(gold_region):
-            save_cost_roi_debug_image(v, gold_region, 'gold_upgrade_blocked')
-            print('[WALL]Aborting')
-            close_home_menu_and_reset(dev, v)
-            return 'aborted'
-        print('[WALL]Attempting GOLD upgrade')
-        save_cost_roi_debug_image(v, gold_region, 'gold_upgrade_affordable')
-        click_point(dev, gold_btn)
-        time.sleep(0.5)
-        screen = v.grab()
-        okay = v.match_template(screen, 'okay_button', 0.85)
-        if okay:
-            click_point(dev, okay)
-            print('[WALL]Successfully upgraded using GOLD')
-            if stats:
-                stats.walls_upgraded += count + 1
+            time.sleep(adjust_delay)
+        if _wall_cost_red(v, cost_region):
+            save_cost_roi_debug_image(v, cost_region, f'{prefix}_upgrade_blocked')
+            while count > 0 and _wall_cost_red(v, cost_region):
+                click_point(dev, remove_btn)
+                count -= 1
+                time.sleep(0.2)
+            time.sleep(0.3)
+            break
+        if add1_blocked:
+            break
 
-    # ---------------- ELIXIR ----------------
-    if use_elixir and elixir_btn is not None:
-        count = 0
-        while True:
-            can_add10 = add10_btn is not None and not v.is_cost_red(add10_region)
-            if add10_btn is not None and not can_add10:
-                save_cost_roi_debug_image(v, add10_region, 'elixir_add10_blocked')
-            if can_add10:
-                click_point(dev, add10_btn)
-                count += 10
-                time.sleep(0.15)
-                continue
-            if v.is_cost_red(add1_region):
-                save_cost_roi_debug_image(v, add1_region, 'elixir_add1_blocked')
-                if v.is_cost_red(elixir_region):
-                    save_cost_roi_debug_image(v, elixir_region, 'elixir_upgrade_blocked')
-                    while count > 0 and v.is_cost_red(elixir_region):
-                        click_point(dev, remove_btn)
-                        count -= 1
-                        time.sleep(0.2)
-                    time.sleep(0.3)
-                break
-            click_point(dev, add1_btn)
-            count += 1
-            time.sleep(0.15)
-            if v.is_cost_red(elixir_region):
-                save_cost_roi_debug_image(v, elixir_region, 'elixir_upgrade_blocked')
-                while count > 0 and v.is_cost_red(elixir_region):
-                    click_point(dev, remove_btn)
-                    count -= 1
-                    time.sleep(0.2)
-                time.sleep(0.3)
-                break
-        if count <= 0 and v.is_cost_red(elixir_region):
-            save_cost_roi_debug_image(v, elixir_region, 'elixir_upgrade_blocked')
-            print('[WALL]Aborting')
-            close_home_menu_and_reset(dev, v)
-            return 'aborted'
-        print('[WALL]Attempting ELIXIR upgrade')
-        save_cost_roi_debug_image(v, elixir_region, 'elixir_upgrade_affordable')
-        click_point(dev, elixir_btn)
-        time.sleep(0.5)
-        screen = v.grab()
-        okay = v.match_template(screen, 'okay_button', 0.85)
-        if okay:
-            click_point(dev, okay)
-            print('[WALL]Successfully upgraded using ELIXIR')
-            if stats:
-                stats.walls_upgraded += count + 1
-    return None
+    return _confirm_wall_purchase(dev, v, stats, button, cost_region, count + 1, resource)
 
 
 def upgrade_walls(adb, vision, stats=None, cfg=None, pause_if_needed=None):
@@ -367,19 +423,23 @@ def upgrade_walls(adb, vision, stats=None, cfg=None, pause_if_needed=None):
         print('[WALL]Sufficient Gold detected, starting wall upgrades')
     else:
         print('[WALL]Sufficient Elixir detected, starting wall upgrades')
-    if gold_ready:
-        if find_wall_entry(dev, v, pause_if_needed=pause):
-            if perform_wall_upgrade(dev, v, st, use_gold=True, use_elixir=False) == 'aborted':
-                return None
-        else:
-            elixir_ready = False  # FIX: the list had no wall at all; the elixir pass would search it again
+    for use_gold, ready in ((True, gold_ready), (False, elixir_ready)):
+        if not ready:
+            continue
+        found = find_wall_entry(dev, v, pause_if_needed=pause)
+        if found is False:
             _no_walls_until = time.time() + WALL_NONE_RECHECK_SECONDS
-    if elixir_ready:
-        if find_wall_entry(dev, v, pause_if_needed=pause):
-            if perform_wall_upgrade(dev, v, st, use_gold=False, use_elixir=True) == 'aborted':
-                return None
-        else:
-            _no_walls_until = time.time() + WALL_NONE_RECHECK_SECONDS
+            break
+        if found is None:
+            print('[WALL] Wall selection could not be verified; will retry on the next village cycle')
+            break
+        try:
+            outcome = perform_wall_upgrade(dev, v, st, use_gold=use_gold, use_elixir=not use_gold)
+        except _WallScreenUnavailable:
+            print('[WALL] ADB returned only blank frames while checking wall controls or price')
+            break
+        if outcome == 'aborted':
+            break
     if _no_walls_until > time.time():
         print('[WALL]No upgradeable walls, skipping wall upgrades until '
               + time.strftime('%H:%M', time.localtime(_no_walls_until)))
