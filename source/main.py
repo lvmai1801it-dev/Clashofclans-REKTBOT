@@ -226,15 +226,14 @@ def check_and_switch_profile_if_needed(profile_manager, adb, vision, global_conf
     global current_profile_index, last_profile_switch, pending_under_attack_check, active_config
     if not (active_config.get('MULTI_VILLAGE_ENABLED', False) and active_profiles and last_profile_switch):
         return False
-    if (active_config.get('SWITCH_ON_LOOT_FULL', False) or
-            active_config.get('SWITCH_ON_BUILDERS_BUSY', False)) and not force:   # farming decides these
-        return False
     now = time.time()
     interval = active_config.get('VILLAGE_SWITCH_MINUTES', 30) * 60
     elapsed = int(now - last_profile_switch)
     if MAIN_DEBUG:
         print(f'[PROFILE TIMER]Elapsed: {elapsed}s / Interval: {interval}s (Need {interval - elapsed}s more)')
     if force or now - last_profile_switch >= interval:
+        if not force:
+            print(f'[PROFILE] Max play time reached ({elapsed / 60:.1f}m >= {interval / 60:.0f}m), forcing profile switch')
         current_profile_index = (current_profile_index + 1) % len(active_profiles)
         next_profile = active_profiles[current_profile_index]
         _set_runtime_recovery_state(profile=next_profile)

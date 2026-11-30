@@ -262,8 +262,13 @@ VI_WINDOW = {
     'Decrease': 'Giảm',
     'Increase': 'Tăng',
 
-    # ------------------------------------------------------------------ device list (crb/devices.py guesses)
     'USB device': 'Thiết bị USB',
     'emulator': 'giả lập',
     'LDPlayer / BlueStacks / generic': 'LDPlayer / BlueStacks / khác',
+    'Editing profile:': 'Tài khoản đang sửa:',
+    'Global / Common': '★ Cấu hình chung',
+    'Save config': 'Lưu cấu hình',
+    'Apply to all accs': 'Áp dụng tất cả acc',
+    'Saved config for [{}]': '✓ Đã lưu cấu hình cho [{}]',
+    'Saved config for all accounts': '✓ Đã áp dụng và lưu cho tất cả tài khoản!',
 }

@@ -354,6 +354,10 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
                 import main
                 if cfg.get('MULTI_VILLAGE_ENABLED', False) and main.active_profiles and main.last_profile_switch:
                     should_switch = False
+                    played = time.time() - main.last_profile_switch
+                    max_seconds = cfg.get('VILLAGE_SWITCH_MINUTES', 30) * 60
+
+                    # 1. Khi kho đầy chuyển acc
                     if cfg.get('SWITCH_ON_LOOT_FULL', False):
                         loot_full = vision.is_loot_full()
                         if all(loot_full.values()):
@@ -371,21 +375,19 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
                         else:
                             not_full = [name for name, full in loot_full.items() if not full]
                             print(f"[FARMING] Loot not full yet: {', '.join(not_full)}")
-                    elif cfg.get('SWITCH_ON_BUILDERS_BUSY', False):
-                        # new (Pro): leave a village once all its builders are working and it
-                        # has been played for the minimum time (VILLAGE_SWITCH_MINUTES).
+
+                    # 2. Khi thợ bận chuyển acc
+                    if not should_switch and cfg.get('SWITCH_ON_BUILDERS_BUSY', False):
                         builders_free = vision.read_builders_free()
-                        played = time.time() - main.last_profile_switch
-                        if (builders_free == 0 and
-                                played >= cfg.get('VILLAGE_SWITCH_MINUTES', 30) * 60):
+                        if builders_free is not None and builders_free == 0:
                             print('[FARMING] All builders busy, switching profile')
                             should_switch = True
-                    else:
-                        now = time.time()
-                        switch_interval = cfg.get('VILLAGE_SWITCH_MINUTES', 30) * 60
-                        if now - main.last_profile_switch >= switch_interval:
-                            print('[FARMING] Profile switch timer reached, returning to main loop')
-                            should_switch = True
+
+                    # 3. Điều kiện cuối cùng: Cưỡng ép chuyển acc khi đạt số phút cài đặt
+                    if not should_switch and played >= max_seconds:
+                        print(f'[FARMING] Max play time reached ({played / 60:.1f}m >= {max_seconds / 60:.0f}m), forcing profile switch')
+                        should_switch = True
+
                     if should_switch:
                         return 'PROFILE_SWITCH'
             if cfg.get('CLAN_GAMES', False):
@@ -708,6 +710,9 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
                 module = ATTACK_STRATEGY_MODULES[strategy]
                 print('[ATTACK] Locked strategy selected in config; using edragon fallback')
             try:
+                print('[ATTACK] Zooming out before attacking')
+                zoom_out()
+                time.sleep(0.8)
                 used = module.run_attack(adb, vision, cfg)
                 if isinstance(used, str):        # a strategy handed the attack to another one
                     strategy = used

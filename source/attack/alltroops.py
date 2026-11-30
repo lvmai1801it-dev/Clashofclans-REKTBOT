@@ -132,9 +132,9 @@ TANK_TABS = {
 WALL_TABS = {'troop_wall_breaker', 'troop_super_wall_breaker'}
 HEALER_TAB = 'troop_healer'
 DEFAULT_TAPS_PER_CARD = 4      # troop-count OCR failed: still drop a few of that card
-MAX_TAPS_PER_CARD = 12
+MAX_TAPS_PER_CARD = 250        # allow dropping large stacks (e.g. 100+ goblins/barbarians/archers)
 HERO_RETAP_SECONDS = 5
-TROOPS_PER_SPOT = 10           # troops dropped on one spot before moving to the next spot
+TROOPS_PER_SPOT = 3            # spread evenly: at most 3 troops per spot around the ring
 
 
 def _hero_lists(tabs):
@@ -156,13 +156,13 @@ def _spread(ring, count, zone_mask=None):
     that lands inside the forbidden zone falls back to the plain ring point."""
     m = len(ring)
     n = max(1, int(count))
-    spots = n if n <= TROOPS_PER_SPOT else max(1, min(m, -(-n // TROOPS_PER_SPOT)))
+    spots = min(m, max(1, -(-n // TROOPS_PER_SPOT))) if n > TROOPS_PER_SPOT else min(m, n)
     shares = [n // spots + (1 if i < n % spots else 0) for i in range(spots)]
     start = random.randrange(m)
-    stride = max(1, m // spots)
     pts = []
     for i, share in enumerate(shares):
-        x, y = ring[(start + i * stride) % m]
+        idx = int((start + (i * m) / spots) % m)
+        x, y = ring[idx]
         x, y = int(x), int(y)
         for _ in range(share):
             jx, jy = jitter(x, y)

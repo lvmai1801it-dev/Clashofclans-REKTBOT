@@ -13,9 +13,9 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer, QUrl, Signal, QThread
 from PySide6.QtGui import QColor, QDesktopServices, QFont
-from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QGridLayout, QGroupBox,
+from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFrame, QGridLayout, QGroupBox,
                                QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMessageBox,
-                               QPushButton, QSpinBox, QStatusBar, QTabWidget, QTextEdit,
+                               QPushButton, QScrollArea, QSpinBox, QStatusBar, QTabWidget, QTextEdit,
                                QVBoxLayout, QWidget)
 
 import control
@@ -184,6 +184,7 @@ class FormMainWindow(QMainWindow):
         self.tabs = QTabWidget()
         self.tabs.setStyleSheet('QTabBar::tab { padding: 3px 5px; font-size: 11px; min-width: 50px; }')
         lay.addWidget(self.tabs, 1)
+        lay.addLayout(self._build_profile_bar())
         lay.addLayout(self._build_deck())
         self.status_bar = QStatusBar()
         self.status_bar.setSizeGripEnabled(False)
@@ -348,12 +349,29 @@ class FormMainWindow(QMainWindow):
         self._apply_dependencies(cfg)
 
     def _apply_dependencies(self, cfg):
+        multi_on = bool(cfg.get('MULTI_VILLAGE_ENABLED'))
         for master, keys in self._deps:
             on = bool(cfg.get(master))
             for k in keys:
                 w = self.controls.get(k)
                 if w is not None:
                     w.setEnabled(on and not self.running)
+
+        # Random breaks only active when Multi Village is NOT checked
+        breaks_ctl = self.controls.get('SCHED_BREAKS_ENABLED')
+        if breaks_ctl is not None:
+            breaks_ctl.setEnabled(not multi_on and not self.running)
+            breaks_on = not multi_on and bool(cfg.get('SCHED_BREAKS_ENABLED'))
+            for k in ('SCHED_BREAK_EVERY_MIN', 'SCHED_BREAK_EVERY_MAX',
+                      'SCHED_BREAK_LENGTH_MIN', 'SCHED_BREAK_LENGTH_MAX',
+                      'DEVICE_CONFLICT_WAIT_MINUTES'):
+                w = self.controls.get(k)
+                if w is not None:
+                    w.setEnabled(breaks_on and not self.running)
+
+        if hasattr(self, 'quick') and 'SCHED_BREAKS_ENABLED' in self.quick:
+            self.quick['SCHED_BREAKS_ENABLED'].setEnabled(not multi_on and not self.running)
+
         # the CSV combo only makes sense with the Custom Script strategy
         csv_ctl = self.controls.get('CSV_ATTACK_SCRIPT')
         if csv_ctl is not None:
@@ -878,19 +896,6 @@ class FormMainWindow(QMainWindow):
         self._add_row(g1, row, *self._ctl_spin('SCHED_END_HOUR', 'End hour', cfg))
         self._deps.append(('SCHED_ACTIVE_HOURS_ENABLED', ['SCHED_START_HOUR', 'SCHED_END_HOUR']))
 
-        g2 = self._group(lay, 'Random breaks')
-        row = 0
-        self._add_row(g2, row, *self._ctl_check('SCHED_BREAKS_ENABLED', 'Take breaks', cfg)); row += 1
-        self._add_row(g2, row, *self._ctl_spin('SCHED_BREAK_EVERY_MIN', 'Play at least', cfg)); row += 1
-        self._add_row(g2, row, *self._ctl_spin('SCHED_BREAK_EVERY_MAX', 'Play at most', cfg)); row += 1
-        self._add_row(g2, row, *self._ctl_spin('SCHED_BREAK_LENGTH_MIN', 'Shortest break', cfg)); row += 1
-        self._add_row(g2, row, *self._ctl_spin('SCHED_BREAK_LENGTH_MAX', 'Longest break', cfg)); row += 1
-        self._add_row(g2, row, *self._ctl_check('SWITCH_ON_BREAK', 'Switch profile on break', cfg)); row += 1
-        self._add_row(g2, row, *self._ctl_spin('DEVICE_CONFLICT_WAIT_MINUTES', 'Phone clash wait (min)', cfg))
-        self._deps.append(('SCHED_BREAKS_ENABLED', ['SCHED_BREAK_EVERY_MIN', 'SCHED_BREAK_EVERY_MAX',
-                                                    'SCHED_BREAK_LENGTH_MIN', 'SCHED_BREAK_LENGTH_MAX',
-                                                    'SWITCH_ON_BREAK']))
-
         g3 = self._group(lay, 'Stop automatically')
         row = 0
         self._add_row(g3, row, *self._ctl_check('END_CONDITIONS_ENABLED', 'Enabled', cfg)); row += 1
@@ -902,6 +907,7 @@ class FormMainWindow(QMainWindow):
         self._deps.append(('END_CONDITIONS_ENABLED', ['END_AFTER_ATTACKS', 'END_AFTER_HOURS',
                                                      'END_AFTER_GOLD', 'END_AFTER_ELIXIR', 'END_AFTER_DARK']))
         self._apply_dependencies(cfg)
+        lay.addStretch(1)
         return page
 
     # ================================================== TAB 5: statistics
@@ -1053,6 +1059,12 @@ class FormMainWindow(QMainWindow):
 
     # ================================================== TAB 6: system
     def _tab_system(self):
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        scroll.setStyleSheet('QScrollArea { border: none; background: transparent; }')
+
         page = QWidget()
         lay = QVBoxLayout(page)
         lay.setContentsMargins(2, 2, 2, 2)
@@ -1096,6 +1108,7 @@ class FormMainWindow(QMainWindow):
         self._add_row(g3, row, *self._ctl_spin('VILLAGE_SWITCH_MINUTES', 'Switch every (min)', cfg)); row += 1
         self._add_row(g3, row, *self._ctl_check('SWITCH_ON_LOOT_FULL', 'When loot full', cfg)); row += 1
         self._add_row(g3, row, *self._ctl_check('SWITCH_ON_BUILDERS_BUSY', 'When builders busy', cfg))
+
         g4 = self._group(lay, 'Shared_prefs (Push / Pull)')
         row = 0
         self.sp_combo = QComboBox()
@@ -1122,12 +1135,26 @@ class FormMainWindow(QMainWindow):
         self.sp_status.setStyleSheet('color: #6E77A3; font-size: 11px;')
         g4.addWidget(self.sp_status, row, 0, 1, 2)
 
+        g5 = self._group(lay, 'Random breaks')
+        row = 0
+        self._add_row(g5, row, *self._ctl_check('SCHED_BREAKS_ENABLED', 'Take breaks', cfg)); row += 1
+        self._add_row(g5, row, *self._ctl_spin('SCHED_BREAK_EVERY_MIN', 'Play at least', cfg)); row += 1
+        self._add_row(g5, row, *self._ctl_spin('SCHED_BREAK_EVERY_MAX', 'Play at most', cfg)); row += 1
+        self._add_row(g5, row, *self._ctl_spin('SCHED_BREAK_LENGTH_MIN', 'Shortest break', cfg)); row += 1
+        self._add_row(g5, row, *self._ctl_spin('SCHED_BREAK_LENGTH_MAX', 'Longest break', cfg)); row += 1
+        self._add_row(g5, row, *self._ctl_spin('DEVICE_CONFLICT_WAIT_MINUTES', 'Phone clash wait (min)', cfg))
+
         self._deps.append(('MULTI_VILLAGE_ENABLED', ['START_PROFILE', 'VILLAGE_COUNT',
                                                      'VILLAGE_SWITCH_MINUTES', 'SWITCH_ON_LOOT_FULL',
                                                      'SWITCH_ON_BUILDERS_BUSY']))
+        self._deps.append(('SCHED_BREAKS_ENABLED', ['SCHED_BREAK_EVERY_MIN', 'SCHED_BREAK_EVERY_MAX',
+                                                    'SCHED_BREAK_LENGTH_MIN', 'SCHED_BREAK_LENGTH_MAX',
+                                                    'DEVICE_CONFLICT_WAIT_MINUTES']))
         self._apply_dependencies(cfg)
         QTimer.singleShot(600, self._refresh_sp_profiles)
-        return page
+        lay.addStretch(1)
+        scroll.setWidget(page)
+        return scroll
 
     def _sp_pull(self):
         name = self.sp_combo.currentText().strip() or 'account_1'
@@ -1339,6 +1366,146 @@ class FormMainWindow(QMainWindow):
         deck.addWidget(right, 1)
         return deck
 
+    def _build_profile_bar(self):
+        bar = QHBoxLayout()
+        bar.setContentsMargins(4, 2, 4, 2)
+        bar.setSpacing(6)
+
+        lbl = QLabel(t('Editing profile:'))
+        lbl.setStyleSheet('font-weight: bold; font-size: 11px;')
+        bar.addWidget(lbl)
+
+        self.profile_combo = QComboBox()
+        self.profile_combo.setMinimumWidth(160)
+        self.profile_combo.addItem(t('Global / Common'), None)
+        for p in self._enabled_profiles():
+            self.profile_combo.addItem(p, p)
+        self.profile_combo.currentIndexChanged.connect(self._on_profile_picked)
+        bar.addWidget(self.profile_combo)
+
+        self.btn_save_config = QPushButton('💾 ' + t('Save config'))
+        self.btn_save_config.setStyleSheet(
+            'QPushButton { background: #0D6EFD; color: white; font-weight: bold; padding: 3px 10px; border-radius: 3px; }'
+            'QPushButton:hover { background: #0B5ED7; }'
+            'QPushButton:disabled { background: #B0D4FF; color: #E0EDFF; }'
+        )
+        self.btn_save_config.clicked.connect(self.save_current_config)
+        bar.addWidget(self.btn_save_config)
+
+        self.btn_save_all = QPushButton('📋 ' + t('Apply to all accs'))
+        self.btn_save_all.setStyleSheet(
+            'QPushButton { background: #4B5563; color: white; font-weight: bold; padding: 3px 8px; border-radius: 3px; }'
+            'QPushButton:hover { background: #374151; }'
+            'QPushButton:disabled { background: #D1D5DB; color: #9CA3AF; }'
+        )
+        self.btn_save_all.clicked.connect(self.save_to_all_profiles)
+        bar.addWidget(self.btn_save_all)
+
+        bar.addStretch(1)
+        return bar
+
+    def _on_profile_picked(self, idx):
+        if self.running:
+            return
+        p = self.profile_combo.itemData(idx)
+        self.store.profile = p
+        cfg = self.store.load()
+        self.reload_values_from_cfg(cfg)
+        self._refresh_status_bar()
+        p_name = p if p else t('Global / Common')
+        self.status_bar.showMessage(f'Chuyển sang sửa: {p_name}', 3000)
+
+    def reload_values_from_cfg(self, cfg):
+        # Temporarily block widget signals to avoid triggers during reload
+        for key, w in self.controls.items():
+            w.blockSignals(True)
+            meta = schema.BY_KEY.get(key, {})
+            val = cfg.get(key, meta.get('default'))
+            if isinstance(w, QCheckBox):
+                w.setChecked(bool(val))
+            elif isinstance(w, QSpinBox):
+                try:
+                    w.setValue(int(val or 0))
+                except Exception:
+                    pass
+            elif isinstance(w, QComboBox):
+                i = w.findData(val)
+                if i >= 0:
+                    w.setCurrentIndex(i)
+            elif isinstance(w, QLineEdit):
+                w.setText(str(val or ''))
+            w.blockSignals(False)
+
+        if hasattr(self, 'quick'):
+            for key, cb in self.quick.items():
+                cb.blockSignals(True)
+                cb.setChecked(bool(cfg.get(key)))
+                cb.blockSignals(False)
+
+        if hasattr(self, '_sync_type_cbs_from_cfg'):
+            self._sync_type_cbs_from_cfg(cfg)
+        if hasattr(self, '_sync_cg_cbs_from_cfg'):
+            self._sync_cg_cbs_from_cfg(cfg)
+
+        self._apply_dependencies(cfg)
+
+    def save_current_config(self):
+        p = self.store.profile
+        cfg = self.store.load()
+        for key, w in self.controls.items():
+            if isinstance(w, QCheckBox):
+                cfg[key] = bool(w.isChecked())
+            elif isinstance(w, QSpinBox):
+                cfg[key] = int(w.value())
+            elif isinstance(w, QComboBox):
+                cfg[key] = w.itemData(w.currentIndex())
+            elif isinstance(w, QLineEdit):
+                cfg[key] = w.text()
+
+        self.store.cm.save(cfg, p)
+
+        # live update active_config if main is currently running on this profile
+        import main
+        cur_prof = getattr(main, 'active_profiles', None)
+        active_idx = getattr(main, 'current_profile_index', 0)
+        bot_cur_name = cur_prof[active_idx] if (cur_prof and active_idx < len(cur_prof)) else None
+        if p is None or p == bot_cur_name:
+            if hasattr(main, 'active_config') and isinstance(main.active_config, dict):
+                main.active_config.update(cfg)
+                main.apply_config(main.active_config)
+                if hasattr(main, 'GLOBAL_VISION') and main.GLOBAL_VISION:
+                    main.GLOBAL_VISION.apply_runtime_config(main.active_config)
+
+        p_name = p if p else t('Global / Common')
+        msg = t('Saved config for [{}]').format(p_name)
+        self.status_bar.showMessage(msg, 4000)
+        print(f'[CFG] {msg}')
+
+    def save_to_all_profiles(self):
+        cfg = self.store.load()
+        for key, w in self.controls.items():
+            if isinstance(w, QCheckBox):
+                cfg[key] = bool(w.isChecked())
+            elif isinstance(w, QSpinBox):
+                cfg[key] = int(w.value())
+            elif isinstance(w, QComboBox):
+                cfg[key] = w.itemData(w.currentIndex())
+            elif isinstance(w, QLineEdit):
+                cfg[key] = w.text()
+
+        self.store.cm.save(cfg, None)
+        for p in self._enabled_profiles():
+            self.store.cm.save(cfg.copy(), p)
+
+        import main
+        if hasattr(main, 'active_config') and isinstance(main.active_config, dict):
+            main.active_config.update(cfg)
+            main.apply_config(main.active_config)
+
+        msg = t('Saved config for all accounts')
+        self.status_bar.showMessage(msg, 4000)
+        print(f'[CFG] {msg}')
+
     # ================================================== backend wiring
     def _quick_changed(self, key, on):
         if self.running:
@@ -1416,6 +1583,12 @@ class FormMainWindow(QMainWindow):
         self.btn_resume.setEnabled(on)
         self.btn_stop.setEnabled(on)
         locked = on and bool(self.lock_check.isChecked())
+        if hasattr(self, 'profile_combo'):
+            self.profile_combo.setEnabled(not on)
+        if hasattr(self, 'btn_save_config'):
+            self.btn_save_config.setEnabled(not locked)
+        if hasattr(self, 'btn_save_all'):
+            self.btn_save_all.setEnabled(not locked)
         for cb in self.quick.values():
             cb.setEnabled(not locked)
         for w in self.controls.values():

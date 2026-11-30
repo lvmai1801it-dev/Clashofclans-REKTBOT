@@ -36,13 +36,51 @@ class SettingsStore:
             cfg = self.cm.load()
             cfg[key] = value
             self.cm.save(cfg)
+            self._purge_from_profiles(key)
         else:
             cfg = self.cm.load(self.profile)
             cfg[key] = value
             self.cm.save(cfg, self.profile)
+            if self.profile is None:
+                self._sync_to_profiles(key, value)
         if key.startswith('EMULATOR_'):
             self.apply_emulator()
         return value
+
+    def _purge_from_profiles(self, key):
+        import os, json
+        from profiles.config_manager import BASE_DIR
+        if not os.path.exists(BASE_DIR):
+            return
+        for d in os.listdir(BASE_DIR):
+            p_file = os.path.join(BASE_DIR, d, 'config.json')
+            if os.path.isfile(p_file):
+                try:
+                    with open(p_file, 'r', encoding='utf-8') as f:
+                        data = json.load(f)
+                    if key in data:
+                        del data[key]
+                        with open(p_file, 'w', encoding='utf-8') as f:
+                            json.dump(data, f, indent=2)
+                except Exception:
+                    pass
+
+    def _sync_to_profiles(self, key, value):
+        import os, json
+        from profiles.config_manager import BASE_DIR
+        if not os.path.exists(BASE_DIR):
+            return
+        for d in os.listdir(BASE_DIR):
+            p_file = os.path.join(BASE_DIR, d, 'config.json')
+            if os.path.isfile(p_file):
+                try:
+                    with open(p_file, 'r', encoding='utf-8') as f:
+                        data = json.load(f)
+                    data[key] = value
+                    with open(p_file, 'w', encoding='utf-8') as f:
+                        json.dump(data, f, indent=2)
+                except Exception:
+                    pass
 
     @staticmethod
     def _coerce(meta, value):

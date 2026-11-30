@@ -114,7 +114,8 @@ def gate(stats, cfg, pause_if_needed=None):
     if not in_active_hours(cfg):
         wait = _seconds_until_active(cfg)
         return 'RECOVERY' if _idle(wait, 'Outside active hours', pause_if_needed) else 'END_CONDITION'
-    if cfg.get('SCHED_BREAKS_ENABLED', False):
+    # Random breaks only operate when Multi Village (Luân phiên tài khoản) is NOT enabled
+    if cfg.get('SCHED_BREAKS_ENABLED', False) and not cfg.get('MULTI_VILLAGE_ENABLED', False):
         if _state['next_break'] is None:
             _schedule_next_break(cfg)
         elif time.time() >= _state['next_break']:
@@ -122,10 +123,6 @@ def gate(stats, cfg, pause_if_needed=None):
             length = 60 * random.uniform(low, high)
             _schedule_next_break(cfg)
             _state['next_break'] += length
-            # Multi-village: switch account immediately instead of idling
-            if cfg.get('MULTI_VILLAGE_ENABLED', False) or cfg.get('SWITCH_ON_BREAK', False):
-                _log('Break time -> switching to next profile instead of idling')
-                return 'PROFILE_SWITCH'
             if _idle(length, 'Taking a break', pause_if_needed):
                 return 'RECOVERY'
             return 'END_CONDITION'

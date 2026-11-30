@@ -12,8 +12,9 @@ from utils.runtime_paths import resolve_writable_path
 # <app_root>/profiles  (global config: profiles/config.json; per-profile: profiles/<name>/config.json)
 BASE_DIR = str(resolve_writable_path('profiles'))
 GLOBAL_KEYS = [
-    'MULTI_VILLAGE_ENABLED', 'VILLAGE_SWITCH_MINUTES', 'SWITCH_ON_LOOT_FULL', 'VILLAGE_COUNT',
-    'START_PROFILE', 'EMULATOR_SELECTION', 'EMULATOR_IP', 'EMULATOR_PORT',
+    'MULTI_VILLAGE_ENABLED', 'VILLAGE_SWITCH_MINUTES', 'SWITCH_ON_LOOT_FULL',
+    'SWITCH_ON_BUILDERS_BUSY', 'VILLAGE_COUNT', 'START_PROFILE',
+    'EMULATOR_SELECTION', 'EMULATOR_IP', 'EMULATOR_PORT',
 ]
 # Every UPPER_CASE public name in defaults.py that is not a global key
 PROFILE_KEYS = [k for k in dir(defaults) if k.isupper() and not k.startswith('_') and k not in GLOBAL_KEYS]

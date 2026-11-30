@@ -179,8 +179,9 @@ ACCOUNT_KEYS = ['MULTI_VILLAGE_ENABLED', 'START_PROFILE', 'VILLAGE_COUNT', 'VILL
 QUICK_KEYS = ['LOOTMAX_ENABLED', 'COLLECT_RESOURCES', 'CLAIM_EVENT_REWARDS', 'BB_ATTACKS_ENABLED', 'DONATE_ENABLED',
               'END_BATTLE_ENABLED', 'XP_FARMING', 'SCHED_BREAKS_ENABLED', 'END_CONDITIONS_ENABLED']
 
-# Settings that are global (not per account). SWITCH_ON_BUILDERS_BUSY is global in practice (Q3).
-GLOBAL_KEYS = {s['key'] for s in SETTINGS if s['scope'] == 'global'} | {'SWITCH_ON_BUILDERS_BUSY'}
+GLOBAL_KEYS = {s['key'] for s in SETTINGS if s['scope'] == 'global'} | {
+    'SWITCH_ON_BUILDERS_BUSY',
+}
 
 
 def title(key):
