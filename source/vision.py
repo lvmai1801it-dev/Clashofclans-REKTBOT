@@ -25,6 +25,25 @@ VISION_DEBUG = False
 ATTACK_DEBUG = False
 ARMY_DEBUG = False
 THZONE_DEBUG = False
+
+
+def _digits_to_int(text):
+    """Lấy phần số từ kết quả OCR glyph, như StringRegExpReplace(..., "\\D", "").
+
+    Trả về int, hoặc None nếu không có chữ số. AutoIt coi "0" là đọc thất bại
+    ở getTroopCountSmall nên caller sẽ thử getTroopCountBig.
+    """
+    if not text:
+        return None
+    digits = re.sub(r'\D', '', text)
+    if not digits:
+        return None
+    try:
+        return int(digits)
+    except ValueError:
+        return None
+
+
 # Permanent home-village buttons (template, screen region). Any two of them identify the home village
 # when the Magic Items / Inventory button does not match (see is_home_village).
 HOME_MARKERS = (
@@ -1372,27 +1391,28 @@ class Vision:
                 found[key] = pos
         return found
 
-    def _is_count_x(self, glyph):
-        """True when the glyph is the 'x' of an 'xN' troop-count label."""
-        samples = self.DIGIT_UI.get('x') or []
-        if not samples:
-            return False
-        target = cv2.resize(glyph, (30, 40), interpolation=cv2.INTER_LINEAR)
-        best = 0.0
-        for sample in samples:
-            tpl = cv2.resize(sample, target.shape[::-1], interpolation=cv2.INTER_LINEAR)
-            try:
-                best = max(best, float(cv2.matchTemplate(target, tpl,
-                                                         cv2.TM_CCOEFF_NORMED).max()))
-            except Exception:
-                continue
-        return best >= 0.6
-
     def read_troop_count(I, tab_pos, screen=None, debug=False):
-        """Read the 'xN' count above a troop-bar tab (box geometry depends on locked bar scale)."""
+        """Đọc 'xN' trên thanh lính — dùng OCR glyph AutoIt như MyBot.
+
+        MyBot (GetAttackBar.au3:167-168) đọc số lượng bằng:
+            getTroopCountSmall(ocrX, ocrY)                       -> model "coc-t-s"
+            nếu = 0: getTroopCountBig(ocrX, ocrY - 2)            -> model "coc-t-b"
+
+        Trước đây Python dùng HSV mask + findContours + matchTemplate
+        (TM_CCOEFF_NORMED) nên đọc sai số lượng. Nay chuyển sang glyph thưa
+        của AutoIt: so luma tuyệt đối, không cần mask màu, không cần template
+        ảnh — đúng thuật toán đã được cộng đồng MyBot hiệu chỉnh nhiều năm.
+
+        tab_pos: (x, y) tâm tile trên attack bar (từ vision.tab_matches).
+        Trả về int hoặc None.
+        """
         img = screen
         if img is None:
             img = I.grab()
+        ocr = getattr(I, '_autoit_ocr', None)
+        if img is None or ocr is None:
+            return None
+
         tab_x, tab_y = tab_pos
         if I.use_smallest_troop_bar_size:
             x_off = fp.TROOP_COUNT_X_OFFSET_SMALL
@@ -1404,48 +1424,33 @@ class Vision:
             y_off = fp.TROOP_COUNT_Y_OFFSET
             box_w = fp.TROOP_COUNT_BOX_WIDTH
             box_h = fp.TROOP_COUNT_BOX_HEIGHT
+
         cx = tab_x + x_off
-        x1 = int(cx - box_w // 2)
-        x2 = int(cx + box_w // 2)
-        y2 = int(tab_y - y_off)
-        y1 = int(y2 - box_h)
-        x1 = max(x1, 0)
-        y1 = max(y1, 0)
-        x2 = min(x2, img.shape[1])
-        y2 = min(y2, img.shape[0])
-        roi = img[y1:y2, x1:x2]
-        if roi.size == 0:
+        x1 = max(int(cx - box_w // 2), 0)
+        x2 = min(int(cx + box_w // 2), img.shape[1])
+        y2 = min(int(tab_y - y_off), img.shape[0])
+        y1 = max(int(y2 - box_h), 0)
+        if x1 >= x2 or y1 >= y2:
             return None
-        hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
-        lower = np.array([0, 0, 200])
-        upper = np.array([180, 60, 255])
-        mask = cv2.inRange(hsv, lower, upper)
-        mask = cv2.resize(mask, None, fx=2.0, fy=2.0, interpolation=cv2.INTER_LINEAR)
-        _, mask = cv2.threshold(mask, 180, 255, cv2.THRESH_BINARY)
-        contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-        boxes = []
-        for c in contours:
-            x, y, w, h = cv2.boundingRect(c)
-            if h > 12 and w > 4:
-                boxes.append((x, y, w, h))
-        boxes.sort(key=lambda b: b[0])
-        if I.compact_display and len(boxes) > 1:
-            x, y, w, h = boxes[0]
-            first = mask[y:y + h, x:x + w]
-            first = cv2.copyMakeBorder(first, 4, 4, 4, 4, cv2.BORDER_CONSTANT, value=0)
-            if I._is_count_x(first):
-                boxes = boxes[1:]                    # drop the "x", keep the digits
-        text = ''
-        for x, y, w, h in boxes:
-            glyph = mask[y:y + h, x:x + w]
-            glyph = cv2.copyMakeBorder(glyph, 4, 4, 4, 4, cv2.BORDER_CONSTANT, value=0)
-            digit = I.match_digit(glyph)
-            text += digit
+
+        # getTroopCountSmall -> model coc-t-s (getOcr.au3:245, 57x16)
+        text = ocr.read(img[y1:y2, x1:x2], fp.TROOP_COUNT_MODEL_SMALL, remove_space=True)
+        value = _digits_to_int(text)
+        if value:
+            return value
+
+        # getTroopCountBig -> model coc-t-b, lệch lên 2px (getOcr.au3:249, 55x17)
+        y1b = max(y1 - 2, 0)
+        y2b = max(y2 - 2, y1b + 1)
+        if y1b < y2b:
+            text = ocr.read(img[y1b:y2b, x1:x2], fp.TROOP_COUNT_MODEL_BIG, remove_space=True)
+            value = _digits_to_int(text)
+            if value:
+                return value
+
         if ATTACK_DEBUG:
-            print('[TROOP DIGITS]', text)
-            ts = int(time.time() * 1000)
-            cv2.imwrite(f'debug_troop_digits_{ts}.png', mask)
-        return int(text) if text else None
+            print(f'[TROOP COUNT] no glyph match at ({tab_x},{tab_y})')
+        return None
 
     def match_digit_battle(E, roi):
         glyph = roi

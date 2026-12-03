@@ -241,6 +241,12 @@ TROOP_COUNT_X_OFFSET_860 = 17
 TROOP_COUNT_Y_OFFSET_860 = 22
 TROOP_COUNT_BOX_WIDTH_860 = 30
 TROOP_COUNT_BOX_HEIGHT_860 = 18
+
+# Model OCR glyph cho số lượng lính, đúng như MyBot (getOcr.au3:245, 249):
+#   getTroopCountSmall -> "coc-t-s"  (57x16)  đọc trước
+#   getTroopCountBig   -> "coc-t-b"  (55x17, lệch lên 2px) đọc khi kết quả = 0
+TROOP_COUNT_MODEL_SMALL = 'coc-t-s'
+TROOP_COUNT_MODEL_BIG = 'coc-t-b'
 TROOP_COUNT_X_OFFSET_SMALL_860 = 17
 TROOP_COUNT_Y_OFFSET_SMALL_860 = 22
 TROOP_COUNT_BOX_WIDTH_SMALL_860 = 30

@@ -4,6 +4,44 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây.
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/),
 phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
+## [Chưa phát hành] — Số lượng lính đọc bằng OCR glyph
+
+### Sửa lỗi
+
+- **`alltroops` đọc sai số lượng lính.** `vision.read_troop_count()` dùng
+  HSV mask + `findContours` + `TM_CCOEFF_NORMED`, không hề dùng OcrSamples.
+  Đo trên ảnh attack bar thật: phương pháp cũ trả `None` ở phần lớn vị trí và
+  sai số khi lệch vài pixel.
+
+  Nay port đúng `GetAttackBar.au3:167-168`:
+  ```
+  getTroopCountSmall(ocrX, ocrY)      -> model "coc-t-s"  (đọc trước)
+  nếu = 0: getTroopCountBig(ocrX, ocrY - 2) -> model "coc-t-b" (lệch lên 2px)
+  ```
+
+- Thêm `TROOP_COUNT_MODEL_SMALL` / `TROOP_COUNT_MODEL_BIG` vào `fixed_points.py`
+  và hàm `_digits_to_int()` (tương đương `StringRegExpReplace(..., "\D", "")`).
+
+### Kiểm chứng trên ảnh attack bar thật (MEmu 860×732)
+
+Ảnh hiện `x6` EDrag, `x4` Balloon, `x1` spell:
+
+```
+detect_tabs = {'troop_edragon': (60, 680), 'troop_balloon': (132, 680)}
+read_troop_count((60,680))  -> 6   PASS
+read_troop_count((132,680)) -> 4   PASS
+
+read_battle_snapshot -> TROOPS: balloon=4, edragon=6
+```
+
+### Ghi chú
+
+- `detect_tabs` chỉ thấy 2/4 tile trên ảnh test vì repo thiếu template spell
+  tương ứng (`spell_freeze` chỉ đạt 0.351). Đây là vấn đề template, không phải
+  OCR số lượng — khi có template đúng thì số lượng đọc chính xác.
+- Model `coc-t-s` có 10 glyph số (kích thước 4–11 px rộng, 12 px cao),
+  `coc-t-b` tương tự nhưng thấp hơn 1px.
+
 ## [Chưa phát hành] — OCR & toạ độ port từ MyBot
 
 Port toàn bộ hệ thống OCR và tọa độ từ MyBot (AutoIt), dự án phát triển hơn
