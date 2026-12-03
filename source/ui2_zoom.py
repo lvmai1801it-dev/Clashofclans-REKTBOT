@@ -230,12 +230,110 @@ def _stage(d, timeout=5.0):
     return None
 
 
-def zoom_out_multi(offset_px=400, steps=20, debug=False):
-    """Two-finger pinch-in (zoom out) on the Clash of Clans GL surface.
+TOUCH_DEVICE = None          # (path, max_x, max_y), or () when none was found
 
-    Finger 1 stays at the stage centre; finger 2 starts `offset_px` to the right
-    (clamped 8px inside the stage bounds) and moves to the centre.
-    """
+EV_SYN, EV_ABS, EV_KEY = 0, 3, 1
+BTN_TOOL_FINGER = 325
+ABS_MT_SLOT, ABS_MT_TRACKING_ID = 47, 57
+ABS_MT_POSITION_X, ABS_MT_POSITION_Y = 53, 54
+ABS_MT_TOUCH_MAJOR, ABS_MT_PRESSURE = 48, 58
+
+
+def _find_touch_device(d):
+    """(path, max_x, max_y) of the kernel touchscreen, or () if it cannot be found.
+
+    MEmu 860x732 ignores uiautomator2's injected two-finger MotionEvents in Clash (the same
+    pinch does nothing while shell taps/one-finger swipes still work), but writing the Linux
+    multi-touch protocol straight to the evdev device zooms every time. The axis maxima are
+    kept because some emulators report 0..32767 instead of screen pixels."""
+    global TOUCH_DEVICE
+    if TOUCH_DEVICE is not None:
+        return TOUCH_DEVICE
+    TOUCH_DEVICE = ()
+    try:
+        listing = d.shell(['getevent', '-pl']).output
+    except Exception as exc:
+        print(f'[ZOOM_MULTI] could not list input devices: {exc}')
+        return TOUCH_DEVICE
+    path = None
+    name = ''
+    max_x = max_y = 0
+    for line in listing.splitlines():
+        s = line.strip()
+        if s.startswith('add device'):
+            path = s.rsplit(':', 1)[-1].strip()
+            name, max_x, max_y = '', 0, 0
+        elif path and s.startswith('name:'):
+            name = s.split(':', 1)[1].strip().strip('"').lower()
+        elif path and 'ABS_MT_POSITION_X' in s:
+            try:
+                max_x = int(s.rsplit('max', 1)[1].split(',', 1)[0])
+            except (IndexError, ValueError):
+                max_x = 0
+        elif path and 'ABS_MT_POSITION_Y' in s:
+            try:
+                max_y = int(s.rsplit('max', 1)[1].split(',', 1)[0])
+            except (IndexError, ValueError):
+                max_y = 0
+            if max_x > 0 and max_y > 0 and 'mouse' not in name and 'tablet' not in name:
+                TOUCH_DEVICE = (path, max_x, max_y)
+                _ui2_log(f'touch device {path} ({name}) range {max_x}x{max_y}')
+                return TOUCH_DEVICE
+    return TOUCH_DEVICE
+
+
+def _sendevent_pinch(d, path, max_x, max_y, width, height, cx, cy,
+                     start_half, end_half, steps=16, step_sleep=0.02):
+    """Symmetric two-finger pinch written to the evdev touchscreen (protocol B).
+
+    All sendevent calls are batched into a single shell command; one adb round-trip per
+    event would make the gesture far too slow for the game to read as a pinch."""
+    def sx(x):
+        return max(0, min(max_x, int(round(x * max_x / float(max(1, width))))))
+
+    def sy(y):
+        return max(0, min(max_y, int(round(y * max_y / float(max(1, height))))))
+
+    def ev(*args):
+        return f'sendevent {path} ' + ' '.join(str(v) for v in args)
+
+    cmds = [ev(EV_KEY, BTN_TOOL_FINGER, 1)]
+    for slot, track, at_x in ((0, 201, cx - start_half), (1, 202, cx + start_half)):
+        cmds += [ev(EV_ABS, ABS_MT_SLOT, slot),
+                 ev(EV_ABS, ABS_MT_TRACKING_ID, track),
+                 ev(EV_ABS, ABS_MT_POSITION_X, sx(at_x)),
+                 ev(EV_ABS, ABS_MT_POSITION_Y, sy(cy)),
+                 ev(EV_ABS, ABS_MT_TOUCH_MAJOR, 5),
+                 ev(EV_ABS, ABS_MT_PRESSURE, 8)]
+    cmds += [ev(EV_SYN, 0, 0), f'sleep {step_sleep}']
+    for i in range(1, steps + 1):
+        half = start_half + (end_half - start_half) * i / float(steps)
+        cmds += [ev(EV_ABS, ABS_MT_SLOT, 0),
+                 ev(EV_ABS, ABS_MT_POSITION_X, sx(cx - half)),
+                 ev(EV_ABS, ABS_MT_SLOT, 1),
+                 ev(EV_ABS, ABS_MT_POSITION_X, sx(cx + half)),
+                 ev(EV_SYN, 0, 0), f'sleep {step_sleep}']
+    cmds += [ev(EV_ABS, ABS_MT_SLOT, 0), ev(EV_ABS, ABS_MT_TRACKING_ID, -1),
+             ev(EV_ABS, ABS_MT_SLOT, 1), ev(EV_ABS, ABS_MT_TRACKING_ID, -1),
+             ev(EV_KEY, BTN_TOOL_FINGER, 0), ev(EV_SYN, 0, 0)]
+    try:
+        res = d.shell('; '.join(cmds))
+    except Exception as exc:
+        print(f'[ZOOM_MULTI] sendevent pinch failed: {exc}')
+        return False
+    if res.exit_code != 0 or 'denied' in (res.output or '').lower():
+        _ui2_log(f'sendevent pinch refused: {res.output[:200]}')
+        return False
+    return True
+
+
+def zoom_out_multi(offset_px=400, steps=20, debug=False):
+    """Two-finger pinch (zoom out) on the Clash of Clans GL surface.
+
+    Both fingers move symmetrically towards the stage centre, so the gesture midpoint never
+    moves and the village does not pan while zooming out. The gesture is normally injected
+    through the kernel evdev touchscreen (see _sendevent_pinch); the uiautomator2 gesture is
+    only a fallback because MEmu's Clash ignores it in some sessions."""
     n_steps = steps
     d = _get_device()
     if d is None:
@@ -260,13 +358,30 @@ def zoom_out_multi(offset_px=400, steps=20, debug=False):
         bottom = int(bounds.get('bottom', 900))
         cx = (left + right) // 2
         cy = (top + bottom) // 2
-        sx2 = min(right - 8, max(left + 8, cx + int(offset_px)))
-        sy2 = cy
+        width = max(1, right - left)
+        height = max(1, bottom - top)
+        # Keep a wide margin from the left/right edges: on the compact screen the outer
+        # 100 px sit under HUD panels (Shop, Sign Up, builders) and a finger that starts
+        # on a button makes Clash cancel the whole pinch.
+        margin = max(24, int(width * 0.14))
+        half = max(8, width // 2 - margin)
+        spread = min(int(offset_px), half)
+        # Do not collapse both fingers onto the same pixel: a zero-length end was ignored.
+        gap = max(12, int(width * 0.02))
         if debug:
-            print(f'[ZOOM_MULTI] center=({cx},{cy}) start2=({sx2},{sy2}) steps={n_steps}')
+            print(f'[ZOOM_MULTI] center=({cx},{cy}) pinch ({cx-spread},{cy})/({cx+spread},{cy}) -> '
+                  f'({cx-gap},{cy})/({cx+gap},{cy}) spread={spread} steps={n_steps}')
+        device = _find_touch_device(d)
+        if device:
+            if _sendevent_pinch(d, device[0], device[1], device[2], width, height,
+                                cx, cy, spread, gap, steps=max(10, min(int(n_steps), 16))):
+                time.sleep(0.35)
+                return True
+            print('[ZOOM_MULTI] falling back to the uiautomator gesture')
         # UiObject.gesture(start1, start2, end1, end2, steps)
         ok = _retry_gesture(
-            lambda: stage.gesture((cx, cy), (sx2, sy2), (cx, cy), (cx, cy), steps=int(n_steps)),
+            lambda: stage.gesture((cx - spread, cy), (cx + spread, cy),
+                                  (cx - gap, cy), (cx + gap, cy), steps=int(n_steps)),
             device=d)
         if ok:
             time.sleep(0.35)
@@ -320,6 +435,13 @@ def zoom_out_home(vision, debug=False):
     """Zoom out, then zoom back in to the reference scale when the home scenery zooms out further
     than the classic one (zoomnorm.py). Use at the home village only."""
     ok = zoom_out_multi(debug=debug)
+    if getattr(vision, 'compact_display', False):
+        # The 860 templates were cut from the fully zoomed-out 860 view, so 1.0 already is the
+        # reference scale. zoomnorm's Town Hall templates are tiny 18x20 crops and report a
+        # bogus 0.46x, which made the bot pinch back IN after the zoom-out.
+        import zoomnorm
+        zoomnorm.reset_world_scale()
+        return ok
     try:
         import zoomnorm
         if zoomnorm.enabled() and vision is not None:

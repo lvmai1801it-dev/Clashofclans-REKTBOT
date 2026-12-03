@@ -11,7 +11,7 @@ import threading
 import time
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QTimer, QUrl, Signal, QThread
+from PySide6.QtCore import QObject, Qt, QTimer, QUrl, Signal, QThread
 from PySide6.QtGui import QColor, QDesktopServices, QFont
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFrame, QGridLayout, QGroupBox,
                                QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMessageBox,
@@ -19,11 +19,12 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFrame, QGrid
                                QVBoxLayout, QWidget)
 
 import control
-from crb import schema
+from crb import devices, schema
 from utils.runtime_paths import resolve_writable_path
 
 from crb import i18n, theme
 from crb.i18n import t
+from crb.log_sink import LogSink
 from crb.store import SettingsStore
 
 # classic MyBot look: light gray form, dark log box
@@ -143,6 +144,10 @@ class DebugAttackThread(QThread):
         self.finished_signal.emit()
 
 
+class _RemoteBridge(QObject):
+    action = Signal(str)
+
+
 class FormMainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -165,7 +170,6 @@ class FormMainWindow(QMainWindow):
         self.setStyleSheet(f'QMainWindow {{ background: {FORM_BG}; }}')
 
         # ---- log sink BEFORE the worker (it captures sys.stdout when created) ----
-        from crb.window import LogSink
         self.sink = LogSink(passthrough=sys.__stdout__ if sys.__stdout__ else None)
         sys.stdout = self.sink
         sys.stderr = self.sink
@@ -206,7 +210,47 @@ class FormMainWindow(QMainWindow):
         self.stats_timer = QTimer(self)
         self.stats_timer.timeout.connect(self._refresh_stats)
         self.stats_timer.start(1000)
+        self._init_remote_controls()
         print(f'[CRB] {theme.APP_NAME} {theme.APP_VERSION} form ready')
+
+    def _init_remote_controls(self):
+        from smart import service
+
+        self._remote_bridge = _RemoteBridge(self)
+        self._remote_bridge.action.connect(self._remote_action, Qt.ConnectionType.QueuedConnection)
+        ctl = service.controller
+        for name in ('start', 'stop', 'pause', 'resume'):
+            setattr(ctl, name, lambda n=name: self._remote_bridge.action.emit(n))
+        ctl.get_cfg = self.store.load
+        ctl.is_running = self.worker.isRunning
+        self._refresh_remote_services(self.store.load())
+
+    def _refresh_remote_services(self, cfg, previous=None):
+        from smart import remote, webdash
+
+        def changed(prefix):
+            return previous is None or any(
+                previous.get(key) != cfg.get(key)
+                for key in previous.keys() | cfg.keys() if key.startswith(prefix)
+            )
+
+        try:
+            if changed('SMART_TELEGRAM_'):
+                remote.restart(cfg)
+            if changed('SMART_WEB_'):
+                webdash.restart(cfg, force=bool(os.environ.get('CRB_HEADLESS')))
+        except Exception as exc:
+            print(f'[SMART] Could not start a remote control: {exc}')
+
+    def _remote_action(self, name):
+        if name == 'start':
+            self.start_bot()
+        elif name == 'stop':
+            self.stop_bot()
+        elif name == 'pause' and self.worker.isRunning() and not control.BotControl.paused:
+            self.toggle_pause()
+        elif name == 'resume' and self.worker.isRunning() and control.BotControl.paused:
+            self.toggle_pause()
 
     # ================================================== TAB 1: log + stars/hour
     def _tab_log(self):
@@ -345,6 +389,8 @@ class FormMainWindow(QMainWindow):
         if self.running:
             return
         self.store.set(key, value)
+        if key in ('EMULATOR_IP', 'EMULATOR_PORT'):
+            devices.refresh_display_picker(self.display_picker, self.store)
         cfg = self.store.load()
         self._apply_dependencies(cfg)
 
@@ -1076,13 +1122,16 @@ class FormMainWindow(QMainWindow):
         self._add_row(g1, row, *self._emulator_combo(cfg)); row += 1
         self._add_row(g1, row, *self._ctl_text('EMULATOR_IP', 'ADB address', cfg)); row += 1
         self._add_row(g1, row, *self._ctl_text('EMULATOR_PORT', 'ADB port', cfg)); row += 1
+        self.display_picker = devices.display_picker(self.store)
+        self._add_row(g1, row, _FormRow(t('Display mode'), self.display_picker), 1); row += 1
+        self.display_picker.setToolTip(t('Automatic modes apply when you press Start or Test connection.'))
         btns = QHBoxLayout()
-        find = QPushButton(t('Find emulators'))
-        find.clicked.connect(self._find_devices)
-        test = QPushButton(t('Test connection'))
-        test.clicked.connect(self._test_connection)
-        btns.addWidget(find)
-        btns.addWidget(test)
+        self.btn_find_emulator = QPushButton(t('Find emulators'))
+        self.btn_find_emulator.clicked.connect(self._find_devices)
+        self.btn_test_emulator = QPushButton(t('Test connection'))
+        self.btn_test_emulator.clicked.connect(self._test_connection)
+        btns.addWidget(self.btn_find_emulator)
+        btns.addWidget(self.btn_test_emulator)
         g1.addLayout(btns, row, 0, 1, 2)
         self.emu_result = QLabel('')
         self.emu_result.setStyleSheet('color: #6E77A3;')
@@ -1225,6 +1274,7 @@ class FormMainWindow(QMainWindow):
                 return
             _k, _ip, port = self.store.set_emulator(c.itemData(idx), reset_port=True)
             self.controls['EMULATOR_PORT'].setText(str(port))
+            devices.refresh_display_picker(self.display_picker, self.store)
         combo.currentIndexChanged.connect(picked)
         self.controls['EMULATOR_SELECTION'] = combo
         return _FormRow(t('Emulator'), combo), 1
@@ -1235,32 +1285,50 @@ class FormMainWindow(QMainWindow):
         def work():
             import adb
             import startup
-            from crb import devices
             startup.start_adb()
             return devices.scan(adb._require_adb_path())
 
         def done(result):
+            if self.running or not self.btn_test_emulator.isEnabled():
+                return
             if isinstance(result, Exception) or not result:
                 self.emu_result.setText(t('No running emulator found. Start your emulator '
                                           '(with ADB enabled) and try again.'))
                 return
             serial, guess = result[0]
-            from crb import devices as dev
-            key, host, port = dev.preset_for(serial)
+            key, host, port = devices.preset_for(serial)
+            if key and port:
+                self.store.set_emulator(key, reset_port=False)
+                combo = self.controls['EMULATOR_SELECTION']
+                old = combo.blockSignals(True)
+                combo.setCurrentIndex(combo.findData(key))
+                combo.blockSignals(old)
             if host:
                 self.controls['EMULATOR_IP'].setText(host)
+                self.store.set('EMULATOR_IP', host)
             if port:
                 self.controls['EMULATOR_PORT'].setText(port)
+                self.store.set('EMULATOR_PORT', port)
+            devices.refresh_display_picker(self.display_picker, self.store)
             self.emu_result.setText(t('Using {}. Press "Test connection" to check it.').format(serial))
         self._run_in_thread(work, done)
 
     def _test_connection(self):
+        if self.running or not self.btn_test_emulator.isEnabled():
+            return
+        self.store.apply_emulator()
+        endpoint, mode = self.store.emulator_display()
+        self.btn_test_emulator.setEnabled(False)
+        self.btn_find_emulator.setEnabled(False)
+        self.btn_start.setEnabled(False)
         self.emu_result.setText(t('Testing… (this can take a few seconds)'))
 
         def work():
             import adb
             import startup
             startup.start_adb()
+            if mode:
+                return devices.test_managed_display(endpoint, mode)
             adb.connect_emulator()
             size = adb.check_screen_size()
             installed = 'package:com.supercell.clashofclans' in adb.adb_target(
@@ -1274,6 +1342,9 @@ class FormMainWindow(QMainWindow):
             return ' '.join(parts)
 
         def done(result):
+            self.btn_test_emulator.setEnabled(True)
+            self.btn_find_emulator.setEnabled(True)
+            self.btn_start.setEnabled(True)
             self.emu_result.setText(str(result))
         self._run_in_thread(work, done)
 
@@ -1401,8 +1472,21 @@ class FormMainWindow(QMainWindow):
         self.btn_save_all.clicked.connect(self.save_to_all_profiles)
         bar.addWidget(self.btn_save_all)
 
+        self.btn_template_tool = QPushButton('✂️ ' + t('Cắt Template 860x732'))
+        self.btn_template_tool.setStyleSheet(
+            'QPushButton { background: #198754; color: white; font-weight: bold; padding: 3px 8px; border-radius: 3px; }'
+            'QPushButton:hover { background: #157347; }'
+        )
+        self.btn_template_tool.clicked.connect(self._open_template_tool)
+        bar.addWidget(self.btn_template_tool)
+
         bar.addStretch(1)
         return bar
+
+    def _open_template_tool(self):
+        from crb.template_tool import TemplateToolDialog
+        dlg = TemplateToolDialog(self)
+        dlg.exec()
 
     def _on_profile_picked(self, idx):
         if self.running:
@@ -1449,9 +1533,8 @@ class FormMainWindow(QMainWindow):
 
         self._apply_dependencies(cfg)
 
-    def save_current_config(self):
-        p = self.store.profile
-        cfg = self.store.load()
+    def _config_from_controls(self, cfg):
+        cfg = cfg.copy()
         for key, w in self.controls.items():
             if isinstance(w, QCheckBox):
                 cfg[key] = bool(w.isChecked())
@@ -1461,8 +1544,14 @@ class FormMainWindow(QMainWindow):
                 cfg[key] = w.itemData(w.currentIndex())
             elif isinstance(w, QLineEdit):
                 cfg[key] = w.text()
+        return cfg
 
+    def save_current_config(self):
+        p = self.store.profile
+        previous = self.store.load()
+        cfg = self._config_from_controls(previous)
         self.store.cm.save(cfg, p)
+        self._refresh_remote_services(cfg, previous)
 
         # live update active_config if main is currently running on this profile
         import main
@@ -1482,20 +1571,13 @@ class FormMainWindow(QMainWindow):
         print(f'[CFG] {msg}')
 
     def save_to_all_profiles(self):
-        cfg = self.store.load()
-        for key, w in self.controls.items():
-            if isinstance(w, QCheckBox):
-                cfg[key] = bool(w.isChecked())
-            elif isinstance(w, QSpinBox):
-                cfg[key] = int(w.value())
-            elif isinstance(w, QComboBox):
-                cfg[key] = w.itemData(w.currentIndex())
-            elif isinstance(w, QLineEdit):
-                cfg[key] = w.text()
+        previous = self.store.cm.load()
+        cfg = self._config_from_controls(self.store.load())
 
         self.store.cm.save(cfg, None)
         for p in self._enabled_profiles():
             self.store.cm.save(cfg.copy(), p)
+        self._refresh_remote_services(cfg, previous)
 
         import main
         if hasattr(main, 'active_config') and isinstance(main.active_config, dict):
@@ -1513,6 +1595,8 @@ class FormMainWindow(QMainWindow):
         self.store.set(key, on)
 
     def start_bot(self):
+        if not self.btn_test_emulator.isEnabled() and not self.worker.isRunning():
+            return
         if self._stopping or self.worker.isRunning():
             if self.paused:
                 self.toggle_pause()
@@ -1591,8 +1675,11 @@ class FormMainWindow(QMainWindow):
             self.btn_save_all.setEnabled(not locked)
         for cb in self.quick.values():
             cb.setEnabled(not locked)
-        for w in self.controls.values():
-            w.setEnabled(not locked)
+        for key, w in self.controls.items():
+            w.setEnabled(not (on if key.startswith('EMULATOR_') else locked))
+        self.display_picker.setEnabled(not on)
+        self.btn_find_emulator.setEnabled(not on)
+        self.btn_test_emulator.setEnabled(not on)
         if not on:
             self._apply_dependencies(self.store.load())
         self._set_status(on and 'Running' or ('Paused' if self.paused else 'Stopped'))

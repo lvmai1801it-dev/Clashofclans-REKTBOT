@@ -16,11 +16,11 @@ def crop(screen, box):
 
 HOME_UPGRADES_BUTTON = (753, 57)
 HOME_ATTACK_BUTTON = (104, 791)
-HOME_FIND_BATTLE_BUTTON = (265, 662)
-HOME_ATTACK_TIMEOUT_REGION = (77, 595, 471, 732)
-HOME_ATTACK_BUTTON_REGION = (10, 703, 197, 888)
+HOME_FIND_BATTLE_BUTTON = (728, 526)
+HOME_ATTACK_TIMEOUT_REGION = (42, 480, 265, 610)
+HOME_ATTACK_BUTTON_REGION = (11, 591, 115, 723)
 HOME_CONFIRM_ATTACK_BUTTON = (1421, 799)
-HOME_ARMY_TAB_CLOSE = (1547, 81)
+HOME_ARMY_TAB_CLOSE = (800, 211)
 HOME_SEND_TROOP_REQUEST = (985, 625)
 HOME_OPEN_SETTINGS = (85, 100)
 HOME_SETTINGS_TAB = (1265, 75)
@@ -40,7 +40,7 @@ LEAGUE_OVERVIEW_CLOSE = (1548, 89)
 BATTLE_NEXT_BUTTON = (1476, 642)
 BATTLE_END_BUTTON = (117, 673)
 BATTLE_END_CONFIRM_BUTTON = (982, 583)
-BATTLE_RETURN_HOME_BUTTON = (807, 770)
+BATTLE_RETURN_HOME_BUTTON = (430, 626)
 BATTLE_FASTFORWARD_REGION = (0, 0, 1600, 900)
 PICK_BATTLE_REWARD_ENABLED = True
 PICK_BATTLE_REWARD_REGION = (503, 120, 1101, 272)
@@ -173,3 +173,110 @@ NEW_UI_INTRO_STEPS = [
     (2905, 'tap', 855, 477),
     (1353, 'tap', 858, 458),
 ]
+
+
+# ==============================================================================
+# RESOLUTION PROFILE 860x732 (DPI 160) - MyBot Standard
+# ==============================================================================
+# In 860x732 landscape mode:
+# - Aspect ratio is ~1.175 (nearly 4:3 / squarish)
+# - Loot counters & HUD are repositioned compared to 16:9 (1600x900)
+# Tùy chỉnh trực tiếp hoặc qua công cụ Template Tool để khớp từng pixel:
+
+HOME_GOLD_REGION_860 = (645, 15, 851, 45)
+HOME_ELIXIR_REGION_860 = (645, 52, 851, 82)
+BATTLE_MENU_HEADER_REGION_860 = (0, 0, 185, 72)
+INACTIVITY_DIALOG_REGION_860 = (155, 270, 705, 460)
+LOADING_LABEL_REGION_860 = (355, 629, 507, 672)
+
+HOME_ATTACK_BUTTON_860 = (64, 669)
+HOME_FIND_BATTLE_BUTTON_860 = (141, 490)
+BATTLE_ATTACK_CONFIRM_860 = (717, 536)
+BATTLE_NEXT_BUTTON_860 = (776, 577)
+BATTLE_END_BUTTON_860 = (65, 595)
+TROOP_BAR_Y_860 = 630
+TROOP_SLOT_CENTRES_860 = (56, 132, 212, 286, 366, 436, 508, 580, 650, 726, 797)
+LOOT_BAR_GOLD_REGION_860 = (650, 22, 825, 28)
+LOOT_BAR_ELIXIR_REGION_860 = (650, 70, 825, 76)
+LOOT_BAR_DARK_REGION_860 = (705, 95, 828, 102)
+
+# Vùng đọc tài nguyên nhà đối thủ (Góc trên bên trái khi đi dò nhà):
+# dark starts at y=126: with y1=128 the DigitOCR lost the top of the digits and read None.
+ENEMY_GOLD_REGION_860 = (47, 67, 128, 86)
+ENEMY_ELIXIR_REGION_860 = (47, 97, 128, 116)
+ENEMY_DARK_REGION_860 = (47, 127, 128, 147)
+ENEMY_LOOT_ANCHOR_SEARCH_REGION_860 = (0, 30, 220, 160)
+
+# Overall Damage "NN%" (bottom-right of the battle screen).
+# ĐO THẬT từ MyBot gốc cho khung 860x732, không phải suy ra bằng tỉ lệ:
+#   getOcrOverAllDamage(780, 527 + $g_iBottomOffsetY, 66)   -> getOcrAndCapture(..., 66, 20)
+#   $g_iBottomOffsetY = $g_iDEFAULT_HEIGHT(780) - 720 = 60
+# Vậy crop là (780, 587) rộng 66 cao 20.
+DAMAGE_REGION_860 = (780, 587, 846, 607)
+# Nút End Battle và vùng xác nhận, lấy theo bố cục 860 của MyBot
+# (EndBattle nằm góc dưới trái: GetButtonDiamond "EndBattle").
+END_BATTLE_REGION_860 = (1, 570, 140, 628)
+END_BATTLE_CONFIRM_REGION_860 = (240, 250, 630, 645)
+
+# ------------------------------------------------------------------------------
+# 860 gameplay constants measured directly on the emulator (02 Dec 2026).
+# `display_profile.apply(860, 732)` copies every *_860 value onto its base name,
+# so the modules that read `fp.HOME_ATTACK_BUTTON` etc. get the 860 value.
+# ------------------------------------------------------------------------------
+HOME_ATTACK_BUTTON_REGION_860 = (10, 595, 120, 730)
+HOME_CONFIRM_ATTACK_BUTTON_860 = (717, 536)      # "Attack!" inside My Army
+HOME_BUILD_BUTTON_860 = (797, 674)
+HOME_MENU_BUILDERS_TAB_860 = (545, 685)
+HOME_MENU_CLOSE_860 = (837, 25)
+HOME_MENU_OPEN_CHECK_REGION_860 = (820, 8, 855, 42)
+HOME_BUILDER_COUNT_REGION_860 = (748, 590, 800, 622)
+SAFE_CLOSE_POINT_860 = (250, 120)                # empty ground: deselect / dismiss
+HOME_ARMY_TAB_CLOSE_860 = (790, 187)             # X of the My Army window
+LEAGUE_OVERVIEW_CLOSE_860 = (792, 192)
+HOME_BUTTONS_LEFT_REGION_860 = (0, 650, 200, 732)  # Edit Army button of the battle menu
+ERROR_POPUP_CHECK_REGION_860 = (150, 180, 710, 600)  # centre of the screen, where popups sit
+
+TROOP_BAR_REGION_860 = (0, 632, 860, 732)
+TROOP_COUNT_X_OFFSET_860 = 17
+TROOP_COUNT_Y_OFFSET_860 = 22
+TROOP_COUNT_BOX_WIDTH_860 = 30
+TROOP_COUNT_BOX_HEIGHT_860 = 18
+TROOP_COUNT_X_OFFSET_SMALL_860 = 17
+TROOP_COUNT_Y_OFFSET_SMALL_860 = 22
+TROOP_COUNT_BOX_WIDTH_SMALL_860 = 30
+TROOP_COUNT_BOX_HEIGHT_SMALL_860 = 18
+
+BATTLE_FASTFORWARD_REGION_860 = (0, 0, 860, 732)
+CHEST_CONTINUE_SEARCH_REGION_860 = (0, 0, 860, 732)
+COLLECTOR_SEARCH_REGION_860 = (60, 80, 800, 630)   # village area without the HUD
+
+UPGRADE_LIST_REGION_860 = (510, 50, 850, 680)
+HOME_UPGRADE_LIST_TOP_REGION_860 = (520, 60, 840, 140)
+HOME_UPGRADE_LIST_BOTTOM_REGION_860 = (520, 590, 840, 660)
+HOME_UPGRADE_LIST_UP_START_REGION_860 = (520, 60, 840, 140)
+WALL_LEVEL_CHECK_REGION_860 = (150, 545, 710, 640)
+WALL_BUTTON_REGION_860 = (150, 555, 710, 640)
+WALL_UPGRADE_GOLD_BUTTON_860 = (475, 597)
+WALL_UPGRADE_ELIXIR_BUTTON_860 = (566, 597)
+WALL_UPGRADE_MORE_BUTTON_860 = (382, 597)
+WALL_COST_GOLD_REGION_860 = (435, 555, 515, 580)
+WALL_COST_ELIXIR_REGION_860 = (525, 555, 605, 580)
+
+# Accept a Town Hall anywhere inside the visible enemy base area.
+TH_ZONE_POLY_860 = [(40, 30), (820, 30), (820, 700), (40, 700)]
+
+# ------------------------------------------------------------------------------
+# Result-screen values measured on the 860x732 "Defeat / You got" screen (02/12/2026).
+# The old 1600 digits/battle templates read these glyphs correctly after resizing.
+# ------------------------------------------------------------------------------
+BATTLE_RETURN_HOME_BUTTON_860 = (412, 589)
+BATTLE_GOLD_TOP_REGION_860 = (350, 330, 465, 352)
+BATTLE_ELIXIR_TOP_REGION_860 = (350, 370, 465, 394)
+BATTLE_DARK_TOP_REGION_860 = (340, 410, 465, 436)
+# The 860 result screen has one row per resource; the "bottom" reads are kept in-frame
+# and empty so the sum in _read_battle_end_loot_once stays correct.
+BATTLE_GOLD_BOTTOM_REGION_860 = (600, 330, 700, 352)
+BATTLE_ELIXIR_BOTTOM_REGION_860 = (600, 370, 700, 394)
+BATTLE_DARK_BOTTOM_REGION_860 = (600, 410, 700, 436)
+BATTLE_STAR_POINTS_860 = [(334, 134), (424, 116), (526, 134)]
+HOME_STAR_BONUS_OKAY_860 = (535, 472)

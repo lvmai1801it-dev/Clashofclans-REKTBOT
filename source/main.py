@@ -264,6 +264,66 @@ def check_and_switch_profile_if_needed(profile_manager, adb, vision, global_conf
     return False
 
 
+def _check_compact_display():
+    vision = Vision(display_size=(860, 732))
+    print(f'[860x732] Loaded {len(vision.templates)} UI templates from {vision.template_dir}.')
+    if not adb.is_app_in_foreground(PACKAGE):
+        print('[860x732] Opening Clash of Clans.')
+        adb.launch_app(PACKAGE)
+        deadline = time.monotonic() + 20
+    else:
+        deadline = time.monotonic() + 3
+    reloaded = False
+    loading_seen = False
+    home_seen = False
+    previous_resources = None
+    while True:
+        frame = vision.grab()
+        at_home = vision.is_home_village(frame)
+        if not at_home:
+            previous_resources = None
+        if at_home:
+            if not home_seen:
+                print('[860x732] Home village detected.')
+                home_seen = True
+                deadline = max(deadline, time.monotonic() + 5)
+            resources = vision.read_loot(frame)
+            gold, elixir = resources
+            if gold is not None and elixir is not None and resources == previous_resources:
+                print(f'[860x732] Home resources: gold {gold:,}, elixir {elixir:,}.')
+                break
+            previous_resources = resources
+        elif vision.match_template(frame, 'attack_screen_confirm', 0.9,
+                                   region=fp.BATTLE_MENU_HEADER_REGION_860):
+            print('[860x732] Multiplayer menu detected. Close it to check village resources.')
+            break
+        elif vision.match_template(frame, 'app_loading', 0.88, region=fp.LOADING_LABEL_REGION_860):
+            if not loading_seen:
+                print('[860x732] Loading screen detected. Waiting for the game.')
+                loading_seen = True
+                deadline = max(deadline, time.monotonic() + 45)
+        elif not reloaded:
+            region = fp.INACTIVITY_DIALOG_REGION_860
+            title = (vision.match_template(frame, 'error_inactivity', 0.9, region=region)
+                     or vision.match_template(frame, 'error_inactivity1', 0.9, region=region))
+            button = vision.match_template(frame, 'error_inactivity_button', 0.9, region=region) if title else None
+            if button:
+                adb.tap_raw(*button)
+                print('[860x732] Inactivity dialog detected. Reloading Clash of Clans.')
+                reloaded = True
+                deadline = time.monotonic() + 45
+        if time.monotonic() >= deadline:
+            if home_seen:
+                print('[860x732] Home resource counters did not settle.')
+            elif loading_seen:
+                print('[860x732] Game loading did not finish. Check the game connection, then retry.')
+            else:
+                print('[860x732] Home village not detected. Open the village and close any menus, then retry.')
+            break
+        time.sleep(1)
+    return home_seen
+
+
 def main(stats):
     global pending_under_attack_check, active_config, active_profiles, loot_full_confirmed_profiles
     global current_profile_index, last_profile_switch
@@ -276,10 +336,36 @@ def main(stats):
     print('[STARTUP]Launching bot + Starting ADB server')
     emulator = get_selected_emulator()
     adb.set_emulator(emulator)
-    ensure_emulator_config_ready(emulator)
+    emulator_config = ConfigManager().load()
+    display_target = adb.display_endpoint(emulator_config.get('EMULATOR_IP'), emulator_config.get('EMULATOR_PORT'))
+    display_mode = adb.configured_display(emulator_config, display_target)
+    ensure_emulator_config_ready(emulator, managed_display=bool(display_mode))
     start_adb()
-    adb.ensure_ready()
-    vision = Vision()
+    compact_display = display_mode == '860x732'
+    if compact_display:
+        from display_profile import apply as apply_display_profile
+        apply_display_profile(860, 732)
+    if display_mode:
+        try:
+            serial, (width, height), dpi = adb.prepare_display(
+                display_target, display_mode, wait_seconds=240, check_cancel=adb.check_stop)
+        except adb.DisplaySetupError as exc:
+            print(f'[STARTUP] {exc}')
+            BotControl.running = False
+            return
+        print(f'[STARTUP] Display verified on {serial}: {width}x{height}, {dpi} DPI.')
+        adb._CACHED_TARGET = serial
+        if compact_display:
+            try:
+                if not _check_compact_display():
+                    BotControl.running = False
+                    return
+            except Exception:
+                BotControl.running = False
+                raise
+    else:
+        adb.ensure_ready()
+    vision = Vision(display_size=(860, 732) if compact_display else None)
     adb.DEBUG_VISION = vision
     globals()['GLOBAL_VISION'] = vision
     _warn_missing_error_templates(vision)
@@ -537,14 +623,24 @@ def main(stats):
                     time.sleep(1)
                     continue
                 fh, fw = frame.shape[:2]
-                if (fw, fh) != adb.EXPECTED_SIZE:
-                    # Regions/taps are calibrated for 1600x900 only; on any other size every
-                    # template region can fall outside the frame and crash OpenCV. Stop cleanly
-                    # instead of crash-looping through the watchdog (seen 22 Nov, 860x732 MEmu).
-                    print(f'[STARTUP] The emulator screen is {fw}x{fh}, but the bot is built for '
-                          f'{adb.EXPECTED_SIZE[0]}x{adb.EXPECTED_SIZE[1]} (landscape). Set the '
-                          f'emulator resolution to 1600x900 (DPI 300), restart the emulator, then '
-                          f'press Start again. Stopping the bot.')
+                if display_mode:
+                    expected_w, expected_h, expected_dpi = adb.DISPLAY_MODES[display_mode]
+                    expected_size = (expected_w, expected_h)
+                else:
+                    expected_size = adb.EXPECTED_SIZE
+                    expected_dpi = adb.EXPECTED_DPI
+                if (fw, fh) != expected_size:
+                    # Regions/taps are calibrated per display mode. A frame that does not match the
+                    # configured mode means the emulator ignored it: stop cleanly instead of
+                    # crash-looping through the watchdog (seen 22 Nov, 860x732 MEmu).
+                    if display_mode:
+                        hint = (f'The emulator did not apply the configured {display_mode} '
+                                f'({expected_dpi} DPI) mode. Restart the emulator, then press Start again.')
+                    else:
+                        hint = ('Set the emulator resolution to 1600x900 (DPI 300), or pick '
+                                '860x732 in the display mode setting, then press Start again.')
+                    print(f'[STARTUP] The emulator screen is {fw}x{fh}, but {expected_size[0]}x'
+                          f'{expected_size[1]} (landscape) is configured. {hint} Stopping the bot.')
                     return
                 pause_if_needed()
                 if vision.match_template(frame, 'app_loading'):

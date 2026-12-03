@@ -24,9 +24,10 @@ import numpy as np
 from adb import tap, tap_raw
 from attack.attacklogic import read_battle_snapshot, retap_heroes, set_attack_runtime_settings, wait_before_retap
 from attack import redline
+from attack import deploy_zone
 from attack.geometry import FOUR_SIDES
 
-CSV_DEBUG = True
+CSV_DEBUG = False
 TILE_PX = 12
 JITTER_SCALE = 1.53
 DEFAULT_SCRIPT = 'PHMOD-DragLoon'
@@ -39,6 +40,39 @@ NO_DROP_ZONES = [         # (x1, y1, x2, y2): loot panel, surrender/end-battle b
     (0, 40, 240, 250),
     (0, 620, 240, 900),
 ]
+
+# ONNX red zone (models/deploy_zone.onnx): per-pixel 3-class map from the model.
+#   0 = DEPLOYABLE, 1 = NO_DEPLOY (red line), 2 = INTERFACE
+# Filled by refresh_deploy_zone() once per battle; None means "use the static rules below".
+_zone_cls = None
+_zone_ui = None
+
+
+def refresh_deploy_zone(frame):
+    """Predict the ONNX deploy classes for this battle frame.
+
+    Returns a log line naming the source that answered. When the model is unavailable the
+    static SAFE_*/NO_DROP_ZONES rules are used, exactly as before this change.
+
+    We keep the raw 3-class map instead of deploy_zone.forbidden_mask(): that helper
+    dilates by SAFETY_PX to build a ring of points outside the red zone, which is the
+    opposite of what a "may I drop on this exact pixel?" check needs.
+    """
+    global _zone_cls, _zone_ui
+    _zone_cls = None
+    _zone_ui = None
+
+    ready, why = deploy_zone.onnx_ready()
+    if not ready:
+        return f'drop check: static rules ({why})'
+
+    cls = deploy_zone.predict(frame)
+    if cls is None:
+        return f'drop check: static rules (inference failed: {deploy_zone._last_error})'
+
+    _zone_cls = cls
+    _zone_ui = deploy_zone._ui_mask(cls.shape)
+    return f'drop check: deploy_zone.onnx {cls.shape[1]}x{cls.shape[0]}'
 
 # ---------------------------------------------------------------- geometry
 # FOUR_SIDES order: bottom-left edge, top-left edge, top-right edge, bottom-right edge.
@@ -96,7 +130,23 @@ def _half_side(name):
 def _safe(x, y):
     if not (SAFE_X_MIN <= x <= SAFE_X_MAX and SAFE_Y_MIN <= y <= SAFE_Y_MAX):
         return False
-    return not any(x1 <= x <= x2 and y1 <= y <= y2 for x1, y1, x2, y2 in NO_DROP_ZONES)
+    if any(x1 <= x <= x2 and y1 <= y <= y2 for x1, y1, x2, y2 in NO_DROP_ZONES):
+        return False
+
+    # ONNX red zone: exact pixel decision from the model's 3-class map.
+    # lớp 1 = NO_DEPLOY (red line), lớp 2 = INTERFACE (loot panel, buttons, troop bar).
+    # Only used when the model produced a map for this battle; otherwise the static
+    # rules above decide, exactly as before.
+    cls = _zone_cls
+    if cls is not None:
+        h, w = cls.shape[:2]
+        ix, iy = int(round(x)), int(round(y))
+        if 0 <= ix < w and 0 <= iy < h:
+            if cls[iy, ix] != 0:
+                return False
+            if _zone_ui is not None and _zone_ui[iy, ix]:
+                return False
+    return True
 
 
 def quadrant_of(point):
@@ -526,9 +576,12 @@ class CsvAttack:
         self.read_bar()
         reason = self.choose_main_side()
         line = self.detect_redline()
+        # ONNX red zone: one inference for the whole battle, then every made point is
+        # checked against it in _safe(). Falls back to the static rules when unavailable.
+        zone_note = refresh_deploy_zone(self.v.grab())
         self.build_vectors()
         print(f'[CSV] Script {self.name}: main side {self.main_side} ({reason}), '
-              f'{len(self.vectors)} vectors on the {line}')
+              f'{len(self.vectors)} vectors on the {line} | {zone_note}')
         if CSV_DEBUG or self.dry_run:
             self.save_debug_image()
         for cmd, values in self.script['lines']:

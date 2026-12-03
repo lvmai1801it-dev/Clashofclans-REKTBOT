@@ -32,6 +32,7 @@ BUILDERS_TAB_COUNTER = (TABS['builders'][0] - COUNTER_BOX, COUNTER_Y[0],
 LIST_X = (1175, 1598)
 LIST_Y = (60, 800)
 CARD_PROBE_X = 1183                  # left edge inside the cards: brown = upgradable, green = running
+MENU_OPEN_REGION = (1540, 5, 1600, 55)   # top-right close X of the Build menu
 MIN_CARD_HEIGHT = 40
 COST_X = (1400, 1570)
 SAFE_TAP = (1544, 578)              # empty ground: deselects a building
@@ -44,6 +45,9 @@ MAX_PER_RUN = 3
 INTERVAL_SECONDS = 1800
 
 _state = {'next_run': {}, 'skip_rows': set()}
+# 860x732: the upgrade list/rows are not calibrated yet (colour-based taps would land on
+# the wrong rows). display_profile.apply() turns this on so nothing is spent by mistake.
+_COMPACT_DISABLED = False
 
 # Picker keys are also used to look up Build-row templates.
 UPGRADE_TREE = [
@@ -201,6 +205,8 @@ def _log(msg):
 
 
 def due(cfg, kind):
+    if _COMPACT_DISABLED:
+        return False
     key = {'builders': 'AUTO_UPGRADE_BUILDINGS', 'lab': 'AUTO_UPGRADE_LAB',
            'equipment': 'AUTO_UPGRADE_EQUIPMENT', 'pets': 'AUTO_UPGRADE_PETS',
            'bb_builders': 'BB_AUTO_UPGRADE', 'bb_lab': 'BB_AUTO_LAB'}[kind]
@@ -208,7 +214,7 @@ def due(cfg, kind):
 
 
 def _menu_open(vision):
-    return vision.match_template_region((1540, 5, 1600, 55), 'upgrade_menu_close', 0.8) is not None
+    return vision.match_template_region(MENU_OPEN_REGION, 'upgrade_menu_close', 0.8) is not None
 
 
 def open_menu(vision):

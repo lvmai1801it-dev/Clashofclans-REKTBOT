@@ -9,6 +9,7 @@
 #   * No OCR engine (Tesseract etc.) is used anywhere: all digits are read by matching binarised
 #     glyph crops against PNG digit templates (templates/digits/ui, templates/digits/battle).
 import time
+import re
 import cv2
 import adb
 import numpy as np
@@ -18,6 +19,7 @@ import fixed_points as fp
 import defaults
 from utils.runtime_paths import resolve_resource_path, app_root, bundle_root
 from fixed_points import crop
+from digit_ocr import DigitOCR
 
 VISION_DEBUG = False
 ATTACK_DEBUG = False
@@ -29,6 +31,12 @@ HOME_MARKERS = (
     ('attack_button', (10, 703, 197, 888)),       # Battle (bottom left)
     ('build_button', (1400, 700, 1600, 900)),     # Build (bottom right)
     ('shop_button_home', (1420, 360, 1600, 540)), # Shop (right edge; current coins + gem icon)
+)
+HOME_MARKERS_860 = (
+    ('attack_button', (0, 585, 130, 732)),
+    ('build_button', (720, 590, 860, 732)),
+    ('shop_button_home', (740, 305, 860, 430)),
+    ('magic_items', (630, 630, 735, 732)),
 )
 
 
@@ -45,7 +53,7 @@ class Vision:
 
     def _template_path(D, sub_path=''):
         sub = sub_path
-        base = Path(defaults.TEMPLATES_DIR)
+        base = D.template_dir
         if base.is_absolute():
             return base / sub if sub else base
         rel = base / sub if sub else base
@@ -53,7 +61,7 @@ class Vision:
 
     def _template_scan_roots(E):
         """Template roots: [<bundle>/templates, <app>/templates] (external app folder overrides/extends)."""
-        base = Path(defaults.TEMPLATES_DIR)
+        base = E.template_dir
         if base.is_absolute():
             return [base]
         roots = []
@@ -88,7 +96,7 @@ class Vision:
         roots = [Path(root)] if root is not None else C._template_scan_roots()
         for root_dir in roots:
             for p in Path(root_dir).rglob('*.png'):
-                if any(part in str(p) for part in ('digits', 'tabs', 'townhall', 'walls', 'cc_requests')):
+                if p.relative_to(root_dir).parts[0] in ('digits', 'tabs', 'townhall', 'walls', 'cc_requests'):
                     continue
                 key = p.stem.lower()
                 tpl = C.load_template(str(p), cv2.IMREAD_GRAYSCALE)
@@ -111,13 +119,64 @@ class Vision:
                 group[key] = B.load_template(str(p), mode)
         return group
 
-    def __init__(A):
+    def __init__(A, display_size=None):
+        A.compact_display = display_size == (860, 732)
+        A.template_dir = Path('templates_860x732' if A.compact_display else defaults.TEMPLATES_DIR)
         A.last_th_pos = None
         A.DIGIT_UI = {}
         A.DIGIT_BATTLE = {}
         A.load_digit_templates()
+        if A.compact_display and not A.DIGIT_BATTLE:
+            # The 860 result screen draws the same glyph shapes as the 1600 battle digits.
+            # match_digit_battle resizes each sample to the glyph, so the 1600 set reads the
+            # 860 "You got" numbers (checked: 366715 / 503522 / 8933).
+            old_base = Path(defaults.TEMPLATES_DIR)
+            for root_dir in (app_root() / old_base, bundle_root() / old_base):
+                folder = root_dir / 'digits' / 'battle'
+                if not folder.is_dir():
+                    continue
+                for png in folder.glob('*.png'):
+                    digit = png.stem[0]
+                    if digit not in '0123456789':
+                        continue
+                    img = A._imread_unicode_safe(png, cv2.IMREAD_GRAYSCALE)
+                    if img is None:
+                        continue
+                    _, img = cv2.threshold(img, 180, 255, cv2.THRESH_BINARY)
+                    A.DIGIT_BATTLE.setdefault(digit, []).append(img)
+        A.home_digit_templates = {}
+        A._home_counter_ocr = None
+        A._autoit_ocr = None
+        if A.compact_display:
+            try:
+                A._home_counter_ocr = DigitOCR(A._template_path('digits/home'))
+            except (OSError, ValueError, cv2.error) as exc:
+                print(f'[VISION] Could not load home DigitOCR templates: {exc}')
+            # OCR AutoIt: glyph thưa + so luma tuyệt đối. Độc lập với DigitOCR,
+            # dùng được cho mọi vùng HUD (vàng/elixir/kim cương/thời gian).
+            try:
+                from autoit_ocr import AutoItOcr, default_samples_dir
+                samples = default_samples_dir()
+                if samples is not None:
+                    A._autoit_ocr = AutoItOcr(samples)
+                    print(f'[VISION] AutoIt OCR ready: {len(A._autoit_ocr.available())} models ({samples})')
+                else:
+                    print('[VISION] AutoIt OCR skipped: lib/OcrSamples not found')
+            except Exception as exc:
+                print(f'[VISION] AutoIt OCR unavailable: {exc}')
+            for digit, template in A._load_template_group('digits/home', cv2.IMREAD_GRAYSCALE).items():
+                if len(digit) == 1 and digit in '0123456789' and template is not None:
+                    glyph = template['img']
+                    if cv2.countNonZero(glyph):
+                        A.home_digit_templates[digit] = A._normalise_home_digit(glyph)
         A.templates = A.load_all_templates()
         A.tab_templates = A._load_template_group('tabs', cv2.IMREAD_COLOR)
+        if A.compact_display:
+            # 860 cards are square; the 1600 tab pictures are wide art slices and do not
+            # scale to them (0.5/0.42/0.35 only produced false positives). Use the 860
+            # set only, and ignore mis-cropped thumbnails (e.g. a 14x11 digit).
+            A.tab_templates = {k: t for k, t in A.tab_templates.items()
+                               if t and min(t['w'], t['h']) >= 24}
         A.th_templates = A._load_template_group('townhall', cv2.IMREAD_COLOR)
         A.wall_level_templates = A._load_template_group('walls', cv2.IMREAD_COLOR)
         A.cc_request_templates = A._load_template_group('cc_requests', cv2.IMREAD_COLOR)
@@ -240,31 +299,35 @@ class Vision:
 
     def detect_tabs(A):
         screen = A.grab()
-        _h, _w, _c = screen.shape
-        region = fp.TROOP_BAR_REGION
+        h, w, _c = screen.shape
+        if (w, h) == (860, 732):
+            region = (0, fp.TROOP_BAR_Y_860, w, h)
+            scales = (1.0, 1.05, 0.95)
+        else:
+            region = fp.TROOP_BAR_REGION
+            scales = (1.0, 0.8)
         roi = crop(screen, region)
         if ATTACK_DEBUG:
             cv2.imwrite('DEBUG_TABS_ROI.png', roi)
+        if A.compact_display:
+            candidates = [(scale, *A._detect_tabs_for_scale(roi, region, scale)) for scale in scales]
+            scale, found, matches, scores = max(candidates,
+                key=lambda item: (len(item[1]), sum(item[3].values())))
+            A.tab_matches, A.tab_scores = matches, scores
+            print(f'[VISION] 860x732 troop-card scale {scale:.2f}: {len(found)} detected.')
+            return found
         if not A._tab_scale_locked:
-            # First call: try 100% and 80% template scale, lock whichever detects more (or scores higher).
             found_100, matches_100, scores_100 = A._detect_tabs_for_scale(roi, region, 1.0)
             found_80, matches_80, scores_80 = A._detect_tabs_for_scale(roi, region, 0.8)
-            n_100 = len(found_100)
-            n_80 = len(found_80)
-            sum_100 = float(sum(scores_100.values())) if scores_100 else 0.0
-            sum_80 = float(sum(scores_80.values())) if scores_80 else 0.0
-            use_small = n_80 > n_100 or (n_80 == n_100 and sum_80 > sum_100)
+            use_small = len(found_80) > len(found_100) or (
+                len(found_80) == len(found_100) and sum(scores_80.values()) > sum(scores_100.values()))
             A.use_smallest_troop_bar_size = use_small
             A._tab_scale_locked = True
             label = '80%' if use_small else '100%'
             print(f'[VISION] Troop bar scale : {label}')
-            if use_small:
-                A.tab_matches = matches_80
-                A.tab_scores = scores_80
-                return found_80
-            A.tab_matches = matches_100
-            A.tab_scores = scores_100
-            return found_100
+            A.tab_matches = matches_80 if use_small else matches_100
+            A.tab_scores = scores_80 if use_small else scores_100
+            return found_80 if use_small else found_100
         scale = 0.8 if A.use_smallest_troop_bar_size else 1.0
         found, matches, scores = A._detect_tabs_for_scale(roi, region, scale)
         A.tab_matches = matches
@@ -492,6 +555,12 @@ class Vision:
     def is_home_village(A, screen=None):
         if screen is None:
             screen = A.grab()
+        if A.compact_display:
+            if screen is None or screen.shape[:2] != (732, 860):
+                return False
+            return sum(bool(A.match_template(screen, key, 0.8, region=region))
+                       and A._marker_lit(screen, key, region)
+                       for key, region in HOME_MARKERS_860) >= 2
         h, w, _c = screen.shape
         region = (int(w * 0.5), int(h * 0.5), w, h)       # bottom-right quadrant
         roi = crop(screen, region)
@@ -522,7 +591,8 @@ class Vision:
     def is_in_battle(A):
         screen = A.grab()
         h, w, _c = screen.shape
-        x1, y1, x2, y2 = (6, 502, 217, 749)
+        x1, y1, x2, y2 = ((0, 565, 135, 635) if (w, h) == (860, 732)
+                          else (6, 502, 217, 749))
         region = (max(0, min(x1, w - 1)), max(0, min(y1, h - 1)),
                   max(1, min(x2, w)), max(1, min(y2, h)))
         roi = crop(screen, region)
@@ -543,7 +613,9 @@ class Vision:
             cv2.imwrite('debug_battle_end_roi.png', roi)
         debug_img = screen.copy()
         for key in ('return_home', 'claim_reward', 'card_claim'):
-            tpl = E.templates[key]
+            tpl = E.templates.get(key)
+            if not tpl:          # template not cut yet (e.g. an 860x732 set during migration)
+                continue
             res = cv2.matchTemplate(gray, tpl['img'], cv2.TM_CCOEFF_NORMED)
             _min_val, max_val, _min_loc, max_loc = cv2.minMaxLoc(res)
             if ATTACK_DEBUG:
@@ -635,11 +707,16 @@ class Vision:
         best_score = 0
         best_pos = None
         best_name = None
+        # On the compact screen the only TH templates are small leftovers from the 1600 set
+        # (18x20 px crops of unrelated UI); they match noise at ~0.4-0.5 and would point the
+        # deploy ring at a random corner. Accept nothing below 0.6 there and let
+        # get_townhall_pos fall back to the base centre.
+        min_score = 0.6 if getattr(B, 'compact_display', False) else 0.4
         for name, tpl in B.th_templates.items():
             res = cv2.matchTemplate(screen, tpl['img'], cv2.TM_CCOEFF_NORMED)   # colour (BGR) match
             while True:
                 _, score, _, loc = cv2.minMaxLoc(res)
-                if score < 0.4:
+                if score < min_score:
                     break
                 cx = loc[0] + tpl['w'] // 2
                 cy = loc[1] + tpl['h'] // 2
@@ -666,7 +743,13 @@ class Vision:
     def _save_unknown_th(A, screen):
         """A Town Hall no template knows (TH19 from the Clash of Titans update, or a TH19 troop skin):
         keep the scouting screen (at most one every 10 minutes) so a th19 template can be cut from it
-        (templates/townhall/th19*.png). The attack still runs, aimed at the base centre."""
+        (templates/townhall/th19*.png). The attack still runs, aimed at the base centre.
+
+        The 860x732 profile has no usable TH templates at all, so every compact battle would land
+        here; skip it there (the deploy ring already uses the base centre) instead of saving a
+        frame per battle."""
+        if getattr(A, 'compact_display', False):
+            return
         now = time.time()
         if now - getattr(A, '_last_unknown_th', 0) < 600:
             return
@@ -681,6 +764,8 @@ class Vision:
             pass
 
     def get_townhall_pos(A, fallback=(791, 429)):
+        if A.compact_display:
+            fallback = (430, 366)          # centre of the 860x732 map
         pos = A.find_townhall()
         if pos:
             return pos
@@ -706,55 +791,108 @@ class Vision:
         return None
 
     # ------------------------------------------------------------------ loot / digit reading
-
     def read_loot(I, screen=None):
-        """Home-village gold/elixir counters (top-right) via white-glyph segmentation + digit templates."""
+        """Home-village gold/elixir counters (top-right) for 860x732 display.
+
+        Toạ độ lấy từ ocr_regions (port nguyên VillageReport.au3:39-41).
+        MyBot đọc làng nhà bằng "coc-ms"; loot=True để tự bake nếu chữ chuyển
+        màu vàng sự kiện và lọc \\D thay vì huỷ cả kết quả.
+        """
         if screen is None:
             screen = I.grab()
-        gold_region = fp.HOME_GOLD_REGION
-        elixir_region = fp.HOME_ELIXIR_REGION
 
-        def A(region):
-            x1, y1, x2, y2 = region
-            roi = screen[y1:y2, x1:x2]
-            hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
-            lower = np.array([0, 0, 200])
-            upper = np.array([180, 60, 255])
-            mask = cv2.inRange(hsv, lower, upper)
-            mask = cv2.resize(mask, None, fx=2.0, fy=2.0, interpolation=cv2.INTER_LINEAR)
-            _, mask = cv2.threshold(mask, 180, 255, cv2.THRESH_BINARY)
-            contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-            boxes = []
-            for c in contours:
-                x, y, w, h = cv2.boundingRect(c)
-                if h > 12 and w > 4:
-                    boxes.append((x, y, w, h))
-            boxes.sort(key=lambda b: b[0])
-            text = ''
-            for x, y, w, h in boxes:
-                glyph = mask[y:y + h, x:x + w]
-                glyph = cv2.copyMakeBorder(glyph, 4, 4, 4, 4, cv2.BORDER_CONSTANT, value=0)
-                digit = I.match_digit(glyph)
-                text += digit
-            return int(text) if text else 0
+        import ocr_regions as _orr
+        gold = I._read_autoit_counter(screen, _orr.HOME_GOLD, _orr.HOME_MODEL, loot=True)
+        elixir = I._read_autoit_counter(screen, _orr.HOME_ELIXIR, _orr.HOME_MODEL, loot=True)
 
-        gold = A(gold_region)
-        elixir = A(elixir_region)
-        if VISION_DEBUG:
-            print(f'[VISION] LootGold:{gold} Elixir:{elixir}')
+        if gold is None:
+            gold = I._read_compact_home_counter(screen, fp.HOME_GOLD_REGION_860)
+        if elixir is None:
+            elixir = I._read_compact_home_counter(screen, fp.HOME_ELIXIR_REGION_860)
+
         return gold, elixir
+
+    @staticmethod
+    def _normalise_home_digit(glyph):
+        x, y, w, h = cv2.boundingRect(glyph)
+        return cv2.resize(glyph[y:y + h, x:x + w], (24, 32), interpolation=cv2.INTER_LINEAR)
+
+    def _match_loot_digit(self, glyph):
+        """Enemy-loot digits on the 860 screen. The home digit set (10 glyphs, 24x32)
+        reads the enemy panel correctly; digits/ui gave 1150 for 3350."""
+        if not getattr(self, 'compact_display', False) or not self.home_digit_templates:
+            return self.match_digit(glyph)
+        normal = self._normalise_home_digit(glyph)
+        best_score, best_digit = 0.0, ''
+        for digit, sample in self.home_digit_templates.items():
+            try:
+                score = cv2.matchTemplate(normal, sample, cv2.TM_CCOEFF_NORMED).item()
+            except Exception:
+                continue
+            if score > best_score:
+                best_score, best_digit = score, digit
+        return best_digit if best_score >= 0.6 else ''
+
+    def _read_compact_home_counter(self, screen, region):
+        if self._home_counter_ocr is None or screen is None:
+            return None
+        x1, y1, x2, y2 = region
+        if not (0 <= x1 < x2 <= screen.shape[1] and 0 <= y1 < y2 <= screen.shape[0]):
+            return None
+        digits = self._home_counter_ocr.read(screen, (x1, y1, x2 - x1, y2 - y1))
+        return int(digits) if digits is not None else None
+
+    def _read_autoit_counter(self, screen, region, model='coc-ms', loot=False):
+        """Đọc số HUD bằng OCR AutoIt (glyph thưa, so luma tuyệt đối).
+
+        Không dùng Tesseract và không dùng template ảnh: glyph đọc từ
+        lib/OcrSamples của MyBot. Nhanh (~2 ms cho 125x20) và giữ đúng hành vi
+        của MyBot gốc. Trả về None nếu OCR chưa nạp được hoặc không khớp.
+
+        loot=True: dùng read_loot() để tự xử lý chữ vàng sự kiện
+        (_OcrNormalizeYellowLoot của MyBot) và lọc \\D thay vì huỷ cả kết quả.
+        """
+        ocr = getattr(self, '_autoit_ocr', None)
+        if ocr is None or screen is None:
+            return None
+        x1, y1, x2, y2 = region
+        if not (0 <= x1 < x2 <= screen.shape[1] and 0 <= y1 < y2 <= screen.shape[0]):
+            return None
+        crop_img = screen[y1:y2, x1:x2]
+        if crop_img.size == 0:
+            return None
+        if loot:
+            text = ocr.read_loot(crop_img, model)
+        else:
+            text = ocr.read(crop_img, model, remove_space=True)
+            text = re.sub(r'\D', '', text)
+        if not text:
+            return None
+        try:
+            return int(text)
+        except ValueError:
+            return None
 
     def _enemy_loot_regions(D, screen):
         """Enemy available-loot regions, shifted by the offset of the 'available_loot' anchor template."""
-        base = (fp.ENEMY_GOLD_REGION, fp.ENEMY_ELIXIR_REGION, fp.ENEMY_DARK_REGION)
+        h, w = screen.shape[:2]
+        if (w, h) == (860, 732):
+            # The 860 loot panel is at a fixed place. The anchor shift moved the gold
+            # region down by 12 px (y78 instead of y70) and every number was missed.
+            return (fp.ENEMY_GOLD_REGION_860, fp.ENEMY_ELIXIR_REGION_860,
+                    fp.ENEMY_DARK_REGION_860)
+        else:
+            base = (fp.ENEMY_GOLD_REGION, fp.ENEMY_ELIXIR_REGION, fp.ENEMY_DARK_REGION)
+            search_region = fp.ENEMY_LOOT_ANCHOR_SEARCH_REGION
+
         anchor = D.templates.get('available_loot')
         if not anchor:
             return base
         hit = D.match_template(screen, 'available_loot', fp.ENEMY_LOOT_ANCHOR_THRESHOLD,
-                               region=fp.ENEMY_LOOT_ANCHOR_SEARCH_REGION)
+                               region=search_region)
         if not hit:
             return base
-        ref_x, ref_y = fp.ENEMY_LOOT_ANCHOR_TOP_LEFT
+        ref_x, ref_y = fp.ENEMY_LOOT_ANCHOR_TOP_LEFT if (w, h) != (860, 732) else (base[0][0], base[0][1] - 27)
         dx = int(hit[0] - anchor['w'] // 2) - ref_x
         dy = int(hit[1] - anchor['h'] // 2) - ref_y
         return tuple((x1 + dx, y1 + dy, x2 + dx, y2 + dy) for x1, y1, x2, y2 in base)
@@ -763,6 +901,26 @@ class Vision:
         """Enemy base available loot (gold, elixir, dark) during scouting."""
         screen = F.grab()
         gold_r, elixir_r, dark_r = F._enemy_loot_regions(screen)
+        if getattr(F, 'compact_display', False) and getattr(F, '_autoit_ocr', None) is not None:
+            # OCR AutoIt, dùng đúng profile riêng của MyBot cho từng tài nguyên
+            # (GetResources.au3:33/35/43). Toạ độ lấy từ ocr_regions.
+            # read_loot() tự bake khi gặp loot vàng sự kiện.
+            import ocr_regions as _orr
+            gold = F._read_autoit_counter(screen, _orr.ENEMY_GOLD, _orr.ENEMY_MODELS['gold'], loot=True)
+            elixir = F._read_autoit_counter(screen, _orr.ENEMY_ELIXIR, _orr.ENEMY_MODELS['elixir'], loot=True)
+            dark = F._read_autoit_counter(screen, _orr.ENEMY_DARK, _orr.ENEMY_MODELS['dark'], loot=True)
+            if gold or elixir or dark:
+                if ATTACK_DEBUG:
+                    print(f'[VISION] Enemy Loot (AutoIt) G:{gold} E:{elixir} D:{dark}')
+                return gold or 0, elixir or 0, dark or 0
+        if getattr(F, 'compact_display', False) and F._home_counter_ocr is not None:
+            # DigitOCR reads the 860 enemy panel as-is (white or event-yellow digits);
+            # the old glyph mask read 97/77/0 instead of 391076/337739/5224.
+            gold, elixir, dark = (F._read_compact_home_counter(screen, r) or 0
+                                  for r in (gold_r, elixir_r, dark_r))
+            if ATTACK_DEBUG:
+                print(f'[VISION] Enemy LootG:{gold} E:{elixir} D:{dark}')
+            return gold, elixir, dark
         gold_img = crop(screen, gold_r)
         elixir_img = crop(screen, elixir_r)
         dark_img = crop(screen, dark_r)
@@ -796,7 +954,7 @@ class Vision:
             for x, y, w, h in boxes:
                 glyph = mask[y:y + h, x:x + w]
                 glyph = cv2.copyMakeBorder(glyph, 4, 4, 4, 4, cv2.BORDER_CONSTANT, value=0)
-                text += F.match_digit(glyph)
+                text += F._match_loot_digit(glyph)
             return int(text) if text else 0
 
         # UPDATE (21 Nov, "Loot Available 2x" event): the heading changes and the numbers turn yellow
@@ -864,8 +1022,117 @@ class Vision:
 
     _LOOT_BAR_THRESHOLD = 1.0
 
-    def is_loot_full(A):
-        ratios = A.get_loot_bar_fill_ratios()
+    def is_on_builder_base(A, screen=None):
+        """Đang ở làng phụ không — pixel màu 844,65 như MyBot IsMainPageBuilderBase.
+
+        Rẻ hơn template matching: 1 lần đọc pixel thay vì crop + correlate.
+        Entry lấy từ ScreenCoordinates.au3:24 ($aIsOnBuilderBase).
+        """
+        img = screen if screen is not None else A.grab()
+        if img is None:
+            return False
+        try:
+            import storage_checks
+            return storage_checks.is_on_builder_base(img)
+        except Exception:
+            return False
+
+    def read_bb_report(A, screen=None):
+        """Đọc tài nguyên làng phụ — BuilderBaseReport.au3:37-41."""
+        img = screen if screen is not None else A.grab()
+        if img is None:
+            return None
+        try:
+            import builder_base
+            return builder_base.read_report(A, img)
+        except Exception:
+            return None
+
+    def read_builders(A, screen=None, builder_base=False):
+        """Đọc số thợ xây free/total — getBuilderCount.au3:17.
+
+        Trả về (free, total) hoặc None. Dùng nguyên cách AutoIt: thử nhiều độ
+        lệch dọc và nhiều model, lấy kết quả hợp lệ đầu tiên.
+        """
+        img = screen if screen is not None else A.grab()
+        if img is None:
+            return None
+        try:
+            import ocr_regions as _orr
+            return _orr.read_builders(A._autoit_ocr, img, builder_base=builder_base)
+        except Exception:
+            return None
+
+    def read_lab_builder(A, screen=None, raw_count=False):
+        """Đọc bộ đếm lab — getLabBuilderCount (getBuilderCount.au3:89)."""
+        img = screen if screen is not None else A.grab()
+        if img is None:
+            return None
+        try:
+            import ocr_regions as _orr
+            return _orr.read_lab_builder(A._autoit_ocr, img, raw_count=raw_count)
+        except Exception:
+            return None
+
+    def read_troop_quantity(A, x, y, screen=None, spell=False):
+        """Đọc số lượng lính/khí tại (x, y) — getBarracksNewTroopQuantity."""
+        img = screen if screen is not None else A.grab()
+        if img is None:
+            return None
+        try:
+            import ocr_regions as _orr
+            return _orr.read_troop_quantity(A._autoit_ocr, img, x, y, spell=spell)
+        except Exception:
+            return None
+
+    def read_capacity(A, box, kind='camps', screen=None):
+        """Đọc sức chứa camp/spell/siege/CC — getArmyCampCap và họ."""
+        img = screen if screen is not None else A.grab()
+        if img is None:
+            return None
+        try:
+            import ocr_regions as _orr
+            return _orr.read_capacity(A._autoit_ocr, img, box, kind=kind)
+        except Exception:
+            return None
+
+    def is_loot_full(A, screen=None):
+        """Kho đầy chưa — dùng cách AutoIt (2 pixel kiểm) là chính.
+
+        MyBot isGoldFull/isElixirFull/isDarkElixirFull kiểm 2 pixel: một sáng ở
+        đỉnh thanh, một tối ở vạch giới hạn. Chính xác hơn đo tỉ lệ thanh, vốn
+        sai khi có shield/hiệu ứng/màu sự kiện. Fallback về đo tỉ lệ chỉ khi
+        các entry pixel_checks không có trong bảng.
+
+        Cờ sticky được giữ trên Vision để không nhảy trạng thái khi thanh dao
+        động quanh vạch — cần cho SWITCH_ON_LOOT_FULL và multi-village.
+        """
+        img = screen if screen is not None else A.grab()
+        if img is None:
+            return {k: False for k in ('gold', 'elixir', 'dark')}
+
+        state = getattr(A, '_storage_state', None)
+        if state is None:
+            try:
+                import storage_checks
+                state = storage_checks.StorageState()
+                resume = getattr(A, '_loot_resume_thresholds', None)
+                if resume:
+                    state.set_resume(*resume)
+                A._storage_state = state
+            except Exception:
+                state = None
+
+        if state is not None:
+            try:
+                values = A.read_loot(img)
+                gold, elixir = values if values else (None, None)
+                return state.all_full(img, gold=gold, elixir=elixir, dark=None)
+            except Exception:
+                pass
+
+        # Fallback: đo tỉ lệ thanh như bản cũ
+        ratios = A.get_loot_bar_fill_ratios(img)
         return {k: v >= A._LOOT_BAR_THRESHOLD for k, v in ratios.items()}
 
     def read_builders_free(I, screen=None, region=None):
@@ -912,7 +1179,9 @@ class Vision:
     def find_treasure_hunt(B):
         screen = B.grab()
         gray = cv2.cvtColor(screen, cv2.COLOR_BGR2GRAY)
-        tpl = B.templates['treasure_hunt']
+        tpl = B.templates.get('treasure_hunt')
+        if not tpl:              # template not cut yet (e.g. an 860x732 set during migration)
+            return None
         res = cv2.matchTemplate(gray, tpl['img'], cv2.TM_CCOEFF_NORMED)
         _, max_val, _, max_loc = cv2.minMaxLoc(res)
         if VISION_DEBUG:
@@ -924,7 +1193,9 @@ class Vision:
     def find_treasure_chest(B):
         screen = B.grab()
         gray = cv2.cvtColor(screen, cv2.COLOR_BGR2GRAY)
-        tpl = B.templates['treasure_chest']
+        tpl = B.templates.get('treasure_chest')
+        if not tpl:              # template not cut yet (e.g. an 860x732 set during migration)
+            return None
         res = cv2.matchTemplate(gray, tpl['img'], cv2.TM_CCOEFF_NORMED)
         _, max_val, _, max_loc = cv2.minMaxLoc(res)
         if VISION_DEBUG:
@@ -1009,11 +1280,28 @@ class Vision:
         return gold, elixir, dark
 
     def detect_battle_end_stars(G, debug=False):
-        """Count lit stars: mean grey brightness > 150 in a 40x40 patch around each star point."""
+        """Count lit stars on the result screen.
+
+        1600x900: mean grey brightness > 150 in a 40x40 patch around each star point.
+        860x732: the three star slots are big and sit on a dark green panel, so a star is
+        counted when >=12% of the 36x36 patch is near-white (>190). An unlit slot stays
+        below 175, so this does not fire on the empty sockets (measured 02/12/2026).
+        """
         screen = G.grab()
         points = fp.BATTLE_STAR_POINTS
         stars = 0
         for x, y in points:
+            if getattr(G, 'compact_display', False):
+                patch = screen[max(0, y - 18):y + 18, max(0, x - 18):x + 18]
+                if patch.size == 0:
+                    continue
+                gray = cv2.cvtColor(patch, cv2.COLOR_BGR2GRAY)
+                bright = float(np.mean(gray > 190))
+                if ATTACK_DEBUG or debug:
+                    print('[STAR DEBUG] bright ratio:', round(bright, 3))
+                if bright > 0.12:
+                    stars += 1
+                continue
             patch = screen[y - 20:y + 20, x - 20:x + 20]
             if patch.size == 0:
                 continue
@@ -1084,6 +1372,22 @@ class Vision:
                 found[key] = pos
         return found
 
+    def _is_count_x(self, glyph):
+        """True when the glyph is the 'x' of an 'xN' troop-count label."""
+        samples = self.DIGIT_UI.get('x') or []
+        if not samples:
+            return False
+        target = cv2.resize(glyph, (30, 40), interpolation=cv2.INTER_LINEAR)
+        best = 0.0
+        for sample in samples:
+            tpl = cv2.resize(sample, target.shape[::-1], interpolation=cv2.INTER_LINEAR)
+            try:
+                best = max(best, float(cv2.matchTemplate(target, tpl,
+                                                         cv2.TM_CCOEFF_NORMED).max()))
+            except Exception:
+                continue
+        return best >= 0.6
+
     def read_troop_count(I, tab_pos, screen=None, debug=False):
         """Read the 'xN' count above a troop-bar tab (box geometry depends on locked bar scale)."""
         img = screen
@@ -1125,6 +1429,12 @@ class Vision:
             if h > 12 and w > 4:
                 boxes.append((x, y, w, h))
         boxes.sort(key=lambda b: b[0])
+        if I.compact_display and len(boxes) > 1:
+            x, y, w, h = boxes[0]
+            first = mask[y:y + h, x:x + w]
+            first = cv2.copyMakeBorder(first, 4, 4, 4, 4, cv2.BORDER_CONSTANT, value=0)
+            if I._is_count_x(first):
+                boxes = boxes[1:]                    # drop the "x", keep the digits
         text = ''
         for x, y, w, h in boxes:
             glyph = mask[y:y + h, x:x + w]
@@ -1142,7 +1452,11 @@ class Vision:
         glyph = cv2.resize(glyph, (30, 40), interpolation=cv2.INTER_LINEAR)
         best_digit = None
         best_score = 0
-        for digit, samples in E.DIGIT_BATTLE.items():
+        # The 860 set has no digits/battle pictures yet: fall back to digits/ui.
+        samples_map = E.DIGIT_BATTLE or E.DIGIT_UI
+        for digit, samples in samples_map.items():
+            if digit not in '0123456789':
+                continue
             for sample in samples:
                 tpl = cv2.resize(sample, glyph.shape[::-1], interpolation=cv2.INTER_LINEAR)
                 res = cv2.matchTemplate(glyph, tpl, cv2.TM_CCOEFF_NORMED)
@@ -1159,9 +1473,14 @@ class Vision:
         glyph = cv2.resize(glyph, (30, 40), interpolation=cv2.INTER_LINEAR)
         best_digit = None
         best_score = 0
+        # 860 digits are 14-22 px tall; the 35 px floor was for 1600 captures and made
+        # every 860 glyph match nothing (enemy loot then read 0/0/0).
+        min_height = 8 if getattr(F, 'compact_display', False) else 35
         for digit, samples in F.DIGIT_UI.items():
+            if digit not in '0123456789':          # ignore x / icon crops stored in digits/ui
+                continue
             for sample in samples:
-                if sample.shape[0] < 35:            # skip undersized digit samples
+                if sample.shape[0] < min_height:
                     continue
                 tpl = cv2.resize(sample, glyph.shape[::-1], interpolation=cv2.INTER_LINEAR)
                 res = cv2.matchTemplate(glyph, tpl, cv2.TM_CCOEFF_NORMED)

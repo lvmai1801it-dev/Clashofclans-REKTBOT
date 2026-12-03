@@ -1,9 +1,7 @@
-"""Launch the reconstructed ACBot GUI from source, with diagnostics.
+"""Launch Clash Rekt Bot from source, with diagnostics.
 
-The original Nuitka build exposed every module at top level (e.g. `main_window`,
-`bot_worker`) as well as under `ui.`, so both `source/` and `source/ui/` go on
-sys.path. This folder is the app root: templates/, assets/, Tools/, profiles/,
-logs/ and bot.config live here.
+This folder is the app root: templates/, assets/, Tools/, profiles/, logs/
+and bot.config live here.
 
 Diagnostics (written to logs/diagnostics-<stamp>.log, never into the source):
   * full tracebacks for exceptions escaping the bot thread, other threads and the
@@ -35,7 +33,7 @@ SOURCE = RUNTIME.parent / "source"
 DATA = Path(os.environ.get("CRB_INSTANCE_DIR") or RUNTIME)
 os.environ["APP_LAUNCH_DIR"] = str(DATA)
 os.environ.setdefault("UIAUTOMATOR2_DATA", str(RUNTIME / "Tools" / "uiautomator2_data"))
-sys.path[:0] = [str(SOURCE), str(SOURCE / "ui")]
+sys.path.insert(0, str(SOURCE))
 os.chdir(DATA)
 
 LOGS = DATA / "logs"
@@ -112,33 +110,29 @@ threading.excepthook = _thread_excepthook
 
 def _install_worker_hooks():
     """Wrap BotWorker.run so an escaping exception keeps its traceback."""
-    import bot_worker  # top-level alias used by main_window
+    from ui.bot_worker import BotWorker
 
-    for mod in {bot_worker, sys.modules.get("ui.bot_worker")} - {None}:
-        cls = mod.BotWorker
-        if getattr(cls, "_diag_wrapped", False):
-            continue
-        original_run = cls.run
+    original_run = BotWorker.run
 
-        def run(self, _original=original_run):
-            diag("BOT", "worker started")
-            try:
-                _original(self)
-                diag("BOT", "worker returned normally")
-            except BaseException:
-                diag("BOT-CRASH", traceback.format_exc())
-                print("[DIAG] Bot thread crashed; full traceback in " + DIAG_PATH.name)
-                raise
+    def run(self):
+        diag("BOT", "worker started")
+        try:
+            original_run(self)
+            diag("BOT", "worker returned normally")
+        except BaseException:
+            diag("BOT-CRASH", traceback.format_exc())
+            print("[DIAG] Bot thread crashed; full traceback in " + DIAG_PATH.name)
+            raise
 
-        cls.run = run
-        cls._diag_wrapped = True
+    BotWorker.run = run
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--autostart", action="store_true")
     parser.add_argument("--auto-restart", type=int, default=0)
-    parser.add_argument("--classic", action="store_true", help="open the old ACBot window instead")
+    # Accept saved launcher arguments from before the classic GUI was retired.
+    parser.add_argument("--classic", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--headless", action="store_true",
                         help="no window: control the bot from the web dashboard (Smart page)")
     parser.add_argument("--web-port", type=int, default=0, help="web dashboard port for --headless")
@@ -162,77 +156,9 @@ def main():
     _install_worker_hooks()
 
     diag("LAUNCH", f"python={sys.version.split()[0]} autostart={opts.autostart} "
-                   f"auto_restart={opts.auto_restart} classic={opts.classic} pid={os.getpid()}")
+                   f"auto_restart={opts.auto_restart} pid={os.getpid()}")
 
-    if not opts.classic:
-        _run_crb(opts)
-        return
-
-    import main_window
-    from ui import gui
-
-    # MainWindow is created inside gui.run(); hook its __init__ to reach the instance.
-    state = {"user_stop": False, "restarts": []}
-    original_init = main_window.MainWindow.__init__
-
-    def init(self, *a, **kw):
-        original_init(self, *a, **kw)
-        QTimer.singleShot(1500, _report_started)
-        original_stop = self.stop_bot
-
-        def stop_bot(*sa, **skw):
-            state["user_stop"] = True
-            diag("BOT", "stop requested from GUI")
-            return original_stop(*sa, **skw)
-
-        self.stop_bot = stop_bot
-        try:  # re-point the Stop button at the wrapper
-            self.stop_btn.clicked.disconnect()
-            self.stop_btn.clicked.connect(stop_bot)
-        except Exception as e:
-            diag("WARN", f"could not rewire Stop button: {e}")
-
-        def on_status(status):
-            diag("STATUS", status)
-
-        def on_finished():
-            # Fires on normal return, crash (run() raised, so no 'Stopped' status) and terminate().
-            diag("BOT", "worker thread finished")
-            if not opts.auto_restart:
-                return
-            if state["user_stop"]:
-                state["user_stop"] = False
-                return
-            now = time.time()
-            state["restarts"] = [t for t in state["restarts"] if now - t < 1800]
-            if len(state["restarts"]) >= opts.auto_restart:
-                diag("BOT", "auto-restart limit reached; leaving bot stopped")
-                print("[DIAG] Auto-restart limit reached; bot left stopped")
-                return
-            state["restarts"].append(now)
-            diag("BOT", f"unexpected stop; auto-restart {len(state['restarts'])}/{opts.auto_restart} in 30 s")
-            print("[DIAG] Unexpected stop; restarting in 30 s")
-            QTimer.singleShot(30000, self.start_bot)
-
-        self.worker.status.connect(on_status)
-        self.worker.finished.connect(on_finished)
-        if opts.autostart:
-            diag("BOT", "autostart in 3 s")
-            QTimer.singleShot(3000, self.start_bot)
-
-    main_window.MainWindow.__init__ = init
-
-    # Qt dispatches closeEvent as a virtual, so patch it on the class.
-    original_close = main_window.MainWindow.closeEvent
-
-    def close_event(self, event):
-        state["user_stop"] = True
-        diag("BOT", "window closing")
-        return original_close(self, event)
-
-    main_window.MainWindow.closeEvent = close_event
-    gui.MainWindow = main_window.MainWindow
-    gui.run()
+    _run_crb(opts)
 
 
 def _run_crb(opts):

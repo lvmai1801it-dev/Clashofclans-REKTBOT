@@ -1,4 +1,4 @@
-<p align="center">
+﻿<p align="center">
   <img src="docs/logo.png" width="140" alt="Clash Rekt Bot logo">
 </p>
 
@@ -50,7 +50,7 @@ Everything that **spends resources** is **off** until you turn it on.
 ## Quick start
 
 ### 1. Get an emulator with Clash of Clans
-See [Emulator setup](#emulator-setup) below. In short, you need any Android emulator set to **1600 x 900, 300 DPI**, with **ADB on**, Clash of Clans installed, and your account logged in.
+See [Emulator setup](#emulator-setup) below. In short, you need any Android emulator set to **860 x 732, 160 DPI**, with **ADB on**, Clash of Clans installed, and your account logged in.
 
 ### 2. Install Clash Rekt Bot
 Get the installer for your system from the **[Releases page](https://github.com/PriyanshuGeTRekT/Clashofclans-REKTBOT/releases/latest)**:
@@ -90,9 +90,9 @@ Everything in this README was built and tested on exactly this setup. Matching i
 | | Version / setting |
 |---|---|
 | **Emulator** | **MEmu 9.5.8.0** (Microvirt), Android **9** (64-bit, x86_64) |
-| **Emulator screen** | **1600 x 900**, **300 DPI**, ADB port **21503** |
+| **Emulator screen** | **860 x 732**, **160 DPI**, ADB port **21503** |
 | **Clash of Clans** | **18.647.5** |
-| **Also tested (2.1.0)** | macOS 27 on Apple Silicon (M2 Pro) with **BlueStacks Air 5.21** (1600 x 900, 300 DPI, ADB 5555) and Clash of Clans **19.32.4** |
+| **Also tested (2.1.0)** | macOS 27 on Apple Silicon (M2 Pro) with **BlueStacks Air 5.21** (860 x 732, 160 DPI, ADB 5555) and Clash of Clans **19.32.4** |
 | **Computer** | Windows 11 Pro (build 26300) |
 | **Python** | 3.12 (installed by the launcher; you don't need your own) |
 
@@ -100,18 +100,18 @@ Everything in this README was built and tested on exactly this setup. Matching i
 
 ## Emulator setup
 
-The bot sees the game through screenshots, so the emulator screen must be **1600 x 900 (landscape) at 300 DPI**. The connection test in the app tells you if something is off.
+The bot sees the game through screenshots, so the emulator screen must be **860 x 732 at 160 DPI**. The connection test in the app tells you if something is off.
 
 | Emulator | Systems | Resolution / DPI | ADB | Bot preset & port |
 |---|---|---|---|---|
-| **MEmu** *(recommended)* | Windows | Settings → Display → Custom **1600 x 900**, **300 DPI** | On by default | MEmu · 21503 |
-| **BlueStacks 5** | Windows | Settings → Display → **1600 x 900**, Pixel density **300** | Settings → Advanced → **Android Debug Bridge** on | BlueStacks · port shown under ADB (often 5555/5556) |
-| **LDPlayer 9** | Windows | Settings → Advanced → Custom **1600 x 900**, **300 DPI** | Settings → Other → ADB debugging → **Open local connection** | LDPlayer · 5555 |
-| **Nox** | Windows | Settings → Performance → Custom **1600 x 900**, **300 DPI** | On by default | Nox · 62001 |
-| **MuMu Player 12** | Windows | Settings → Display → Custom **1600 x 900**, **300 DPI**. Leave Settings → Other → **Keep running in the background** off | On by default | MuMu Player · 16384 |
-| **BlueStacks Air** | macOS (Apple Silicon) | Settings → Display → **1600 x 900**, **300 DPI** | Settings → Advanced → ADB on | BlueStacks · use **Find running emulators** |
-| **MuMu Player Pro** | macOS | Settings → Display → **1600 x 900**, **300 DPI** | On by default | MuMu Player · use **Find running emulators** |
-| **Anything else** (Android Studio emulator, Genymotion, a real phone over USB/Wi-Fi) | Any | 1600 x 900, 300 DPI | Developer options → USB debugging | **Other** · its ADB port |
+| **MEmu** *(recommended)* | Windows | Settings → Display → Custom **860 x 732**, **160 DPI** | On by default | MEmu · 21503 |
+| **BlueStacks 5** | Windows | Settings → Display → **860 x 732**, Pixel density **160** | Settings → Advanced → **Android Debug Bridge** on | BlueStacks · port shown under ADB (often 5555/5556) |
+| **LDPlayer 9** | Windows | Settings → Advanced → Custom **860 x 732**, **160 DPI** | Settings → Other → ADB debugging → **Open local connection** | LDPlayer · 5555 |
+| **Nox** | Windows | Settings → Performance → Custom **860 x 732**, **160 DPI** | On by default | Nox · 62001 |
+| **MuMu Player 12** | Windows | Settings → Display → Custom **860 x 732**, **160 DPI**. Leave Settings → Other → **Keep running in the background** off | On by default | MuMu Player · 16384 |
+| **BlueStacks Air** | macOS (Apple Silicon) | Settings → Display → **860 x 732**, **160 DPI** | Settings → Advanced → ADB on | BlueStacks · use **Find running emulators** |
+| **MuMu Player Pro** | macOS | Settings → Display → **860 x 732**, **160 DPI** | On by default | MuMu Player · use **Find running emulators** |
+| **Anything else** (Android Studio emulator, Genymotion, a real phone over USB/Wi-Fi) | Any | 860 x 732, 160 DPI | Developer options → USB debugging | **Other** · its ADB port |
 
 Emulator menus move around between versions. If a setting isn't where the table says, look for "Display", "Resolution", "DPI" and "ADB" in its settings.
 
@@ -315,7 +315,7 @@ Clash Rekt Bot has been prepared for this update from the official patch notes a
 | Problem | Fix |
 |---|---|
 | *"No emulator answered at 127.0.0.1:…"* | Start the emulator first and check ADB is on. Use **Emulator → Find running emulators** to get the right port. |
-| Connection test shows ✗ next to the screen size or DPI | Set **1600 x 900** and **300 DPI** in the emulator and restart it. |
+| Connection test shows ✗ next to the screen size or DPI | Set **860 x 732** and **160 DPI** in the emulator and restart it. |
 | Taps land in the wrong place | Same as above. Also check the game language is **English**. |
 | **MuMu Player 12**: the bot never finds the village, or stops with *"Clash of Clans is running on Android display …"* | MuMu's keep-alive option gives every app its own display, and the bot can only see the main one. In MuMu open **Settings → Other**, turn off **Keep running in the background**, restart MuMu and press Start again. |
 | First start fails ("Setup failed") | Check your internet connection and start again. To rebuild the setup from scratch, run `Start Clash Rekt Bot.bat -Repair` (Windows) or `./start-clash-rekt-bot.sh --repair` (macOS/Linux). |
@@ -325,7 +325,6 @@ Clash Rekt Bot has been prepared for this update from the official patch notes a
 | A troop stays in the battle bar after the attack (for example 1 of 17 Dragons) | Fixed in 2.1.9 for **50% Loot Maxxing**: the bot reads the bar again after dropping and plays whatever the game refused, on another spot. If a card still stays, the log says *"Still not deployed after every try"*; send that log and the screenshot. |
 | Spells land away from the troops (for example every Rage on one strip) | Fixed in 2.1.10 for **50% Loot Maxxing**: Rage, Haste and Heal go on the troop groups (one on the heroes when there are 4 or more), Freeze and the like just ahead of the troops. Earthquake and Lightning still go on the Town Hall. |
 | The bot does something odd | Open **Logs**, set the filter to **Problems only**, and look at the screenshots saved in `runtime/logs`. |
-| Want the old window back | Start `runtime/run_bot.py --classic`. |
 
 ## Files and privacy
 All paths are inside the app's folder (see [First start](#3-first-start) for where that is on each system):

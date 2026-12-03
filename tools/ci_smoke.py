@@ -1,21 +1,22 @@
 """Installer check used by the build workflow: import the whole bot from an installed copy and open the
-Clash Rekt Bot window off-screen, saving a screenshot of the Dashboard.
+Clash Rekt Bot form off-screen, saving a screenshot.
 
   <installed python> tools/ci_smoke.py <installed app dir> <screenshot.png>
 """
 import importlib
 import os
 import sys
+from unittest.mock import patch
 
 target, shot = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 os.environ['APP_LAUNCH_DIR'] = os.path.join(target, 'runtime')
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
-sys.path[:0] = [os.path.join(target, 'source'), os.path.join(target, 'source', 'ui')]
+sys.path.insert(0, os.path.join(target, 'source'))
 os.chdir(os.path.join(target, 'runtime'))
 
 MODULES = ['adb', 'startup', 'vision', 'main', 'farming', 'zoomnorm', 'ui2_zoom', 'builder_base', 'collect',
            'upgrades', 'ranked', 'war', 'attack.lootmax', 'attack.edragon', 'attack.dragon', 'attack.csv_script',
-           'crb.theme', 'crb.window', 'crb.app', 'ui.bot_worker', 'profiles.profile_manager']
+           'crb.theme', 'crb.form_window', 'crb.app', 'ui.bot_worker', 'profiles.profile_manager']
 for name in MODULES:
     importlib.import_module(name)
 print(f'imported {len(MODULES)} modules')
@@ -25,15 +26,22 @@ print('adb found at', adb._resolve_adb_path())
 
 import crb.app  # noqa: E402
 app = crb.app.create_app()
-from crb.window import MainWindow  # noqa: E402
-w = MainWindow()
-w.resize(1280, 840)
+from crb.form_window import FormMainWindow  # noqa: E402
+from smart import service  # noqa: E402
+
+# Exercise remote registration without opening sockets or contacting Telegram.
+with patch('smart.remote.restart') as telegram, patch('smart.webdash.restart') as web:
+    w = FormMainWindow()
+    telegram.assert_called_once()
+    web.assert_called_once()
 w.show()
-for _ in range(20):
+with patch.object(w, 'start_bot') as start:
+    assert service.do('start')
     app.processEvents()
-w.go('dashboard')
+    start.assert_called_once_with()
+if not w.grab().save(shot):
+    raise RuntimeError(f'could not save screenshot: {shot}')
+w.close()
 app.processEvents()
-w.grab().save(shot)
 sys.__stdout__.write(f'window OK, screenshot {shot}\n')
 sys.__stdout__.flush()
-os._exit(0)

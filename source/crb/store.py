@@ -123,6 +123,24 @@ class SettingsStore:
         self.cm.save(cfg)
         return self.apply_emulator()
 
+    def emulator_display(self, cfg=None):
+        import adb
+        cfg = self.cm.load() if cfg is None else cfg
+        endpoint = adb.display_endpoint(cfg.get('EMULATOR_IP'), cfg.get('EMULATOR_PORT'))
+        return endpoint, adb.configured_display(cfg, endpoint)
+
+    def set_emulator_display(self, mode):
+        cfg = self.cm.load()
+        endpoint, _mode = self.emulator_display(cfg)
+        saved = cfg.get('EMULATOR_DISPLAYS')
+        modes = dict(saved) if isinstance(saved, dict) else {}
+        if mode:
+            modes[endpoint] = mode
+        else:
+            modes.pop(endpoint, None)
+        cfg['EMULATOR_DISPLAYS'] = modes
+        self.cm.save(cfg)
+
     # ---------------------------------------------------------------- UI preferences (bot.config)
     @staticmethod
     def _bot_config_path():

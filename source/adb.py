@@ -375,19 +375,21 @@ def force_stop(package_name):
     adb_target(['shell', 'am', 'force-stop', package_name])
 
 
-def _capture(adb_path):
-    target = get_active_target()
+def _capture(adb_path, target=None, timeout=15):
+    target = target or get_active_target()
     try:
         data = _run_subprocess([adb_path, '-s', target, 'exec-out', 'screencap', '-p'],
-                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=15).stdout
+                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=timeout).stdout
         if data:
             return data
         print('[ADB] exec-out failed, using fallback screencap...')
         remote_path = '/sdcard/screen.png'
-        _run_subprocess([adb_path, '-s', target, 'shell', 'screencap', '-p', remote_path],
-                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+        saved = _run_subprocess([adb_path, '-s', target, 'shell', 'screencap', '-p', remote_path],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=timeout)
+        if saved.returncode:
+            return b''
         return _run_subprocess([adb_path, '-s', target, 'exec-out', 'cat', remote_path],
-                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=15).stdout
+                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=timeout).stdout
     except subprocess.TimeoutExpired:
         print('[ADB] screencap timed out')
         return b''
@@ -681,6 +683,124 @@ def check_screen_size():
 
 
 EXPECTED_DPI = 300
+DISPLAY_MODES = {'1600x900': (1600, 900, 300), '860x732': (860, 732, 160)}
+
+
+def display_endpoint(host, port):
+    host = (host or '127.0.0.1').strip().lower()
+    if host in ('localhost', '127.0.0.1'):
+        host = '127.0.0.1'
+    return f'{host}:{str(port).strip()}'
+
+
+def configured_display(config, endpoint):
+    modes = config.get('EMULATOR_DISPLAYS')
+    mode = modes.get(endpoint) if isinstance(modes, dict) else None
+    return mode if isinstance(mode, str) and mode in DISPLAY_MODES else None
+
+
+class DisplaySetupError(RuntimeError):
+    """The requested screen mode could not be verified on the selected instance."""
+
+
+def _display_serial(endpoint, wait_seconds, check_cancel):
+    host, _, port = endpoint.rpartition(':')
+    if not host or not port.isascii() or not port.isdigit() or not 1 <= int(port) <= 65535:
+        raise DisplaySetupError(f'Invalid ADB endpoint {endpoint}. Check the emulator address and port.')
+    deadline = time.monotonic() + wait_seconds
+    while True:
+        if check_cancel:
+            check_cancel()
+        states = _device_states_quiet()
+        if states.get(endpoint) == 'device':
+            return endpoint
+        if host == '127.0.0.1':
+            for serial, state in states.items():
+                if state == 'device' and (serial == f'localhost:{port}' or
+                                          (serial.startswith('emulator-') and _device_matches_port(serial, port))):
+                    return serial
+        adb(['connect', endpoint])
+        if _device_states_quiet().get(endpoint) == 'device':
+            return endpoint
+        if time.monotonic() >= deadline:
+            raise DisplaySetupError(f'No ADB device at {endpoint}. Check the emulator and ADB port.')
+        time.sleep(2)
+
+
+def prepare_display(endpoint, mode, *, wait_seconds=0, check_cancel=None):
+    """Apply Android display overrides on one explicit serial and verify the captured frame."""
+    width, height, dpi = DISPLAY_MODES[mode]
+    expected = (width, height)
+    adb_path = _require_adb_path()
+    serial = _display_serial(endpoint, wait_seconds, check_cancel)
+
+    def shell(*args):
+        try:
+            result = _run_subprocess([adb_path, '-s', serial, 'shell', *args],
+                                     capture_output=True, text=True, encoding='utf-8',
+                                     errors='replace', timeout=10)
+        except subprocess.TimeoutExpired as exc:
+            raise DisplaySetupError(f'{serial}: {" ".join(args)} timed out.') from exc
+        if result.returncode or 'Error:' in result.stdout or 'Exception' in result.stderr:
+            detail = result.stderr.strip() or result.stdout.strip() or f'exit {result.returncode}'
+            raise DisplaySetupError(f'{serial}: {" ".join(args)} failed ({detail}).')
+        return result.stdout
+
+    def setting(name, pattern):
+        values = dict(re.findall(rf'(Physical|Override) {name}:\s*({pattern})', shell('wm', name)))
+        if 'Physical' not in values:
+            raise DisplaySetupError(f'{serial}: unable to read Android display {name}.')
+        return values['Physical'], values.get('Override')
+
+    physical_size, old_size = setting('size', r'\d+x\d+')
+    physical_dpi, old_dpi = setting('density', r'\d+')
+    natural_width, natural_height = map(int, physical_size.split('x'))
+    target_size = f'{width}x{height}' if natural_width >= natural_height else f'{height}x{width}'
+    target_dpi = str(dpi)
+    changed = []
+    actual = None
+    game_started = False
+    try:
+        for name, physical, previous, value in (
+            ('size', physical_size, old_size, target_size),
+            ('density', physical_dpi, old_dpi, target_dpi),
+        ):
+            if check_cancel:
+                check_cancel()
+            if (previous or physical) != value:
+                changed.append((name, previous))
+                shell('wm', name, 'reset' if value == physical else value)
+        base_size, override_size = setting('size', r'\d+x\d+')
+        base_dpi, override_dpi = setting('density', r'\d+')
+        if (override_size or base_size) != target_size or (override_dpi or base_dpi) != target_dpi:
+            raise DisplaySetupError(f'{serial}: Android did not apply {mode} / {dpi} DPI.')
+
+        for attempt in range(8):
+            if check_cancel:
+                check_cancel()
+            data = _capture(adb_path, serial, timeout=4)
+            frame = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR) if data else None
+            if frame is not None:
+                actual = (frame.shape[1], frame.shape[0])
+                if actual == expected:
+                    return serial, actual, dpi
+                if actual[0] < actual[1] and not game_started:
+                    package = 'com.supercell.clashofclans'
+                    if f'package:{package}' in shell('pm', 'list', 'packages', package):
+                        shell('monkey', '-p', package, '-c', 'android.intent.category.LAUNCHER', '1')
+                    game_started = True
+            if attempt < 7:
+                time.sleep(0.6)
+        seen = f'{actual[0]}x{actual[1]}' if actual else 'no readable screenshot'
+        raise DisplaySetupError(f'{serial}: expected {mode} landscape, captured {seen}. '
+                                'Check the emulator display settings.')
+    except BaseException:
+        for name, previous in reversed(changed):
+            try:
+                shell('wm', name, previous or 'reset')
+            except DisplaySetupError as rollback_error:
+                print(f'[ADB] Could not restore {name}: {rollback_error}')
+        raise
 
 
 def screen_density():

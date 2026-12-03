@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QFileDialog, QHBoxLayout, QLa
                                QMessageBox, QPushButton, QRubberBand, QVBoxLayout)
 
 import upgrades
+from crb.devices import screenshot_image
 from crb.i18n import t
 
 
@@ -18,14 +19,10 @@ class _CaptureThread(QThread):
 
     def run(self):
         import adb
-        import cv2
         from control import BotStopped
 
         try:
-            ok, png = cv2.imencode('.png', adb.screenshot())
-            if not ok:
-                raise RuntimeError('Could not encode the emulator screenshot')
-            self.captured.emit(QImage.fromData(png.tobytes()))
+            self.captured.emit(screenshot_image(adb.screenshot(), 'Could not encode the emulator screenshot'))
         except (BotStopped, Exception) as exc:
             self.failed.emit(str(exc) or type(exc).__name__)
 

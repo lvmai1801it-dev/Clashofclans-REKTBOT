@@ -322,6 +322,48 @@ def _bb_collect_after(vision, cfg):
     collect.run_bb(vision)
 
 
+def read_report(vision, screen=None):
+    """Doc tai nguyen lang phu — port tu BuilderBaseReport.au3:37-41.
+
+    Thu tu dung nhu MyBot:
+      1. xac nhan dang o lang phu (IsMainPageBuilderBase)
+      2. doc trophy  (getTrophyBuilderBase, voting 5 lan)
+      3. doc gold    getResourcesMainScreen(690, 22)
+      4. doc elixir  getResourcesMainScreen(690, 59)
+      5. kiem tra day kho (CheckBBGoldStorageFull / CheckBBElixirStorageFull)
+
+    Tra ve dict {'gold','elixir','trophy','gold_full','elixir_full'} hoac None
+    neu khong phai man lang phu.
+    """
+    import cv2
+    import ocr_regions as orr
+    import storage_checks as sc
+
+    img = screen if screen is not None else vision.grab()
+    if img is None:
+        return None
+
+    if not sc.is_on_builder_base(img):
+        return None
+
+    ocr = getattr(vision, '_autoit_ocr', None)
+    gold = elixir = trophy = None
+    if ocr is not None:
+        g = orr.read_region(ocr, img, 'bb_gold')
+        e = orr.read_region(ocr, img, 'bb_elixir')
+        gold = int(g) if g and g.isdigit() else None
+        elixir = int(e) if e and e.isdigit() else None
+        trophy = orr.read_bb_trophy(ocr, img)
+
+    return {
+        'gold': gold,
+        'elixir': elixir,
+        'trophy': trophy,
+        'gold_full': sc.is_bb_gold_full(img),
+        'elixir_full': sc.is_bb_elixir_full(img),
+    }
+
+
 def run_only(adb, vision, cfg, stats=None, pause_if_needed=None):
     """Builder Base only mode (BB_ONLY): stay on the Builder Base and battle back to back.
 

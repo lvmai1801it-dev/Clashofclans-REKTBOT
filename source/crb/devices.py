@@ -16,6 +16,17 @@ KNOWN_PORTS = {
 _FLAGS = subprocess.CREATE_NO_WINDOW if hasattr(subprocess, 'CREATE_NO_WINDOW') else 0
 
 
+def screenshot_image(frame, encode_error):
+    """Convert an OpenCV emulator frame into a Qt image for the capture tools."""
+    import cv2
+    from PySide6.QtGui import QImage
+
+    ok, png = cv2.imencode('.png', frame)
+    if not ok:
+        raise RuntimeError(encode_error)
+    return QImage.fromData(png.tobytes())
+
+
 def _run(args, timeout=8):
     try:
         r = subprocess.run(args, capture_output=True, text=True, timeout=timeout, creationflags=_FLAGS)
@@ -67,3 +78,37 @@ def scan(adb_path):
         if state == 'offline' and ':' in serial:
             _run([adb_path, 'disconnect', serial], timeout=3)
     return [f for f in found if '(offline)' not in f[1]]
+
+
+def display_picker(store):
+    from PySide6.QtWidgets import QComboBox
+    from crb.i18n import t
+
+    picker = QComboBox()
+    picker.addItem(t('Use emulator settings (1600 × 900, 300 DPI)'), None)
+    picker.addItem(t('Auto set 860 × 732, 160 DPI (calibration)'), '860x732')
+    picker.addItem(t('Auto set 1600 × 900, 300 DPI'), '1600x900')
+    refresh_display_picker(picker, store)
+    picker.currentIndexChanged.connect(lambda index: store.set_emulator_display(picker.itemData(index)))
+    return picker
+
+
+def refresh_display_picker(picker, store):
+    _endpoint, mode = store.emulator_display()
+    old = picker.blockSignals(True)
+    picker.setCurrentIndex(picker.findData(mode))
+    picker.blockSignals(old)
+
+
+def test_managed_display(endpoint, mode):
+    import adb
+    from crb.i18n import t
+
+    try:
+        serial, (width, height), dpi = adb.prepare_display(endpoint, mode)
+    except adb.DisplaySetupError as exc:
+        return f'✗ {exc}'
+    result = t('✓ {} · verified screenshot {} × {}, {} DPI.').format(serial, width, height, dpi)
+    if mode == '860x732':
+        result += ' ' + t('Ready to capture templates. Gameplay calibration is pending.')
+    return result

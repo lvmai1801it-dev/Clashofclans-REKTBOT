@@ -491,13 +491,13 @@ def enforce_bluestacks_config():
     return True
 
 
-def ensure_emulator_config_ready(emulator_key=None):
+def ensure_emulator_config_ready(emulator_key=None, *, managed_display=False):
     key = _normalize_emulator_key(emulator_key)
     display_name = get_emulator_display_name(key)
     if key == 'other':
         return None
-    if key not in CONFIGURABLE_EMULATORS:
-        # MEmu / Nox / MuMu: nothing to write, just start it when it is installed and not running.
+    if managed_display or key not in CONFIGURABLE_EMULATORS:
+        # ADB display modes are applied on the selected instance after it boots.
         if not is_emulator_running(key):
             if _resolve_emulator_executable(key):
                 launch_emulator(key)

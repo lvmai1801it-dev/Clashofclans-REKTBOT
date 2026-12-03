@@ -119,6 +119,16 @@ def predict(frame):
 
 def _ui_mask(shape):
     m = np.zeros(shape[:2], bool)
+    if shape[1] == 860 and shape[0] == 732:
+        for x1, y1, x2, y2 in (
+            (0, 0, 205, 190),       # opponent loot and battle timer
+            (680, 520, 860, 635),   # Next
+            (0, 565, 130, 635),     # End Battle
+            (0, 630, 860, 732),     # troop bar
+            (640, 0, 860, 185),     # resources and shields
+        ):
+            m[y1:y2, x1:x2] = True
+        return m
     for x1, y1, x2, y2 in redline.UI_REGIONS:
         m[y1:y2, x1:x2] = True
     return m

@@ -126,33 +126,48 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
 
         def F():
             dismiss_home_popups(adb, vision)
-            for _ in range(3):
+            home_read = None
+            for attempt in range(1, 4):
                 screen = vision.grab()
-                if vision.is_home_village(screen):
-                    gold, _elixir = vision.read_loot(screen)
+                is_home = vision.is_home_village(screen)
+                if is_home:
+                    gold, elixir = vision.read_loot(screen)
+                    print(f'[DEBUG][F] attempt={attempt}/3 | is_home=True | raw_gold={gold!r}, raw_elixir={elixir!r}')
                     if gold:
                         return gold
                     home_read = 0
                 else:
+                    print(f'[DEBUG][F] attempt={attempt}/3 | is_home=False')
                     home_read = None
                 time.sleep(0.5)
+            print(f'[DEBUG][F] finished 3 attempts -> return {home_read!r}')
             return home_read
 
         gold = F()
+        print(f'[DEBUG][s] Initial gold={gold!r} | MIN_HOME_GOLD_BEFORE_ATTACK={MIN_HOME_GOLD_BEFORE_ATTACK!r}')
+
         if gold is None or gold < MIN_HOME_GOLD_BEFORE_ATTACK:
             # a full-screen reward scene (Star Bonus Snack Pack: it opens a moment after the village was
             # confirmed) hides the gold counter, which then reads 0: open the reward and read again
-            if resolve_reward_scene(adb, vision, allow_hits=True) is not None:
+            reward_res = resolve_reward_scene(adb, vision, allow_hits=True)
+            print(f'[DEBUG][s] resolve_reward_scene -> {reward_res!r}')
+            if reward_res is not None:
                 time.sleep(1.0)
                 gold = F()
+                print(f'[DEBUG][s] Gold after reward scene -> {gold!r}')
+
         if gold is None:
             print('[STATUS] Home HUD unavailable, recovering before checking gold')
             return 'RECOVERY'
         if gold >= MIN_HOME_GOLD_BEFORE_ATTACK:
+            print(f'[DEBUG][s] Gold OK ({gold} >= {MIN_HOME_GOLD_BEFORE_ATTACK}), proceeding to attack')
             return True
+
         fails += 1
+        print(f'[DEBUG][s] Initial check low gold: gold={gold!r} < {MIN_HOME_GOLD_BEFORE_ATTACK!r} | fails={fails}/3')
         if fails >= 3:
             return 'RECOVERY'
+
         low_gold_recovery = True
         print('[STATUS] Gold below threshold for attacking, collecting collectors before next attack')
         next_check = time.time()
@@ -162,16 +177,22 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
             if now < next_check:
                 time.sleep(min(1.0, next_check - now))
                 continue
-            if resolve_reward_scene(adb, vision, allow_hits=True) is not None:
+
+            reward_res = resolve_reward_scene(adb, vision, allow_hits=True)
+            if reward_res is not None:
+                print(f'[DEBUG][loop] resolve_reward_scene -> {reward_res!r}')
                 time.sleep(1.0)
                 gold = F()
                 if gold is not None and gold >= MIN_HOME_GOLD_BEFORE_ATTACK:
                     print('[STATUS] Reward screen was hiding the gold counter, resuming attacks')
                     low_gold_recovery = False
                     return True
+
             print('[STATUS] Checking resource collectors')
-            collector = vision.match_template(vision.grab(), 'gold_collector', 0.75,
-                                              region=fp.COLLECTOR_SEARCH_REGION)
+            collector = vision.match_template(
+                vision.grab(), 'gold_collector', 0.75, region=fp.COLLECTOR_SEARCH_REGION
+            )
+            print(f'[DEBUG][loop] match_template("gold_collector") -> {collector!r}')
             if collector:
                 print('[STATUS] Gold collector found, collecting resources')
                 pause_if_needed()
@@ -179,17 +200,28 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
                 time.sleep(0.6)
             else:
                 print('[STATUS] No gold collector found')
+
             gold = F()
+            print(
+                f'[DEBUG][loop] Post-collector gold={gold!r} | '
+                f'threshold={MIN_HOME_GOLD_BEFORE_ATTACK!r} | fails={fails + 1}/3'
+            )
             if gold is None:
                 print('[STATUS] Home HUD unavailable after collector check, recovering')
                 return 'RECOVERY'
             if gold >= MIN_HOME_GOLD_BEFORE_ATTACK:
                 print('[STATUS] Sufficient gold, resuming attacks')
                 return True
+
             fails += 1
             if fails >= 3:
+                print(f'[DEBUG][loop] Reached fails={fails}/3 -> returning RECOVERY')
                 return 'RECOVERY'
-            print('[STATUS] Gold still below threshold, waiting for next check')
+
+            print(
+                f'[STATUS] Gold still below threshold (gold={gold!r} < {MIN_HOME_GOLD_BEFORE_ATTACK!r}), '
+                f'waiting {LOW_GOLD_RECHECK_SECONDS}s for next check'
+            )
             next_check = time.time() + LOW_GOLD_RECHECK_SECONDS
 
     def t():
@@ -562,7 +594,9 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
                     time.sleep(5)
                     pause_if_needed()
             click_point(adb, fp.HOME_FIND_BATTLE_BUTTON)
-            time.sleep(0.5)
+            # The My Army window animates in; 0.5 s was measured on 1600 and can be too
+            # short on the 860 screen, where the confirm tap then hits the village.
+            time.sleep(1.0 if getattr(vision, 'compact_display', False) else 0.5)
             if cg and not cfg.get('CLAN_GAMES', False):
                 if (cg.cached_cg_super or cg.cg_super_selected or cg.cached_cg_edit_challenge
                         or cg.cg_army_temp_active or cg.cg_army_restore_pending):
@@ -612,7 +646,11 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
         elif state == SEARCHING:
             if vision.is_in_battle():
                 retry_count = 0
-                loot = vision.stable_loot_read()
+                try:
+                    loot = vision.stable_loot_read()
+                except Exception as e:
+                    print(f'[SEARCH]stable_loot_read error: {e}')
+                    loot = None
                 if not loot:
                     print('[SEARCH]Loot read failed, retrying search...')
                     click_point(adb, fp.BATTLE_NEXT_BUTTON)

@@ -5,6 +5,15 @@
 # translations_vi.VI_SETTINGS.
 
 VI_WINDOW = {
+    'Display mode': 'Chế độ màn hình',
+    'Use emulator settings (1600 × 900, 300 DPI)': 'Dùng thiết lập giả lập (1600 × 900, 300 DPI)',
+    'Auto set 860 × 732, 160 DPI (calibration)': 'Tự đặt 860 × 732, 160 DPI (hiệu chuẩn)',
+    'Auto set 1600 × 900, 300 DPI': 'Tự đặt 1600 × 900, 300 DPI',
+    'Automatic modes apply when you press Start or Test connection.':
+        'Chế độ tự động được áp dụng khi bấm Start hoặc kiểm tra kết nối.',
+    '✓ {} · verified screenshot {} × {}, {} DPI.': '✓ {} · đã xác nhận ảnh chụp {} × {}, {} DPI.',
+    'Ready to capture templates. Gameplay calibration is pending.':
+        'Đã sẵn sàng chụp mẫu. Luồng chơi cần được hiệu chuẩn.',
     'Upgrade templates': 'Mẫu ảnh nâng cấp',
     'Test upgrade templates': 'Test nhận diện nâng cấp',
     'Capture at least one building name template first.': 'Hãy lưu ít nhất một mẫu tên công trình trước.',

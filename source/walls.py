@@ -25,6 +25,8 @@ WALL_LOOT_BAR_READY_THRESHOLD = 0.9
 # attack and found nothing. After a search finds no wall at all, skip the wall step for this long.
 WALL_NONE_RECHECK_SECONDS = 3600
 _no_walls_until = 0.0
+# 860x732: wall templates are still 1600 crops; see display_profile.apply().
+_COMPACT_DISABLED = False
 WALL_ACTION_REGION = (207, 550, 1407, 880)
 WALL_NAME_REGION = (250, 440, 1150, 690)
 WALL_CONFIRM_TITLE_REGION = (450, 30, 1150, 95)
@@ -402,6 +404,10 @@ def perform_wall_upgrade(adb, vision, stats, use_gold, use_elixir):
 
 def upgrade_walls(adb, vision, stats=None, cfg=None, pause_if_needed=None):
     global _no_walls_until
+    if _COMPACT_DISABLED:
+        _no_walls_until = time.time() + WALL_NONE_RECHECK_SECONDS
+        print('[WALL] Paused on 860x732 until wall templates/coordinates are migrated')
+        return None
     pause = pause_if_needed
     st = stats
     dev = adb

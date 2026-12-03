@@ -13,3 +13,12 @@ runtime/instances/
 /app_manifest.json
 deploy_zone.onnx
 runtime/counter_*.png
+
+# Ảnh debug sinh ra khi chạy (không commit)
+runtime/debug_*.png
+runtime/debug_*/
+
+# Công cụ AI/agent cục bộ, không phải mã nguồn dự án
+.commandcode/
+.claude/
+.cursor/

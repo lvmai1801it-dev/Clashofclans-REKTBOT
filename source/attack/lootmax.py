@@ -385,6 +385,29 @@ def run_attack(adb, vision, active_config=None):
     if unknown:
         _log('cards without a picture: ' + ', '.join(f'{k} x{c} at x={x}' for x, _y, c, k in unknown))
 
+    _deploy_troop_stacks(vision, tabs, snapshot, unknown, th, human)
+    spots, deployed = _deploy_heroes_and_siege(tabs, human)
+    _deploy_spells_and_abilities(vision, tabs, snapshot, unknown, th, spots, deployed, cfg, human)
+
+    # 4e) last look at the bar before the wait for the result
+    _drop_leftovers(vision, tabs, unknown, th)
+
+    print('=== LOOTMAX ATTACK DEPLOYED ===')
+    _finish(vision, cfg, human)
+    return NAME
+
+
+def _drop_extra_stack(card, count, label, human):
+    _pause(0.2, 0.6, human)
+    _log(f'{count}x {label} round three sides')
+    tap(*card)
+    _pause(0.1, 0.25, human)
+    for point in _sample_runs(_dragon_path(human), count, human):
+        _tap_field(point, 16, human)
+        _pause(0.03, 0.12, human)
+
+
+def _deploy_troop_stacks(vision, tabs, snapshot, unknown, th, human):
     # 1) dragons: the whole stack, spread round three sides, ~90 ms apart
     main = next((t for t in MAIN_TROOPS if t in tabs), None)
     if main is None:
@@ -411,31 +434,21 @@ def run_attack(adb, vision, active_config=None):
         n = int(snapshot.get(extra, 0) or 0)
         if n <= 0:
             continue
-        _pause(0.2, 0.6, human)
-        _log(f'{n}x {extra.split("_", 1)[1]} round three sides')
-        tap(*tabs[extra])
-        _pause(0.1, 0.25, human)
-        for p in _sample_runs(_dragon_path(human), n, human):
-            _tap_field(p, 16, human)
-            _pause(0.03, 0.12, human)
+        _drop_extra_stack(tabs[extra], n, extra.split("_", 1)[1], human)
 
     # 1c) troop or Squad cards without a picture: same three sides
     for x, y, n, kind in unknown:
         if kind != 'troop':
             continue
         n = min(n, 40)
-        _pause(0.2, 0.6, human)
-        _log(f'{n}x unknown troop card (x={x}) round three sides')
-        tap(x, y)
-        _pause(0.1, 0.25, human)
-        for p in _sample_runs(_dragon_path(human), n, human):
-            _tap_field(p, 16, human)
-            _pause(0.03, 0.12, human)
+        _drop_extra_stack((x, y), n, f'unknown troop card (x={x})', human)
 
     # 1d) the bar is read again: whatever the game refused (a tap on a spot it does not accept leaves
     # that troop in the bar) goes in now, not after the battle
     _drop_leftovers(vision, tabs, unknown, th)
 
+
+def _deploy_heroes_and_siege(tabs, human):
     # 2) heroes on the fourth side
     heroes = [h for h in HERO_ORDER if h in tabs]
     if human and len(heroes) > 2 and random.random() < 0.3:
@@ -467,6 +480,29 @@ def run_attack(adb, vision, active_config=None):
         tap(*siege[1])
         _pause(0.08, 0.2, human)
         tap_raw(*_wobble(_lerp(LEFT_CORNER, TOP_CORNER, 0.8), 14, human))
+    return spots, deployed
+
+
+def _cast_core_spells(tabs, snapshot, th, human):
+    # 3) every Earthquake (or Lightning) on the Town Hall / core
+    first_spell = True
+    for spell in CORE_SPELLS:
+        if spell not in tabs:
+            continue
+        n = int(snapshot.get(spell, 0) or 0) or (11 if spell == 'spell_equake' else 0)
+        if n <= 0:
+            continue
+        _pause(0.6, 1.6, human) if first_spell else _pause(0.2, 0.6, human)
+        first_spell = False
+        _log(f'{n}x {spell.replace("spell_", "")} on the Town Hall {th}')
+        tap(*tabs[spell])
+        _pause(0.1, 0.25, human)
+        for _ in range(n):                       # replay: 11 Earthquakes in ~1.5 s
+            tap_raw(*_wobble(th, 36, human))
+            _pause(0.02, 0.10, human)
+
+
+def _deploy_spells_and_abilities(vision, tabs, snapshot, unknown, th, spots, deployed, cfg, human):
     hero_center = (sum(p[0] for p in spots.values()) / len(spots), sum(p[1] for p in spots.values()) / len(spots))         if spots else TOP_CORNER
     used = set()
 
@@ -530,22 +566,7 @@ def run_attack(adb, vision, active_config=None):
             tap_raw(*_wobble(point(i), 22, human))
             _pause(0.08, 0.3, human)
 
-    # 3) every Earthquake (or Lightning) on the Town Hall / core
-    first_spell = True
-    for spell in CORE_SPELLS:
-        if spell not in tabs:
-            continue
-        n = int(snapshot.get(spell, 0) or 0) or (11 if spell == 'spell_equake' else 0)
-        if n <= 0:
-            continue
-        _pause(0.6, 1.6, human) if first_spell else _pause(0.2, 0.6, human)
-        first_spell = False
-        _log(f'{n}x {spell.replace("spell_", "")} on the Town Hall {th}')
-        tap(*tabs[spell])
-        _pause(0.1, 0.25, human)
-        for _ in range(n):                       # replay: 11 Earthquakes in ~1.5 s
-            tap_raw(*_wobble(th, 36, human))
-            _pause(0.02, 0.10, human)
+    _cast_core_spells(tabs, snapshot, th, human)
 
     # 3b) Freeze / Totem on the core once the heroes close in
     core_support = [sp for sp in CORE_SUPPORT_SPELLS if sp in tabs]
@@ -593,13 +614,6 @@ def run_attack(adb, vision, active_config=None):
                             point_for=lambda name: over_heroes if name in LATE_SPELLS + PATH_SPELLS else th)
     except Exception as e:
         _log(f'cards beyond the bar were not played: {e.__class__.__name__}: {e}')
-
-    # 4e) last look at the bar before the wait for the result
-    _drop_leftovers(vision, tabs, unknown, th)
-
-    print('=== LOOTMAX ATTACK DEPLOYED ===')
-    _finish(vision, cfg, human)
-    return NAME
 
 
 def _finish(vision, cfg, human):

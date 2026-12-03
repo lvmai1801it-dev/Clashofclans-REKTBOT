@@ -43,7 +43,7 @@ MANIFEST = 'app_manifest.json'
 PACKAGE_NAME = 'ClashRektBot-{version}-update.zip'
 
 # What an update replaces. Everything else in the app folder belongs to the user.
-SCOPE_DIRS = ('source/', 'launcher/', 'runtime/templates/', 'runtime/assets/', 'runtime/CSV/',
+SCOPE_DIRS = ('source/', 'launcher/', 'runtime/templates/', 'runtime/templates_860x732/', 'runtime/assets/', 'runtime/CSV/',
               'runtime/Tools/uiautomator2_data/')
 SCOPE_FILES = ('VERSION', 'requirements.txt', 'README.md', 'runtime/run_bot.py',
                'Start Clash Rekt Bot.bat', 'Start Clash Rekt Bot.command', 'start-clash-rekt-bot.sh')

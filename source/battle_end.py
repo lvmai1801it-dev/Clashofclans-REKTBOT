@@ -40,6 +40,19 @@ def reset():
 
 def read_damage(vision, screen):
     """Overall damage percent, or None when it cannot be read."""
+    # 860: OCR AutoIt đọc thẳng vùng %, không cần mask HSV + findContours
+    # và cũng chịu được số màu vàng sự kiện.
+    if getattr(vision, 'compact_display', False) and getattr(vision, '_autoit_ocr', None):
+        try:
+            value = vision._read_autoit_counter(screen, DAMAGE_REGION, 'coc-overalldamage')
+            if value is not None and 0 <= value <= 100:
+                return value
+            value = vision._read_autoit_counter(screen, DAMAGE_REGION, 'coc-ms')
+            if value is not None and 0 <= value <= 100:
+                return value
+        except Exception:
+            pass
+
     x1, y1, x2, y2 = DAMAGE_REGION
     hsv = cv2.cvtColor(screen[y1:y2, x1:x2], cv2.COLOR_BGR2HSV)
     mask = cv2.inRange(hsv, np.array([0, 0, 200]), np.array([180, 60, 255]))
@@ -52,7 +65,11 @@ def read_damage(vision, screen):
         if h <= 20 or w <= 4:
             continue
         glyph = cv2.copyMakeBorder(mask[y:y + h, x:x + w], 4, 4, 4, 4, cv2.BORDER_CONSTANT, value=0)
-        text += vision.match_digit(glyph)          # the '%' glyph matches no digit
+        # On 860 the "%" glyph matches digit 1 in digits/ui; the home digit reader ignores it.
+        if getattr(vision, 'compact_display', False):
+            text += vision._match_loot_digit(glyph)
+        else:
+            text += vision.match_digit(glyph)          # the '%' glyph matches no digit
     if not text:
         return None
     value = int(text)
