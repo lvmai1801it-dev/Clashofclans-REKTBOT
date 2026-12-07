@@ -12,9 +12,18 @@ FULL_RATIO = 0.985
 
 
 def read_home(vision):
-    """Call on the home village: remember which storages are full."""
-    ratios = vision.get_loot_bar_fill_ratios()
-    full = {k: v >= FULL_RATIO for k, v in ratios.items()}
+    """Call on the home village: remember which storages are full.
+
+    Uses MyBot's pixel check (isGoldFull / isElixirFull / isDarkElixirFull: two calibrated
+    pixels per storage) instead of measuring how much of the bar is filled. Same numbers the
+    community has tuned for years, and it keeps the sticky flag so a bar sitting on the limit
+    does not flap between full and not-full.
+    """
+    try:
+        full = vision.is_loot_full()
+    except Exception:
+        ratios = vision.get_loot_bar_fill_ratios()
+        full = {k: v >= FULL_RATIO for k, v in ratios.items()}
     if full != _state['full']:
         names = [k for k, v in full.items() if v]
         print('[SMART] Storages full: ' + (', '.join(names) if names else 'none'))

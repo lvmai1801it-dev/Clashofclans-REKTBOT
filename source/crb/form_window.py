@@ -614,7 +614,10 @@ class FormMainWindow(QMainWindow):
         row = 0
         self._add_row(g, row, *self._ctl_check('AUTO_UPGRADE_BUILDINGS', 'Upgrade buildings and heroes', cfg)); row += 1
         self._add_row(g, row, *self._ctl_spin('AUTO_UPGRADE_KEEP_BUILDERS', 'Keep builders free', cfg)); row += 1
-        self._add_row(g, row, *self._ctl_check('UPGRADE_WALLS', 'Upgrade walls', cfg))
+        self._add_row(g, row, *self._ctl_check('UPGRADE_WALLS', 'Upgrade walls', cfg)); row += 1
+        self._add_row(g, row, *self._ctl_spin('WALL_START_FILL_PERCENT', 'Start walls at storage %', cfg)); row += 1
+        self._add_row(g, row, *self._ctl_spin('WALL_STOP_FILL_PERCENT', 'Stop walls at storage %', cfg))
+        self._deps.append(('UPGRADE_WALLS', ['WALL_START_FILL_PERCENT', 'WALL_STOP_FILL_PERCENT']))
 
         from upgrades import UPGRADE_TREE
         type_tabs = QTabWidget()

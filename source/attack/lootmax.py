@@ -25,7 +25,7 @@ from attack.attacklogic import find_siege_tab, read_battle_snapshot, set_attack_
 from attack.geometry import FOUR_SIDES
 
 NAME = 'lootmax'
-FIELD = (40, 30, 1560, 690)          # deployable screen area (above the troop bar)
+FIELD = (20, 20, 840, 600)          # deployable 860 screen area (above the troop bar)
 MAIN_TROOPS = ('troop_edragon', 'troop_dragon', 'troop_super_dragon')
 HERO_ORDER = ('hero_queen', 'hero_king', 'hero_warden', 'hero_prince', 'hero_rc', 'hero_duke')
 # Spells that go on the Town Hall / core: the replay's 11 Earthquakes; Lightning works the same way for
@@ -225,7 +225,7 @@ def find_unknown_cards(vision, tabs, frame):
 # fought along the other three sides. Troop spells are now aimed from where the troops were really
 # dropped: the drop points are split into groups round the base, and each spell goes a little inside
 # its group, towards the middle of the map.
-MAP_CENTRE = (800, 430)
+MAP_CENTRE = (430, 366)
 RAGE_DEPTH = 125                     # px inside the drop line: where troops meet the first buildings
 SUPPORT_DEPTH = 215                  # Freeze and the like: just ahead of the troops
 RUN_GAP = 300                        # px between two drops that are not one line of troops

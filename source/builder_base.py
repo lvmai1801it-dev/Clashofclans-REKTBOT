@@ -16,27 +16,32 @@ import random
 import time
 
 import cv2
+import numpy as np
 
 from adb import swipe, tap
 from ui2_zoom import zoom_out
 
+# All coordinates are 860x732, measured live on 04 Dec (Start Attack -> Find Now -> scout ->
+# battle -> "Return Home" end screen). bb_find_now / bb_return_home were cut from those screens
+# and score 1.000 inside the regions below.
 BB_DEBUG = False
-BB_BOAT_REGION = (1350, 120, 1600, 320)
-BB_BATTLE_REGION = (0, 700, 220, 900)
-BB_BATTLE_BUTTON = (104, 800)
-BB_FIND_NOW_REGION = (1000, 520, 1380, 660)
-BB_TIMER_REGION = (650, 10, 950, 55)
-BB_END_REGION = (600, 700, 1000, 820)
-BB_BONUS_REGION = (600, 130, 1000, 230)
-BB_OKAY_REGION = (650, 640, 950, 760)
-MACHINE_CARD = (160, 795)
-CARD_XS = [304 + round(126.4 * i) for i in range(10)]
-CARD_Y = 795
-# Deploy edges validated live: stage 1 (large night map, default zoom) top-left edge outside the
-# red line; stage 2 (smaller day map) right-hand edge.
+BB_BOAT_REGION = (700, 90, 860, 200)          # boat back home, top-right water
+BB_BATTLE_REGION = (0, 569, 118, 732)         # bottom-left Battle button
+BB_BATTLE_BUTTON = (64, 677)                  # its centre
+BB_FIND_NOW_REGION = (500, 390, 800, 500)     # green "Find Now!" in the Start Attack dialog
+BB_TIMER_REGION = (330, 5, 540, 60)           # "Battle starts in: Ns"
+BB_END_REGION = (330, 550, 530, 630)          # green "Return Home" (centre y=592)
+BB_BONUS_REGION = (250, 80, 610, 200)         # "Star Bonus!" title
+BB_OKAY_REGION = (330, 420, 530, 520)         # its Okay button
+MACHINE_CARD = (53, 690)                      # Battle Machine card
+CARD_XS = [138, 214, 290, 365, 441, 517, 593, 669, 745, 821]
+CARD_Y = 690
+BB_MAP_CENTRE = (430, 366)                    # centre of the 860x732 map (no Builder Hall template)
+# Deploy edges: stage 1 (large night map, default zoom) top-left edge outside the red line;
+# stage 2 (smaller day map) right-hand edge.
 STAGE_LINES = {
-    1: ((360, 285), (590, 136)),
-    2: ((1290, 530), (1465, 390)),
+    1: ((150, 300), (420, 180)),
+    2: ((520, 420), (700, 250)),
 }
 ABILITY_TAP_SECONDS = 5
 BATTLE_TIMEOUT_SECONDS = 420     # two 3-minute stages plus loading
@@ -95,9 +100,36 @@ def _line_points(line, n):
     return pts
 
 
-def _deploy_stage(stage):
+def _stage_points(vision, stage, n):
+    """Drop points for one stage: the ONNX deploy ring when it works, the fixed line otherwise.
+
+    deploy_zone.deploy_ring walks rays out of the base and returns points just outside the red
+    zone, so troops land on legal ground wherever the enemy base sits. BB has no Builder Hall
+    template, so the ring is centred on the map instead of the hall.
+    """
+    try:
+        from attack import deploy_zone
+        source = []
+        ring = deploy_zone.deploy_ring(vision.grab(), center=BB_MAP_CENTRE, source_log=source)
+        # deploy_ring falls back on its own; only trust it when the model actually produced it.
+        used_onnx = any('onnx' in s and 'not' not in s and 'failed' not in s for s in source)
+        if used_onnx and len(ring) >= n:
+            ring = ring[:n]
+            _log(f'stage {stage}: deploy_zone.onnx, {len(ring)} drop points')
+            return ring
+    except Exception as exc:
+        _log(f'stage {stage}: deploy ring failed ({exc.__class__.__name__}: {exc})')
     line = STAGE_LINES.get(stage, STAGE_LINES[1])
-    points = _line_points(line, len(CARD_XS) + 1)
+    _log(f'stage {stage}: fixed deploy line')
+    return _line_points(line, n)
+
+
+def _deploy_stage(stage, vision=None):
+    n = len(CARD_XS) + 1
+    if vision is not None:
+        points = _stage_points(vision, stage, n)
+    else:
+        points = _line_points(STAGE_LINES.get(stage, STAGE_LINES[1]), n)
     _log(f'Deploying stage {stage}')
     tap(*MACHINE_CARD)
     time.sleep(0.3)
@@ -113,17 +145,17 @@ def _deploy_stage(stage):
 BOAT_SCALES = (1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 1.1, 1.2)
 # Fully zoomed out, the home village boat sits below the bottom-left corner of the view: drag the
 # map up and to the right to bring that shore into view.
-HOME_BOAT_PANS = ((400, 450, 800, 150), (400, 450, 800, 150))
+HOME_BOAT_PANS = ((215, 366, 430, 122), (215, 366, 430, 122))
 # On the Builder Base the boat sits top-right, partly under the resource bars: drag the map down-left.
-BB_BOAT_PANS = ((1000, 350, 750, 600), (600, 600, 1100, 250))
+BB_BOAT_PANS = ((537, 284, 403, 488), (322, 488, 591, 203))
 # The Builder Base boat sits on the shore above-right of the base. After battles / upgrades the
 # camera can be anywhere, so first drag the world to its top-right limit (the map clamps there),
 # which puts the boat in view at a predictable place.
-BB_CORNER_PANS = ((1400, 150, 500, 750),) * 3
-SAFE_TAP = (1544, 578)
+BB_CORNER_PANS = ((752, 122, 268, 610),) * 3
+SAFE_TAP = (830, 470)                 # empty ground: deselect a building
 # Home village HUD (x1, y1, x2, y2): the Gold Pass / Battle buttons scored 0.82 against the boat badge.
-HOME_UI_ZONES = ((0, 0, 400, 320), (1230, 0, 1600, 330), (0, 380, 160, 660), (0, 700, 340, 900),
-                 (340, 780, 820, 900), (1270, 380, 1600, 900))
+HOME_UI_ZONES = ((0, 0, 215, 260), (661, 0, 860, 268), (0, 309, 86, 537), (0, 569, 183, 732),
+                 (183, 634, 441, 732), (683, 309, 860, 732))
 
 
 def _match_multiscale(vision, screen, key, threshold):
@@ -206,15 +238,22 @@ def _close_dialogs(vision, attempts=3):
 def go_home(vision):
     if not _on_bb(vision):
         return vision.is_home_village()
+    # MyBot (_SwitchBetweenBases) does the same: search the coast for the boat, tap it, then
+    # confirm the village actually changed instead of trusting the tap.
     _close_dialogs(vision)
-    tap(*SAFE_TAP)                   # deselect a building (its info bar can cover the boat area)
+    tap(*SAFE_TAP)                   # deselect a building (its info bar can cover the coast)
     time.sleep(0.5)
-    boat = _find_boat(vision, ('bb_home', 'bb_boat_bb'), BB_BOAT_PANS, pre_pans=BB_CORNER_PANS)
-    if not boat:
-        _log('Boat not found on the Builder Base')
-        return False
-    tap(*boat)
-    return _wait(lambda: _at_home_village(vision), 15)
+    for attempt in range(4):
+        if attempt:
+            swipe(*BB_BOAT_PANS[(attempt - 1) % len(BB_BOAT_PANS)], duration=400)
+            time.sleep(0.8)
+        boat = _find_boat(vision, ('bb_boat_bb', 'bb_boat_home'), BB_BOAT_PANS)
+        if boat:
+            tap(*boat)
+            if _wait(lambda: _at_home_village(vision), 12):
+                return True
+    _log('Boat not found on the Builder Base')
+    return False
 
 
 def _dismiss_bonus(vision):
@@ -260,7 +299,7 @@ def attack_once(vision, pause_if_needed=None):
         _log('Battle did not load within 60 s')
         return False
     time.sleep(1.0)
-    _deploy_stage(1)
+    _deploy_stage(1, vision)
     stage = 1
     seen_live_after_stage1 = False
     start = time.time()
@@ -286,7 +325,7 @@ def attack_once(vision, pause_if_needed=None):
         if stage == 1 and countdown and seen_live_after_stage1:
             time.sleep(1.0)
             stage = 2
-            _deploy_stage(2)
+            _deploy_stage(2, vision)
             next_ability = time.time() + ABILITY_TAP_SECONDS
             continue
         if time.time() >= next_ability:

@@ -13,6 +13,7 @@ from clangames import ClanGames
 import control
 from control import BotControl
 from adb import tap, swipe, save_treasure_screenshot
+import actions
 from actions import click_point, resolve_chest_reward_sequence
 import fixed_points as fp
 from error_popup_watcher import ErrorPopupWatcher
@@ -28,6 +29,7 @@ global loot_full_confirmed_profiles, pending_under_attack_check
 PACKAGE = 'com.supercell.clashofclans'
 MAX_STARTUP_RELAUNCHES = 3         # then stop with a clear message (e.g. the game needs an update)
 LAUNCH_GRACE_SECONDS = 90          # a just-launched game may sit on splash / loading screens this long
+MAX_HANDOFF_RECOVERIES = 3         # then stop: a broken OCR must not become a recovery loop
 GLOBAL_STATS = None
 GLOBAL_VISION = None
 MAIN_DEBUG = False
@@ -37,6 +39,15 @@ last_profile_switch = None
 current_profile_index = 0
 loot_full_confirmed_profiles = set()
 pending_under_attack_check = True
+# Result of the last post-switch check of the account that is playing now.
+#   'ready'        - the current account's own HUD was read twice and agreed
+#   'builder_base' - BB_ONLY, so no home HUD is expected
+#   'unconfirmed'  - the switch happened but the account's counters were never read
+# farm_home_gate() blocks the home-village handoff while this is not 'ready'.
+profile_handoff = 'unconfirmed'
+# Recoveries spent on one unconfirmed handoff. Bounded so a broken OCR cannot turn into a
+# recovery loop; reset as soon as a confirmation succeeds.
+handoff_recoveries = 0
 runtime_recovery_state = {'active_profile': '__global__', 'mode': 'startup', 'updated_at': 0.0}
 REQUIRED_ERROR_TEMPLATES = (
     'error_rating', 'error_rating_button',
@@ -221,6 +232,146 @@ def run_pre_home_village_checks(vision, settle_frame=None, maintenance_wait_seco
     return None
 
 
+def _ensure_mode_screen(vision, cfg):
+    """Put the bot on the village the effective config wants. Returns a screen tag.
+
+    Called AFTER the profile config is merged, because BB_ONLY lives in the profile config and
+    the preflight at Start cannot know it.
+
+    Tags:
+      'builder_base' - BB_ONLY is on; the Builder Base is the right place. The home HUD is never
+                       required and the farm loop's BB branch takes over (it sails there itself
+                       if the game is still on a loading screen).
+      'home'         - home farming: the bot is on (or was returned to) the home village.
+      'bb_stuck'     - home farming but the boat could not leave the Builder Base.
+      'unknown'      - neither screen recognised yet; the caller's own wait loop continues.
+    """
+    if bool((cfg or {}).get('BB_ONLY', False)):
+        # Deliberately before any screen check: with BB_ONLY the bot must not be taken off the
+        # Builder Base, and must not wait for a home HUD it will never use.
+        frame = vision.grab()
+        on_bb = frame is not None and vision.is_on_builder_base(frame)
+        print(f'[STARTUP] BB_ONLY is on: staying on the Builder Base'
+              f'{" (already there)" if on_bb else " (the BB flow will sail there)"}')
+        return 'builder_base'
+    frame = vision.grab()
+    at_bb = frame is not None and vision.is_on_builder_base(frame)
+    if at_bb:
+        import builder_base
+        print('[STARTUP] Builder Base with BB_ONLY off: going home')
+        if not builder_base.go_home(vision):
+            print('[STARTUP] Could not leave the Builder Base, recovering')
+            return 'bb_stuck'
+        return 'home'
+    if frame is not None and vision.is_home_village(frame):
+        return 'home'
+    # Neither: let the caller's own wait loop handle loading / dialogs.
+    return 'unknown'
+
+
+def _set_profile_handoff(status, profile=None):
+    """Record whether the account on screen was confirmed for the mode it will run in."""
+    global profile_handoff, handoff_recoveries
+    profile_handoff = status
+    if status in ('ready', 'builder_base'):
+        handoff_recoveries = 0
+    if profile is not None:
+        print(f'[PROFILE] handoff={status} profile={profile}')
+
+
+def _home_handoff_blocked(cfg):
+    """True while home farming must not start because the account was never confirmed.
+
+    BB_ONLY does not read the home HUD at all, so it is never blocked. Everything else needs
+    status 'ready', which only _confirm_profile_ready() sets after two agreeing readings of
+    the current account's own counters.
+    """
+    if (cfg or {}).get('BB_ONLY', False):
+        return False
+    return profile_handoff != 'ready'
+
+
+def _confirm_handoff(vision, name, mode_screen):
+    """Shared post-switch step: confirm the current account and record whether farming may start.
+
+    Identity comes from profile_manager.switch_to_profile() having returned True (it waits for
+    the account to load); this step only proves that the HUD on screen is readable and stable
+    twice, so the numbers handed to the farm loop belong to the account that is now playing.
+    """
+    if mode_screen == 'builder_base':
+        # BB mode needs no home HUD; the BB flow sails there itself.
+        print(f'[PROFILE] {name}: BB mode, no home counters required')
+        _set_profile_handoff('builder_base', name)
+        return True
+    ready = _confirm_profile_ready(vision, builder_base=False)
+    if ready['status'] == 'ready':
+        print(f'[PROFILE] {name} ready: gold={ready["gold"]!r} '
+              f'elixir={ready["elixir"]!r} dark={ready["dark"]!r} '
+              f'builders={ready["builders"]!r}')
+        _set_profile_handoff('ready', name)
+        return True
+    print(f'[PROFILE] {name}: village not confirmed after the switch '
+          f'({ready["status"]}), home farming stays blocked')
+    _set_profile_handoff('unconfirmed', name)
+    return False
+
+
+def _confirm_profile_ready(vision, timeout=15.0, builder_base=False):
+    """Confirm the account that was just loaded really is on screen, and read its counters.
+
+    Shared by both switch paths (start_profile at Start and the periodic rotation) so neither
+    can log 'ready' from a stale frame or from the account that just left.
+
+    Every number comes from a frame grabbed here, never from state read before the switch.
+    Two consecutive home reads must agree: while the game reloads the old account the HUD can
+    still be on screen for a moment, and a single read would then be attributed to the new
+    account.
+
+    Returns a dict:
+      {'status': 'ready'|'no_village'|'no_counters'|'builder_base',
+       'gold', 'elixir', 'dark', 'builders'}
+    status is 'ready' only when the required counters were actually read. Gold and elixir are
+    required; 0 is a valid balance, only None means "unreadable". Dark is optional (a village
+    without a Dark Elixir storage never gets a number). Builders may be None: callers that
+    upgrade check it themselves and must defer rather than treat None as 0.
+    """
+    last = {'status': 'no_village', 'gold': None, 'elixir': None, 'dark': None, 'builders': None}
+    previous = None
+    settle = time.monotonic() + timeout
+    while True:
+        frame = vision.grab()
+        if frame is not None:
+            if builder_base:
+                at_bb = getattr(vision, 'is_on_builder_base', None)
+                if callable(at_bb) and at_bb(frame):
+                    last = {'status': 'builder_base', 'gold': None, 'elixir': None,
+                            'dark': None, 'builders': None}
+                    return last
+            if vision.is_home_village(frame):
+                gold, elixir, dark = vision.read_loot(frame)
+                if gold is not None and elixir is not None:
+                    if (gold, elixir, dark) == previous:
+                        # Stable across two frames: this is the account's real HUD, not a
+                        # half-reloaded one.
+                        builders = vision.read_builders_free(frame)
+                        return {'status': 'ready', 'gold': gold, 'elixir': elixir,
+                                'dark': dark, 'builders': builders}
+                    previous = (gold, elixir, dark)
+                    last = {'status': 'no_counters', 'gold': gold, 'elixir': elixir,
+                            'dark': dark, 'builders': None}
+                else:
+                    previous = None
+                    last = {'status': 'no_counters', 'gold': gold, 'elixir': elixir,
+                            'dark': dark, 'builders': None}
+            else:
+                previous = None
+                last = {'status': 'no_village', 'gold': None, 'elixir': None,
+                        'dark': None, 'builders': None}
+        if time.monotonic() >= settle:
+            return last
+        time.sleep(1.0)
+
+
 def check_and_switch_profile_if_needed(profile_manager, adb, vision, global_config, recovery,
                                        clan_games=None, force=False):
     global current_profile_index, last_profile_switch, pending_under_attack_check, active_config
@@ -234,15 +385,28 @@ def check_and_switch_profile_if_needed(profile_manager, adb, vision, global_conf
     if force or now - last_profile_switch >= interval:
         if not force:
             print(f'[PROFILE] Max play time reached ({elapsed / 60:.1f}m >= {interval / 60:.0f}m), forcing profile switch')
-        current_profile_index = (current_profile_index + 1) % len(active_profiles)
-        next_profile = active_profiles[current_profile_index]
+        # Advance the index only AFTER the switch succeeds: bumping it first skipped an
+        # account entirely whenever the switch failed (the counter had already moved on).
+        next_index = (current_profile_index + 1) % len(active_profiles)
+        next_profile = active_profiles[next_index]
         _set_runtime_recovery_state(profile=next_profile)
         print(f'[PROFILE]Switching to {next_profile}')
         if not profile_manager.switch_to_profile(next_profile):
             recovery.run(adb, vision, pause_if_needed)
-            last_profile_switch = time.time()
+            # Do NOT reset the play timer here: the switch FAILED, so the same account keeps
+            # playing. Resetting made it look freshly started and granted another full
+            # interval (seen 5 Dec: accounts ran 6 min and 18 min instead of 40).
             pending_under_attack_check = True
             return True
+        current_profile_index = next_index
+        # The storages belong to the account that just left: drop the sticky "full" flags or
+        # the next account inherits them and never attacks.
+        state = getattr(vision, '_storage_state', None)
+        if state is not None:
+            try:
+                state.reset()
+            except Exception:
+                pass
         profile_config = ConfigManager().load(next_profile)
         merged = global_config.copy()
         merged.update(profile_config)
@@ -260,12 +424,67 @@ def check_and_switch_profile_if_needed(profile_manager, adb, vision, global_conf
             clan_games.cg_army_restore_pending = False
         last_profile_switch = time.time()
         pending_under_attack_check = True
+        # The new profile has its own BB_ONLY: put the bot on the screen that profile wants
+        # before confirming anything (a profile that farms home must not be left on the BB).
+        mode_screen = _ensure_mode_screen(vision, active_config)
+        print(f'[PROFILE] {next_profile} mode screen: {mode_screen}')
+        if mode_screen == 'bb_stuck':
+            recovery.run(adb, vision, pause_if_needed)
+            return True
+        # Confirm the NEW account is really on screen and read its counters. Anything read
+        # before the switch belongs to the account we just left and must not drive decisions.
+        _confirm_handoff(vision, next_profile, mode_screen)
         return True
     return False
 
 
-def _check_compact_display():
-    vision = Vision(display_size=(860, 732))
+def _disable_unmigrated_chores():
+    """Village chores whose 1600 taps/templates were never re-cut for 860. Tapping a 1600 point
+    on the 860 screen can land on any building (the helper hut spends gems), so they stay off."""
+    for name in ('collect', 'helperhut', 'supertroop', 'obstacles', 'rewards', 'donate'):
+        try:
+            mod = __import__(name)
+        except Exception:
+            continue
+        if getattr(mod, '_COMPACT_DISABLED', False):
+            continue
+        mod._COMPACT_DISABLED = True
+        mod.due = lambda *a, **k: False
+        mod.run = lambda *a, **k: None
+        print(f'[860x732] {name} paused until its coordinates/templates are migrated.')
+
+
+def _inactivity_dialog(vision, frame):
+    """Tap target of the 'You have been disconnected due to inactivity' dialog, else None.
+
+    It dims the whole village, so it looks like a covered HUD: it has to be recognised on its
+    own and dismissed by its RELOAD GAME button, not by Back.
+    """
+    if frame is None:
+        return None
+    region = fp.INACTIVITY_DIALOG_REGION
+    title = (vision.match_template(frame, 'error_inactivity', 0.9, region=region)
+             or vision.match_template(frame, 'error_inactivity1', 0.9, region=region))
+    if not title:
+        return None
+    return vision.match_template(frame, 'error_inactivity_button', 0.9, region=region)
+
+
+def _check_compact_display(vision=None):
+    """Wait until the 860x732 home village is genuinely ready. Returns (ready, reason).
+
+    ready  - True only when the HUD was confirmed AND two loot reads agreed. Seeing the village
+             is not enough: read_loot() can return (None, None, None) while AutoItOcr is still
+             warming up, and the farm loop would then attack on garbage thresholds.
+    reason - short machine tag for the caller's log: 'ready', 'counters', 'lost_home',
+             'battle_menu', 'builder_base', 'loading', 'not_home', 'timeout'.
+
+    vision is passed in from main() so the same Vision (one template load, one OCR load) is
+    reused: the old code built a throw-away Vision here and main() built another one right
+    after, doubling startup time and leaving two template sets alive.
+    """
+    if vision is None:
+        vision = Vision(display_size=(860, 732))
     print(f'[860x732] Loaded {len(vision.templates)} UI templates from {vision.template_dir}.')
     if not adb.is_app_in_foreground(PACKAGE):
         print('[860x732] Opening Clash of Clans.')
@@ -276,56 +495,139 @@ def _check_compact_display():
     reloaded = False
     loading_seen = False
     home_seen = False
+    home_lost = False
+    bb_seen = False
+    menu_seen = False
+    reward_seen = False
     previous_resources = None
+    loop_started = time.monotonic()
+    # Hard cap so a flickering HUD cannot keep extending the per-home deadline forever.
+    hard_deadline = loop_started + 120
+    reason = 'timeout'
     while True:
+        t_capture = time.monotonic()
         frame = vision.grab()
-        at_home = vision.is_home_village(frame)
+        capture_ms = (time.monotonic() - t_capture) * 1000
+        t_detect = time.monotonic()
+        # is_home_village() also matches the Builder Base (shared Shop/chat markers, and the BB
+        # resource bar sits in the same place), so exclude it explicitly. Without this the BB
+        # HUD is reported as "home resources" and startup declares the home village ready.
+        on_bb = vision.is_on_builder_base(frame)
+        at_home = vision.is_home_village(frame) and not on_bb
+        detect_ms = (time.monotonic() - t_detect) * 1000
         if not at_home:
+            # The HUD left before the counters settled: any earlier 'home seen' is stale and must
+            # not be used to report ready (case c).
+            if home_seen:
+                print('[860x732] Home HUD disappeared before the counters settled, waiting again')
+                home_seen = False
+                home_lost = True
             previous_resources = None
         if at_home:
             if not home_seen:
-                print('[860x732] Home village detected.')
+                print(f'[860x732] Home village detected (capture {capture_ms:.0f} ms, '
+                      f'detect {detect_ms:.0f} ms).')
                 home_seen = True
                 deadline = max(deadline, time.monotonic() + 5)
+            t_ocr = time.monotonic()
             resources = vision.read_loot(frame)
-            gold, elixir = resources
+            gold, elixir, dark = resources
+            ocr_ms = (time.monotonic() - t_ocr) * 1000
+            # 0 is a real balance; only None means "could not read". Dark is optional on a village
+            # that has no Dark Elixir storage, so it may stay None and is not required here.
             if gold is not None and elixir is not None and resources == previous_resources:
-                print(f'[860x732] Home resources: gold {gold:,}, elixir {elixir:,}.')
+                print(f'[860x732] Home resources: gold {gold:,}, elixir {elixir:,}, '
+                      f'dark {dark:,}.' if dark is not None else
+                      f'[860x732] Home resources: gold {gold:,}, elixir {elixir:,}.')
+                print(f'[860x732] Ready after {time.monotonic() - loop_started:.1f}s '
+                      f'(capture {capture_ms:.0f} ms, detect {detect_ms:.0f} ms, '
+                      f'ocr {ocr_ms:.0f} ms this pass)')
+                reason = 'ready'
                 break
             previous_resources = resources
         elif vision.match_template(frame, 'attack_screen_confirm', 0.9,
-                                   region=fp.BATTLE_MENU_HEADER_REGION_860):
+                                   region=fp.BATTLE_MENU_HEADER_REGION):
+            # The Battle menu is open: it is not a ready village. Report it so the caller can
+            # close the menu and retry instead of handing a menu to the farm loop.
             print('[860x732] Multiplayer menu detected. Close it to check village resources.')
+            reason = 'battle_menu'
             break
-        elif vision.match_template(frame, 'app_loading', 0.88, region=fp.LOADING_LABEL_REGION_860):
+        elif not reloaded and _inactivity_dialog(vision, frame) is not None:
+            # Checked before the generic "window covering the village" branch: the inactivity
+            # dialog also dims the HUD, and adb.back() does not dismiss it - only its RELOAD
+            # GAME button does (seen live 7 Dec: Back left the dialog up and startup timed out).
+            button = _inactivity_dialog(vision, frame)
+            adb.tap_raw(*button)
+            print('[860x732] Inactivity dialog detected. Reloading Clash of Clans.')
+            reloaded = True
+            deadline = time.monotonic() + 45
+        elif actions.is_home_menu_open(frame) or vision.village_covered(frame):
+            # A menu (Build, shop, ...) is on top of the village: is_home_village() says no
+            # because the HUD is dimmed. Close it instead of reporting the village missing.
+            if not menu_seen:
+                print('[860x732] Window covering the village detected, closing it.')
+                menu_seen = True
+            if actions.is_home_menu_open(frame):
+                actions.close_home_menu(adb, vision)
+            else:
+                adb.back()
+            time.sleep(1.0)
+        elif (not reward_seen
+              and actions.looks_like_snack_table(frame)
+              and actions.village_buttons_hidden(vision, frame)
+              and actions.resolve_reward_scene(adb, vision, allow_hits=True)):
+            # Snack Pack / chest scene hides the HUD and would otherwise time out as
+            # "village not detected"; work through it, then keep waiting for the HUD.
+            # Gated on the frame we already have: resolve_reward_scene grabs and taps for up to
+            # 30 s, so it must not run on every non-village frame.
+            reward_seen = True
+            print('[860x732] Reward scene handled at startup.')
+            deadline = max(deadline, time.monotonic() + 20)
+        elif vision.match_template(frame, 'app_loading', 0.88, region=fp.LOADING_LABEL_REGION):
             if not loading_seen:
                 print('[860x732] Loading screen detected. Waiting for the game.')
                 loading_seen = True
                 deadline = max(deadline, time.monotonic() + 45)
-        elif not reloaded:
-            region = fp.INACTIVITY_DIALOG_REGION_860
-            title = (vision.match_template(frame, 'error_inactivity', 0.9, region=region)
-                     or vision.match_template(frame, 'error_inactivity1', 0.9, region=region))
-            button = vision.match_template(frame, 'error_inactivity_button', 0.9, region=region) if title else None
-            if button:
-                adb.tap_raw(*button)
-                print('[860x732] Inactivity dialog detected. Reloading Clash of Clans.')
-                reloaded = True
-                deadline = time.monotonic() + 45
-        if time.monotonic() >= deadline:
+        elif vision.is_on_builder_base(frame):
+            # Mode is not known yet at this point; main() decides after loading the profile
+            # (BB_ONLY). Report it instead of sailing home here.
+            if not bb_seen:
+                print('[860x732] Builder Base detected at startup (mode decided after profile load).')
+                bb_seen = True
+            reason = 'builder_base'
+            break
+        if time.monotonic() >= deadline or time.monotonic() >= hard_deadline:
             if home_seen:
-                print('[860x732] Home resource counters did not settle.')
+                print('[860x732] Home resource counters did not settle (OCR returned no numbers).')
+                reason = 'counters'
+            elif home_lost:
+                print('[860x732] Home HUD was seen but disappeared before the counters settled.')
+                reason = 'lost_home'
             elif loading_seen:
                 print('[860x732] Game loading did not finish. Check the game connection, then retry.')
+                reason = 'loading'
             else:
                 print('[860x732] Home village not detected. Open the village and close any menus, then retry.')
+                reason = 'not_home'
+            # Keep the last frame so the stuck screen can be inspected instead of guessed at.
+            try:
+                import cv2
+                import os
+                os.makedirs('logs', exist_ok=True)
+                path = os.path.join('logs', f"startup_unknown_{time.strftime('%Y-%m-%d_%H-%M-%S')}.png")
+                if frame is not None:
+                    cv2.imwrite(path, frame)
+                    print(f'[860x732] Last frame saved to {path}')
+            except Exception as exc:
+                print(f'[860x732] Could not save the last frame: {exc.__class__.__name__}: {exc}')
             break
         time.sleep(1)
-    return home_seen
+    return reason == 'ready', reason
 
 
 def main(stats):
     global pending_under_attack_check, active_config, active_profiles, loot_full_confirmed_profiles
+    global handoff_recoveries
     global current_profile_index, last_profile_switch
 
     pending_under_attack_check = True
@@ -334,6 +636,11 @@ def main(stats):
     BotControl.hold_until = 0.0
     _set_runtime_recovery_state(profile='__global__', mode='startup')
     print('[STARTUP]Launching bot + Starting ADB server')
+    startup_clock = time.monotonic()
+
+    def step(name):
+        print(f'[STARTUP] +{time.monotonic() - startup_clock:5.1f}s {name}')
+
     emulator = get_selected_emulator()
     adb.set_emulator(emulator)
     emulator_config = ConfigManager().load()
@@ -341,10 +648,8 @@ def main(stats):
     display_mode = adb.configured_display(emulator_config, display_target)
     ensure_emulator_config_ready(emulator, managed_display=bool(display_mode))
     start_adb()
-    compact_display = display_mode == '860x732'
-    if compact_display:
-        from display_profile import apply as apply_display_profile
-        apply_display_profile(860, 732)
+    step(f'adb ready (emulator={emulator} target={display_target})')
+    _disable_unmigrated_chores()
     if display_mode:
         try:
             serial, (width, height), dpi = adb.prepare_display(
@@ -354,18 +659,29 @@ def main(stats):
             BotControl.running = False
             return
         print(f'[STARTUP] Display verified on {serial}: {width}x{height}, {dpi} DPI.')
+        step(f'display verified {width}x{height} dpi={dpi}')
         adb._CACHED_TARGET = serial
-        if compact_display:
-            try:
-                if not _check_compact_display():
-                    BotControl.running = False
-                    return
-            except Exception:
-                BotControl.running = False
-                raise
+        # One Vision for the whole session: startup check and the farming loop share it.
+        vision = Vision(display_size=(860, 732))
+        step(f'vision ready ({len(vision.templates)} templates)')
+        try:
+            ready, reason = _check_compact_display(vision)
+        except Exception:
+            BotControl.running = False
+            raise
+        if reason == 'builder_base':
+            # The profile is not loaded yet, so BB_ONLY is unknown. Defer the decision to
+            # _ensure_mode_screen() after the profile config is merged (bug 3).
+            step('builder base seen, mode decided after the profile loads')
+        elif not ready:
+            print(f'[STARTUP] Village not ready ({reason}), stopping before the farm loop')
+            BotControl.running = False
+            return
+        else:
+            step('village ready')
     else:
         adb.ensure_ready()
-    vision = Vision(display_size=(860, 732) if compact_display else None)
+        vision = Vision()
     adb.DEBUG_VISION = vision
     globals()['GLOBAL_VISION'] = vision
     _warn_missing_error_templates(vision)
@@ -652,6 +968,12 @@ def main(stats):
                     continue
                 if vision.is_home_village():
                     break
+                if vision.is_on_builder_base(frame):
+                    # BB_ONLY is not known yet (the profile config is loaded further down). Do
+                    # not relaunch the game away from the Builder Base: hand it to
+                    # _ensure_mode_screen(), which reads the effective BB_ONLY setting.
+                    print('[STARTUP] On the Builder Base, mode decided after the profile loads')
+                    break
                 if time.time() - launched_at < LAUNCH_GRACE_SECONDS:
                     # UPDATE: a window or reward scene shown at login (Star Bonus reset, Snack Pack, news)
                     # must not cost a relaunch: close it with its X / Continue once the game has settled.
@@ -769,6 +1091,26 @@ def main(stats):
                     BotControl.emit_config(active_config, start_profile)
                     clan_games.active_config = active_config
                     last_profile_switch = time.time()
+                    # The profile config is the only place BB_ONLY is known: decide the correct
+                    # screen now, not in the preflight that ran before the profile was loaded.
+                    mode_screen = _ensure_mode_screen(vision, active_config)
+                    print(f'[STARTUP] Mode screen: {mode_screen}')
+                    if mode_screen == 'bb_stuck':
+                        recovery.run(adb, vision, pause_if_needed)
+                        return None
+                    # Same confirmation as the periodic rotation: log READY only from this
+                    # account's own screen, never from counters read before the switch.
+                    _confirm_handoff(vision, start_profile, mode_screen)
+            else:
+                # Single village: the global config is already the effective config. Nothing
+                # was switched, so the confirmation has to run here as well or the gate would
+                # block home farming forever.
+                mode_screen = _ensure_mode_screen(vision, active_config)
+                print(f'[STARTUP] Mode screen: {mode_screen}')
+                if mode_screen == 'bb_stuck':
+                    recovery.run(adb, vision, pause_if_needed)
+                    return None
+                _confirm_handoff(vision, _get_runtime_recovery_profile(), mode_screen)
 
             # ---- Main loop ----
             print('[BOT]Main loop started')
@@ -808,6 +1150,12 @@ def main(stats):
                     pause_if_needed()
                     settle_frame = vision.grab()
                     if vision.match_template(settle_frame, 'bb_detection', 0.85):
+                        if active_config.get('BB_ONLY', False):
+                            # BB_ONLY wants the Builder Base: leave the screen alone. farming's
+                            # BB branch takes over, and missing the boat here would be a
+                            # needless detour back through the home village.
+                            print('[MAIN]Builder Base with BB_ONLY on, staying here')
+                            break
                         print('[MAIN]Detected Builder Base during settle, returning to home village')
                         swipe(*fp.BUILDER_SWIPE_DOWN)
                         time.sleep(0.5)
@@ -839,7 +1187,7 @@ def main(stats):
                     continue
 
                 frame = vision.grab()
-                if vision.match_template(frame, 'bb_detection', 0.85):
+                if vision.match_template(frame, 'bb_detection', 0.85) and not active_config.get('BB_ONLY', False):
                     print('[HOME]Detected Builder Base, returning to home village')
                     swipe(*fp.BUILDER_SWIPE_DOWN)
                     time.sleep(0.5)
@@ -852,6 +1200,26 @@ def main(stats):
                     continue
 
                 _set_runtime_recovery_state(mode='farming')
+                if _home_handoff_blocked(active_config):
+                    # The account on screen was never confirmed (no_village / no_counters).
+                    # Seeing the Battle button is not proof the counters are readable, so retry
+                    # the confirmation instead of starting a home farm on unknown numbers.
+                    print('[MAIN]Profile handoff not confirmed, re-checking before home farming')
+                    mode = _ensure_mode_screen(vision, active_config)
+                    if mode == 'bb_stuck':
+                        recovery.run(adb, vision, pause_if_needed)
+                        continue
+                    if not _confirm_handoff(vision, _get_runtime_recovery_profile(), mode):
+                        if handoff_recoveries >= MAX_HANDOFF_RECOVERIES:
+                            print(f'[MAIN]Profile handoff still unconfirmed after '
+                                  f'{handoff_recoveries} recoveries, stopping the bot')
+                            BotControl.running = False
+                            break
+                        handoff_recoveries += 1
+                        print(f'[MAIN]Handoff recovery {handoff_recoveries}/'
+                              f'{MAX_HANDOFF_RECOVERIES}, not starting home farming')
+                        recovery.run(adb, vision, pause_if_needed)
+                        continue
                 result = farming.run_farming(
                     adb=adb,
                     vision=vision,
@@ -868,9 +1236,16 @@ def main(stats):
                     time.sleep(2)
                     continue
                 elif result == 'STOP_BOT':
-                    print('[BOT] ✅ All profiles have full loot! Stopping bot.')
-                    BotControl.running = False
-                    break
+                    # Every account had full storages. Keep the bot alive: wait for the next
+                    # harvest cycle and start over instead of ending the session, so a 24/7
+                    # run resumes by itself once a storage drains (walls, upgrades, attacks).
+                    print('[BOT] All profiles have full loot, waiting 30 min before retrying')
+                    for _ in range(30 * 60):
+                        if not BotControl.running:
+                            break
+                        time.sleep(1)
+                    loot_full_confirmed_profiles.clear()
+                    continue
                 elif result == 'END_CONDITION':
                     print('[BOT] End condition reached, stopping the bot')
                     BotControl.running = False

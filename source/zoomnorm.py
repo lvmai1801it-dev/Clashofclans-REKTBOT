@@ -17,6 +17,10 @@ import numpy as np
 
 TARGET = 1.0
 TOLERANCE = 0.08            # battle views measure 0.95-1.05
+# The 860x732 templates were all cut from the fully zoomed-out 860 village, which measures 0.92
+# via the Town Hall templates (6 samples, stdev 0.000, 6 Dec). Using 1.0 leaves 0.92 exactly on
+# the tolerance edge, so the 860 check compares against the view it was actually cut at.
+TARGET_COMPACT = 0.92
 MIN_SCORE = 0.70            # below this the Town Hall was not really found (false hits score ~0.64)
 COARSE_SCALES = [round(s, 2) for s in np.arange(0.30, 1.41, 0.06)]   # far-out sceneries to zoomed-in views
 MAX_STEPS = 4
@@ -52,7 +56,7 @@ def _best(gray, tpl_gray, scales):
     return best
 
 
-SEARCH_BOX = (120, 50, 1480, 760)      # skip the HUD (loot, buttons, troop bar)
+SEARCH_BOX = (60, 45, 800, 620)         # 860x732: skip the HUD (loot, buttons, troop bar)
 
 
 def measure_scale(vision, screen=None):

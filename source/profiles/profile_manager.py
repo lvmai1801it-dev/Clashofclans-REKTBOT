@@ -12,6 +12,63 @@ from utils.runtime_paths import resolve_writable_path, resolve_external_resource
 PROFILE_DEBUG = False
 PROFILE_CALIBRATION_DUPLICATE_THRESHOLD = 0.98
 
+# The first login of an account lands on a wooden table showing a red gift chest under the
+# word "Tap!"; tapping the chest opens the "2x Battle Bake -> Continue" card. Neither screen
+# is the home village, so a profile switch that only waits for is_home_village() burns its
+# 60 s and retries the same account. Measured on 860x732: "Tap!" label at (385,210)-(456,234),
+# chest body at (420,340), Continue pill at (351,516)-(492,561).
+LOGIN_TAP_LABEL_REGION = (360, 195, 480, 250)
+LOGIN_TAP_POINT = (420, 340)          # the chest body, just under the "Tap!" label
+LOGIN_CHEST_TAPS = 6                  # prize-by-prize reveal; Continue shows on the 6th
+LOGIN_CONTINUE_REGION = (300, 500, 540, 580)
+LOGIN_SKIP_REGION = (740, 530, 860, 600)
+LOGIN_MAX_DISMISSALS = 6
+
+
+def _dismiss_login_popups(frame, vision=None):
+    """Close the post-login "Tap!" reward chest and its "Continue" card.
+
+    Opening the chest is a REVEAL, not a single click: the reward pops one prize at a time
+    and only after ~6 taps does the "2x Battle Bake -> Continue" card appear. One tap left
+    the chest half-opened, which is why the switch looped. Measured on 860x732: the chest
+    body is at (420,340) and Continue at (421,538).
+    """
+    if frame is None or vision is None:
+        return False
+    try:
+        skip = vision.match_template(frame, 'login_skip', 0.8, region=LOGIN_SKIP_REGION)
+        gift = vision.match_template(frame, 'gift_continue', 0.8, region=LOGIN_CONTINUE_REGION)
+        tap_label = vision.match_template(frame, 'login_tap_label', 0.75,
+                                          region=LOGIN_TAP_LABEL_REGION)
+    except Exception:
+        return False
+
+    if gift:
+        tap(*gift)                    # the card's own Continue returns to the village
+        time.sleep(1.5)
+        return True
+    if skip:
+        tap(*skip)
+        time.sleep(1.5)
+        return True
+    if tap_label:
+        # Reveal the whole chest: each tap pops one prize, ~6 taps until Continue appears.
+        for _ in range(LOGIN_CHEST_TAPS):
+            tap(*LOGIN_TAP_POINT)
+            time.sleep(0.45)
+        time.sleep(1.0)
+        # Continue may be up now; tap it in the same pass so the caller sees the village.
+        try:
+            now = vision.grab()
+            gift = vision.match_template(now, 'gift_continue', 0.8, region=LOGIN_CONTINUE_REGION)
+        except Exception:
+            gift = None
+        if gift:
+            tap(*gift)
+            time.sleep(1.5)
+        return True
+    return False
+
 # Tesseract OCR discovery (used to read Supercell ID profile names)
 if os.name == 'nt':
     portable_tesseract = resolve_external_resource_path('Tools/tesseract/tesseract.exe')
@@ -441,9 +498,18 @@ class ProfileManager:
                 self.current_profile = name
                 loaded_by = time.time() + 60
                 while time.time() < loaded_by:
-                    if self.vision.is_home_village():
+                    frame = self.vision.grab()
+                    if frame is not None and self.vision.is_home_village(frame):
                         print('[PROFILES] Profile loaded OK via shared_prefs')
                         return True
+                    # First login on an account can drop straight onto the "Tap!" welcome
+                    # chest / "2x Battle Bake -> Continue" gift screen. Those are not the
+                    # home village, so without handling them the loop burned the full 60 s,
+                    # reported "Home not detected" and retried the SAME account for ever
+                    # (5 Dec: four consecutive "Switching to MaiCongChua" in a row).
+                    if frame is not None and _dismiss_login_popups(frame, self.vision):
+                        time.sleep(1.0)
+                        continue
                     try:
                         from actions import dismiss_home_popups
                         dismiss_home_popups(adb, self.vision)

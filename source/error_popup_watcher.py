@@ -23,7 +23,15 @@ BUTTON_MATCH_THRESHOLD = 0.8
 
 
 def _imread_unicode_safe(path, mode):
-    data = np.fromfile(str(path), dtype=np.uint8)
+    """Đọc ảnh chịu được tên Unicode. Trả None khi thiếu file.
+
+    Bản cũ gọi np.fromfile trần: một template chưa cắt (error_rating.png) làm cả
+    process watcher chết ngay khi khởi động, nên log in "wrapper died" mỗi phút.
+    """
+    try:
+        data = np.fromfile(str(path), dtype=np.uint8)
+    except OSError:
+        return None
     if data.size == 0:
         return None
     return cv2.imdecode(data, mode)

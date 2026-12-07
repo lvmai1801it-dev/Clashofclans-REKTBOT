@@ -14,12 +14,12 @@ import numpy as np
 
 from adb import tap
 
-DAMAGE_REGION = (1400, 648, 1590, 702)
-STAR_REGION = (1180, 630, 1460, 710)
+DAMAGE_REGION = (780, 587, 846, 607)      # measured on 860: getOcrOverAllDamage(780, 527+60, 66x20)
+STAR_REGION = (700, 535, 860, 575)
 STAR_THRESHOLD = 0.8
-END_BUTTON_REGION = (0, 600, 260, 740)
-END_BUTTON = (115, 668)
-CONFIRM_REGION = (500, 450, 1200, 800)
+END_BUTTON_REGION = (10, 570, 130, 625)
+END_BUTTON = (70, 596)
+CONFIRM_REGION = (400, 390, 660, 500)
 CHECK_SECONDS = 2.0
 
 _state = {'last_check': 0.0, 'last_change': 0.0, 'last_damage': None, 'last_loot': None}
@@ -65,11 +65,8 @@ def read_damage(vision, screen):
         if h <= 20 or w <= 4:
             continue
         glyph = cv2.copyMakeBorder(mask[y:y + h, x:x + w], 4, 4, 4, 4, cv2.BORDER_CONSTANT, value=0)
-        # On 860 the "%" glyph matches digit 1 in digits/ui; the home digit reader ignores it.
-        if getattr(vision, 'compact_display', False):
-            text += vision._match_loot_digit(glyph)
-        else:
-            text += vision.match_digit(glyph)          # the '%' glyph matches no digit
+        # The "%" glyph matches digit 1 in digits/ui; the home digit reader ignores it.
+        text += vision._match_loot_digit(glyph)
     if not text:
         return None
     value = int(text)

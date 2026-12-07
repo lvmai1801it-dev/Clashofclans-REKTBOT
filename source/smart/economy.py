@@ -215,12 +215,16 @@ def report(cfg, full=None):
 
 # ------------------------------------------------------------------ rest when nothing fits
 def idle_gate(cfg, vision, full, pause_if_needed=None):
-    """Close the game for a while when every storage is full. Returns a farming gate or None."""
+    """Close the game for a while when the main storages are full. Returns a farming gate or None."""
     if not (cfg or {}).get('SMART_ECON_IDLE_WHEN_FULL') or not full:
         return None
+    # All three storages, as MyBot's aStoragesFull does. read_home() now uses MyBot's own
+    # pixel check for dark too, so "dark full" is a real reading and not a permanent False.
     if not all(full.get(k) for k in ('gold', 'elixir', 'dark')):
         return None
-    if cfg.get('UPGRADE_WALLS') and (vision.read_builders_free() or 0) > 0:
+    import walls
+    if (cfg.get('UPGRADE_WALLS') and getattr(walls, 'COMPACT_WALL', False)
+            and (vision.read_builders_free() or 0) > 0):
         return None                                # walls will take the overflow in a moment
     # ponytail: let profile-switch handle full storages when multi-village is active
     if cfg.get('MULTI_VILLAGE_ENABLED') and cfg.get('SWITCH_ON_LOOT_FULL'):

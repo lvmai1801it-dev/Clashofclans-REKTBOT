@@ -29,10 +29,13 @@ def resolve_resource_path(relative_path):
     path = Path(relative_path)
     if path.is_absolute():
         return path
-    candidate = app_root() / path
-    if candidate.exists():
-        return candidate
-    return bundle_root() / path
+    for root in (app_root(), bundle_root()):
+        candidate = root / path
+        if candidate.exists():
+            return candidate
+    # Neither root has it: prefer the writable app folder so the caller's .exists() is False
+    # instead of pointing inside the source tree (which never holds assets).
+    return app_root() / path
 
 
 def resolve_writable_path(relative_path):

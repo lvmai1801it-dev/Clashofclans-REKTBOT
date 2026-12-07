@@ -8,7 +8,7 @@ from actions import (click_point, resolve_chest_reward_sequence, dismiss_home_st
 import fixed_points as fp
 from walls import upgrade_walls
 import random  # imported but unused in this module
-from ui2_zoom import zoom_out, zoom_out_home
+from ui2_zoom import zoom_out, zoom_out_verified
 from attack import edragon as attack_edragon
 from attack import dragon as attack_dragon
 from attack import csv_script as attack_csv
@@ -37,16 +37,38 @@ MIN_HOME_GOLD_BEFORE_ATTACK = 1700
 LOW_GOLD_RECHECK_SECONDS = 180
 CURRENT_ARMY_SLOT_INDEX = 8
 BATTLE_END_KEYS = ('return_home', 'claim_reward', 'card_claim')
-SEARCH_UNABLE_REGION = (420, 440, 1180, 550)
-SEARCH_UNABLE_RETURN_HOME = (105, 800)
+# 860x732: the popup centres on this screen. The 1600 crops (693px and 522px wide) are wider
+# than half the 860 screen, so they never matched here - these regions are the scaled area.
+SEARCH_UNABLE_REGION = (230, 290, 630, 400)
 SEARCH_UNABLE_WAIT_SECONDS = 60
-SEARCH_CLOUD_REGION = (0, 700, 300, 900)       # "Return Home" on the "Searching for opponents..." screen
+# The popup's only button. CoC dialogs share one layout; this is the measured 860 confirm
+# dialog Okay (docs/860_MEASURED.md, score 0.9998 against battle_end_okay.png).
+DIALOG_OKAY_REGION = (400, 380, 680, 520)
+DIALOG_OKAY_POINT = (534, 445)
+SEARCH_CLOUD_REGION = (0, 560, 200, 732)        # "Return Home" on the "Searching..." screen
 _state_cloud = {'count': 0}
 
 
 # FIX: the original returned 'RECOVERY' on a battle timeout without recording what was on screen.
 # Save the frame and score the end-of-battle buttons on the whole screen (is_battle_end only looks
 # at the bottom-centre region). Returns True when one of them is visible after all.
+def _builders_free_confirmed(vision, tries=3, delay=0.6):
+    """Free builders, read until two consecutive reads agree.
+
+    The HUD pill is redrawn right after a zoom-out or a profile switch, so a single read
+    lands on an empty strip and returns 0. Treating that as "all builders busy" ended
+    MaiIT001's visits after zero battles every time (3/3 in the 5 Dec log).
+    """
+    last = None
+    for _ in range(tries):
+        value = vision.read_builders_free()
+        if value is not None and value == last:
+            return value
+        last = value
+        time.sleep(delay)
+    return last
+
+
 def _save_frame(vision, tag):
     # FIX: write the current screen to logs/<tag>_<time>.png before a recovery; returns the frame.
     import os
@@ -109,6 +131,8 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
     home_close_next = 0.0  # FIX: rate-limits the close-X attempts in the home wait loop
     home_back_pressed = False
     low_gold_recovery = False
+    bb_home_fails = 0
+    zoom_verified = False     # set once zoom_out_verified() proves the camera scale
     vision.cached_siege_tab = None
 
     def R():
@@ -131,8 +155,9 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
                 screen = vision.grab()
                 is_home = vision.is_home_village(screen)
                 if is_home:
-                    gold, elixir = vision.read_loot(screen)
-                    print(f'[DEBUG][F] attempt={attempt}/3 | is_home=True | raw_gold={gold!r}, raw_elixir={elixir!r}')
+                    gold, elixir, dark = vision.read_loot(screen)
+                    print(f'[DEBUG][F] attempt={attempt}/3 | is_home=True | raw_gold={gold!r}, '
+                          f'raw_elixir={elixir!r}, raw_dark={dark!r}')
                     if gold:
                         return gold
                     home_read = 0
@@ -173,6 +198,7 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
         next_check = time.time()
         while True:
             pause_if_needed()
+            adb.check_stop()          # Stop must end the wait, not sleep out the 180 s recheck
             now = time.time()
             if now < next_check:
                 time.sleep(min(1.0, next_check - now))
@@ -262,6 +288,20 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
 
         # ------------------------------------------------------------ HOME
         if state == HOME:
+            # BB_ONLY is checked before anything that sails home or waits for the home HUD.
+            # is_home_village() also matches the Builder Base (shared Shop/chat markers), and
+            # the bb_detection/swipe path below would take the bot off the Builder Base, so a
+            # BB_ONLY profile that starts there must branch away here.
+            if cfg.get('BB_ONLY', False):
+                gate = scheduler.gate(stats, cfg, pause_if_needed)
+                if gate:
+                    return gate
+                bb_result = builder_base.run_only(adb, vision, cfg, stats, pause_if_needed)
+                if bb_result == 'RECOVERY':
+                    return 'RECOVERY'
+                if bb_result == 'skipped':
+                    time.sleep(5)
+                continue
             if vision.match_template(vision.grab(), 'bb_detection', 0.85):
                 print('[HOME]Detected Builder Base, returning to home village')
                 swipe(*fp.BUILDER_SWIPE_DOWN)
@@ -332,21 +372,20 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
                 if donate.run_only(adb, vision, cfg, stats, pause_if_needed) == 'RECOVERY':
                     return 'RECOVERY'
                 continue
-            if cfg.get('BB_ONLY', False):
-                # new (Pro): Builder Base only mode - no home village attacks, stay on the BB.
-                gate = scheduler.gate(stats, cfg, pause_if_needed)
-                if gate:
-                    return gate
-                bb_result = builder_base.run_only(adb, vision, cfg, stats, pause_if_needed)
-                if bb_result == 'RECOVERY':
-                    return 'RECOVERY'
-                if bb_result == 'skipped':
-                    time.sleep(5)
-                continue
             if builder_base.on_builder_base(vision):
-                print('[HOME]On the Builder Base, taking the boat home')
+                print('[HOME]On the Builder Base, going home through the tunnel')
                 if not builder_base.go_home(vision):
+                    # MyBot stops rather than looping restart->BB->fail. For a 24/7 run that is
+                    # too harsh: not finding the boat twice does not mean the game is broken, so
+                    # fall back to a full recovery (relaunch CoC, which lands on the home
+                    # village) and keep farming.
+                    bb_home_fails += 1
+                    print(f'[HOME]Could not leave the Builder Base ({bb_home_fails}/2)')
+                    if bb_home_fails >= 2:
+                        bb_home_fails = 0
+                        print('[HOME]Still stuck on the Builder Base, relaunching the game')
                     return 'RECOVERY'
+                bb_home_fails = 0
                 continue
             click_point(adb, fp.SAFE_CLOSE_POINT)
             print('[HOME]Home Village confirmed')
@@ -357,21 +396,26 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
             if gate:
                 return gate
             print('[ZOOM] Zooming out')
-            # Village-object chores need the reference zoom (zoomnorm.py: ~6 s on sceneries that zoom
-            # out further); a plain zoom-out is enough when none of them is due.
-            if collect.due(cfg) or helperhut.due(cfg) or supertroop.due(cfg) or obstacles.due(cfg):
-                zoom_out_home(vision)
-            else:
-                zoom_out()
+            # One verified path on 860: the gesture alone proves nothing about the camera scale,
+            # so record whether a picture actually measured the reference zoom.
+            _, zoom_verified = zoom_out_verified(vision)
+            if not zoom_verified:
+                print('[ZOOM] zoom not confirmed by the image; delaying map work this cycle')
             if collect.due(cfg):                  # new: collectors, loot cart, gem box
-                collect.run(vision, cfg)
+                if zoom_verified:
+                    collect.run(vision, cfg)
+                else:
+                    print('[ZOOM] collectors delayed: zoom not confirmed')
                 time.sleep(0.5)
             if helperhut.due(cfg):                # new: Builder's Apprentice / Lab Assistant
                 helperhut.run(vision, cfg)
             if supertroop.due(cfg):               # new: boost super troops
                 supertroop.run(vision, cfg)
             if obstacles.due(cfg):                # new: remove obstacles
-                obstacles.run(vision, cfg)
+                if zoom_verified:
+                    obstacles.run(vision, cfg)
+                else:
+                    print('[ZOOM] obstacles delayed: zoom not confirmed')
             if rewards.due(cfg):                  # new: claim free event rewards
                 rewards.run(vision, cfg)
             if donate.due(cfg):                   # new: donate to clan requests
@@ -387,12 +431,14 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
                 if cfg.get('MULTI_VILLAGE_ENABLED', False) and main.active_profiles and main.last_profile_switch:
                     should_switch = False
                     played = time.time() - main.last_profile_switch
-                    max_seconds = cfg.get('VILLAGE_SWITCH_MINUTES', 30) * 60
+                    max_seconds = cfg.get('VILLAGE_SWITCH_MINUTES', 20) * 60
 
-                    # 1. Khi kho đầy chuyển acc
+                    # 1. Kho đầy -> chuyển acc (kho phải đầy CẢ ba: vàng, elixir, dark)
+                    loot_full_now = None
                     if cfg.get('SWITCH_ON_LOOT_FULL', False):
                         loot_full = vision.is_loot_full()
-                        if all(loot_full.values()):
+                        loot_full_now = all(loot_full.values())
+                        if loot_full_now:
                             profile_name = None
                             if 0 <= main.current_profile_index < len(main.active_profiles):
                                 profile_name = main.active_profiles[main.current_profile_index]
@@ -405,17 +451,29 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
                             print('[FARMING] All loot storages full, switching profile')
                             should_switch = True
                         else:
+                            # Keep an account only counts as "full" while its storages really are.
+                            # The old code never cleared this set, so one full account plus a
+                            # second visit anywhere reached len(active_profiles) and stopped the
+                            # whole bot with every account still attacking normally.
+                            main.loot_full_confirmed_profiles.clear()
                             not_full = [name for name, full in loot_full.items() if not full]
                             print(f"[FARMING] Loot not full yet: {', '.join(not_full)}")
 
-                    # 2. Khi thợ bận chuyển acc
+                    # 2. Thợ bận -> chuyển acc, NHƯNG chỉ khi kho cũng đầy.
+                    #    Kho chưa đầy thì cứ tấn công tiếp; hết giờ mới chuyển (điều kiện 3).
                     if not should_switch and cfg.get('SWITCH_ON_BUILDERS_BUSY', False):
-                        builders_free = vision.read_builders_free()
-                        if builders_free is not None and builders_free == 0:
-                            print('[FARMING] All builders busy, switching profile')
-                            should_switch = True
+                        builders_free = _builders_free_confirmed(vision)
+                        if builders_free == 0:
+                            if loot_full_now:
+                                print('[FARMING] All builders busy and storages full, switching profile')
+                                should_switch = True
+                            else:
+                                print('[FARMING] All builders busy, but storages are not full '
+                                      '- keep attacking until the play-time limit')
+                        elif builders_free is None:
+                            print('[FARMING] Builder counter unreadable, ignoring the switch rule')
 
-                    # 3. Điều kiện cuối cùng: Cưỡng ép chuyển acc khi đạt số phút cài đặt
+                    # 3. Hết thời gian chơi của acc này -> luôn chuyển (20 phút mặc định)
                     if not should_switch and played >= max_seconds:
                         print(f'[FARMING] Max play time reached ({played / 60:.1f}m >= {max_seconds / 60:.0f}m), forcing profile switch')
                         should_switch = True
@@ -488,7 +546,10 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
                 continue
             if not attack_menu_opened:
                 pause_if_needed()
-                s()  # return value (True / 'RECOVERY') is discarded
+                hud_ok = s()
+                if hud_ok == 'RECOVERY':
+                    print('[ARMY]HUD unavailable (no gold reading), recovering before opening Battle')
+                    return 'RECOVERY'
                 click_point(adb, fp.SAFE_CLOSE_POINT)
                 t()
                 attack_menu_opened = True
@@ -575,7 +636,10 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
         elif state == READY_TO_ATTACK:
             pause_if_needed()
             if not attack_menu_opened:
-                s()  # return value discarded
+                hud_ok = s()
+                if hud_ok == 'RECOVERY':
+                    print('[SEARCH]HUD unavailable (no gold reading), recovering before opening Battle')
+                    return 'RECOVERY'
                 t()
             attack_menu_opened = False
             ranked_action = ranked.handle_battle_menu(vision, cfg)  # new: Ranked Battle sign-up / attacks
@@ -594,9 +658,9 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
                     time.sleep(5)
                     pause_if_needed()
             click_point(adb, fp.HOME_FIND_BATTLE_BUTTON)
-            # The My Army window animates in; 0.5 s was measured on 1600 and can be too
-            # short on the 860 screen, where the confirm tap then hits the village.
-            time.sleep(1.0 if getattr(vision, 'compact_display', False) else 0.5)
+            # The My Army window animates in; the 860 screen needs a full second or the
+            # confirm tap lands on the village.
+            time.sleep(1.0)
             if cg and not cfg.get('CLAN_GAMES', False):
                 if (cg.cached_cg_super or cg.cg_super_selected or cg.cached_cg_edit_challenge
                         or cg.cg_army_temp_active or cg.cg_army_restore_pending):
@@ -705,9 +769,12 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
                 # FIX: "Unable to attack Village! Try again later." (shown while the server still
                 # holds a previous battle, e.g. after CoC was killed mid-attack). Go home and wait
                 # instead of relaunching CoC, which only restarts the same wait.
-                if vision.match_template_region(SEARCH_UNABLE_REGION, 'search_unable_to_attack', 0.8):
-                    print(f'[SEARCH] Unable to attack right now, returning home and waiting {SEARCH_UNABLE_WAIT_SECONDS} s')
-                    tap(*SEARCH_UNABLE_RETURN_HOME)
+                unable = vision.match_template_region(SEARCH_UNABLE_REGION, 'search_unable_to_attack', 0.8)
+                if unable:
+                    print(f'[SEARCH] Unable to attack right now, closing the popup and waiting '
+                          f'{SEARCH_UNABLE_WAIT_SECONDS} s')
+                    okay = vision.match_template_region(DIALOG_OKAY_REGION, 'battle_end_okay', 0.8)
+                    tap(*(okay or DIALOG_OKAY_POINT))
                     retry_count = 0
                     time.sleep(SEARCH_UNABLE_WAIT_SECONDS)
                     state = HOME

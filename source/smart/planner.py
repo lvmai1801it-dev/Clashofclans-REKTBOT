@@ -8,8 +8,8 @@ import re
 
 HERO_WORDS = ('king', 'queen', 'warden', 'champion', 'prince')
 WAR_BUTTON_REGION = (0, 500, 220, 660)        # home screen war button with its countdown
-WINDOW_TITLE_REGION = (300, 20, 1300, 200)    # upgrade window: the building / hero name
-COST_X = (1400, 1570)
+WINDOW_TITLE_REGION = (25, 105, 845, 250)     # upgrade window: the building / hero name
+COST_X = (750, 838)                           # Build-menu row price; measured on 860x732
 NEVER_IDLE_SECONDS = 300
 
 
@@ -18,8 +18,17 @@ def _log(msg):
 
 
 def _ocr(image, config='--psm 6'):
+    """Tesseract text of one crop. Returns '' when tesseract is not installed.
+
+    pytesseract is optional (it is not in the bot venv on every install); without this
+    guard every caller below raised ModuleNotFoundError and the whole upgrade pass died.
+    """
     import cv2
-    import pytesseract
+    try:
+        import pytesseract
+    except ImportError:
+        _log('pytesseract is not installed: cost / title OCR skipped')
+        return ''
     big = cv2.resize(image, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
     return pytesseract.image_to_string(big, config=config)
 

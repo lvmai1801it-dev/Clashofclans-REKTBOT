@@ -128,8 +128,8 @@ def note_offer(gold, elixir, dark, vision=None):
 
 def note_home(cfg, vision, full=None):
     """On the home village: compare the counters with what the last attack reported."""
-    gold, elixir = vision.read_loot()
-    now_home = {'gold': int(gold), 'elixir': int(elixir)}
+    gold, elixir, dark = vision.read_loot()
+    now_home = {'gold': int(gold or 0), 'elixir': int(elixir or 0), 'dark': int(dark or 0)}
     pending, before = _rt['pending'], _rt['home']
     if pending and before and now_home['gold'] and before['gold']:
         full = full or {}

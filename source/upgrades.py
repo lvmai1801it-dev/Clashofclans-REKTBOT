@@ -20,34 +20,35 @@ from adb import swipe, tap
 from smart import planner
 from utils.runtime_paths import resolve_resource_path, resolve_writable_path
 
-BUILD_BUTTON = (1495, 800)
-MENU_CLOSE = (1572, 28)
-TABS = {'builders': (1222, 850), 'lab': (1330, 850), 'equipment': (1440, 850), 'pets': (1547, 850),
+BUILD_BUTTON = (797, 674)
+MENU_CLOSE = (837, 25)
+TABS = {'builders': (545, 685), 'lab': (635, 685), 'equipment': (725, 685), 'pets': (815, 685),
         # Builder Base menu: two tabs only (Buildings & Heroes incl. walls, Star Laboratory)
-        'bb_builders': (1275, 850), 'bb_lab': (1493, 850)}
-COUNTER_BOX = 45                     # half width of the "free/total" counter under each tab icon
-COUNTER_Y = (846, 880)
+        'bb_builders': (600, 677), 'bb_lab': (769, 677)}
+COUNTER_BOX = 22                     # half width of the "free/total" counter under each tab icon
+COUNTER_Y = (690, 712)
 BUILDERS_TAB_COUNTER = (TABS['builders'][0] - COUNTER_BOX, COUNTER_Y[0],
                         TABS['builders'][0] + COUNTER_BOX, COUNTER_Y[1])
-LIST_X = (1175, 1598)
-LIST_Y = (60, 800)
-CARD_PROBE_X = 1183                  # left edge inside the cards: brown = upgradable, green = running
-MENU_OPEN_REGION = (1540, 5, 1600, 55)   # top-right close X of the Build menu
-MIN_CARD_HEIGHT = 40
-COST_X = (1400, 1570)
-SAFE_TAP = (1544, 578)              # empty ground: deselects a building
+LIST_X = (510, 850)
+LIST_Y = (55, 660)
+HEADER_Y = (55, 95)                  # "Buildings & Heroes" title bar: green tint, never a row
+CARD_PROBE_X = 740                   # background strip between the card name and the numbers:
+                                     # brown = upgradable, dark green = upgrade running
+MENU_OPEN_REGION = (820, 5, 860, 45)     # top-right close X of the Build menu
+MIN_CARD_HEIGHT = 20    # a card clipped at the list edge (top/bottom) is still worth tapping
+COST_X = (765, 835)                  # the price digits of a row (right of the name, left of the icon)
+GEM_ICON_X = (836, 860)              # the currency icon of a row: a green gem means "costs gems"
+GEM_ICON_PIXELS = 15                 # a gem icon yields ~41 such pixels; gold/elixir rows yield 0
+SAFE_TAP = (250, 120)                # empty ground: deselects a building
 RED_PIXELS_UNAFFORDABLE = 25
-WINDOW_CLOSE_REGION = (1240, 0, 1480, 130)   # home windows: X ~(1413,70); Builder Base windows: ~(1300,35)
-CONFIRM_REGION = (950, 700, 1460, 860)
-SCROLL = (1385, 700, 1385, 380)
+WINDOW_CLOSE_REGION = (760, 90, 850, 175)   # the window X: measured at (807,132) on 860x732
+CONFIRM_REGION = (500, 500, 760, 645)       # green Confirm button: measured at (627,572), 155x65
+SCROLL = (700, 600, 700, 200)        # inside the card column, away from text and the tab bar
 MAX_SCROLLS = 10                # storages/traps sit deep in the list; walls.py scrolls 8 for the same list
 MAX_PER_RUN = 3
 INTERVAL_SECONDS = 1800
 
 _state = {'next_run': {}, 'skip_rows': set()}
-# 860x732: the upgrade list/rows are not calibrated yet (colour-based taps would land on
-# the wrong rows). display_profile.apply() turns this on so nothing is spent by mistake.
-_COMPACT_DISABLED = False
 
 # Picker keys are also used to look up Build-row templates.
 UPGRADE_TREE = [
@@ -63,7 +64,7 @@ UPGRADE_TREE = [
     ('hero', 'Hero', [
         ('barbarian king', 'Barbarian King'), ('archer queen', 'Archer Queen'),
         ('grand warden', 'Grand Warden'), ('royal champion', 'Royal Champion'),
-        ('minion prince', 'Minion Prince'), ('duke', 'Dragon Duke'),
+        ('minion prince', 'Minion Prince'), ('dragon duke', 'Dragon Duke'),
     ]),
     ('resource', 'Resource', [
         ('gold mine', 'Gold Mine'), ('elixir collector', 'Elixir Collector'),
@@ -108,11 +109,14 @@ def _allowed_types(cfg):
 
 TEMPLATE_GROUPS = ('army', 'defense', 'hero', 'resource', 'new', 'permanent')
 # The Build row name starts after the building portrait and level badge.
-TEMPLATE_X = (1235, 1500)
+TEMPLATE_X = (560, 740)              # name text only: the timer column starts at x~742
 TEMPLATE_TOP_PADDING = 4
 TEMPLATE_THRESHOLD = 0.88
 TEMPLATE_MARGIN = 0.03
 TEMPLATE_FOLDERS = {'trap': 'defense', 'other': 'permanent'}
+# Name crops measured on 860x732 (one per building, "NNN - <Name>.png"). These replace the
+# scaled 1600 crops in upgrade_templates/, which scored only ~0.44 against the same rows.
+DATASET_DIR = Path('templates_860x732/upgrades/dataset/02-name-templates/brown-not-started')
 
 
 def upgrade_template_root():
@@ -123,7 +127,32 @@ def template_item_slug(name):
     return '-'.join(name.lower().replace('-', ' ').split())
 
 
+def _load_dataset_templates():
+    """One template per building name, read from the 860 dataset folder."""
+    folder = resolve_resource_path(str(DATASET_DIR))
+    if not folder.is_dir():
+        return []
+    item_keys = {template_item_slug(key): (category, key)
+                 for category, _, children in UPGRADE_TREE for key, _ in children}
+    templates = []
+    for path in sorted(folder.glob('*.png')):
+        name = path.stem.split(' - ', 1)[-1]          # "005 - Archer Queen" -> "Archer Queen"
+        slug = template_item_slug(name)
+        mapped = item_keys.get(slug)
+        category, item = mapped if mapped else ('other', slug)
+        selector = 'other' if category == 'permanent' else category
+        image = cv2.imdecode(np.frombuffer(path.read_bytes(), np.uint8), cv2.IMREAD_COLOR)
+        if image is None or min(image.shape[:2]) < 8:
+            _log(f'builders: invalid dataset template {path}')
+            continue
+        templates.append(((category, item), {selector, item}, image))
+    return templates
+
+
 def _load_building_templates():
+    dataset = _load_dataset_templates()
+    if dataset:
+        return dataset
     item_keys = {template_item_slug(key): (category, key)
                  for category, _, children in UPGRADE_TREE for key, _ in children}
     templates = []
@@ -205,8 +234,6 @@ def _log(msg):
 
 
 def due(cfg, kind):
-    if _COMPACT_DISABLED:
-        return False
     key = {'builders': 'AUTO_UPGRADE_BUILDINGS', 'lab': 'AUTO_UPGRADE_LAB',
            'equipment': 'AUTO_UPGRADE_EQUIPMENT', 'pets': 'AUTO_UPGRADE_PETS',
            'bb_builders': 'BB_AUTO_UPGRADE', 'bb_lab': 'BB_AUTO_LAB'}[kind]
@@ -354,12 +381,18 @@ def tab_free_count(vision, screen, kind):
 
 
 def find_cards(screen):
-    """[(y1, y2), ...] of upgradable rows (brown cards, not the green in-progress rows)."""
+    """[(y1, y2), ...] of upgradable rows (brown cards, not the green in-progress rows).
+
+    The card background is the signal: brown (luma ~135, R-B ~74) = free to upgrade,
+    dark green (luma ~86) = an upgrade is already running there.
+    """
     y1, y2 = LIST_Y
+    y1 = max(y1, HEADER_Y[1])        # skip the green "Buildings & Heroes" title bar
     col = screen[y1:y2, CARD_PROBE_X].astype(int)
     cards, start = [], None
     for i, (b, g, r) in enumerate(col):
-        is_card = r > 100 and r > b + 25 and not (g > r + 30 and g > b + 30)
+        luma = (r + 2 * g + b) >> 2
+        is_card = luma >= 115 and r > b + 40
         if is_card and start is None:
             start = i
         elif not is_card and start is not None:
@@ -369,6 +402,22 @@ def find_cards(screen):
     if start is not None and y2 - y1 - start >= MIN_CARD_HEIGHT:
         cards.append((y1 + start, y2))
     return cards
+
+
+def card_costs_gems(screen, card):
+    """True when the row's currency icon is a gem.
+
+    Gem-only upgrades (a new building, B.O.T.O's Shack, a finished wall segment, extra slots)
+    must never be started: they spend real currency. The icon is a saturated yellow-green
+    rhombus; gold and elixir icons have none of those pixels.
+    """
+    y1, y2 = card
+    if y2 <= HEADER_Y[1]:            # the green title bar is not an upgrade row
+        return False
+    band = cv2.cvtColor(screen[y1:y2, GEM_ICON_X[0]:GEM_ICON_X[1]], cv2.COLOR_BGR2HSV)
+    H, S, V = band[..., 0], band[..., 1], band[..., 2]
+    gemish = (H >= 35) & (H <= 50) & (S >= 140) & (V >= 170)
+    return int(gemish.sum()) >= GEM_ICON_PIXELS
 
 
 def card_affordable(screen, card):
@@ -381,17 +430,17 @@ def card_affordable(screen, card):
 
 def _signature(screen, card):
     y1, y2 = card
-    small = cv2.resize(cv2.cvtColor(screen[y1:y2, 1240:1460], cv2.COLOR_BGR2GRAY), (32, 8))
+    small = cv2.resize(cv2.cvtColor(screen[y1:y2, TEMPLATE_X[0]:TEMPLATE_X[1]],
+                                    cv2.COLOR_BGR2GRAY), (32, 8))
     return small.tobytes()
 
 
-GREEN_BUTTON_REGION = (100, 330, 1500, 900)
+GREEN_BUTTON_REGION = (25, 105, 845, 615)    # inside the upgrade window panel
 
 
 def _green_button(screen):
-    """Purchase button of an upgrade window without a "Confirm" label (Builder Base windows): a
-    solid green button holding white digits and a gold or elixir icon. Grass, "Select" and
-    "Defense Overview" buttons have no resource icon and are ignored. Returns (x, y) or None."""
+    """Purchase button of an upgrade window: a solid green button holding white digits and a
+    resource icon. Grass, "Select" and "Defense Overview" buttons have no resource icon."""
     x1, y1, x2, y2 = GREEN_BUTTON_REGION
     hsv_all = cv2.cvtColor(screen, cv2.COLOR_BGR2HSV)
     hsv = hsv_all[y1:y2, x1:x2]
@@ -401,14 +450,20 @@ def _green_button(screen):
     best = None
     for i in range(1, n):
         x, y, w, h, area = stats[i]
-        if not (120 <= w <= 520 and 45 <= h <= 140 and area >= 0.45 * w * h):
+        if not (120 <= w <= 260 and 45 <= h <= 100 and area >= 0.45 * w * h):
             continue
         box = hsv_all[y1 + y:y1 + y + h, x1 + x:x1 + x + w]
         H, S, V = box[..., 0], box[..., 1], box[..., 2]
         white = float(((S < 50) & (V > 215)).mean())
-        icon = float((((H >= 125) & (H <= 165) & (S > 80) & (V > 80)) |
-                      ((H >= 18) & (H <= 32) & (S > 150) & (V > 170))).mean())
+        icon = float((((H >= 125) & (H <= 165) & (S > 80) & (V > 80)) |      # elixir
+                      ((H >= 18) & (H <= 32) & (S > 150) & (V > 170)) |      # gold
+                      ((V < 90) & (S > 40))).mean())                         # dark elixir
         if white < 0.03 or icon < 0.015:
+            continue
+        # The button's top half carries "CONFIRM"; the progress bar above the window body does
+        # not. Without this the bar (198x52) beat the real button (155x65) purely on area.
+        label = float(((S < 60) & (V > 200)).mean())
+        if label < 0.06:
             continue
         if best is None or area > best[0]:
             best = (area, x1 + x + w // 2, y1 + y + h // 2, w, h)
@@ -418,6 +473,41 @@ def _green_button(screen):
     cost = screen[cy - h // 2:cy + h // 2, cx - w // 2:cx + w // 2].astype(int)
     red = ((cost[..., 2] > 200) & (cost[..., 1] < 140) & (cost[..., 0] < 140)).sum()
     return None if red >= RED_PIXELS_UNAFFORDABLE else (cx, cy)
+
+
+def _gem_window_open(screen):
+    """The "buy gems" window (shown when a gem purchase is attempted without enough gems).
+
+    Ported from MyBot's isGemOpen: one red pixel left of the window's red X, or the red line
+    under it. Coordinates come from pixel_checks (MID_OFFSET_Y is 0 on 860x732).
+    """
+    import pixel_checks
+    return (pixel_checks.check_pixel(screen, 'is_gem_window1')
+            or (pixel_checks.check_pixel(screen, 'is_gem_window2')
+                and pixel_checks.check_pixel(screen, 'is_gem_window3')
+                and pixel_checks.check_pixel(screen, 'is_gem_window4')))
+
+
+def _window_costs_gems(screen, confirm):
+    """True when the upgrade window prices this upgrade in gems.
+
+    The gem badge sits on the Confirm button itself, right after the price digits. Only that
+    strip is searched: a whole-window scan matched the gold detail in a wall preview and would
+    have blocked a normal elixir upgrade.
+    """
+    cx, cy = confirm
+    band = cv2.cvtColor(screen[max(0, cy - 30):cy + 40, max(0, cx - 120):cx + 120],
+                        cv2.COLOR_BGR2HSV)
+    H, S, V = band[..., 0], band[..., 1], band[..., 2]
+    gemish = ((H >= 35) & (H <= 50) & (S >= 140) & (V >= 170)).astype(np.uint8)
+    gemish = cv2.morphologyEx(gemish, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+    n, _labels, stats, _c = cv2.connectedComponentsWithStats(gemish)
+    for i in range(1, n):
+        w, h, area = stats[i][2], stats[i][3], stats[i][4]
+        # A gem icon is a compact blob ~18x20; the green button's own fill has S < 140.
+        if 10 <= w <= 32 and 10 <= h <= 32 and area >= 0.45 * w * h:
+            return True
+    return False
 
 
 def _green_confirm(vision, screen):
@@ -446,7 +536,7 @@ def _green_confirm(vision, screen):
     return None
 
 
-CRAFTED_REGION = (750, 140, 1460, 860)
+CRAFTED_REGION = (25, 105, 845, 615)         # the whole upgrade window panel
 CRAFTED_SCALE = 0.75
 
 
@@ -527,6 +617,13 @@ def _try_card(vision, screen, card, kind, dry_run, free_before=None):
         _save_debug(window, f"no_confirm_{kind}", f"[{kind}] No affordable green Confirm button found")
         _close_window(vision)
         return False
+    if _window_costs_gems(window, confirm):
+        # Second guard: the row icon may have scrolled, but the window still shows the gem price.
+        _state['skip_rows'].add(sig)
+        _log(f'{kind}: row at y={y1} costs GEMS - never upgrading that')
+        _save_debug(window, f"gem_blocked_{kind}", f"[{kind}] Blocked: this upgrade costs gems")
+        _close_window(vision)
+        return False
 
     dbg_confirm = window.copy()
     cv2.circle(dbg_confirm, confirm, 22, (0, 255, 0), 3)
@@ -543,6 +640,14 @@ def _try_card(vision, screen, card, kind, dry_run, free_before=None):
     tap(*confirm)
     time.sleep(1.5)
     after = vision.grab()
+    if _gem_window_open(after):
+        # Not enough gems: the game opened the "buy gems" shop window. Close it and never retry.
+        _state['skip_rows'].add(sig)
+        _log(f'{kind}: row at y={y1} opened the GEM SHOP - blocked')
+        _save_debug(after, f"gem_shop_{kind}", f"[{kind}] Gem purchase window appeared - closing it")
+        _close_window(vision)
+        close_menu(vision)
+        return False
     kept_window = vision.match_template(after, 'upgrade_window_close', 0.55, region=WINDOW_CLOSE_REGION)
     if kept_window:
         # Lab may replace Confirm with progress and leave the same window open.
@@ -577,8 +682,28 @@ def _try_card(vision, screen, card, kind, dry_run, free_before=None):
 
 
 def run_tab(vision, cfg, kind, free=None, dry_run=False):
-    """Start up to `free` upgrades from one tab. Returns how many were started."""
-    _state['next_run'][kind] = time.time() + planner.interval(cfg, INTERVAL_SECONDS)
+    """Start up to `free` upgrades from one tab. Returns how many were started.
+
+    The retry delay is scheduled in a finally block: a pass that found nothing to do (every
+    builder busy, no affordable row) is retried soon instead of after the full interval, or
+    the bot skips the free builders that appear a minute later.
+    """
+    try:
+        return _run_tab(vision, cfg, kind, free, dry_run)
+    finally:
+        started_now = _state.get('_last_started', 0)
+        if started_now:
+            _state['next_run'][kind] = time.time() + planner.interval(cfg, INTERVAL_SECONDS)
+        else:
+            _state['next_run'][kind] = time.time() + RETRY_WHEN_IDLE_SECONDS
+        _state['_last_started'] = 0
+
+
+RETRY_WHEN_IDLE_SECONDS = 90      # a pass that could not start anything is retried this soon
+
+
+def _run_tab(vision, cfg, kind, free=None, dry_run=False):
+    started = 0
     allowed = _allowed_types(cfg) if kind == 'builders' else None
     if allowed == set():
         _log('builders: no building types selected')
@@ -599,8 +724,16 @@ def run_tab(vision, cfg, kind, free=None, dry_run=False):
     tap(*TABS[kind])
     time.sleep(1.2)
     screen = vision.grab()
+    reserve = int(cfg.get('AUTO_UPGRADE_KEEP_BUILDERS', 0) or 0) if kind == 'builders' else 0
     if free is None:
-        free = tab_free_count(vision, screen, kind) if kind in ('lab', 'pets', 'bb_lab') else MAX_PER_RUN
+        if kind in ('lab', 'pets', 'bb_lab'):
+            free = tab_free_count(vision, screen, kind)
+        elif kind == 'builders':
+            # Read the real counter. Assigning MAX_PER_RUN here assumed three free builders
+            # and made the bot tap rows with 0/5 builders, each opening the gem shop.
+            free = _free_count(vision, kind, screen)
+            if free is not None:
+                free = max(0, free - reserve)      # keep N builders for walls
     if not free:
         _log(f'{kind}: nothing free')
         close_menu(vision)
@@ -609,8 +742,6 @@ def run_tab(vision, cfg, kind, free=None, dry_run=False):
     if allowed and len(allowed) == 1 and any(allowed & {key for key, _ in children}
                                              for _, _, children in UPGRADE_TREE):
         limit = 1
-    reserve = int(cfg.get('AUTO_UPGRADE_KEEP_BUILDERS', 0) or 0) if kind == 'builders' else 0
-    started = 0
     tried_y = set()            # rows already opened in this run (some rows animate, e.g. crafting)
     scrolled = 0
     for _scroll in range(MAX_SCROLLS + 4):
@@ -628,6 +759,7 @@ def run_tab(vision, cfg, kind, free=None, dry_run=False):
         _save_debug(dbg_cards, f"menu_{kind}_s{scrolled}", f"[{kind.upper()}] Found {len(raw_cards)} upgrade cards (Scroll {scrolled})")
 
         eligible = [card for card in raw_cards if affordability[card]
+                    and not card_costs_gems(screen, card)
                     and (scrolled, card[0] // 20) not in tried_y
                     and _signature(screen, card) not in _state['skip_rows']]
         for card in planner.order_cards(cfg, screen, eligible):
@@ -669,6 +801,7 @@ def run_tab(vision, cfg, kind, free=None, dry_run=False):
     close_menu(vision)
     if not started:
         _log(f'{kind}: no affordable upgrade found')
+    _state['_last_started'] = started
     return started
 
 
@@ -687,17 +820,16 @@ def run_bb(vision, cfg, dry_run=False):
 
 
 def run(vision, cfg, dry_run=False):
-    """Run every enabled tab. Builders use the home-screen free-builder counter."""
+    """Run every enabled tab. Builders read their counter from the Build menu tab.
+
+    The home-HUD pill is NOT used any more: HOME_BUILDER_COUNT_REGION points at the water on
+    860x732, so read_builders_free() returned None, `if free:` skipped the whole builder pass
+    and the bot never upgraded anything despite free builders.
+    """
     total = 0
     planner.note_home_screen(cfg, vision)
     if due(cfg, 'builders'):
-        free = vision.read_builders_free()
-        reserve = int(cfg.get('AUTO_UPGRADE_KEEP_BUILDERS', 0) or 0)
-        free = None if free is None else max(0, free - reserve)
-        if free:
-            total += run_tab(vision, cfg, 'builders', free, dry_run)
-        else:
-            _state['next_run']['builders'] = time.time() + planner.interval(cfg, INTERVAL_SECONDS)
+        total += run_tab(vision, cfg, 'builders', None, dry_run)
     for kind in ('lab', 'pets', 'equipment'):
         if due(cfg, kind):
             total += run_tab(vision, cfg, kind, None if kind != 'equipment' else 1, dry_run)

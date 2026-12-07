@@ -56,8 +56,8 @@ def dismiss_home_star_bonus(adb, vision, timeout=3.0):
     return dismiss_home_popups(adb, vision) is not None
 
 
-RETURN_HOME_REGION = (300, 560, 1300, 900)
-WINDOW_CLOSE_REGION = (900, 0, 1600, 320)
+RETURN_HOME_REGION = (300, 535, 530, 640)   # Return Home button on the 860 result screen
+WINDOW_CLOSE_REGION = (700, 80, 860, 260)
 
 
 def tap_return_home(adb, vision):
@@ -70,11 +70,14 @@ def tap_return_home(adb, vision):
 
 # UPDATE (seen 20 Nov): "Welcome Back Chief! / While you were away..." opens at login (e.g. "Your
 # Village was Attacked"). It has no close X, only a green Okay. The window is recognised by its title,
-# so this Okay cannot be the Okay of a confirmation dialog. Across 741 saved screens the title scores
-# 1.00 on this window and at most 0.43 anywhere else.
-WELCOME_BACK_TITLE_REGION = (300, 40, 1300, 190)
-WELCOME_BACK_OKAY_REGION = (500, 600, 1100, 880)
-WELCOME_BACK_OKAY_POINT = (818, 750)
+# so this Okay cannot be the Okay of a confirmation dialog.
+#
+# 860x732: measured on the real popup (3 Dec) - the title sits at y 140..186 / x 250..620 and the
+# green Okay at x 387..495 / y 518..564. Templates cut from that frame score 1.0000 in these
+# regions and below 0.62 on other screens. The Okay is only tapped where the template matches:
+# a guessed point on a dialogue can confirm a gem purchase.
+WELCOME_BACK_TITLE_REGION = (180, 120, 700, 220)
+WELCOME_BACK_OKAY_REGION = (340, 480, 540, 600)
 
 
 def dismiss_welcome_back(adb, vision, screen=None):
@@ -88,8 +91,12 @@ def dismiss_welcome_back(adb, vision, screen=None):
     okay = None
     if vision.templates.get('welcome_back_okay'):
         okay = vision.match_template(screen, 'welcome_back_okay', 0.8, region=WELCOME_BACK_OKAY_REGION)
+    if not okay:
+        # Never tap a guessed point: a wrong tap on a dialogue can confirm a gem purchase.
+        print('[HOME]Welcome Back window, but its Okay was not found - leaving it')
+        return False
     print('[HOME]Welcome Back window, tapping Okay')
-    click_point(adb, okay or WELCOME_BACK_OKAY_POINT)
+    click_point(adb, okay)
     time.sleep(1.0)
     return True
 
@@ -118,22 +125,32 @@ def dismiss_home_popups(adb, vision, rounds=3):
 # UPDATE (Clash of Titans): a Star Bonus Snack Pack opens on a full-screen scene (kitchen table, no
 # village buttons): tap the pack a few times, the snack appears, then a green Continue button closes it.
 # It is the same Continue button as on the chest screen, so the chest template finds it.
-REWARD_CONTINUE_SCALES = [1.0, 0.97, 0.94, 0.9, 1.04, 1.08]
-REWARD_HIT_AREA = (730, 400, 870, 500)      # middle of the scene, above where dialogs keep their buttons
+REWARD_CONTINUE_SCALES = [1.0, 0.97, 0.94, 0.9, 0.86, 0.82, 0.78, 0.74, 1.04, 1.08]
+# Measured on 860x732: the chest sits at x 330..510, y 255..425 — the old box was the empty
+# right half of the table, so every "tap the pack" hit nothing.
+REWARD_HIT_AREA = (350, 270, 490, 415)      # the reward chest, on the wooden table
+REWARD_PACK_TAPS = 6                        # one prize per tap; Continue appears on the 6th
 
 
-REWARD_TEXT_REGION = (450, 540, 1150, 880)   # where a reward scene keeps its Continue button
+# 860x732 screen. The Continue button of a reward scene sits in the lower middle.
+REWARD_TEXT_REGION = (300, 520, 800, 700)
 REWARD_TEXT_SCALES = [1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8]
 
 
 def find_continue_button(vision):
     """Green Continue button: the whole button first, then just its lettering (any button width)."""
     pos = None
+    # Cut from the 860x732 Battle Bake card itself, so it matches the post-battle reward.
+    if vision.templates.get('gift_continue'):
+        pos = vision.match_template_region_multiscale(REWARD_TEXT_REGION, 'gift_continue', 0.8,
+                                                     scales=[1.0, 0.95, 1.05, 0.9, 1.1])
+        if pos:
+            return pos
     # the Snack Pack / Battle Bake reward (20 Nov: its Continue is ~15 % bigger than the chest one and
     # neither older picture reached 0.7 on it)
     if vision.templates.get('snack_continue'):
         pos = vision.match_template_region_multiscale(REWARD_TEXT_REGION, 'snack_continue', 0.8,
-                                                      scales=[1.0, 0.95, 1.05, 0.9, 1.1])
+                                                      scales=[1.0, 0.95, 0.92, 0.9, 0.87, 0.84, 0.8])
         if pos:
             return pos
     if vision.templates.get('chest_continue'):
@@ -166,8 +183,9 @@ def resolve_reward_scene(adb, vision, allow_hits=False):
     """Full-screen reward scene (Snack Pack, chest): tap Continue when it is there; with allow_hits,
     tap the pack on the Snack Pack table a few times to open it first.
     Returns 'continue', 'hit' or None (nothing done)."""
-    # The whole scene is worked through in one go (20 Nov, Battle Bake after a battle): the pack takes
-    # four taps, a flash, then the snack with a green Continue; several rewards can follow each other.
+    # The whole scene is worked through in one go (20 Nov, Battle Bake after a battle): the chest
+    # reveals one prize per tap and the green Continue only shows on the 6th; several rewards can
+    # follow each other.
     done = None
     x1, y1, x2, y2 = REWARD_HIT_AREA
     deadline = time.time() + 30.0
@@ -194,7 +212,9 @@ def resolve_reward_scene(adb, vision, allow_hits=False):
             continue
         if done != 'hit' or quiet == 0:
             print('[HOME]Snack Pack screen, tapping the pack to open it')
-        for _ in range(4):
+        # The chest reveals one prize per tap; Continue only appears on the 6th (measured on
+        # 860x732). Four taps left it half-open and the scene was reported as unresolved.
+        for _ in range(REWARD_PACK_TAPS):
             adb.tap(random.randint(x1, x2), random.randint(y1, y2))
             time.sleep(random.uniform(0.18, 0.3))
         done = done or 'hit'

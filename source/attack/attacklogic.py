@@ -486,7 +486,7 @@ def deploy_event_troops_air(tabs, vision, side_line, snapshot_counts=None):
 # the troops only went in with the end-of-attack dump, 10+ s later and alone - some never.
 # After a line is dropped, read what is still in the troop bar and drop it again right away,
 # further out from the base, then on the other sides.
-BASE_CENTRE = (800, 430)
+BASE_CENTRE = (430, 366)
 SCREEN_MARGIN = 12
 HUD_BOXES = (                       # battle screen areas a tap must never reach (1600 x 900)
     (0, 0, 340, 255),               # attacker name and available loot

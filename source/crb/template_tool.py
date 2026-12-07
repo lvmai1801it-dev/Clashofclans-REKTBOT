@@ -458,16 +458,16 @@ class TemplateToolDialog(QDialog):
         ocr_ctl_layout.addWidget(QLabel("Preset ROI:"))
         self.combo_preset_roi = QComboBox()
         self.combo_preset_roi.addItem("Tùy chọn (vùng khoanh)", None)
-        self.combo_preset_roi.addItem("🏠 Home Vàng (860x732)", fp.HOME_GOLD_REGION_860)
+        self.combo_preset_roi.addItem("🏠 Home Vàng (860x732)", fp.HOME_GOLD_REGION)
         self.combo_preset_roi.addItem(
-            "🏠 Home Dầu (860x732)", fp.HOME_ELIXIR_REGION_860
+            "🏠 Home Dầu (860x732)", fp.HOME_ELIXIR_REGION
         )
-        self.combo_preset_roi.addItem("⚔️ Địch Vàng (860x732)", fp.ENEMY_GOLD_REGION_860)
+        self.combo_preset_roi.addItem("⚔️ Địch Vàng (860x732)", fp.ENEMY_GOLD_REGION)
         self.combo_preset_roi.addItem(
-            "⚔️ Địch Dầu (860x732)", fp.ENEMY_ELIXIR_REGION_860
+            "⚔️ Địch Dầu (860x732)", fp.ENEMY_ELIXIR_REGION
         )
         self.combo_preset_roi.addItem(
-            "⚔️ Địch Dầu đen (860x732)", fp.ENEMY_DARK_REGION_860
+            "⚔️ Địch Dầu đen (860x732)", fp.ENEMY_DARK_REGION
         )
         self.combo_preset_roi.currentIndexChanged.connect(self._on_preset_roi_picked)
         ocr_ctl_layout.addWidget(self.combo_preset_roi)

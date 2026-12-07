@@ -12,26 +12,39 @@ MAX_SCROLLS = 8
 MAX_SEARCH_LOOPS = 11
 MAX_CLICKS = 15
 WALL_DEBUG = False
-COST_CHECK_Y_OFFSET = -38
-COST_CHECK_WIDTH = 38
-COST_CHECK_HEIGHT = 15
-COST_CHECK_X_OFFSET = 30
+# The price is printed on the tile, centred above the hammer: measured on 860x732 the
+# digits occupy y 566..590 and span the tile's full width, so the probe box has to be
+# wide and tall enough or the narrow crop cut the number to a single glyph ("6", "2", "8").
+COST_CHECK_Y_OFFSET = -28
+COST_CHECK_WIDTH = 92
+COST_CHECK_HEIGHT = 20
+COST_CHECK_X_OFFSET = 0
 ADD1_CHECK_X_OFFSET = 0
 ADD1_CHECK_Y_OFFSET = 52
 WALL_COST_ROI_DEBUG = False
-WALL_LOOT_BAR_READY_THRESHOLD = 0.9
+# Start upgrading when a storage bar reaches this fill, and keep going until it drops to
+# the stop level. Both are percentages of the bar (0..100), configurable in Settings.
+WALL_START_FILL_PERCENT = 90
+WALL_STOP_FILL_PERCENT = 5
+MAX_WALL_UPGRADES_PER_VISIT = 20     # safety cap; the stop level normally ends the loop first
 # FIX: once every wall is at the highest level the game allows, "Wall" disappears from the upgrade
 # list. Storages then stay full, so the original searched the whole list (~2.5 min) before every
 # attack and found nothing. After a search finds no wall at all, skip the wall step for this long.
 WALL_NONE_RECHECK_SECONDS = 3600
 _no_walls_until = 0.0
-# 860x732: wall templates are still 1600 crops; see display_profile.apply().
-_COMPACT_DISABLED = False
-WALL_ACTION_REGION = (207, 550, 1407, 880)
-WALL_NAME_REGION = (250, 440, 1150, 690)
-WALL_CONFIRM_TITLE_REGION = (450, 30, 1150, 95)
-WALL_BATCH_TITLE_REGION = (590, 240, 1010, 310)
-WALL_BATCH_OKAY_REGION = (805, 500, 1140, 660)
+# 860x732 measured: selecting a wall shows "Info / Select / Upgrade More" plus three tiles
+# (gold price, elixir price, Wall Ring in gems). Only the two resource tiles may be tapped.
+COMPACT_WALL = True
+# 860x732 measured on a selected wall: "Wall (Level N)" label y 555..600; the tiles
+# (Info / Select Row / Upgrade More, then gold / elixir / Wall Ring) occupy y 566..645.
+# The region must cover the whole tile or the 79px templates never fit inside it.
+WALL_ACTION_REGION = (140, 550, 700, 700)
+WALL_NAME_REGION = (165, 548, 560, 605)
+# 860x732: measured on the real wall dialog ("Upgrade Wall to Level 16?"), which centres on
+# this screen instead of the 1600 layout these three regions were written for.
+WALL_CONFIRM_TITLE_REGION = (200, 100, 660, 175)
+WALL_BATCH_TITLE_REGION = (200, 100, 660, 175)
+WALL_BATCH_OKAY_REGION = (450, 380, 660, 500)
 
 
 def _wall_frame(vision):
@@ -129,9 +142,51 @@ def save_cost_roi_debug_image(vision, region, tag):
     print(f'[WALL]Saved debug ROI image: {filename}')
 
 
-def _get_storage_fill_ratios(vision):
-    ratios = vision.get_loot_bar_fill_ratios()
-    return {'gold': ratios.get('gold', 0.0), 'elixir': ratios.get('elixir', 0.0)}
+# Storage capacity, used to turn the loot counter into a fill percentage. The bar drawing is
+# unreliable (it moves with the Build menu and shows no groove when nearly full), so the
+# number the game prints is the authority when it can be read.
+STORAGE_CAPACITY = {'gold': 16_000_000, 'elixir': 17_000_000}
+
+
+def _read_storage_amounts(vision, cfg=None):
+    """(gold, elixir) as integers, read from the HUD.
+
+    MUST be called with the Build menu closed: with it open the HUD shifts left and the
+    fixed counter regions land on the map, which read 9 / None in testing.
+    """
+    screen = vision.grab()
+    try:
+        values = vision.read_loot(screen)
+    except Exception:
+        return None, None
+    if not values:
+        return None, None
+    gold, elixir = values[0], values[1]
+    return (gold if gold and gold > 0 else None,
+            elixir if elixir and elixir > 0 else None)
+
+
+def _get_storage_fill_ratios(vision, cfg=None):
+    """{'gold': 0..1, 'elixir': 0..1} fill level of the home storages."""
+    ratios = {'gold': 0.0, 'elixir': 0.0}
+    capacity = dict(STORAGE_CAPACITY)
+    for name in ('gold', 'elixir'):
+        value = int((cfg or {}).get(f'STORAGE_CAPACITY_{name.upper()}', 0) or 0)
+        if value > 0:
+            capacity[name] = value
+
+    gold, elixir = _read_storage_amounts(vision)
+    for name, amount in (('gold', gold), ('elixir', elixir)):
+        if amount:
+            ratios[name] = min(1.0, amount / capacity[name])
+    if any(ratios.values()):
+        return ratios
+
+    # Fallback: measure the HUD bars (works even when the number is unreadable).
+    bar = vision.get_loot_bar_fill_ratios()
+    for name in ratios:
+        ratios[name] = max(ratios[name], bar.get(name, 0.0))
+    return ratios
 
 
 def _wall_name_visible(vision, screen, region, scales):
@@ -150,37 +205,53 @@ def _wall_name_visible(vision, screen, region, scales):
 
 
 def _wall_confirmation(vision, screen):
+    """('single'|'batch'|'other', button) for the open upgrade window.
+
+    The title is not template-checked any more: the 860 dialog draws "Upgrade Wall to
+    Level N?" at a different size than the row text the old crop matched, so the check
+    rejected a dialog that was plainly correct. The window close X plus a green Confirm
+    button carrying a resource price identifies the wall dialog well enough.
+    """
     from upgrades import WINDOW_CLOSE_REGION, _green_confirm
 
-    if _wall_name_visible(vision, screen, WALL_BATCH_TITLE_REGION, (2.5,)):
-        okay = vision.match_template(screen, 'okay_button', 0.90, region=WALL_BATCH_OKAY_REGION)
-        if okay:
-            x, y = okay
-            button = cv2.cvtColor(screen[y - 40:y + 40, x - 90:x + 90], cv2.COLOR_BGR2HSV)
-            green = (button[:, :, 0] >= 35) & (button[:, :, 0] <= 85) & (button[:, :, 1] >= 90)
-            if green.mean() >= 0.35:
-                return 'batch', okay
-        return 'batch', None
-    if vision.match_template(screen, 'upgrade_window_close', 0.55, region=WINDOW_CLOSE_REGION):
-        if _wall_name_visible(vision, screen, WALL_CONFIRM_TITLE_REGION, (2.0, 2.25)):
-            return 'single', _green_confirm(vision, screen)
-        return 'other', None
-    return None, None
+    if not vision.match_template(screen, 'upgrade_window_close', 0.55, region=WINDOW_CLOSE_REGION):
+        return None, None
+    return 'single', _green_confirm(vision, screen)
 
 
 def find_upgrade_buttons(vision, screen=None):
+    """(gold_btn, elixir_btn) on a selected wall.
+
+    The two resource tiles are drawn identically apart from the resource badge, so template
+    matching can only find "a tile". The badge colour picks which is which: gold is yellow
+    and elixir is magenta. The gem tile is skipped - it must never be tapped.
+    """
     v = vision
     if screen is None:
         screen = v.grab()
-    buttons = v.match_two_templates(screen, 'wall_chain', 0.8)
-    if not buttons:
-        buttons = v.match_two_templates(screen, 'wall_single', 0.8)
-    if not buttons:
+    tiles = v.match_two_templates(screen, 'wall_gold', 0.92) or v.match_two_templates(
+        screen, 'wall_elixir', 0.92)
+    if not tiles:
+        tiles = v.match_two_templates(screen, 'wall_single', 0.8)
+    if not tiles:
         return (None, None)
-    # Sorted left-to-right: first = gold upgrade button, second = elixir upgrade button.
-    buttons.sort(key=lambda p: p[0])
-    gold_btn = buttons[0] if len(buttons) > 0 else None
-    elixir_btn = buttons[1] if len(buttons) > 1 else None
+
+    hsv = cv2.cvtColor(screen, cv2.COLOR_BGR2HSV)
+    gold_btn = elixir_btn = None
+    for x, y in sorted(tiles, key=lambda p: p[0]):
+        # The resource badge sits in the tile's top-right corner (~+40x, -35y from its centre).
+        badge = hsv[max(0, y - 38):y - 18, x + 25:x + 48]
+        if badge.size == 0:
+            continue
+        gold = ((badge[..., 0] >= 18) & (badge[..., 0] <= 32)
+                & (badge[..., 1] >= 150) & (badge[..., 2] >= 170)).mean()
+        elixir = ((badge[..., 0] >= 140) & (badge[..., 0] <= 168)
+                  & (badge[..., 1] >= 120) & (badge[..., 2] >= 120)).mean()
+        # A gem tile is yellow-green (H 35..50) with high saturation: excluded on purpose.
+        if gold >= 0.10 and gold_btn is None:
+            gold_btn = (x, y)
+        elif elixir >= 0.10 and elixir_btn is None:
+            elixir_btn = (x, y)
     return (gold_btn, elixir_btn)
 
 
@@ -201,7 +272,7 @@ def find_wall_entry(adb, vision, pause_if_needed=None):
 
     def menu_visible(screen):
         return screen is not None and (is_home_menu_open(screen) or vision.match_template(
-            screen, 'upgrade_menu_close', 0.8, region=(1540, 5, 1600, 55)) is not None)
+            screen, 'upgrade_menu_close', 0.8, region=(820, 5, 860, 45)) is not None)
 
     pause = pause_if_needed
     v = vision
@@ -234,33 +305,28 @@ def find_wall_entry(adb, vision, pause_if_needed=None):
             if wall_pos:
                 print('[WALL]Found wall upgrade')
                 selection_failed = True
+                # Flow measured on 860x732 (3 Dec): tap the row, then CLOSE the Build tab.
+                # With the tab closed the wall stays selected and "Wall (Level N)" sits just
+                # above the Info / Select Row / Upgrade More row and the gold / elixir /
+                # Wall Ring tiles. Tapping the row alone (tab open) selects nothing usable,
+                # because the tab covers the map area those tiles appear in.
                 click_point_raw(dev, wall_pos)
                 time.sleep(0.8)
-                screen = _wall_frame(v)
                 for _ in range(3):
                     if screen is not None and not menu_visible(screen):
                         break
-                    if menu_visible(screen):
-                        click_point_raw(dev, fp.HOME_MENU_CLOSE)
+                    click_point_raw(dev, fp.HOME_MENU_CLOSE)
                     time.sleep(0.5)
                     screen = _wall_frame(v)
-                if screen is not None and not menu_visible(screen):
-                    for _ in range(3):
-                        screen = _wall_frame(v)
-                        if screen is None:
-                            continue
-                        more_btn = v.match_template(screen, 'upgrade_more', 0.85, region=WALL_ACTION_REGION)
-                        if any(find_upgrade_buttons(v, screen)) and (
-                                more_btn or _wall_name_visible(v, screen, WALL_NAME_REGION, (2.25, 2.0))):
-                            if more_btn:
-                                bx, by = more_btn
-                                center = screen[by - 5:by + 5, bx - 5:bx + 5]
-                                b, g, r = center.mean(axis=(0, 1))
-                                if not (r > 180 and r > g + 40):
-                                    click_point(dev, more_btn)
-                                    time.sleep(0.5)
-                            return True
+                time.sleep(0.5)
+                for _ in range(3):
+                    screen = _wall_frame(v)
+                    if screen is None:
                         time.sleep(0.5)
+                        continue
+                    if find_upgrade_buttons(v, screen) != (None, None):
+                        return True
+                    time.sleep(0.5)
                 print('[WALL] Wall row found, but the selected wall controls could not be verified')
                 break
             _scroll_wall_list_up(dev)
@@ -331,8 +397,14 @@ def _confirm_wall_purchase(adb, vision, stats, button, cost_region, count, resou
 
 
 def perform_wall_upgrade(adb, vision, stats, use_gold, use_elixir):
+    """Upgrade ONE wall segment with gold or elixir.
+
+    The batch path (Select Row + Upgrade More + the +/- count buttons) is not implemented for
+    860x732 yet: those controls are not calibrated, so this only ever starts a single upgrade.
+    """
     v = vision
     dev = adb
+    gold_btn = elixir_btn = None
     for _ in range(3):
         screen = _wall_frame(v)
         if screen is None:
@@ -344,94 +416,81 @@ def perform_wall_upgrade(adb, vision, stats, use_gold, use_elixir):
     if use_gold and gold_btn is not None:
         button = gold_btn
         cost_region = cost_region_from_gold_button(button)
-        resource, adjust_delay = 'GOLD', 0.1
+        resource = 'GOLD'
     elif use_elixir and elixir_btn is not None:
         button = elixir_btn
         cost_region = cost_region_from_elixir_button(button)
-        resource, adjust_delay = 'ELIXIR', 0.15
+        resource = 'ELIXIR'
     else:
         print('[WALL] Requested resource upgrade button not detected')
         return None
 
-    add1_btn, add10_btn, remove_btn = find_wall_adjust_buttons(v, screen)
-    if not add1_btn or not remove_btn:
-        single_wall = (v.match_two_templates(screen, 'wall_single', 0.8)
-                       and not v.match_two_templates(screen, 'wall_chain', 0.8)
-                       and (v.match_template(screen, 'upgrade_more', 0.85, region=WALL_ACTION_REGION)
-                            or _wall_name_visible(v, screen, WALL_NAME_REGION, (2.25, 2.0))))
-        if not single_wall:
-            print('[WALL] Could not verify a single selected wall')
-            return 'aborted'
-        return _confirm_wall_purchase(dev, v, stats, button, cost_region, 1, resource)
+    save_cost_roi_debug_image(v, cost_region, f'{resource.lower()}_base')
+    if _wall_cost_red(v, cost_region):
+        print(f'[WALL] {resource} price is red: not affordable')
+        return None
+    return _confirm_wall_purchase(dev, v, stats, button, cost_region, 1, resource)
 
-    prefix = resource.lower()
-    add1_region = cost_region_from_add_button(add1_btn)
-    add10_region = cost_region_from_add_button(add10_btn) if add10_btn else None
-    save_cost_roi_debug_image(v, cost_region, f'{prefix}_base')
-    save_cost_roi_debug_image(v, add1_region, 'add1_base')
-    if add10_region is not None:
-        save_cost_roi_debug_image(v, add10_region, 'add10_base')
 
-    count = 0
-    for _ in range(MAX_CLICKS):
-        if add10_region is not None:
-            if not _wall_cost_red(v, add10_region):
-                click_point(dev, add10_btn)
-                count += 10
-                time.sleep(adjust_delay)
-                continue
-            save_cost_roi_debug_image(v, add10_region, f'{prefix}_add10_blocked')
-        add1_blocked = _wall_cost_red(v, add1_region)
-        if add1_blocked:
-            save_cost_roi_debug_image(v, add1_region, f'{prefix}_add1_blocked')
-        else:
-            click_point(dev, add1_btn)
-            count += 1
-            time.sleep(adjust_delay)
-        if _wall_cost_red(v, cost_region):
-            save_cost_roi_debug_image(v, cost_region, f'{prefix}_upgrade_blocked')
-            while count > 0 and _wall_cost_red(v, cost_region):
-                click_point(dev, remove_btn)
-                count -= 1
-                time.sleep(0.2)
-            time.sleep(0.3)
-            break
-        if add1_blocked:
-            break
-
-    return _confirm_wall_purchase(dev, v, stats, button, cost_region, count + 1, resource)
+def _fill_limits(cfg):
+    """(start%, stop%) from the settings, clamped so stop is always below start."""
+    start = int((cfg or {}).get('WALL_START_FILL_PERCENT', WALL_START_FILL_PERCENT) or 0)
+    stop = int((cfg or {}).get('WALL_STOP_FILL_PERCENT', WALL_STOP_FILL_PERCENT) or 0)
+    start = max(1, min(100, start))
+    stop = max(0, min(99, stop))
+    if stop >= start:
+        stop = max(0, start - 5)
+    return start / 100.0, stop / 100.0
 
 
 def upgrade_walls(adb, vision, stats=None, cfg=None, pause_if_needed=None):
+    """Spend gold / elixir on walls while a storage is above the start level.
+
+    Order matters: the Build menu is closed BEFORE the counters are read, because with it
+    open the HUD shifts left and every counter reads garbage. The session amount is then
+    divided by the wall price to decide how many upgrades to attempt, and we stop once the
+    remaining amount would fall below the stop percentage.
+    """
     global _no_walls_until
-    if _COMPACT_DISABLED:
-        _no_walls_until = time.time() + WALL_NONE_RECHECK_SECONDS
-        print('[WALL] Paused on 860x732 until wall templates/coordinates are migrated')
-        return None
     pause = pause_if_needed
     st = stats
     dev = adb
     v = vision
     if time.time() < _no_walls_until:
-        return None  # FIX: no upgradeable walls on the last search (logged then)
-    print('[WALL]Checking loot for wall upgrades')
-    ratios = _get_storage_fill_ratios(v)
-    gold_ratio = ratios.get('gold', 0.0)
-    elixir_ratio = ratios.get('elixir', 0.0)
-    gold_ready = gold_ratio >= WALL_LOOT_BAR_READY_THRESHOLD
-    elixir_ready = elixir_ratio >= WALL_LOOT_BAR_READY_THRESHOLD
-    if not gold_ready and not elixir_ready:
-        print('[WALL]Insufficient loot for wall upgrades, waiting for 90%')
+        return None  # no upgradeable walls on the last search (logged then)
+
+    start_fill, stop_fill = _fill_limits(cfg)
+    capacity = dict(STORAGE_CAPACITY)
+    for name in ('gold', 'elixir'):
+        value = int((cfg or {}).get(f'STORAGE_CAPACITY_{name.upper()}', 0) or 0)
+        if value > 0:
+            capacity[name] = value
+
+    # Read the counters with the menu closed (it is closed on entry to this state).
+    gold_amount, elixir_amount = _read_storage_amounts(v)
+    if gold_amount is None and elixir_amount is None:
+        print('[WALL]Could not read the storages, skipping wall upgrades this cycle')
         return None
-    if gold_ready and elixir_ready:
-        print('[WALL]Sufficient Gold/Elixir detected, starting wall upgrades')
-    elif gold_ready:
-        print('[WALL]Sufficient Gold detected, starting wall upgrades')
-    else:
-        print('[WALL]Sufficient Elixir detected, starting wall upgrades')
-    for use_gold, ready in ((True, gold_ready), (False, elixir_ready)):
-        if not ready:
-            continue
+    print(f'[WALL]Storages: gold {gold_amount or 0:,}, elixir {elixir_amount or 0:,} '
+          f'(start {start_fill:.0%}, stop {stop_fill:.0%})')
+
+    upgraded = 0
+    for _round in range(MAX_WALL_UPGRADES_PER_VISIT):
+        gold_ready = gold_amount is not None and gold_amount >= capacity['gold'] * start_fill
+        elixir_ready = elixir_amount is not None and elixir_amount >= capacity['elixir'] * start_fill
+        if not gold_ready and not elixir_ready:
+            if upgraded:
+                print(f'[WALL]Stopped: storages are below the {start_fill:.0%} start level')
+            else:
+                print(f'[WALL]Insufficient loot for wall upgrades, waiting for {start_fill:.0%}')
+            break
+        resource = 'GOLD' if gold_ready else 'ELIXIR'
+        amount = gold_amount if gold_ready else elixir_amount
+        cap = capacity['gold'] if gold_ready else capacity['elixir']
+        reserve = int(cap * stop_fill)
+        print(f'[WALL]{resource}: {amount:,} available, keeping {reserve:,} '
+              f'({stop_fill:.0%})')
+
         found = find_wall_entry(dev, v, pause_if_needed=pause)
         if found is False:
             _no_walls_until = time.time() + WALL_NONE_RECHECK_SECONDS
@@ -439,13 +498,45 @@ def upgrade_walls(adb, vision, stats=None, cfg=None, pause_if_needed=None):
         if found is None:
             print('[WALL] Wall selection could not be verified; will retry on the next village cycle')
             break
+
+        # The price printed on the tile uses a glyph set the OCR profiles do not match
+        # (tested coc-wall-cost / coc-ms / coc-purenumber at several scales: all wrong), so
+        # the spend is measured instead: the counter before and after this single upgrade.
+        before_amount = amount
         try:
-            outcome = perform_wall_upgrade(dev, v, st, use_gold=use_gold, use_elixir=not use_gold)
+            outcome = perform_wall_upgrade(dev, v, st, use_gold=gold_ready,
+                                           use_elixir=not gold_ready)
         except _WallScreenUnavailable:
             print('[WALL] ADB returned only blank frames while checking wall controls or price')
             break
         if outcome == 'aborted':
             break
+        upgraded += 1
+
+        # Re-read the counters with the menu closed (perform_wall_upgrade leaves it closed).
+        new_gold, new_elixir = _read_storage_amounts(v)
+        if new_gold is not None:
+            gold_amount = new_gold
+        if new_elixir is not None:
+            elixir_amount = new_elixir
+        after_amount = gold_amount if resource == 'GOLD' else elixir_amount
+        price = (before_amount - after_amount) if (before_amount and after_amount) else 0
+        if price > 0:
+            left = max(0, (after_amount or 0) - reserve)
+            print(f'[WALL]{resource} spent {price:,} | left {left:,} | '
+                  f'{left // price} more affordable before hitting {stop_fill:.0%}')
+            if left < price:
+                print(f'[WALL]{resource} cannot afford another wall and stay above '
+                      f'{stop_fill:.0%}')
+
+        done_gold = gold_amount is not None and gold_amount < capacity['gold'] * stop_fill
+        done_elixir = elixir_amount is not None and elixir_amount < capacity['elixir'] * stop_fill
+        if done_gold and done_elixir:
+            print(f'[WALL]Reached the {stop_fill:.0%} stop level after {upgraded} upgrade(s)')
+            break
+
+    if upgraded:
+        print(f'[WALL]{upgraded} wall upgrade(s) this cycle')
     if _no_walls_until > time.time():
         print('[WALL]No upgradeable walls, skipping wall upgrades until '
               + time.strftime('%H:%M', time.localtime(_no_walls_until)))
