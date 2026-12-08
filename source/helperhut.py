@@ -18,12 +18,16 @@ import numpy as np
 from adb import swipe, tap
 from ui2_zoom import zoom_out, zoom_out_home
 
-WINDOW_CLOSE_REGION = (1300, 20, 1480, 130)
-BAR_REGION = (300, 600, 1300, 800)
-ASSIGN_REGION = (900, 150, 1500, 800)
-CONFIRM_REGION = (500, 500, 1100, 800)
-SAFE_TAP = (1544, 578)
-LIST_SCROLL = (1100, 700, 1100, 300)
+import fixed_points as fp
+from fixed_points import (
+    HELPER_HUT_WINDOW_CLOSE_REGION as WINDOW_CLOSE_REGION,
+    HELPER_HUT_BAR_REGION as BAR_REGION,
+    HELPER_HUT_ASSIGN_REGION as ASSIGN_REGION,
+    HELPER_HUT_CONFIRM_REGION as CONFIRM_REGION,
+    LEGACY_HOME_SAFE_CLOSE_POINT as SAFE_TAP,
+    HELPER_HUT_LIST_SCROLL as LIST_SCROLL,
+)
+
 
 _state = {'next_run': 0.0}
 
@@ -77,7 +81,7 @@ def _open_helper_window(vision, cfg, kind):
     tap(*hut)
     time.sleep(1.2)
     bar = vision.grab()
-    if not vision.match_template(bar, 'helperhut_title', 0.8, region=(600, 560, 1000, 640)):
+    if not vision.match_template(bar, 'helperhut_title', 0.8, region=fp.HELPER_HUT_TITLE_REGION):
         _log(f'{kind}: tapping HELPER_HUT_POS did not open the Helper Hut, saved {_save(vision, "bar")}')
         tap(*SAFE_TAP)
         return False

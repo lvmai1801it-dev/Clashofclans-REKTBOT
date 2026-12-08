@@ -19,30 +19,36 @@ import cv2
 import numpy as np
 
 from adb import swipe, tap
+import debug_dump
 from ui2_zoom import zoom_out
+
+import fixed_points as fp
+from fixed_points import (
+    BB_BOAT_REGION,
+    BB_BATTLE_REGION,
+    BB_BATTLE_BUTTON,
+    BB_FIND_NOW_REGION,
+    BB_TIMER_REGION,
+    BB_END_REGION,
+    BB_BONUS_REGION,
+    BB_OKAY_REGION,
+    BB_MACHINE_CARD as MACHINE_CARD,
+    BB_CARD_XS as CARD_XS,
+    BB_CARD_Y as CARD_Y,
+    HOME_MAP_CENTRE as BB_MAP_CENTRE,
+    BB_STAGE_LINES as STAGE_LINES,
+    BB_HOME_BOAT_PANS as HOME_BOAT_PANS,
+    BB_BOAT_PANS,
+    BB_CORNER_PANS,
+    BB_SAFE_TAP as SAFE_TAP,
+    BB_HOME_UI_ZONES as HOME_UI_ZONES,
+)
+
 
 # All coordinates are 860x732, measured live on 04 Dec (Start Attack -> Find Now -> scout ->
 # battle -> "Return Home" end screen). bb_find_now / bb_return_home were cut from those screens
 # and score 1.000 inside the regions below.
 BB_DEBUG = False
-BB_BOAT_REGION = (700, 90, 860, 200)          # boat back home, top-right water
-BB_BATTLE_REGION = (0, 569, 118, 732)         # bottom-left Battle button
-BB_BATTLE_BUTTON = (64, 677)                  # its centre
-BB_FIND_NOW_REGION = (500, 390, 800, 500)     # green "Find Now!" in the Start Attack dialog
-BB_TIMER_REGION = (330, 5, 540, 60)           # "Battle starts in: Ns"
-BB_END_REGION = (330, 550, 530, 630)          # green "Return Home" (centre y=592)
-BB_BONUS_REGION = (250, 80, 610, 200)         # "Star Bonus!" title
-BB_OKAY_REGION = (330, 420, 530, 520)         # its Okay button
-MACHINE_CARD = (53, 690)                      # Battle Machine card
-CARD_XS = [138, 214, 290, 365, 441, 517, 593, 669, 745, 821]
-CARD_Y = 690
-BB_MAP_CENTRE = (430, 366)                    # centre of the 860x732 map (no Builder Hall template)
-# Deploy edges: stage 1 (large night map, default zoom) top-left edge outside the red line;
-# stage 2 (smaller day map) right-hand edge.
-STAGE_LINES = {
-    1: ((150, 300), (420, 180)),
-    2: ((520, 420), (700, 250)),
-}
 ABILITY_TAP_SECONDS = 5
 BATTLE_TIMEOUT_SECONDS = 420     # two 3-minute stages plus loading
 
@@ -143,19 +149,6 @@ def _deploy_stage(stage, vision=None):
 
 
 BOAT_SCALES = (1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 1.1, 1.2)
-# Fully zoomed out, the home village boat sits below the bottom-left corner of the view: drag the
-# map up and to the right to bring that shore into view.
-HOME_BOAT_PANS = ((215, 366, 430, 122), (215, 366, 430, 122))
-# On the Builder Base the boat sits top-right, partly under the resource bars: drag the map down-left.
-BB_BOAT_PANS = ((537, 284, 403, 488), (322, 488, 591, 203))
-# The Builder Base boat sits on the shore above-right of the base. After battles / upgrades the
-# camera can be anywhere, so first drag the world to its top-right limit (the map clamps there),
-# which puts the boat in view at a predictable place.
-BB_CORNER_PANS = ((752, 122, 268, 610),) * 3
-SAFE_TAP = (830, 470)                 # empty ground: deselect a building
-# Home village HUD (x1, y1, x2, y2): the Gold Pass / Battle buttons scored 0.82 against the boat badge.
-HOME_UI_ZONES = ((0, 0, 215, 260), (661, 0, 860, 268), (0, 309, 86, 537), (0, 569, 183, 732),
-                 (183, 634, 441, 732), (683, 309, 860, 732))
 
 
 def _match_multiscale(vision, screen, key, threshold):
@@ -197,7 +190,11 @@ def _find_boat(vision, keys, pans=(), ui_zones=(), pre_pans=()):
             if pos:
                 if BB_DEBUG:
                     _log(f'{key} found at {pos} ({score:.2f})')
+                debug_dump.dump(debug_dump.BUILDER_BASE, screen, f'boat_{key}',
+                                caption=f'{key} at {pos} score {score:.2f}')
                 return pos
+    debug_dump.dump(debug_dump.BUILDER_BASE, screen, 'boat_not_found',
+                    caption='boat not found: ' + ','.join(keys))
     os.makedirs('logs', exist_ok=True)
     path = os.path.join('logs', f"bb_no_boat_{time.strftime('%Y-%m-%d_%H-%M-%S')}.png")
     cv2.imwrite(path, screen)
@@ -261,7 +258,7 @@ def _dismiss_bonus(vision):
     if vision.match_template(screen, 'bb_star_bonus_title', 0.8, region=BB_BONUS_REGION):
         okay = vision.match_template(screen, 'bb_okay', 0.8, region=BB_OKAY_REGION)
         _log('Star Bonus collected')
-        tap(*(okay or (800, 700)))
+        tap(*(okay or fp.BB_BONUS_OKAY_FALLBACK))
         time.sleep(2)
 
 

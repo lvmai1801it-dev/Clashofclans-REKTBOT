@@ -14,12 +14,16 @@ import numpy as np
 
 from adb import tap
 
-DAMAGE_REGION = (780, 587, 846, 607)      # measured on 860: getOcrOverAllDamage(780, 527+60, 66x20)
-STAR_REGION = (700, 535, 860, 575)
+from fixed_points import (
+    DAMAGE_REGION,
+    BATTLE_FINISH_STAR_REGION as STAR_REGION,
+    BATTLE_FINISH_END_BUTTON_REGION as END_BUTTON_REGION,
+    BATTLE_FINISH_END_BUTTON as END_BUTTON,
+    BATTLE_FINISH_CONFIRM_REGION as CONFIRM_REGION,
+)
+
+
 STAR_THRESHOLD = 0.8
-END_BUTTON_REGION = (10, 570, 130, 625)
-END_BUTTON = (70, 596)
-CONFIRM_REGION = (400, 390, 660, 500)
 CHECK_SECONDS = 2.0
 
 _state = {'last_check': 0.0, 'last_change': 0.0, 'last_damage': None, 'last_loot': None}

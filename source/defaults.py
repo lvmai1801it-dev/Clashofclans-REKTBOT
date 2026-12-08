@@ -32,6 +32,9 @@ AIR_TROOP_WIDTH = 300
 TEMPLATES_DIR = 'templates_860x732'
 # Minutes to wait before reconnecting after 'Another device is connecting to this Village' (0 = at once)
 DEVICE_CONFLICT_WAIT_MINUTES = 2
+# Write debug frames to logs/debug/<feature>/ while running. Off in normal use: a long session
+# would fill the disk. See source/debug_dump.py.
+DEBUG_IMAGES = False
 
 # ---- Smart page (source/smart/): every feature is off until switched on
 SMART_SELF_HEAL = False

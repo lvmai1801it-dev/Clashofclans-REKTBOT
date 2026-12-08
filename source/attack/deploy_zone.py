@@ -23,6 +23,9 @@ from attack import redline
 from attack.geometry import FOUR_SIDES
 from utils.runtime_paths import resolve_resource_path
 
+import fixed_points as fp
+
+
 IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], np.float32)   # normalization used by the SDK
 IMAGENET_STD = np.array([0.229, 0.224, 0.225], np.float32)
 MAX_EDGE = 1280                     # the model input is never upscaled
@@ -120,13 +123,7 @@ def predict(frame):
 def _ui_mask(shape):
     m = np.zeros(shape[:2], bool)
     if shape[1] == 860 and shape[0] == 732:
-        for x1, y1, x2, y2 in (
-            (0, 0, 205, 190),       # opponent loot and battle timer
-            (680, 520, 860, 635),   # Next
-            (0, 565, 130, 635),     # End Battle
-            (0, 630, 860, 732),     # troop bar
-            (640, 0, 860, 185),     # resources and shields
-        ):
+        for x1, y1, x2, y2 in fp.DEPLOY_ZONE_COMPACT_UI_REGIONS:
             m[y1:y2, x1:x2] = True
         return m
     for x1, y1, x2, y2 in redline.UI_REGIONS:

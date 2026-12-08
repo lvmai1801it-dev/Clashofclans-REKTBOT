@@ -113,7 +113,7 @@ def run(cfg, vision):
             lines.append(f'  {"OK " if bars else "BROKEN"} army_bar: {len(bars)} slot(s) found')
             if not bars:
                 failed.append('army_bar')
-            tap(1420, 330)                              # outside the list: closes it
+            tap(*fp.LEGACY_TEMPLATE_CANARY_CLOSE_POINT)                              # outside the list: closes it
             time.sleep(0.8)
         tap(*fp.HOME_ARMY_TAB_CLOSE)
         time.sleep(1.0)

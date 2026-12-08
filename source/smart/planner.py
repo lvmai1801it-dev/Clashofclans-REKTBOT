@@ -6,10 +6,14 @@
 #                     upgrades (an upgrading hero cannot fight)
 import re
 
+from fixed_points import (
+    PLANNER_WAR_BUTTON_REGION as WAR_BUTTON_REGION,
+    PLANNER_WINDOW_TITLE_REGION as WINDOW_TITLE_REGION,
+    PLANNER_COST_X as COST_X,
+)
+
+
 HERO_WORDS = ('king', 'queen', 'warden', 'champion', 'prince')
-WAR_BUTTON_REGION = (0, 500, 220, 660)        # home screen war button with its countdown
-WINDOW_TITLE_REGION = (25, 105, 845, 250)     # upgrade window: the building / hero name
-COST_X = (750, 838)                           # Build-menu row price; measured on 860x732
 NEVER_IDLE_SECONDS = 300
 
 

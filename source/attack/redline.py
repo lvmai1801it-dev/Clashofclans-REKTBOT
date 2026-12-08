@@ -14,6 +14,11 @@ import numpy as np
 
 from attack.geometry import FOUR_SIDES
 
+from fixed_points import (
+    REDLINE_UI_REGIONS as UI_REGIONS,
+)
+
+
 DEPTH_SAMPLES = 48
 TILE_PX = 17                  # one tile measured across, at the zoomed-out battle view
 BORDER_DA, BORDER_DL = 6, -4  # border pixels: Lab a above / L below the local median by this much
@@ -28,14 +33,6 @@ MAX_DEPTH_FRACTION = 0.7      # never march further than this share of the edge-
 SMOOTH_HALF = 4               # rays on each side used to smooth one ray
 SMOOTH_PERCENTILE = 25
 EDGE_MARGIN_PX = 10           # stay this far outside the detected border
-UI_REGIONS = [                # (x1, y1, x2, y2) battle UI drawn over the map
-    (0, 0, 380, 250),         # player name + available loot
-    (680, 0, 920, 95),        # "Battle starts in" timer
-    (1230, 0, 1600, 210),     # own resources
-    (0, 630, 230, 720),       # End Battle
-    (1320, 570, 1600, 720),   # Next
-    (0, 725, 1600, 900),      # troop bar
-]
 # The ground colour differs per scenery (grass, sand, snow, dusk), so it is sampled per frame in a
 # band just inside the outer deploy edges, where there is mostly open ground; a pixel is ground when
 # its Lab colour is close to that sample.

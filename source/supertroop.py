@@ -15,18 +15,23 @@ import cv2
 from adb import swipe, tap
 from ui2_zoom import zoom_out, zoom_out_home
 
-BARREL_SEARCH = (100, 100, 700, 450)
+import fixed_points as fp
+from fixed_points import (
+    SUPER_TROOP_BARREL_SEARCH as BARREL_SEARCH,
+    SUPER_TROOP_WINDOW_BADGE_REGION as WINDOW_BADGE_REGION,
+    SUPER_TROOP_COUNTER_REGION as COUNTER_REGION,
+    SUPER_TROOP_CLOSE_REGION as CLOSE_REGION,
+    SUPER_TROOP_CARD_COLUMNS as CARD_COLUMNS,
+    SUPER_TROOP_CARD_ROWS as CARD_ROWS,
+    SUPER_TROOP_CARD_TAP_DY as CARD_TAP_DY,
+    SUPER_TROOP_SCROLL as SCROLL,
+    SUPER_TROOP_DIALOG_CLOSE_REGION as DIALOG_CLOSE_REGION,
+    SUPER_TROOP_ACTIVATE_REGION as ACTIVATE_REGION,
+    SUPER_TROOP_POTION_REGION as POTION_REGION,
+)
+
+
 BARREL_LABEL_KEY = 'collect_label'      # not used; the barrel is found by the "Boost" badge below
-WINDOW_BADGE_REGION = (650, 20, 950, 200)
-COUNTER_REGION = (200, 55, 360, 115)
-CLOSE_REGION = (1300, 30, 1450, 140)
-CARD_COLUMNS = (345, 645, 945, 1245)
-CARD_ROWS = (370, 745)                   # banner y of the two visible rows
-CARD_TAP_DY = 160                        # banner -> card picture
-SCROLL = (800, 800, 800, 420)
-DIALOG_CLOSE_REGION = (1350, 20, 1470, 120)
-ACTIVATE_REGION = (980, 700, 1260, 850)
-POTION_REGION = (740, 740, 1000, 850)
 CHECK_SECONDS = 6 * 3600
 
 _state = {'next_run': 0.0}
@@ -57,9 +62,9 @@ def open_window(vision):
     time.sleep(0.6)
     badge = vision.match_template(vision.grab(), 'supertroop_boost_badge', 0.8)
     if badge:
-        tap(badge[0], badge[1] + 55)
+        tap(badge[0], badge[1] + fp.SUPER_TROOP_BARREL_TAP_DY)
     else:
-        tap(225, 215)
+        tap(*fp.SUPER_TROOP_BARREL_OPEN_FALLBACK)
     time.sleep(1.5)
     return _window_open(vision)
 
@@ -67,11 +72,11 @@ def open_window(vision):
 def close_window(vision):
     for _ in range(3):
         if vision.match_template_region(DIALOG_CLOSE_REGION, 'supertroop_dialog_close', 0.8):
-            tap(1413, 68)
+            tap(*fp.SUPER_TROOP_WINDOW_CLOSE_FALLBACK)
             time.sleep(0.8)
             continue
         if _window_open(vision):
-            tap(1370, 85)
+            tap(*fp.SUPER_TROOP_DIALOG_CLOSE_FALLBACK)
             time.sleep(0.8)
             continue
         return
@@ -104,27 +109,27 @@ def boost(vision, name, use_potion):
         _log(f'{name}: boost dialog did not open')
         return False
     if use_potion and vision.match_template(dialog, 'supertroop_potion', 0.8, region=POTION_REGION):
-        tap(865, 785)
+        tap(*fp.SUPER_TROOP_POTION_FALLBACK)
     else:
         button = vision.match_template(dialog, 'supertroop_activate', 0.8, region=ACTIVATE_REGION)
         if not button:
             _log(f'{name}: already boosted or not affordable')
-            tap(1413, 68)
+            tap(*fp.SUPER_TROOP_WINDOW_CLOSE_FALLBACK)
             time.sleep(0.8)
             return False
-        tap(1120, 785)
+        tap(*fp.SUPER_TROOP_ACTIVATE_FALLBACK)
     time.sleep(1.5)
     after = vision.grab()
     # "Boost? Boost Barbarian into Super Barbarian for 3d?" with one green cost button.
-    if vision.match_template(after, 'supertroop_confirm_title', 0.8, region=(600, 100, 1000, 220)):
-        button = vision.match_template(after, 'supertroop_confirm_button', 0.7, region=(560, 580, 1020, 760))
-        tap(*(button or (790, 665)))
+    if vision.match_template(after, 'supertroop_confirm_title', 0.8, region=fp.SUPER_TROOP_CONFIRM_TITLE_REGION):
+        button = vision.match_template(after, 'supertroop_confirm_button', 0.7, region=fp.SUPER_TROOP_CONFIRM_BUTTON_REGION)
+        tap(*(button or fp.SUPER_TROOP_CONFIRM_FALLBACK))
         time.sleep(1.5)
         after = vision.grab()
     os.makedirs('logs', exist_ok=True)
     cv2.imwrite(os.path.join('logs', f"supertroop_{name}_{time.strftime('%H-%M-%S')}.png"), after)
     _log(f'{name}: boost activated')
-    tap(1413, 68)
+    tap(*fp.SUPER_TROOP_WINDOW_CLOSE_FALLBACK)
     time.sleep(0.8)
     return True
 

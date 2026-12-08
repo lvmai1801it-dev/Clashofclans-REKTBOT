@@ -5,6 +5,8 @@
 # translations_vi.VI_SETTINGS.
 
 VI_WINDOW = {
+    'Maximum gold storage': 'Dung lượng tối đa kho vàng',
+    'Maximum elixir storage': 'Dung lượng tối đa kho elixir',
     'Display mode': 'Chế độ màn hình',
     'Use emulator settings (1600 × 900, 300 DPI)': 'Dùng thiết lập giả lập (1600 × 900, 300 DPI)',
     'Auto set 860 × 732, 160 DPI (calibration)': 'Tự đặt 860 × 732, 160 DPI (hiệu chuẩn)',

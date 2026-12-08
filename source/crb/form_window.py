@@ -27,6 +27,9 @@ from crb.i18n import t
 from crb.log_sink import LogSink
 from crb.store import SettingsStore
 
+import fixed_points as fp
+
+
 # classic MyBot look: light gray form, dark log box
 FORM_BG = '#F0F0F0'
 GROUP_BG = '#FAFAFA'
@@ -110,7 +113,7 @@ class DebugAttackThread(QThread):
             except Exception as e:
                 self.log_signal.emit(f"[{datetime.now().strftime('%H:%M:%S')}] Zoom multi: {e}")
                 try:
-                    adb.swipe(800, 450, 800, 300, 200)
+                    adb.swipe(*fp.UPGRADE_TOOL_SCROLL)
                 except Exception:
                     pass
 
@@ -616,7 +619,8 @@ class FormMainWindow(QMainWindow):
         self._add_row(g, row, *self._ctl_spin('AUTO_UPGRADE_KEEP_BUILDERS', 'Keep builders free', cfg)); row += 1
         self._add_row(g, row, *self._ctl_check('UPGRADE_WALLS', 'Upgrade walls', cfg)); row += 1
         self._add_row(g, row, *self._ctl_spin('WALL_START_FILL_PERCENT', 'Start walls at storage %', cfg)); row += 1
-        self._add_row(g, row, *self._ctl_spin('WALL_STOP_FILL_PERCENT', 'Stop walls at storage %', cfg))
+        self._add_row(g, row, *self._ctl_spin('WALL_STOP_FILL_PERCENT', 'Stop walls at storage %', cfg)); row += 1
+        self._add_row(g, row, *self._ctl_check('DEBUG_IMAGES', 'Save debug images', cfg))
         self._deps.append(('UPGRADE_WALLS', ['WALL_START_FILL_PERCENT', 'WALL_STOP_FILL_PERCENT']))
 
         from upgrades import UPGRADE_TREE

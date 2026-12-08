@@ -73,9 +73,9 @@ class ClanGames:
     # original never undid challenge edits and the army drifted (fewer base troops, extra challenge
     # troops) on every troop/spell challenge. Edits are now recorded and reversed in place.
     ROW_TILE_SCALE = 0.80                      # army-row tiles are 0.8x the picker templates
-    ROW_MINUS_OFFSET = (37, -36)               # minus button relative to an army-row tile centre
-    TROOP_ROW_REGION = (690, 230, 1570, 370)   # army row with the troop picker open
-    SPELL_ROW_REGION = (690, 345, 1570, 485)   # army row with the spell picker open
+    ROW_MINUS_OFFSET = fp.CLAN_GAMES_ROW_MINUS_OFFSET
+    TROOP_ROW_REGION = fp.CLAN_GAMES_TROOP_ROW_REGION
+    SPELL_ROW_REGION = fp.CLAN_GAMES_SPELL_ROW_REGION
 
     def _is_current_army_slot(self, cfg=None):
         cfg = cfg if cfg is not None else self.active_config

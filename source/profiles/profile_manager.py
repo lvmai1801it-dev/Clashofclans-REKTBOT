@@ -9,6 +9,16 @@ from profiles.config_manager import ConfigManager
 import numpy as np
 from utils.runtime_paths import resolve_writable_path, resolve_external_resource_path
 
+from fixed_points import (
+    LOGIN_TAP_LABEL_REGION,
+    LOGIN_TAP_POINT,
+    LOGIN_CONTINUE_REGION,
+    LOGIN_SKIP_REGION,
+    PROFILE_SCROLL_UP as SCROLL_UP,
+    PROFILE_SCROLL_DOWN as SCROLL_DOWN,
+)
+
+
 PROFILE_DEBUG = False
 PROFILE_CALIBRATION_DUPLICATE_THRESHOLD = 0.98
 
@@ -17,11 +27,7 @@ PROFILE_CALIBRATION_DUPLICATE_THRESHOLD = 0.98
 # is the home village, so a profile switch that only waits for is_home_village() burns its
 # 60 s and retries the same account. Measured on 860x732: "Tap!" label at (385,210)-(456,234),
 # chest body at (420,340), Continue pill at (351,516)-(492,561).
-LOGIN_TAP_LABEL_REGION = (360, 195, 480, 250)
-LOGIN_TAP_POINT = (420, 340)          # the chest body, just under the "Tap!" label
 LOGIN_CHEST_TAPS = 6                  # prize-by-prize reveal; Continue shows on the 6th
-LOGIN_CONTINUE_REGION = (300, 500, 540, 580)
-LOGIN_SKIP_REGION = (740, 530, 860, 600)
 LOGIN_MAX_DISMISSALS = 6
 
 
@@ -105,8 +111,6 @@ ACTIVE_PROFILES_PATH = os.path.join(PROFILE_DIR, 'active_profiles.json')
 PROFILE_EXPAND_RIGHT = 440
 MAX_PROFILES = 100
 Y_OFFSET = 11
-SCROLL_UP = (1133, 187, 1152, 773)
-SCROLL_DOWN = (1152, 773, 1133, 187)
 
 
 def sanitize_name(text):

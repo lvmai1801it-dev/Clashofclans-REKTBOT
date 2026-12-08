@@ -164,11 +164,17 @@ BB_VISITS = {'any': ['BB_ATTACKS_ENABLED', 'BB_ONLY']}
 
 SETTINGS = [
     # ------------------------------------------------------------------ General page
+    _s('DEBUG_IMAGES', 'Save debug images', 'bool', False, P, 'General: Diagnostics',
+       'Writes a frame to logs/debug/<feature>/ whenever a feature makes a decision (walls, '
+       'upgrades, Builder Base, farming). Off in normal use: a long session would fill the disk.',
+       widget='debug_images', saved_by='update_general',
+       notes='also enabled by the CRB_DEBUG_IMAGES=1 environment variable'),
     _s('UPGRADE_WALLS', 'Upgrade Walls', 'bool', False, P, 'General: Wall Upgrades',
        'Each home-village cycle spends spare gold/elixir upgrading walls (walls.upgrade_walls); skipped for 1 h once no wall is left to upgrade.',
        widget='upgrade_walls', saved_by='update_general'),
     _s('WALL_START_FILL_PERCENT', 'Start at this storage level (%)', 'int', 90, P, 'General: Wall Upgrades',
-       'Start upgrading walls once the gold or elixir bar reaches this percentage of its capacity.',
+       'Start upgrading walls once the gold or elixir bar reaches this percentage. Measured from '
+       'the bar itself, so it is the same on every account without a storage capacity setting.',
        depends_on='UPGRADE_WALLS', min=1, max=100, step=5,
        widget='wall_start_fill', saved_by='update_general'),
     _s('WALL_STOP_FILL_PERCENT', 'Stop at this storage level (%)', 'int', 5, P, 'General: Wall Upgrades',

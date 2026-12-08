@@ -15,6 +15,12 @@ import time
 import cv2
 import numpy as np
 
+from fixed_points import (
+    ZOOM_SEARCH_BOX as SEARCH_BOX,
+    ZOOM_TRAVEL_RANGE as TRAVEL_RANGE,
+)
+
+
 TARGET = 1.0
 TOLERANCE = 0.08            # battle views measure 0.95-1.05
 # The 860x732 templates were all cut from the fully zoomed-out 860 village, which measures 0.92
@@ -54,9 +60,6 @@ def _best(gray, tpl_gray, scales):
         if m > best[0]:
             best = (m, s, (loc[0] + t.shape[1] // 2, loc[1] + t.shape[0] // 2))
     return best
-
-
-SEARCH_BOX = (60, 45, 800, 620)         # 860x732: skip the HUD (loot, buttons, troop bar)
 
 
 def measure_scale(vision, screen=None):
@@ -106,7 +109,6 @@ def measure_scale(vision, screen=None):
 
 CALIBRATION_FILE = os.path.join('logs', 'zoom_calibration.json')
 PROBE_TRAVEL = 120                      # spread used when the Town Hall is too small to measure
-TRAVEL_RANGE = (40, 320)                # finger travel (px) searched during calibration
 
 
 def _load_cal():

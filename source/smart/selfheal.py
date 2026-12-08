@@ -14,18 +14,12 @@ from pathlib import Path
 
 from utils.runtime_paths import resolve_resource_path, resolve_writable_path
 
+from fixed_points import (
+    SELF_HEAL_LABELS as LABELS,
+)
+
+
 # template key -> (words on the button, region to look in (x1, y1, x2, y2), padding (x, y))
-LABELS = {
-    'army_button': (['edit', 'army'], (0, 780, 420, 900), (14, 8)),
-    'attack_button': (['battle'], (0, 700, 220, 900), (10, 8)),
-    'build_button': (['build'], (1380, 700, 1600, 900), (10, 8)),
-    'shop_button_home': (['shop'], (1420, 380, 1600, 540), (10, 8)),
-    'return_home': (['return', 'home'], (600, 680, 1000, 860), (14, 10)),
-    'end_battle': (['end', 'battle'], (0, 610, 260, 730), (12, 8)),
-    'surrender_battle': (['surrender'], (0, 610, 260, 730), (12, 8)),
-    'next_button': (['next'], (1340, 560, 1600, 720), (12, 8)),
-    'okay_button': (['okay'], (380, 380, 1220, 760), (30, 14)),
-}
 FUZZY = 0.72
 _recent = {}
 

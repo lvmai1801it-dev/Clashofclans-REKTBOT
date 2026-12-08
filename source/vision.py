@@ -21,6 +21,11 @@ from utils.runtime_paths import resolve_resource_path, app_root, bundle_root
 from fixed_points import crop
 from digit_ocr import DigitOCR
 
+from fixed_points import (
+    HOME_MARKERS,
+)
+
+
 VISION_DEBUG = False
 ATTACK_DEBUG = False
 ARMY_DEBUG = False
@@ -49,12 +54,6 @@ def _digits_to_int(text):
 
 # Permanent home-village buttons (template, screen region). Any two of them identify the home village
 # when the Magic Items / Inventory button does not match (see is_home_village).
-HOME_MARKERS = (
-    ('attack_button', (0, 585, 130, 732)),
-    ('build_button', (720, 590, 860, 732)),
-    ('shop_button_home', (740, 305, 860, 430)),
-    ('magic_items', (630, 630, 735, 732)),
-)
 
 
 class Vision:
@@ -498,7 +497,7 @@ class Vision:
     def find_army_bars(D):
         screen = D.grab()
         _h, _w, _c = screen.shape
-        region = (665, 127, 1268, 894)
+        region = fp.LEGACY_TOWN_HALL_SEARCH_REGION
         roi = crop(screen, region)
         gray = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)
         tpl_img = D.templates['army_bar']['img']
@@ -633,8 +632,8 @@ class Vision:
     def is_in_battle(A):
         screen = A.grab()
         h, w, _c = screen.shape
-        x1, y1, x2, y2 = ((0, 565, 135, 635) if (w, h) == (860, 732)
-                          else (6, 502, 217, 749))
+        x1, y1, x2, y2 = (fp.BATTLE_STATUS_REGION if (w, h) == (860, 732)
+                          else fp.LEGACY_BATTLE_STATUS_REGION)
         region = (max(0, min(x1, w - 1)), max(0, min(y1, h - 1)),
                   max(1, min(x2, w)), max(1, min(y2, h)))
         roi = crop(screen, region)
@@ -805,9 +804,9 @@ class Vision:
         except Exception:
             pass
 
-    def get_townhall_pos(A, fallback=(791, 429)):
+    def get_townhall_pos(A, fallback=fp.LEGACY_TOWN_HALL_FALLBACK):
         if A.compact_display:
-            fallback = (430, 366)          # centre of the 860x732 map
+            fallback = fp.HOME_MAP_CENTRE          # centre of the 860x732 map
         pos = A.find_townhall()
         if pos:
             return pos
@@ -1035,89 +1034,43 @@ class Vision:
             dark = 0
         return gold, elixir, dark
 
-    # Storage-bar colour samples (BGR) used to measure how full each resource bar is.
-    _LOOT_BAR_COLORS = {
-        'gold': [np.array([13, 192, 231], dtype=np.int16), np.array([101, 217, 242], dtype=np.int16)],
-        'elixir': [np.array([192, 39, 192], dtype=np.int16), np.array([217, 118, 217], dtype=np.int16)],
-        'dark': [np.array([51, 13, 39], dtype=np.int16), np.array([126, 101, 118], dtype=np.int16)],
+    # HUD storage-bar ROI (860x732). Fixed on screen and the same length on every account, so
+    # the fill percentage is just filled columns / bar width — no storage capacity needed.
+    # Only the digit-free rows are used; the fill is the bright saturated part, the rest of the
+    # bar is dull grey.
+    _BAR_BOXES = {
+        'gold': {'x': (655, 838), 'rows': (17, 22), 'hue': (14, 42)},
+        'elixir': {'x': (655, 838), 'rows': (54, 60), 'hue': (140, 165)},
+        'dark': {'x': (700, 838), 'rows': (100, 110), 'hue': (110, 175)},
     }
     _LOOT_BAR_TOLERANCE = 16
 
     def get_loot_bar_fill_ratios(A, screen=None):
-        """Tỉ lệ đầy của thanh vàng / elixir / dark, 0.0..1.0.
-
-        Thanh nằm trong HUD góc trên-phải, và HUD DỊCH SANG TRÁI khi menu Build mở
-        (đo được: vàng x 202..847 lúc đóng, 299..491 lúc mở với nền lấp đầy). Vì vậy
-        toạ độ cố định trong fixed_points chỉ đúng khi menu đóng, và bot hay đọc lúc
-        menu mở -> luôn ra 0.0. Ở đây tự dò dải thanh theo màu rồi mới đo tỉ lệ.
-        """
-        img = screen
-        if img is None:
-            img = A.grab()
+        """{'gold': 0..1, 'elixir': 0..1, 'dark': 0..1} — how full each HUD bar is."""
+        img = screen if screen is not None else A.grab()
         if img is None or img.size == 0:
-            return {n: 0.0 for n in ('gold', 'elixir', 'dark')}
+            return {name: 0.0 for name in A._BAR_BOXES}
+        return {name: A._bar_fill_ratio(img, name) for name in A._BAR_BOXES}
 
-        ratios = {}
-        for name in ('gold', 'elixir', 'dark'):
-            ratios[name] = A._bar_fill_ratio(img, A._LOOT_BAR_COLORS[name], A._LOOT_BAR_TOLERANCE)
-        return ratios
-
-    def _bar_fill_ratio(A, img, colors, tolerance):
-        """Phần trăm đã đầy của một thanh tài nguyên trong HUD.
-
-        Đoạn đặc màu = phần đã đầy. Chiều rộng toàn thanh lấy theo khoảng cách từ đầu
-        đoạn màu tới mép trái của khung số tài nguyên bên phải (số đó luôn dán sát thanh),
-        trừ phần đệm của khung. Dò "rãnh tối" không dùng được vì thanh gần đầy thì không
-        còn rãnh, và bản đồ phía dưới cũng đầy pixel cùng màu.
-        """
-        top = img[0:100, :].astype(np.int16)
-        mask = np.zeros(top.shape[:2], dtype=bool)
-        for color in colors:
-            mask |= np.all(np.abs(top - color) <= tolerance, axis=2)
-
-        rows = mask.sum(axis=1)
-        band = [y for y, n in enumerate(rows) if n >= 40]
-        if not band:
+    def _bar_fill_ratio(A, img, name):
+        cfg = A._BAR_BOXES[name]
+        x1, x2 = cfg['x']
+        y0, y1 = cfg['rows']
+        if img.shape[0] < y1 or img.shape[1] < x2:
             return 0.0
-        groups, cur = [], [band[0]]
-        for y in band[1:]:
-            if y - cur[-1] <= 2:
-                cur.append(y)
-            else:
-                groups.append(cur)
-                cur = [y]
-        groups.append(cur)
-        rows_sel = max(groups, key=len)
-
-        mid = rows_sel[len(rows_sel) // 2]
-        xs = np.nonzero(mask[mid])[0]
-        if xs.size == 0:
+        band = img[y0:y1, x1:x2]
+        hsv = cv2.cvtColor(band, cv2.COLOR_BGR2HSV)
+        hue, sat, val = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+        # Bright + saturated = the filled part. The empty remainder is dull grey, which keeps
+        # the same hue family but a much lower saturation/value, so one test separates them.
+        lo, hi = cfg['hue']
+        bright = (hue >= lo) & (hue <= hi) & (sat > 110) & (val > 150)
+        # A column counts when most of the band is filled: the digits punch holes in the middle.
+        col = bright.mean(axis=0) >= 0.4
+        width = x2 - x1
+        if not col.any():
             return 0.0
-        x_start = int(xs.min())
-        x_fill_end = int(xs.max())
-
-        # The bar's own frame ends where the dark rounded border of the HUD pill starts:
-        # scan right for the first run of near-black (>8 px) after the fill.
-        row = top[mid]
-        luma = (row[:, 2] + 2 * row[:, 1] + row[:, 0]) >> 2
-        x = x_fill_end + 1
-        dark_run = 0
-        x_bar_end = x_fill_end
-        while x < luma.size:
-            if luma[x] < 70:
-                dark_run += 1
-                if dark_run >= 8:
-                    x_bar_end = x - dark_run
-                    break
-            else:
-                dark_run = 0
-                x_bar_end = x
-            x += 1
-
-        total = x_bar_end - x_start
-        if total <= 0:
-            return 0.0
-        return float(min(1.0, (x_fill_end - x_start + 1) / total))
+        return float(col.sum()) / float(width)
 
     _LOOT_BAR_THRESHOLD = 1.0
 

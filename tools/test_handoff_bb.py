@@ -467,6 +467,7 @@ bot.actions = types.SimpleNamespace(
     is_home_menu_open=lambda frame: False,
     village_buttons_hidden=lambda vision, frame: False,
     looks_like_snack_table=lambda frame: False,
+    find_streak_reward_chest=lambda vision, frame: None,
     resolve_reward_scene=lambda *a, **k: None,
     close_home_menu=lambda *a, **k: None,
 )

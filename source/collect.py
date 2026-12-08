@@ -13,15 +13,21 @@ import cv2
 
 from adb import tap
 
+import fixed_points as fp
+from fixed_points import (
+    LEGACY_HOME_HUD_REGIONS as HUD,
+    COLLECT_CART_LABEL_TO_CART_DY as CART_LABEL_TO_CART_DY,
+    COLLECT_CART_WINDOW_REGION as CART_WINDOW_REGION,
+    LEGACY_HOME_SAFE_CLOSE_POINT as SAFE_TAP,
+    COLLECT_BB_CART_SEARCH as BB_CART_SEARCH,
+    COLLECT_BB_CART_BUTTON_REGION as BB_CART_BUTTON_REGION,
+)
+
+
 BUBBLES = ('collect_bubble_gold', 'collect_bubble_elixir', 'collect_bubble_dark', 'collect_bubble_gem')
 BUBBLE_THRESHOLD = 0.78
 # HUD panels (x1, y1, x2, y2) masked out of the search.
-HUD = ((0, 0, 360, 320), (1230, 0, 1600, 330), (0, 380, 160, 660), (0, 700, 340, 900),
-       (340, 780, 820, 900), (1270, 380, 1600, 900))
-CART_LABEL_TO_CART_DY = 40
-CART_WINDOW_REGION = (500, 500, 1100, 800)
 INTERVAL_SECONDS = 600
-SAFE_TAP = (1544, 578)        # fixed_points.SAFE_CLOSE_POINT: empty ground, deselects buildings
 
 _state = {'next_run': 0.0}
 
@@ -110,10 +116,6 @@ def run_bb(vision):
     return taps
 
 
-BB_CART_SEARCH = (300, 60, 1300, 500)      # the cart sits above the base, under the resource bars
-BB_CART_BUTTON_REGION = (300, 600, 1300, 800)
-
-
 def collect_bb_cart(vision):
     """Builder Base Elixir Cart: the elixir won in battles lands here and is only banked when the
     cart is tapped and its "Collect" button pressed (MyBot PHMOD Collect.au3, elixir cart).
@@ -182,7 +184,7 @@ def run(vision, cfg):
 def _close_popup(vision):
     """Close a window opened from the village (red X at the top right), if any."""
     for _ in range(2):
-        x = vision.match_template_region((1100, 0, 1600, 200), 'upgrade_window_close', 0.8)
+        x = vision.match_template_region(fp.LEGACY_COLLECT_WINDOW_CLOSE_REGION, 'upgrade_window_close', 0.8)
         if not x:
             return
         tap(*x)

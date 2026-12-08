@@ -14,12 +14,15 @@ import cv2
 
 from adb import tap
 
+from fixed_points import (
+    LEGACY_HOME_HUD_REGIONS as HUD,
+    OBSTACLE_REMOVE_REGION as REMOVE_REGION,
+    LEGACY_HOME_SAFE_CLOSE_POINT as SAFE_TAP,
+)
+
+
 TEMPLATE_DIR = os.path.join('templates', 'obstacles')
 MATCH_THRESHOLD = 0.8
-HUD = ((0, 0, 360, 320), (1230, 0, 1600, 330), (0, 380, 160, 660), (0, 700, 340, 900),
-       (340, 780, 820, 900), (1270, 380, 1600, 900))
-REMOVE_REGION = (300, 600, 1300, 800)
-SAFE_TAP = (1544, 578)
 INTERVAL_SECONDS = 1800
 MAX_PER_RUN = 3
 

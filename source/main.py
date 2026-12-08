@@ -140,16 +140,16 @@ def wait_for_village_under_attack_to_clear(vision, max_wait_seconds=180, poll_in
 def _handle_return_bonus(vision, settle_frame=None):
     if settle_frame is None:
         settle_frame = vision.grab()
-    region = (1200, 620, 1360, 740)
+    region = fp.RETURN_BONUS_REGION
     claim = vision.match_template(settle_frame, 'claim_daily', 0.85, region=region)
     if not claim:
         return None
     print('[MAIN]Return bonus detected, claiming daily reward')
-    tap(224, 333)
+    tap(*fp.RETURN_BONUS_OPEN_POINT)
     time.sleep(0.8)
-    tap(1304, 701)
+    tap(*fp.RETURN_BONUS_CLAIM_POINT)
     time.sleep(0.6)
-    tap(1346, 129)
+    tap(*fp.RETURN_BONUS_CLOSE_POINT)
     time.sleep(0.8)
     return 'return_bonus'
 
@@ -171,6 +171,10 @@ def run_pre_home_village_checks(vision, settle_frame=None, maintenance_wait_seco
     from actions import dismiss_welcome_back
     if dismiss_welcome_back(adb, vision, settle_frame):
         return 'welcome_back'
+
+    if actions.find_streak_reward_chest(vision, settle_frame):
+        if actions.resolve_reward_scene(adb, vision, allow_hits=True):
+            return 'streak_reward'
 
     event_dialog = vision.match_template(settle_frame, 'event_dialog', 0.85)
     if event_dialog:
@@ -198,7 +202,7 @@ def run_pre_home_village_checks(vision, settle_frame=None, maintenance_wait_seco
     if piggy:
         print('[MAIN]Piggy bank detected, tapping through')
         for _ in range(4):
-            tap(800, 813)
+            tap(*fp.PIGGY_BANK_CONTINUE_POINT)
             time.sleep(0.4)
         return 'piggy_bank'
 
@@ -573,15 +577,16 @@ def _check_compact_display(vision=None):
                 adb.back()
             time.sleep(1.0)
         elif (not reward_seen
-              and actions.looks_like_snack_table(frame)
+              and (actions.looks_like_snack_table(frame)
+                   or actions.find_streak_reward_chest(vision, frame))
               and actions.village_buttons_hidden(vision, frame)
-              and actions.resolve_reward_scene(adb, vision, allow_hits=True)):
+              and actions.resolve_reward_scene(adb, vision, allow_hits=True) == 'continue'):
             # Snack Pack / chest scene hides the HUD and would otherwise time out as
             # "village not detected"; work through it, then keep waiting for the HUD.
             # Gated on the frame we already have: resolve_reward_scene grabs and taps for up to
             # 30 s, so it must not run on every non-village frame.
             reward_seen = True
-            print('[860x732] Reward scene handled at startup.')
+            print('[860x732] Reward Continue tapped. Waiting for the home village.')
             deadline = max(deadline, time.monotonic() + 20)
         elif vision.match_template(frame, 'app_loading', 0.88, region=fp.LOADING_LABEL_REGION):
             if not loading_seen:

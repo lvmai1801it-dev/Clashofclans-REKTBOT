@@ -27,6 +27,12 @@ from attack import redline
 from attack import deploy_zone
 from attack.geometry import FOUR_SIDES
 
+from fixed_points import (
+    CSV_SIEGE_BAR_REGION as SIEGE_BAR_REGION,
+    CSV_NO_DROP_ZONES as NO_DROP_ZONES,
+)
+
+
 CSV_DEBUG = False
 TILE_PX = 12
 JITTER_SCALE = 1.53
@@ -34,12 +40,7 @@ DEFAULT_SCRIPT = 'PHMOD-DragLoon'
 SAFE_Y_MAX = 725          # keep drops above the troop bar
 SAFE_X_MIN, SAFE_X_MAX = 5, 1595
 SAFE_Y_MIN = 30
-SIEGE_BAR_REGION = (17, 733, 1584, 884)   # fixed_points.TROOP_BAR_REGION
 SIEGE_MIN_SCORE = 0.8
-NO_DROP_ZONES = [         # (x1, y1, x2, y2): loot panel, surrender/end-battle buttons
-    (0, 40, 240, 250),
-    (0, 620, 240, 900),
-]
 
 # ONNX red zone (models/deploy_zone.onnx): per-pixel 3-class map from the model.
 #   0 = DEPLOYABLE, 1 = NO_DEPLOY (red line), 2 = INTERFACE

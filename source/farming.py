@@ -4,8 +4,10 @@
 import time
 from adb import tap, save_treasure_screenshot, swipe
 from actions import (click_point, resolve_chest_reward_sequence, dismiss_home_star_bonus,
-                     dismiss_home_popups, resolve_reward_scene, tap_return_home)
+                     dismiss_home_popups, find_streak_reward_chest, resolve_reward_scene,
+                     tap_return_home)
 import fixed_points as fp
+import debug_dump
 from walls import upgrade_walls
 import random  # imported but unused in this module
 from ui2_zoom import zoom_out, zoom_out_verified
@@ -30,6 +32,14 @@ import smart
 
 from attack import scripted as attack_scripted
 from attack import lootmax as attack_lootmax
+
+from fixed_points import (
+    SEARCH_UNABLE_REGION,
+    DIALOG_OKAY_REGION,
+    DIALOG_OKAY_POINT,
+    SEARCH_CLOUD_REGION,
+)
+
 ATTACK_STRATEGY_MODULES = {'edragon': attack_edragon, 'dragon': attack_dragon, 'csv': attack_csv,
                            'alltroops': attack_alltroops,
                            **attack_scripted.strategy_modules()}
@@ -39,13 +49,9 @@ CURRENT_ARMY_SLOT_INDEX = 8
 BATTLE_END_KEYS = ('return_home', 'claim_reward', 'card_claim')
 # 860x732: the popup centres on this screen. The 1600 crops (693px and 522px wide) are wider
 # than half the 860 screen, so they never matched here - these regions are the scaled area.
-SEARCH_UNABLE_REGION = (230, 290, 630, 400)
 SEARCH_UNABLE_WAIT_SECONDS = 60
 # The popup's only button. CoC dialogs share one layout; this is the measured 860 confirm
 # dialog Okay (docs/860_MEASURED.md, score 0.9998 against battle_end_okay.png).
-DIALOG_OKAY_REGION = (400, 380, 680, 520)
-DIALOG_OKAY_POINT = (534, 445)
-SEARCH_CLOUD_REGION = (0, 560, 200, 732)        # "Return Home" on the "Searching..." screen
 _state_cloud = {'count': 0}
 
 
@@ -71,6 +77,8 @@ def _builders_free_confirmed(vision, tries=3, delay=0.6):
 
 def _save_frame(vision, tag):
     # FIX: write the current screen to logs/<tag>_<time>.png before a recovery; returns the frame.
+    # This one always writes: it captures the frame that caused a recovery, which is the single
+    # most useful artefact after a failure. logs/debug/farming/ gets a copy when DEBUG_IMAGES is on.
     import os
     import cv2
     screen = vision.grab()
@@ -79,6 +87,7 @@ def _save_frame(vision, tag):
     path = os.path.join('logs', f'{tag}_{stamp}.png')
     cv2.imwrite(path, screen)
     print(f'[WATCHDOG] Screen saved to {path}')
+    debug_dump.dump(debug_dump.FARMING, screen, tag, caption=f'recovery: {tag}')
     return screen
 
 
@@ -939,10 +948,10 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
                 tap(*card)
                 time.sleep(5)
                 for _ in range(5):
-                    tap(832, 584)
+                    tap(*fp.BATTLE_CARD_REVEAL_POINT)
                     time.sleep(0.1)
                 time.sleep(4)
-                tap(832, 784)
+                tap(*fp.BATTLE_CARD_CONTINUE_POINT)
             elif chest:
                 print('[TREASURE] Treasure Chest detected')
                 tap(*chest)
@@ -951,6 +960,8 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
                 tap_return_home(adb, vision)
             time.sleep(3)
             dismiss_home_star_bonus(adb, vision)
+            if find_streak_reward_chest(vision, vision.grab()):
+                resolve_reward_scene(adb, vision, allow_hits=True)
             vision.cached_siege_tab = None
             if cg:
                 if stars >= 1:

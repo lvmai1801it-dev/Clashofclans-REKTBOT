@@ -16,23 +16,31 @@ import cv2
 
 from adb import swipe, tap
 
-AIRSHIP_PANS = ((400, 600, 1100, 300),)
-TITLE_REGION = (640, 25, 960, 100)
-RAID_MAP_BUTTON = (1495, 815)
-RETURN_HOME_BUTTON = (105, 800)
-MAP_BUTTON = (105, 800)
-ATTACK_REGION = (840, 740, 1050, 860)
+import fixed_points as fp
+from fixed_points import (
+    CAPITAL_AIRSHIP_PANS as AIRSHIP_PANS,
+    CAPITAL_TITLE_REGION as TITLE_REGION,
+    CAPITAL_RAID_MAP_BUTTON as RAID_MAP_BUTTON,
+    CAPITAL_RETURN_HOME_BUTTON as RETURN_HOME_BUTTON,
+    CAPITAL_MAP_BUTTON as MAP_BUTTON,
+    CAPITAL_ATTACK_REGION as ATTACK_REGION,
+    CAPITAL_DISTRICTS as DISTRICTS,
+    CAPITAL_CARD_XS as CARD_XS,
+    CAPITAL_CARD_Y as CARD_Y,
+    CAPITAL_DEPLOY_STEP as DEPLOY_STEP,
+    CAPITAL_CONFIRM_TITLE_REGION as CONFIRM_TITLE_REGION,
+    CAPITAL_CONFIRM_ATTACK_REGION as CONFIRM_ATTACK_REGION,
+    CAPITAL_NEXT_RAID_REGION as NEXT_RAID_REGION,
+)
+
+
 # District label positions on the raid map (centre of the district building), cheap ones first.
-DISTRICTS = [(905, 840), (580, 830), (1130, 790), (770, 650), (975, 565), (410, 870), (760, 380)]
-CARD_XS = [178 + round(126.4 * i) for i in range(11)]      # 20 Nov: the first card is at x=186
-CARD_Y = 815
 CARD_LIVE_BRIGHTNESS = 110
 DEPLOY_ROUNDS = 4
-DEPLOY_STEP = (200, 90)
 # Spots from the middle of the map outwards; clear of End Battle (bottom left), the card bar and the
 # 1x button. Checked live: 15 of these put all 10 squads down in a half-destroyed district.
-DEPLOY_SPOTS = sorted(((x, y) for x in range(430, 1231, DEPLOY_STEP[0]) for y in range(240, 601, DEPLOY_STEP[1])),
-                      key=lambda p: (p[0] - 830) ** 2 + ((p[1] - 420) * 1.6) ** 2)
+DEPLOY_SPOTS = sorted(((x, y) for x in range(*fp.CAPITAL_DEPLOY_X_RANGE, DEPLOY_STEP[0]) for y in range(*fp.CAPITAL_DEPLOY_Y_RANGE, DEPLOY_STEP[1])),
+                      key=lambda p: (p[0] - fp.CAPITAL_DEPLOY_CENTRE[0]) ** 2 + ((p[1] - fp.CAPITAL_DEPLOY_CENTRE[1]) * 1.6) ** 2)
 BATTLE_TIMEOUT_SECONDS = 240
 RECHECK_SECONDS = 4 * 3600
 RETRY_SECONDS = 10 * 60              # the trip to the capital failed: try again soon...
@@ -144,7 +152,7 @@ def go_home(vision):
 def _in_battle(screen):
     """The red Surrender / End Battle button is on screen (0.67-0.69 of that spot is red in a battle,
     0.00-0.01 on the raid map, the Attack Now? window and the result screens)."""
-    h = cv2.cvtColor(screen[645:695, 35:195], cv2.COLOR_BGR2HSV)
+    h = cv2.cvtColor(fp.crop(screen, fp.CAPITAL_RAID_BADGE_COLOR_REGION), cv2.COLOR_BGR2HSV)
     red = ((h[..., 0] < 8) | (h[..., 0] > 172)) & (h[..., 1] > 150) & (h[..., 2] > 140)
     return float(red.mean()) > 0.4
 
@@ -185,11 +193,6 @@ def _deploy_all(vision=None):
     return len(_live_cards(vision.grab())) if vision is not None else 0
 
 
-CONFIRM_TITLE_REGION = (500, 80, 1100, 180)
-CONFIRM_ATTACK_REGION = (1150, 440, 1500, 580)
-NEXT_RAID_REGION = (600, 740, 1000, 860)
-
-
 def _next_raid_if_offered(vision):
     """UPDATE (seen 20 Nov): when the clan finishes a raid, a "Congratulations ... Next Raid" window
     covers the raid map. Tap Next Raid to get the map of the next enemy capital."""
@@ -211,7 +214,7 @@ def _confirm_attack(vision):
         return
     btn = vision.match_template_region(CONFIRM_ATTACK_REGION, 'capital_attack_confirm', 0.8)
     _log('Attack Now? window: starting the raid attack')
-    tap(*(btn or (1321, 514)))
+    tap(*(btn or fp.CAPITAL_ATTACK_CONFIRM_FALLBACK))
     time.sleep(1.0)
 
 
@@ -225,7 +228,7 @@ def _raid_battle(vision):
     _log('Everything deployed' if not left else f'{left} card(s) could not be played completely')
     start = time.time()
     while time.time() - start < BATTLE_TIMEOUT_SECONDS:
-        end_btn = vision.match_template_region((300, 330, 1300, 900), 'capital_end_map', 0.8)
+        end_btn = vision.match_template_region(fp.CAPITAL_END_MAP_REGION, 'capital_end_map', 0.8)
         if end_btn:
             _log(f'Raid battle finished after {int(time.time() - start)} s')
             tap(*end_btn)
@@ -274,14 +277,14 @@ def run(adb, vision, cfg, pause_if_needed=None):
             #    skips that district.
             attack = None
             if vision.match_template(screen, 'capital_attack_grey', 0.6, region=ATTACK_REGION):
-                hsv = cv2.cvtColor(screen[765:830, 870:1018], cv2.COLOR_BGR2HSV)
+                hsv = cv2.cvtColor(fp.crop(screen, fp.CAPITAL_DISTRICT_ATTACK_COLOR_REGION), cv2.COLOR_BGR2HSV)
                 if float((hsv[..., 1] > 90).mean()) > 0.35:
-                    attack = (944, 797)
+                    attack = fp.CAPITAL_DISTRICT_ATTACK_POINT
             if attack:
                 tap(*attack)
                 attacked = True
                 break
-            tap(1590, 400)           # close the district panel
+            tap(*fp.CAPITAL_DISTRICT_PANEL_CLOSE)           # close the district panel
             time.sleep(0.6)
         if not attacked:
             _log('No district can be attacked now (all destroyed, or no raid attacks left)')

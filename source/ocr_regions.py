@@ -27,19 +27,76 @@ Offsets của AutoIt đã được cộng sẵn:
 
 from __future__ import annotations
 
-# --------------------------------------------------------------------------
-# Offset AutoIt (giữ nguyên giá trị gốc để toạ độ khớp bản MyBot)
-# --------------------------------------------------------------------------
-GAME_WIDTH = 860
-GAME_HEIGHT = 732
-DEFAULT_HEIGHT = 780
-BOTTOM_OFFSET_Y = DEFAULT_HEIGHT - 720          # = 60
-MID_OFFSET_Y = (DEFAULT_HEIGHT - 720) // 2      # = 30
-
-
-def _box(x, y, w, h):
-    """AutoIt (x, y, width, height) -> (x1, y1, x2, y2)."""
-    return (x, y, x + w, y + h)
+from fixed_points import (
+    OCR_GAME_WIDTH as GAME_WIDTH,
+    OCR_GAME_HEIGHT as GAME_HEIGHT,
+    OCR_DEFAULT_HEIGHT as DEFAULT_HEIGHT,
+    OCR_BOTTOM_OFFSET_Y as BOTTOM_OFFSET_Y,
+    OCR_MID_OFFSET_Y as MID_OFFSET_Y,
+    _ocr_box as _box,
+    OCR_HOME_GOLD as HOME_GOLD,
+    OCR_HOME_ELIXIR as HOME_ELIXIR,
+    OCR_HOME_DARK as HOME_DARK,
+    OCR_HOME_GEMS as HOME_GEMS,
+    OCR_HOME_GEMS_NO_DE as HOME_GEMS_NO_DE,
+    OCR_HOME_TROPHIES as HOME_TROPHIES,
+    OCR_BB_GOLD as BB_GOLD,
+    OCR_BB_ELIXIR as BB_ELIXIR,
+    OCR_BB_GEMS as BB_GEMS,
+    OCR_BB_TROPHY_ANCHOR as BB_TROPHY_ANCHOR,
+    OCR_BB_TROPHY_OFFSETS as BB_TROPHY_OFFSETS,
+    OCR_BB_TROPHY_CROP as BB_TROPHY_CROP,
+    OCR_BB_TROPHY_X_SHIFT as BB_TROPHY_X_SHIFT,
+    OCR_ENEMY_GOLD as ENEMY_GOLD,
+    OCR_ENEMY_ELIXIR as ENEMY_ELIXIR,
+    OCR_ENEMY_DARK as ENEMY_DARK,
+    OCR_ENEMY_TROPHY as ENEMY_TROPHY,
+    OCR_EBO_GOLD as EBO_GOLD,
+    OCR_EBO_ELIXIR as EBO_ELIXIR,
+    OCR_EBO_DARK as EBO_DARK,
+    OCR_OVERALL_DAMAGE as OVERALL_DAMAGE,
+    OCR_REPORT_GOLD as REPORT_GOLD,
+    OCR_REPORT_ELIXIR as REPORT_ELIXIR,
+    OCR_REPORT_DARK as REPORT_DARK,
+    OCR_REPORT_BONUS as REPORT_BONUS,
+    OCR_ARMY_CAMP_CURRENT as ARMY_CAMP_CURRENT,
+    OCR_ARMY_CAMP_TOTAL as ARMY_CAMP_TOTAL,
+    OCR_ARMY_CAMP_LEFTOVER as ARMY_CAMP_LEFTOVER,
+    OCR_BUILDERS as BUILDERS,
+    OCR_BUILDERS_BB as BUILDERS_BB,
+    OCR_LAB_BUILDER as LAB_BUILDER,
+    OCR_BUILDERS_OFFSETS_MAIN as BUILDERS_OFFSETS_MAIN,
+    OCR_BUILDERS_OFFSETS_BB as BUILDERS_OFFSETS_BB,
+    OCR_BUILDERS_OFFSETS_LAB as BUILDERS_OFFSETS_LAB,
+    OCR_GOB_BUILDER_REGION as GOB_BUILDER_REGION,
+    OCR_CC_TROOP_AREA as CC_TROOP_AREA,
+    OCR_CC_TROOP_QUANTITY_Y as CC_TROOP_QUANTITY_Y,
+    OCR_TROOP_QUANTITY_CROP as TROOP_QUANTITY_CROP,
+    OCR_SPELL_QUANTITY_CROP as SPELL_QUANTITY_CROP,
+    OCR_CAMPS_CAP_CROP as CAMPS_CAP_CROP,
+    OCR_SPELLS_CAP_CROP as SPELLS_CAP_CROP,
+    OCR_SIEGE_CAP_CROP as SIEGE_CAP_CROP,
+    OCR_CC_SPELL_CAP_CROP as CC_SPELL_CAP_CROP,
+    OCR_CC_SIEGE_CAP_CROP as CC_SIEGE_CAP_CROP,
+    OCR_SPELL_LEVEL_CROP as SPELL_LEVEL_CROP,
+    OCR_PET_LEVEL_CROP as PET_LEVEL_CROP,
+    OCR_TROOP_COUNT_SMALL_CROP as TROOP_COUNT_SMALL_CROP,
+    OCR_TROOP_COUNT_BIG_CROP as TROOP_COUNT_BIG_CROP,
+    OCR_ATTACKBAR_COUNT_Y as ATTACKBAR_COUNT_Y,
+    OCR_ATTACKBAR_COUNT_DX as ATTACKBAR_COUNT_DX,
+    OCR_ATTACKBAR_LEVEL_Y as ATTACKBAR_LEVEL_Y,
+    OCR_ATTACKBAR_LEVEL_DX as ATTACKBAR_LEVEL_DX,
+    OCR_REMAIN_LAB as REMAIN_LAB,
+    OCR_REMAIN_HERO as REMAIN_HERO,
+    OCR_UPGRADE_TIME as UPGRADE_TIME,
+    OCR_CLAN_GAMES_POINTS as CLAN_GAMES_POINTS,
+    OCR_RELOAD_MESSAGE as RELOAD_MESSAGE,
+    OCR_MAINTENANCE_MESSAGE as MAINTENANCE_MESSAGE,
+    OCR_CLOUD_SEARCH as CLOUD_SEARCH,
+    OCR_CLOUD_FAIL as CLOUD_FAIL,
+    OCR_BUILDING_NAME as BUILDING_NAME,
+    OCR_BUILDING_NAME_ALT as BUILDING_NAME_ALT,
+)
 
 
 # ==========================================================================
@@ -47,12 +104,6 @@ def _box(x, y, w, h):
 #    getResourcesMainScreen(x, y) = getOcrAndCapture("coc-ms", x, y, 125, 16, True)
 #    AutoIt loại bỏ dấu "-" trong kết quả.
 # ==========================================================================
-HOME_GOLD = _box(690, 22, 125, 16)          # VillageReport.au3:39
-HOME_ELIXIR = _box(690, 59, 125, 16)        # VillageReport.au3:40
-HOME_DARK = _box(690, 96, 125, 16)          # VillageReport.au3:41
-HOME_GEMS = _box(730, 133, 125, 16)         # VillageReport.au3:42
-HOME_GEMS_NO_DE = _box(730, 85, 125, 16)    # VillageReport.au3:47 (khi khong co DE)
-HOME_TROPHIES = _box(69, 86, 50, 16)        # getTrophyMainScreen -> coc-ms 50x16
 
 HOME_MODEL = "coc-ms"
 HOME_CLEAN = "dash"      # StringReplace(result, "-", "")
@@ -62,18 +113,11 @@ HOME_CLEAN = "dash"      # StringReplace(result, "-", "")
 #     BuilderBaseReport.au3:38-39 gọi getResourcesMainScreen(690, 22) và (690, 59)
 #     — y hệt làng chính. Chỉ trophy đọc vùng khác và cần voting.
 # ==========================================================================
-BB_GOLD = _box(690, 22, 125, 16)          # BuilderBaseReport.au3:38
-BB_ELIXIR = _box(690, 59, 125, 16)        # BuilderBaseReport.au3:39
-BB_GEMS = _box(730, 133, 125, 16)         # giống làng chính
 
 # Trophy Builder Base: aTrophiesBuilderBase = [72, 133]
 #   getTrophyBuilderBase(72, 133): model "coc-t-b", đọc 5 lần lệch dọc
 #   [0, -2, 2, -4, 4] tại (x+2, y+offset), crop 50x18, lấy kết quả lặp >= 2 lần.
-BB_TROPHY_ANCHOR = (72, 133)              # ScreenCoordinates.au3:57
-BB_TROPHY_OFFSETS = (0, -2, 2, -4, 4)     # getOcr.au3:95
 BB_TROPHY_MODEL = "coc-t-b"
-BB_TROPHY_CROP = (50, 18)                 # getOcr.au3:98
-BB_TROPHY_X_SHIFT = 2                     # getOcr.au3:98: $x_start + 2
 
 BB_MODEL = "coc-ms"
 BB_CLEAN = "dash"
@@ -82,10 +126,6 @@ BB_CLEAN = "dash"
 # 2. ĐI DÒ NHÀ ĐỐI THỦ — panel loot góc trái trên (màn attack)
 #    GetResources.au3:26-43
 # ==========================================================================
-ENEMY_GOLD = _box(48, 69, 90, 20)       # getGoldVillageSearch(48, 69)
-ENEMY_ELIXIR = _box(48, 98, 90, 20)     # getElixirVillageSearch(48, 69+29)
-ENEMY_DARK = _box(48, 128, 75, 20)      # getDarkElixirVillageSearch(48, 128)
-ENEMY_TROPHY = _box(48, 69 + 99, 75, 15)  # getTrophyVillageSearch
 
 ENEMY_MODELS = {
     "gold": "coc-v-g",
@@ -95,17 +135,11 @@ ENEMY_MODELS = {
 }
 ENEMY_CLEAN = "digits"   # StringRegExpReplace(result, "\D", "")
 
-# GoldElixirChangeEBO.au3:39-41 — biến thể lệch 3px so với GetResources
-EBO_GOLD = _box(45, 68, 90, 20)
-EBO_ELIXIR = _box(45, 98, 90, 20)
-EBO_DARK = _box(45, 128, 75, 20)
-
 # ==========================================================================
 # 3. TRONG TRẬN — % Overall Damage
 #    getOcrOverAllDamage(780, 527 + $g_iBottomOffsetY, 66)
 #    GoldElixirChangeEBO.au3:42, 88, 90, 148, 219
 # ==========================================================================
-OVERALL_DAMAGE = _box(780, 527 + BOTTOM_OFFSET_Y, 66, 20)
 OVERALL_DAMAGE_MODEL = "coc-overalldamage"
 OVERALL_DAMAGE_CLEAN = "digits"
 
@@ -115,18 +149,6 @@ OVERALL_DAMAGE_CLEAN = "digits"
 #    Toạ độ do caller truyền; đây là hằng số mặc định dùng ở AttackReport.
 # ==========================================================================
 REPORT_LOOT_MODEL = "coc-loot"
-REPORT_GOLD = _box(325, 350, 160, 22)     # CHUA-DUNG: chua xac minh tren 860
-REPORT_ELIXIR = _box(325, 380, 160, 22)   # CHUA-DUNG
-REPORT_DARK = _box(325, 410, 120, 22)     # CHUA-DUNG
-REPORT_BONUS = _box(325, 440, 98, 20)     # coc-bonus, CHUA-DUNG
-
-# ==========================================================================
-# 5. QUÂN / SPELL / SIEGE — cửa sổ Training Overview
-#    getOcrAndCapture("coc-camps", ...)  — dùng cho số lượng lính trong camp
-# ==========================================================================
-ARMY_CAMP_CURRENT = _box(374, 204, 55, 12)    # coc-camps, CHUA-DUNG
-ARMY_CAMP_TOTAL = _box(430, 204, 35, 12)      # coc-camps, CHUA-DUNG
-ARMY_CAMP_LEFTOVER = _box(374, 221, 40, 16)   # coc-camps, CHUA-DUNG
 
 # ==========================================================================
 # 6. BUILDERS — thợ xây / lab (cả 2 làng)
@@ -138,21 +160,11 @@ ARMY_CAMP_LEFTOVER = _box(374, 221, 40, 16)   # coc-camps, CHUA-DUNG
 #      - Lab:         [0, -1, 1]         (getLabBuilderCount)
 #    Crop theo getBuilders: 45x24 (main, wide), 45x18 (BB / lab).
 # ==========================================================================
-BUILDERS = _box(750, 540 + BOTTOM_OFFSET_Y, 45, 24)            # $aBuildersDigits, wide crop
-BUILDERS_BB = _box(750, 540 + BOTTOM_OFFSET_Y, 45, 18)         # $aBuildersDigitsBuilderBase
-LAB_BUILDER = _box(800, 540 + BOTTOM_OFFSET_Y, 45, 18)         # $aLabBuilderDigits, cropH=18
 
 BUILDERS_MODEL = "coc-Builders"
 BUILDERS_MODEL_BB = "coc-BBAttackAvail"
 BUILDERS_MODEL_FALLBACK = "coc-t-b"
 
-BUILDERS_OFFSETS_MAIN = (0, -3, 3, -6, 6)     # getBuilderCount.au3:35
-BUILDERS_OFFSETS_BB = (0, -1, 1)              # getBuilderCount.au3:45
-BUILDERS_OFFSETS_LAB = (0, -1, 1)             # getBuilderCount.au3:90
-
-# Goblin Builder: thợ xây thêm khi có Goblin Builder (chỉ làng chính)
-# getBuilderCount.au3:32 -> FindImageInPlace2("GobBuilder", 735, 510+60, 800, 540+60)
-GOB_BUILDER_REGION = _box(735, 510 + BOTTOM_OFFSET_Y, 65, 30)
 
 # ==========================================================================
 # 7. LÍNH / KHÍ — quân khí tấn công (Clan Castle + barracks quantity)
@@ -160,73 +172,37 @@ GOB_BUILDER_REGION = _box(735, 510 + BOTTOM_OFFSET_Y, 65, 30)
 #    getOcr.au3:711          số lượng quân trong army window
 #    getOcr.au3:316/359      sức chứa camp/spell
 # ==========================================================================
-CC_TROOP_AREA = _box(70, 450 + MID_OFFSET_Y, 360, 80)   # getArmyCCTroops.au3:35 (70,450 -> 430,530)
-CC_TROOP_QUANTITY_Y = 454 + MID_OFFSET_Y                # getArmyCCTroops.au3:56
 
 TROOP_QUANTITY_MODEL = "coc-newarmy"
-TROOP_QUANTITY_CROP = (31, 12)          # getOcr.au3:712
-SPELL_QUANTITY_CROP = (22, 10)          # getOcr.au3:717
 
 # Sức chứa (camp / spell / siege / CC)
 CAP_MODEL = "coc-camps"
-CAMPS_CAP_CROP = (55, 12)               # getOcr.au3:317
-SPELLS_CAP_CROP = (35, 12)              # getOcr.au3:360
-SIEGE_CAP_CROP = (40, 16)               # getOcr.au3:365
-CC_SPELL_CAP_CROP = (25, 12)            # getOcr.au3:370
-CC_SIEGE_CAP_CROP = (28, 16)            # getOcr.au3:375
 
 # Level của lính / spell / pet / siege trên attack bar
 SPELL_LEVEL_MODEL = "coc-spellslevel"
-SPELL_LEVEL_CROP = (20, 14)             # getOcr.au3:253
 PET_LEVEL_MODEL = "coc-petslevel"
-PET_LEVEL_CROP = (20, 16)               # getOcr.au3:262
 SIEGE_LEVEL_MODEL = "coc-siegelevel"    # getOcr.au3:282
 
 # Số lượng lính trên attack bar (Python đã có get_attack_bar dùng template)
 TROOP_COUNT_SMALL_MODEL = "coc-t-s"     # getOcr.au3:245, 57x16
 TROOP_COUNT_BIG_MODEL = "coc-t-b"       # getOcr.au3:249, 55x17
-TROOP_COUNT_SMALL_CROP = (57, 16)
-TROOP_COUNT_BIG_CROP = (55, 17)
 
 # --- Attack bar 860x732: toạ độ ĐO THẬT, không suy ra ------------------
 # Đo trên ảnh MEmu thật: tile EDrag/Balloon/spell hiện "x6"/"x4"/"x1".
 # Số lượng nằm góc trên-phải tile: y 642..655; level nằm góc dưới-trái y 705..714.
 # AutoIt dùng Slot(x,y) để suy ra toạ độ từ tâm tile; ở đây đo trực tiếp.
-ATTACKBAR_COUNT_Y = (642, 655)          # dải y của "xN"
-ATTACKBAR_COUNT_DX = (-26, 3)           # lệch so với mép phải tile: (x1-26, x1+3)
-ATTACKBAR_LEVEL_Y = (705, 715)          # dải y của level
-ATTACKBAR_LEVEL_DX = (1, 17)            # lệch so với mép trái tile
 ATTACKBAR_MODEL_COUNT = "coc-t-s"       # model đọc đúng nhất (3/3 lần đo)
 ATTACKBAR_MODEL_LEVEL = "coc-spellslevel"
 
 # ==========================================================================
 # 7. THỜI GIAN CÒN LẠI (nâng cấp / train / lab)
 # ==========================================================================
-REMAIN_LAB = _box(565, 320 + MID_OFFSET_Y, 260, 28)   # coc-RemainLaboratory, CHUA-DUNG
-REMAIN_HERO = _box(716, 300 + MID_OFFSET_Y, 55, 13)   # coc-remainhero, CHUA-DUNG
 UPTIME_MODEL = "coc-uptime"
-UPGRADE_TIME = _box(0, 0, 105, 18)                    # toa do do caller truyen, CHUA-DUNG
 
 # ==========================================================================
 # 8. CLAN GAMES / EVENTS
 # ==========================================================================
-CLAN_GAMES_POINTS = _box(0, 0, 130, 26)      # coc-clangames, CHUA-DUNG
 EVENTS_MODEL = "coc-events"
-
-# ==========================================================================
-# 9. THÔNG BÁO HỆ THỐNG
-# ==========================================================================
-RELOAD_MESSAGE = _box(0, 0, 116, 19)         # coc-reloadmsg, CHUA-DUNG
-MAINTENANCE_MESSAGE = _box(0, 0, 200, 18)    # coc-maintenance, CHUA-DUNG
-CLOUD_SEARCH = _box(0, 0, 51, 27)            # coc-cloudsearch, CHUA-DUNG
-CLOUD_FAIL = _box(0, 0, 72, 24)              # coc-cloudfail, CHUA-DUNG
-
-# ==========================================================================
-# 10. TÊN CÔNG TRÌNH / LEVEL (khi bấm vào building)
-# ==========================================================================
-BUILDING_NAME = _box(0, 0, 420, 27)          # coc-build, toa do caller truyen
-BUILDING_NAME_ALT = _box(0, -27, 420, 27)    # coc-build2 (thu lai lech len 27px)
-
 
 # --------------------------------------------------------------------------
 # Bộ lọc chuỗi, tương đương phần xử lý kết quả trong getOcr.au3

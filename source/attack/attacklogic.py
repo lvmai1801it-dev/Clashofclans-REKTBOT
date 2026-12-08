@@ -6,6 +6,13 @@
 # for hero drops.
 
 
+from fixed_points import (
+    HOME_MAP_CENTRE as BASE_CENTRE,
+    ATTACK_HUD_BOXES as HUD_BOXES,
+    ATTACK_BAR_SCROLL_LEFT as BAR_SCROLL_LEFT,
+    ATTACK_BAR_SCROLL_BACK as BAR_SCROLL_BACK,
+)
+
 def closest_point_on_line_with_margin(point, line, margin):
     # Project `point` onto segment `line`, clamping the parameter so the result
     # stays at least `margin` pixels away from either endpoint.
@@ -486,17 +493,7 @@ def deploy_event_troops_air(tabs, vision, side_line, snapshot_counts=None):
 # the troops only went in with the end-of-attack dump, 10+ s later and alone - some never.
 # After a line is dropped, read what is still in the troop bar and drop it again right away,
 # further out from the base, then on the other sides.
-BASE_CENTRE = (430, 366)
 SCREEN_MARGIN = 12
-HUD_BOXES = (                       # battle screen areas a tap must never reach (1600 x 900)
-    (0, 0, 340, 255),               # attacker name and available loot
-    (690, 0, 910, 100),             # battle timer
-    (1225, 0, 1600, 215),           # own resources
-    (0, 600, 235, 720),             # End Battle / Surrender
-    (215, 625, 485, 720),           # Boost Heroes (next to End Battle before the first troop; seen 22 Nov)
-    (1320, 560, 1600, 720),         # damage and stars
-    (0, 712, 1600, 900),            # troop bar
-)
 SMALL_SHIFT = 30                    # px further out: the map usually goes on a little past the edge
 MIN_TH_DISTANCE = 140               # a deploy point this close to the Town Hall is a misread red line
 
@@ -614,14 +611,11 @@ def sweep_leftover_troops(vision):
     redeploy_missing(vision, tabs, names, side, closest_point_on_line_with_margin(th_pos, side, 160), 320)
 
 
-
 # ------------------------------------------------------------------ cards beyond the bar's right edge
 # UPDATE (seen 20 Nov): with 13 or more cards the battle bar no longer shrinks, it scrolls. The last
 # cards (usually spells: a Revive in the army where this was seen) sit beyond the right edge behind a
 # small arrow, are never detected and so were never played.
 BAR_FULL_X = 1400                    # a card centred right of this: the bar is filled up to the edge
-BAR_SCROLL_LEFT = (1300, 812, 300, 812, 500)
-BAR_SCROLL_BACK = (300, 812, 1300, 812, 500)
 HIDDEN_SPELL_MAX_TAPS = 11
 HIDDEN_TROOP_MAX_TAPS = 12
 

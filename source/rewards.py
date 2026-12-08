@@ -8,9 +8,14 @@ import time
 
 from adb import tap
 
-EVENTS_BUTTON = (395, 838)
-EVENTS_TITLE_REGION = (650, 30, 950, 105)
-EVENTS_CLOSE = (1318, 66)
+import fixed_points as fp
+from fixed_points import (
+    EVENTS_BUTTON,
+    EVENTS_TITLE_REGION,
+    EVENTS_CLOSE,
+)
+
+
 CLAIM_THRESHOLD = 0.82
 INTERVAL_SECONDS = 3 * 3600
 
@@ -48,7 +53,7 @@ def run(vision, cfg):
         tap(*claim)
         time.sleep(2.0)
         # A claim opens the event page: close it to get back to the Events list.
-        close = vision.match_template_region((1300, 20, 1460, 120), 'upgrade_window_close', 0.8)
+        close = vision.match_template_region(fp.EVENTS_WINDOW_CLOSE_REGION, 'upgrade_window_close', 0.8)
         if close:
             tap(*close)
             time.sleep(1.5)

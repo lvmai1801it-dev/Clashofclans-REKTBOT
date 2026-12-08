@@ -19,6 +19,9 @@ from pathlib import Path
 
 from utils.runtime_paths import resolve_writable_path
 
+import fixed_points as fp
+
+
 SEARCH_COST = 1700            # gold per base shown (Find a Match / Next) at this Town Hall level
 RESOURCES = ('gold', 'elixir', 'dark')
 TOLERANCE = {'gold': 1500, 'elixir': 1500, 'dark': 60}
@@ -123,7 +126,7 @@ def note_offer(gold, elixir, dark, vision=None):
         _rt['offers_seen'] += 1
         # keep the picture of the "Available Loot" numbers this was read from (the bot's last frame)
         frame = getattr(vision, '_error_popup_latest_logic_frame', None)
-        _rt['offer_crop'] = frame[20:260, 0:360].copy() if frame is not None else None
+        _rt['offer_crop'] = fp.crop(frame, fp.LEDGER_LOOT_REGION).copy() if frame is not None else None
 
 
 def note_home(cfg, vision, full=None):

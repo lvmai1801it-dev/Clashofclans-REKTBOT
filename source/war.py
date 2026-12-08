@@ -16,13 +16,17 @@ from actions import click_point
 from adb import tap
 from ui2_zoom import zoom_out
 
+from fixed_points import (
+    WAR_ICON_REGION,
+    WAR_HEADER_REGION,
+    WAR_ATTACKS_LEFT_REGION,
+    WAR_MAP_REGION,
+    WAR_POPUP_ATTACK_REGION,
+    WAR_RETURN_HOME_REGION,
+)
+
+
 WAR_DEBUG = False
-WAR_ICON_REGION = (0, 500, 220, 660)
-WAR_HEADER_REGION = (600, 100, 1000, 200)
-WAR_ATTACKS_LEFT_REGION = (550, 180, 1050, 280)
-WAR_MAP_REGION = (180, 230, 1420, 890)
-WAR_POPUP_ATTACK_REGION = (880, 600, 1150, 760)
-WAR_RETURN_HOME_REGION = (0, 700, 260, 900)
 RECOMMENDED_LABEL_TO_BASE_DY = -92      # label sits ~92 px under the base it belongs to
 WAR_RECHECK_SECONDS = 1800               # look at the war map at most every 30 min
 BATTLE_TIMEOUT_SECONDS = 240
@@ -40,7 +44,7 @@ def _war_button(vision):
 
 def _go_home_from_war_map(vision):
     btn = vision.match_template_region(WAR_RETURN_HOME_REGION, 'war_return_home', 0.8)
-    tap(*(btn or (104, 822)))
+    tap(*(btn or fp.WAR_ICON_FALLBACK))
     for _ in range(20):
         time.sleep(1)
         if vision.is_home_village():

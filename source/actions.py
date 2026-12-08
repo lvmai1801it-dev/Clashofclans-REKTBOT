@@ -3,6 +3,17 @@ import random
 import time
 import fixed_points as fp
 
+from fixed_points import (
+    RETURN_HOME_REGION,
+    WINDOW_CLOSE_REGION,
+    WELCOME_BACK_TITLE_REGION,
+    WELCOME_BACK_OKAY_REGION,
+    REWARD_HIT_AREA,
+    STREAK_REWARD_CHEST_REGION,
+    REWARD_TEXT_REGION,
+    BATTLE_BAKE_CONTINUE_REGION,
+)
+
 
 def is_home_menu_open(screen):
     img = screen
@@ -56,10 +67,6 @@ def dismiss_home_star_bonus(adb, vision, timeout=3.0):
     return dismiss_home_popups(adb, vision) is not None
 
 
-RETURN_HOME_REGION = (300, 535, 530, 640)   # Return Home button on the 860 result screen
-WINDOW_CLOSE_REGION = (700, 80, 860, 260)
-
-
 def tap_return_home(adb, vision):
     """Battle end screen: tap Return Home where it actually is (the update adds an emote picker to the
     victory screen, which may move it), falling back to the classic position."""
@@ -76,8 +83,6 @@ def tap_return_home(adb, vision):
 # green Okay at x 387..495 / y 518..564. Templates cut from that frame score 1.0000 in these
 # regions and below 0.62 on other screens. The Okay is only tapped where the template matches:
 # a guessed point on a dialogue can confirm a gem purchase.
-WELCOME_BACK_TITLE_REGION = (180, 120, 700, 220)
-WELCOME_BACK_OKAY_REGION = (340, 480, 540, 600)
 
 
 def dismiss_welcome_back(adb, vision, screen=None):
@@ -128,21 +133,19 @@ def dismiss_home_popups(adb, vision, rounds=3):
 REWARD_CONTINUE_SCALES = [1.0, 0.97, 0.94, 0.9, 0.86, 0.82, 0.78, 0.74, 1.04, 1.08]
 # Measured on 860x732: the chest sits at x 330..510, y 255..425 — the old box was the empty
 # right half of the table, so every "tap the pack" hit nothing.
-REWARD_HIT_AREA = (350, 270, 490, 415)      # the reward chest, on the wooden table
-REWARD_PACK_TAPS = 6                        # one prize per tap; Continue appears on the 6th
+REWARD_PACK_TAPS = 6                        # maximum taps per reveal pass
 
 
 # 860x732 screen. The Continue button of a reward scene sits in the lower middle.
-REWARD_TEXT_REGION = (300, 520, 800, 700)
 REWARD_TEXT_SCALES = [1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8]
 
 
 def find_continue_button(vision):
     """Green Continue button: the whole button first, then just its lettering (any button width)."""
     pos = None
-    # Cut from the 860x732 Battle Bake card itself, so it matches the post-battle reward.
+    # The 860x732 Battle Bake button can start at y=516, above the text region.
     if vision.templates.get('gift_continue'):
-        pos = vision.match_template_region_multiscale(REWARD_TEXT_REGION, 'gift_continue', 0.8,
+        pos = vision.match_template_region_multiscale(BATTLE_BAKE_CONTINUE_REGION, 'gift_continue', 0.8,
                                                      scales=[1.0, 0.95, 1.05, 0.9, 1.1])
         if pos:
             return pos
@@ -172,6 +175,13 @@ def looks_like_snack_table(screen):
     return float(wood.mean()) >= 0.68
 
 
+def find_streak_reward_chest(vision, screen):
+    if screen is None:
+        return None
+    return vision.match_template(screen, 'streak_reward_chest', 0.88,
+                                 region=STREAK_REWARD_CHEST_REGION)
+
+
 def village_buttons_hidden(vision, screen):
     """True when no home-village button is on screen at all, lit or dimmed: a full-screen scene, not a
     window over the village (a window leaves the dimmed buttons visible round it)."""
@@ -183,27 +193,29 @@ def resolve_reward_scene(adb, vision, allow_hits=False):
     """Full-screen reward scene (Snack Pack, chest): tap Continue when it is there; with allow_hits,
     tap the pack on the Snack Pack table a few times to open it first.
     Returns 'continue', 'hit' or None (nothing done)."""
-    # The whole scene is worked through in one go (20 Nov, Battle Bake after a battle): the chest
-    # reveals one prize per tap and the green Continue only shows on the 6th; several rewards can
-    # follow each other.
+    # Several rewards can follow each other, and a resumed chest may already be partway open.
     done = None
+    pos = None
     x1, y1, x2, y2 = REWARD_HIT_AREA
     deadline = time.time() + 30.0
     quiet = 0                                    # looks in a row with nothing to tap
-    while time.time() < deadline and quiet < 6:
-        pos = find_continue_button(vision)
+    while pos or (time.time() < deadline and quiet < 6):
+        pos = pos or find_continue_button(vision)
         if pos:
             print('[HOME]Reward screen, tapping Continue')
             click_point(adb, pos)
             time.sleep(0.8)
             done, quiet = 'continue', 0
+            pos = None
             continue
         if not allow_hits:
             break
         screen = vision.grab()
         if vision.is_home_village():
             break
-        if (not looks_like_snack_table(screen) or not village_buttons_hidden(vision, screen)
+        chest_pos = find_streak_reward_chest(vision, screen)
+        if ((not chest_pos and not looks_like_snack_table(screen))
+                or not village_buttons_hidden(vision, screen)
                 or vision.is_in_battle() or vision.is_battle_end()):
             if done is None:
                 break                            # not a reward scene at all
@@ -212,14 +224,19 @@ def resolve_reward_scene(adb, vision, allow_hits=False):
             continue
         if done != 'hit' or quiet == 0:
             print('[HOME]Snack Pack screen, tapping the pack to open it')
-        # The chest reveals one prize per tap; Continue only appears on the 6th (measured on
-        # 860x732). Four taps left it half-open and the scene was reported as unresolved.
+        # A streak chest usually needs five or six taps. Stop tapping it when Continue appears.
         for _ in range(REWARD_PACK_TAPS):
-            adb.tap(random.randint(x1, x2), random.randint(y1, y2))
+            point = chest_pos or (random.randint(x1, x2), random.randint(y1, y2))
+            click_point(adb, point)
             time.sleep(random.uniform(0.18, 0.3))
+            if chest_pos:
+                pos = find_continue_button(vision)
+                if pos:
+                    break
         done = done or 'hit'
         quiet += 1 if done == 'continue' else 0
-        time.sleep(0.5)
+        if not pos:
+            time.sleep(0.5)
     return done
 
 
@@ -242,11 +259,11 @@ def click_point_raw(adb, pos):
 
 
 def scroll_down(adb):
-    adb.swipe(815, 550, 813, 0, 150)
+    adb.swipe(*fp.ARMY_LIST_SCROLL_DOWN)
 
 
 def scroll_up(adb):
-    adb.swipe(813, 295, 815, 576, 600)
+    adb.swipe(*fp.ARMY_LIST_SCROLL_UP)
 
 
 def wait_for_chest_continue(vision, timeout=10.0, poll_interval=0.3):
@@ -278,7 +295,7 @@ def resolve_chest_reward_sequence(vision, tap_fn, save_screenshot_fn=None):
             break
         # Tap random spots in the middle of the screen to skip the chest animation.
         for _ in range(3):
-            tap(random.randint(600, 1000), random.randint(350, 650))
+            tap(random.randint(*fp.LEGACY_TREASURE_ANIMATION_TAP_X), random.randint(*fp.LEGACY_TREASURE_ANIMATION_TAP_Y))
             time.sleep(0.1)
     if match:
         if save_shot:

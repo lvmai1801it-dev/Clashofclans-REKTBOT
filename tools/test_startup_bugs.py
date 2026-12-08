@@ -100,6 +100,9 @@ class StubActions:
     def looks_like_snack_table(self, frame):
         return False
 
+    def find_streak_reward_chest(self, vision, frame):
+        return None
+
     def resolve_reward_scene(self, *a, **k):
         return None
 

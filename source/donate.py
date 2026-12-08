@@ -15,12 +15,22 @@ import numpy as np
 
 from adb import swipe, tap
 
-CHAT_BUTTON = (85, 450)
-CHAT_PANEL = (0, 90, 610, 800)
-CHAT_CLOSE = (655, 410)
-CHAT_SCROLL_DOWN = (300, 650, 300, 250)
+import fixed_points as fp
+from fixed_points import (
+    DONATE_CHAT_BUTTON as CHAT_BUTTON,
+    DONATE_CHAT_PANEL as CHAT_PANEL,
+    DONATE_CHAT_CLOSE as CHAT_CLOSE,
+    DONATE_CHAT_SCROLL_DOWN as CHAT_SCROLL_DOWN,
+    DONATE_WINDOW_REGION as WINDOW_REGION,
+    DONATE_CARD_AREA as CARD_AREA,
+    DONATE_DONATED_STRIP as DONATED_STRIP,
+    DONATE_CARD_PITCH as CARD_PITCH,
+    DONATE_REQUEST_LABEL_ABOVE as REQUEST_LABEL_ABOVE,
+    DONATE_WINDOW_BODY as WINDOW_BODY,
+)
+
+
 DONATE_MIN_W, DONATE_MIN_H = 110, 38
-WINDOW_REGION = (600, 60, 1600, 860)
 SLOT_SCALES = (0.8, 0.9, 1.0, 1.1)
 SLOT_THRESHOLD = 0.72
 INTERVAL_SECONDS = 300
@@ -114,12 +124,8 @@ def _find_slot(vision, screen, key):
 # exactly those cards in colour and every other card in grey. So the bot does not need to know the
 # troops: it taps the coloured cards until none is left. Seen on 5 saved windows (27 Oct): 3 troops +
 # 2 spells requested -> 5 coloured cards; 2 troops + 1 spell -> 3.
-CARD_AREA = (620, 170, 1480, 740)        # the troop and spell rows of the donation window
-DONATED_STRIP = (640, 770, 1460, 860)    # "Donated Troops and Spells": changes when a tap gave something
-CARD_PITCH = (114, 143)                  # card spacing, to split cards that touch
 MAX_REQUEST_TAPS = 45                    # per request
 MAX_TAPS_PER_CARD = 12
-REQUEST_LABEL_ABOVE = (230, 110)         # the "Requested:" label sits this far above the Donate button
 
 
 def request_is_specific(vision, screen, button):
@@ -134,13 +140,13 @@ def request_is_specific(vision, screen, button):
 def donation_window_open(screen):
     """The donation window is a large light panel right of the chat (0.62 of that area is light with
     the window open, 0.02 on the village or in a battle)."""
-    x1, y1, x2, y2 = 630, 180, 1470, 860
+    x1, y1, x2, y2 = fp.DONATE_CARD_GRID_BOUNDS
     hsv = cv2.cvtColor(screen[y1:y2, x1:x2], cv2.COLOR_BGR2HSV)
     if float(((hsv[..., 1] < 40) & (hsv[..., 2] > 170)).mean()) <= 0.35:
         return False
     # ... with the dimmed clan chat left of it (mean brightness about 35): other light windows, like
     # Settings, reach further left, and the Supercell ID screen is bright blue there
-    left = cv2.cvtColor(screen[200:800, 330:600], cv2.COLOR_BGR2HSV)[..., 2]
+    left = cv2.cvtColor(fp.crop(screen, fp.DONATE_DIMMED_CHAT_REGION), cv2.COLOR_BGR2HSV)[..., 2]
     return float(left.mean()) < 90
 
 
@@ -166,7 +172,6 @@ def coloured_cards(screen):
     return sorted(cards, key=lambda p: (round(p[1] / 60), p[0]))
 
 
-WINDOW_BODY = (620, 170, 1480, 870)      # the donation window below its title
 CHANGED_PIXELS = 12                      # this many pixels differing by more than CHANGED_BY: a real change
 CHANGED_BY = 35
 MAX_FILL_TAPS = 40                       # per "max" entry and request

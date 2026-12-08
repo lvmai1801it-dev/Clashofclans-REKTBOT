@@ -18,32 +18,37 @@ import numpy as np
 from pathlib import Path
 from adb import swipe, tap
 from smart import planner
+import debug_dump
 from utils.runtime_paths import resolve_resource_path, resolve_writable_path
 
-BUILD_BUTTON = (797, 674)
-MENU_CLOSE = (837, 25)
-TABS = {'builders': (545, 685), 'lab': (635, 685), 'equipment': (725, 685), 'pets': (815, 685),
-        # Builder Base menu: two tabs only (Buildings & Heroes incl. walls, Star Laboratory)
-        'bb_builders': (600, 677), 'bb_lab': (769, 677)}
-COUNTER_BOX = 22                     # half width of the "free/total" counter under each tab icon
-COUNTER_Y = (690, 712)
-BUILDERS_TAB_COUNTER = (TABS['builders'][0] - COUNTER_BOX, COUNTER_Y[0],
-                        TABS['builders'][0] + COUNTER_BOX, COUNTER_Y[1])
-LIST_X = (510, 850)
-LIST_Y = (55, 660)
-HEADER_Y = (55, 95)                  # "Buildings & Heroes" title bar: green tint, never a row
-CARD_PROBE_X = 740                   # background strip between the card name and the numbers:
+from fixed_points import (
+    HOME_BUILD_BUTTON as BUILD_BUTTON,
+    HOME_MENU_CLOSE as MENU_CLOSE,
+    UPGRADE_TABS as TABS,
+    UPGRADE_COUNTER_BOX as COUNTER_BOX,
+    UPGRADE_COUNTER_Y as COUNTER_Y,
+    UPGRADE_BUILDERS_TAB_COUNTER as BUILDERS_TAB_COUNTER,
+    UPGRADE_LIST_X as LIST_X,
+    UPGRADE_LIST_Y as LIST_Y,
+    UPGRADE_HEADER_Y as HEADER_Y,
+    UPGRADE_CARD_PROBE_X as CARD_PROBE_X,
+    UPGRADE_MENU_OPEN_REGION as MENU_OPEN_REGION,
+    UPGRADE_COST_X as COST_X,
+    UPGRADE_GEM_ICON_X as GEM_ICON_X,
+    SAFE_CLOSE_POINT as SAFE_TAP,
+    UPGRADE_WINDOW_CLOSE_REGION as WINDOW_CLOSE_REGION,
+    UPGRADE_CONFIRM_REGION as CONFIRM_REGION,
+    UPGRADE_SCROLL as SCROLL,
+    UPGRADE_TEMPLATE_X as TEMPLATE_X,
+    UPGRADE_GREEN_BUTTON_REGION as GREEN_BUTTON_REGION,
+    UPGRADE_CRAFTED_REGION as CRAFTED_REGION,
+)
+
+
                                      # brown = upgradable, dark green = upgrade running
-MENU_OPEN_REGION = (820, 5, 860, 45)     # top-right close X of the Build menu
 MIN_CARD_HEIGHT = 20    # a card clipped at the list edge (top/bottom) is still worth tapping
-COST_X = (765, 835)                  # the price digits of a row (right of the name, left of the icon)
-GEM_ICON_X = (836, 860)              # the currency icon of a row: a green gem means "costs gems"
 GEM_ICON_PIXELS = 15                 # a gem icon yields ~41 such pixels; gold/elixir rows yield 0
-SAFE_TAP = (250, 120)                # empty ground: deselects a building
 RED_PIXELS_UNAFFORDABLE = 25
-WINDOW_CLOSE_REGION = (760, 90, 850, 175)   # the window X: measured at (807,132) on 860x732
-CONFIRM_REGION = (500, 500, 760, 645)       # green Confirm button: measured at (627,572), 155x65
-SCROLL = (700, 600, 700, 200)        # inside the card column, away from text and the tab bar
 MAX_SCROLLS = 10                # storages/traps sit deep in the list; walls.py scrolls 8 for the same list
 MAX_PER_RUN = 3
 INTERVAL_SECONDS = 1800
@@ -109,7 +114,6 @@ def _allowed_types(cfg):
 
 TEMPLATE_GROUPS = ('army', 'defense', 'hero', 'resource', 'new', 'permanent')
 # The Build row name starts after the building portrait and level badge.
-TEMPLATE_X = (560, 740)              # name text only: the timer column starts at x~742
 TEMPLATE_TOP_PADDING = 4
 TEMPLATE_THRESHOLD = 0.88
 TEMPLATE_MARGIN = 0.03
@@ -209,24 +213,19 @@ def _match_building_card(screen, card, templates):
     return building_card_match(screen, card, templates)[1]
 
 
-def _debug_dir() -> Path:
-    d = resolve_writable_path('logs/upgrade_debug')
-    d.mkdir(parents=True, exist_ok=True)
-    return d
-
-
 def _save_debug(image, tag: str, caption: str = "") -> str:
-    folder = _debug_dir()
-    stamp = time.strftime('%H%M%S')
-    filename = f"{stamp}_{tag}.png"
-    filepath = folder / filename
-    out = image.copy()
-    if caption:
-        h, w = out.shape[:2]
-        cv2.rectangle(out, (10, 10), (min(1590, w - 10), 65), (0, 0, 0), -1)
-        cv2.putText(out, caption[:110], (20, 48), cv2.FONT_HERSHEY_SIMPLEX, 0.75, (0, 255, 255), 2, cv2.LINE_AA)
-    cv2.imwrite(str(filepath), out)
-    return str(filepath)
+    """Upgrade frame, written only while DEBUG_IMAGES is on (logs/debug/upgrades/).
+
+    This used to write on every run, which filled the disk during a long session.
+    """
+    if not debug_dump.enabled():
+        return ''
+    try:
+        path = debug_dump.dump(debug_dump.UPGRADES, image, tag, caption=caption)
+    except Exception as exc:                             # pragma: no cover - disk issues
+        _log(f'debug image failed: {exc}')
+        return ''
+    return path or ''
 
 
 def _log(msg):
@@ -435,9 +434,6 @@ def _signature(screen, card):
     return small.tobytes()
 
 
-GREEN_BUTTON_REGION = (25, 105, 845, 615)    # inside the upgrade window panel
-
-
 def _green_button(screen):
     """Purchase button of an upgrade window: a solid green button holding white digits and a
     resource icon. Grass, "Select" and "Defense Overview" buttons have no resource icon."""
@@ -536,7 +532,6 @@ def _green_confirm(vision, screen):
     return None
 
 
-CRAFTED_REGION = (25, 105, 845, 615)         # the whole upgrade window panel
 CRAFTED_SCALE = 0.75
 
 

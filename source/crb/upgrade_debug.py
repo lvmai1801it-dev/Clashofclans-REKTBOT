@@ -13,6 +13,8 @@ import upgrades
 from crb.i18n import t
 from smart import planner
 
+import fixed_points as fp
+
 
 def annotate_page(screen, templates, allowed=None, target=None, cfg=None):
     left, right = upgrades.LIST_X
@@ -107,7 +109,7 @@ class _UpgradeScanThread(QThread):
                     self.status.emit(t('A 1600 × 900 screenshot is required.'))
                     return
                 if not self.path:
-                    close_region = (1540, 5, 1600, 55)
+                    close_region = fp.LEGACY_UPGRADE_TOOL_CLOSE_REGION
                     if not vision.match_template(screen, 'upgrade_menu_close', 0.8, region=close_region):
                         self.msleep(350)
                         screen = adb.screenshot()
