@@ -1,0 +1,1109 @@
+{
+ "generated": "2026-12-09T11:28:38",
+ "counts": {
+  "modules": 99,
+  "symbols": 1286,
+  "cycles": 0,
+  "upward": 0,
+  "identical": 5,
+  "renamed": 3,
+  "near": 36,
+  "unused_imports": 59,
+  "dead_functions": 32
+ },
+ "cycles": [],
+ "upward": [],
+ "duplicates": {
+  "identical": [
+   [
+    "source/adb.py",
+    38,
+    "_adb_candidates"
+   ],
+   [
+    "source/startup.py",
+    45,
+    "_adb_candidates"
+   ],
+   [
+    "source/adb.py",
+    55,
+    "_resolve_adb_path"
+   ],
+   [
+    "source/startup.py",
+    62,
+    "_resolve_adb_path"
+   ],
+   [
+    "source/builder_base.py",
+    90,
+    "_wait"
+   ],
+   [
+    "source/capital.py",
+    62,
+    "_wait"
+   ],
+   [
+    "source/ranked.py",
+    134,
+    "_wait"
+   ],
+   [
+    "source/crb/widgets.py",
+    175,
+    "Stepper.value"
+   ],
+   [
+    "source/crb/widgets.py",
+    284,
+    "MultiCheck.value"
+   ],
+   [
+    "source/crb/widgets.py",
+    470,
+    "MultiCheckTree.value"
+   ],
+   [
+    "source/crb/widgets.py",
+    287,
+    "MultiCheck.setValue"
+   ],
+   [
+    "source/crb/widgets.py",
+    473,
+    "MultiCheckTree.setValue"
+   ]
+  ],
+  "renamed": [
+   [
+    "source/utils/runtime_paths.py",
+    41,
+    "resolve_writable_path"
+   ],
+   [
+    "source/utils/runtime_paths.py",
+    48,
+    "resolve_external_resource_path"
+   ],
+   [
+    "source/vision.py",
+    361,
+    "Vision.grab"
+   ],
+   [
+    "source/vision.py",
+    364,
+    "Vision.grab_full"
+   ],
+   [
+    "source/walls.py",
+    104,
+    "cost_region_from_gold_button"
+   ],
+   [
+    "source/walls.py",
+    113,
+    "cost_region_from_elixir_button"
+   ]
+  ],
+  "near": [
+   [
+    0.982,
+    "source/vision.py",
+    1253,
+    "Vision.find_treasure_hunt",
+    "source/vision.py",
+    1267,
+    "Vision.find_treasure_chest"
+   ],
+   [
+    0.978,
+    "source/capital.py",
+    71,
+    "_save",
+    "source/helperhut.py",
+    43,
+    "_save"
+   ],
+   [
+    0.971,
+    "source/adb.py",
+    88,
+    "_require_adb_path",
+    "source/startup.py",
+    76,
+    "_require_adb_path"
+   ],
+   [
+    0.968,
+    "source/ocr_regions.py",
+    554,
+    "read_attackbar_count",
+    "source/ocr_regions.py",
+    580,
+    "read_attackbar_level"
+   ],
+   [
+    0.965,
+    "source/adb.py",
+    614,
+    "tap",
+    "source/adb.py",
+    622,
+    "tap_small"
+   ],
+   [
+    0.961,
+    "source/crb/form_window.py",
+    727,
+    "FormMainWindow._upg_sub_army",
+    "source/crb/form_window.py",
+    740,
+    "FormMainWindow._upg_sub_equipment"
+   ],
+   [
+    0.961,
+    "source/crb/form_window.py",
+    727,
+    "FormMainWindow._upg_sub_army",
+    "source/crb/form_window.py",
+    753,
+    "FormMainWindow._upg_sub_pet"
+   ],
+   [
+    0.961,
+    "source/crb/form_window.py",
+    740,
+    "FormMainWindow._upg_sub_equipment",
+    "source/crb/form_window.py",
+    753,
+    "FormMainWindow._upg_sub_pet"
+   ],
+   [
+    0.959,
+    "source/walls.py",
+    104,
+    "cost_region_from_gold_button",
+    "source/walls.py",
+    122,
+    "cost_region_from_add_button"
+   ],
+   [
+    0.959,
+    "source/walls.py",
+    113,
+    "cost_region_from_elixir_button",
+    "source/walls.py",
+    122,
+    "cost_region_from_add_button"
+   ],
+   [
+    0.958,
+    "source/capital.py",
+    58,
+    "due",
+    "source/collect.py",
+    39,
+    "due"
+   ],
+   [
+    0.958,
+    "source/capital.py",
+    58,
+    "due",
+    "source/helperhut.py",
+    39,
+    "due"
+   ],
+   [
+    0.958,
+    "source/capital.py",
+    58,
+    "due",
+    "source/obstacles.py",
+    36,
+    "due"
+   ],
+   [
+    0.958,
+    "source/capital.py",
+    58,
+    "due",
+    "source/rewards.py",
+    29,
+    "due"
+   ],
+   [
+    0.958,
+    "source/collect.py",
+    39,
+    "due",
+    "source/helperhut.py",
+    39,
+    "due"
+   ],
+   [
+    0.958,
+    "source/collect.py",
+    39,
+    "due",
+    "source/obstacles.py",
+    36,
+    "due"
+   ],
+   [
+    0.958,
+    "source/collect.py",
+    39,
+    "due",
+    "source/rewards.py",
+    29,
+    "due"
+   ],
+   [
+    0.958,
+    "source/helperhut.py",
+    39,
+    "due",
+    "source/obstacles.py",
+    36,
+    "due"
+   ],
+   [
+    0.958,
+    "source/helperhut.py",
+    39,
+    "due",
+    "source/rewards.py",
+    29,
+    "due"
+   ],
+   [
+    0.958,
+    "source/obstacles.py",
+    36,
+    "due",
+    "source/rewards.py",
+    29,
+    "due"
+   ],
+   [
+    0.943,
+    "source/smart/events.py",
+    68,
+    "load",
+    "source/smart/learn.py",
+    39,
+    "history"
+   ],
+   [
+    0.923,
+    "source/adb.py",
+    74,
+    "_get_cached_adb_path",
+    "source/adb.py",
+    81,
+    "_get_cached_target"
+   ],
+   [
+    0.917,
+    "source/builder_base.py",
+    82,
+    "due",
+    "source/capital.py",
+    58,
+    "due"
+   ],
+   [
+    0.917,
+    "source/builder_base.py",
+    82,
+    "due",
+    "source/collect.py",
+    39,
+    "due"
+   ],
+   [
+    0.917,
+    "source/builder_base.py",
+    82,
+    "due",
+    "source/helperhut.py",
+    39,
+    "due"
+   ],
+   [
+    0.917,
+    "source/builder_base.py",
+    82,
+    "due",
+    "source/obstacles.py",
+    36,
+    "due"
+   ],
+   [
+    0.917,
+    "source/builder_base.py",
+    82,
+    "due",
+    "source/rewards.py",
+    29,
+    "due"
+   ],
+   [
+    0.916,
+    "source/profiles/profile_manager.py",
+    327,
+    "ProfileManager.list_profiles",
+    "source/profiles/profile_manager.py",
+    582,
+    "ProfileManager.get_enabled_profiles"
+   ],
+   [
+    0.901,
+    "source/error_popup_watcher.py",
+    25,
+    "_imread_unicode_safe",
+    "source/vision.py",
+    64,
+    "Vision._imread_unicode_safe"
+   ],
+   [
+    0.885,
+    "source/capital.py",
+    58,
+    "due",
+    "source/supertroop.py",
+    44,
+    "due"
+   ],
+   [
+    0.885,
+    "source/collect.py",
+    39,
+    "due",
+    "source/supertroop.py",
+    44,
+    "due"
+   ],
+   [
+    0.885,
+    "source/helperhut.py",
+    39,
+    "due",
+    "source/supertroop.py",
+    44,
+    "due"
+   ],
+   [
+    0.885,
+    "source/obstacles.py",
+    36,
+    "due",
+    "source/supertroop.py",
+    44,
+    "due"
+   ],
+   [
+    0.885,
+    "source/rewards.py",
+    29,
+    "due",
+    "source/supertroop.py",
+    44,
+    "due"
+   ],
+   [
+    0.88,
+    "source/profiles/shared_prefs.py",
+    318,
+    "SharedPrefsManager._stop_game",
+    "source/profiles/shared_prefs.py",
+    321,
+    "SharedPrefsManager._launch_game"
+   ],
+   [
+    0.871,
+    "source/donate.py",
+    84,
+    "find_donate_buttons",
+    "source/helperhut.py",
+    58,
+    "_green_buttons"
+   ]
+  ]
+ },
+ "unused_imports": [
+  {
+   "file": "source/attack/deploy_zone.py",
+   "line": 61,
+   "name": "onnxruntime"
+  },
+  {
+   "file": "source/attack/geometry.py",
+   "line": 5,
+   "name": "FOUR_SIDES"
+  },
+  {
+   "file": "source/builder_base.py",
+   "line": 19,
+   "name": "np"
+  },
+  {
+   "file": "source/builder_base.py",
+   "line": 26,
+   "name": "BB_BOAT_REGION"
+  },
+  {
+   "file": "source/builder_base.py",
+   "line": 26,
+   "name": "BB_CORNER_PANS"
+  },
+  {
+   "file": "source/clangames.py",
+   "line": 14,
+   "name": "resolve_resource_path"
+  },
+  {
+   "file": "source/collect.py",
+   "line": 17,
+   "name": "BB_CART_SEARCH"
+  },
+  {
+   "file": "source/crb/form_window.py",
+   "line": 15,
+   "name": "QColor"
+  },
+  {
+   "file": "source/crb/form_window.py",
+   "line": 16,
+   "name": "QApplication"
+  },
+  {
+   "file": "source/crb/icons.py",
+   "line": 2,
+   "name": "QSize"
+  },
+  {
+   "file": "source/crb/schema.py",
+   "line": 6,
+   "name": "STRATEGY_HELP"
+  },
+  {
+   "file": "source/crb/template_tool.py",
+   "line": 9,
+   "name": "os"
+  },
+  {
+   "file": "source/crb/template_tool.py",
+   "line": 38,
+   "name": "load_image_gray"
+  },
+  {
+   "file": "source/crb/template_tool.py",
+   "line": 39,
+   "name": "resolve_writable_path"
+  },
+  {
+   "file": "source/donate.py",
+   "line": 19,
+   "name": "DONATED_STRIP"
+  },
+  {
+   "file": "source/farming.py",
+   "line": 12,
+   "name": "random"
+  },
+  {
+   "file": "source/helperhut.py",
+   "line": 18,
+   "name": "swipe"
+  },
+  {
+   "file": "source/helperhut.py",
+   "line": 19,
+   "name": "zoom_out"
+  },
+  {
+   "file": "source/helperhut.py",
+   "line": 22,
+   "name": "LIST_SCROLL"
+  },
+  {
+   "file": "source/main.py",
+   "line": 6,
+   "name": "random"
+  },
+  {
+   "file": "source/main.py",
+   "line": 17,
+   "name": "click_point"
+  },
+  {
+   "file": "source/ocr_regions.py",
+   "line": 30,
+   "name": "GAME_WIDTH"
+  },
+  {
+   "file": "source/ocr_regions.py",
+   "line": 30,
+   "name": "GAME_HEIGHT"
+  },
+  {
+   "file": "source/ocr_regions.py",
+   "line": 30,
+   "name": "DEFAULT_HEIGHT"
+  },
+  {
+   "file": "source/ocr_regions.py",
+   "line": 30,
+   "name": "BOTTOM_OFFSET_Y"
+  },
+  {
+   "file": "source/ocr_regions.py",
+   "line": 30,
+   "name": "MID_OFFSET_Y"
+  },
+  {
+   "file": "source/ocr_regions.py",
+   "line": 30,
+   "name": "HOME_GEMS_NO_DE"
+  },
+  {
+   "file": "source/ocr_regions.py",
+   "line": 30,
+   "name": "REPORT_BONUS"
+  },
+  {
+   "file": "source/ocr_regions.py",
+   "line": 30,
+   "name": "ARMY_CAMP_LEFTOVER"
+  },
+  {
+   "file": "source/ocr_regions.py",
+   "line": 30,
+   "name": "GOB_BUILDER_REGION"
+  },
+  {
+   "file": "source/ocr_regions.py",
+   "line": 30,
+   "name": "CC_TROOP_AREA"
+  },
+  {
+   "file": "source/ocr_regions.py",
+   "line": 30,
+   "name": "CC_TROOP_QUANTITY_Y"
+  },
+  {
+   "file": "source/ocr_regions.py",
+   "line": 30,
+   "name": "SPELL_LEVEL_CROP"
+  },
+  {
+   "file": "source/ocr_regions.py",
+   "line": 30,
+   "name": "PET_LEVEL_CROP"
+  },
+  {
+   "file": "source/ocr_regions.py",
+   "line": 30,
+   "name": "TROOP_COUNT_SMALL_CROP"
+  },
+  {
+   "file": "source/ocr_regions.py",
+   "line": 30,
+   "name": "TROOP_COUNT_BIG_CROP"
+  },
+  {
+   "file": "source/ocr_regions.py",
+   "line": 30,
+   "name": "UPGRADE_TIME"
+  },
+  {
+   "file": "source/ocr_regions.py",
+   "line": 30,
+   "name": "CLOUD_SEARCH"
+  },
+  {
+   "file": "source/ocr_regions.py",
+   "line": 30,
+   "name": "CLOUD_FAIL"
+  },
+  {
+   "file": "source/ocr_regions.py",
+   "line": 30,
+   "name": "BUILDING_NAME"
+  },
+  {
+   "file": "source/ocr_regions.py",
+   "line": 30,
+   "name": "BUILDING_NAME_ALT"
+  },
+  {
+   "file": "source/pixel_checks.py",
+   "line": 22,
+   "name": "np"
+  },
+  {
+   "file": "source/pixel_checks.py",
+   "line": 24,
+   "name": "BOTTOM_OFFSET_Y"
+  },
+  {
+   "file": "source/pixel_checks.py",
+   "line": 24,
+   "name": "MID_OFFSET_Y"
+  },
+  {
+   "file": "source/smart/basereader.py",
+   "line": 10,
+   "name": "FOUR_SIDES"
+  },
+  {
+   "file": "source/supertroop.py",
+   "line": 16,
+   "name": "zoom_out"
+  },
+  {
+   "file": "source/supertroop.py",
+   "line": 19,
+   "name": "BARREL_SEARCH"
+  },
+  {
+   "file": "source/supertroop.py",
+   "line": 19,
+   "name": "COUNTER_REGION"
+  },
+  {
+   "file": "source/supertroop.py",
+   "line": 19,
+   "name": "CLOSE_REGION"
+  },
+  {
+   "file": "source/supertroop.py",
+   "line": 19,
+   "name": "CARD_COLUMNS"
+  },
+  {
+   "file": "source/supertroop.py",
+   "line": 19,
+   "name": "CARD_ROWS"
+  },
+  {
+   "file": "source/test_switch_cases.py",
+   "line": 3,
+   "name": "farming"
+  },
+  {
+   "file": "source/walls.py",
+   "line": 3,
+   "name": "math"
+  },
+  {
+   "file": "source/walls.py",
+   "line": 14,
+   "name": "WALL_ACTION_REGION"
+  },
+  {
+   "file": "source/walls.py",
+   "line": 14,
+   "name": "WALL_NAME_REGION"
+  },
+  {
+   "file": "source/walls.py",
+   "line": 14,
+   "name": "WALL_CONFIRM_TITLE_REGION"
+  },
+  {
+   "file": "source/walls.py",
+   "line": 14,
+   "name": "WALL_BATCH_TITLE_REGION"
+  },
+  {
+   "file": "source/walls.py",
+   "line": 14,
+   "name": "WALL_BATCH_OKAY_REGION"
+  },
+  {
+   "file": "source/war.py",
+   "line": 15,
+   "name": "click_point"
+  }
+ ],
+ "dead_functions": [
+  {
+   "file": "source/actions.py",
+   "line": 28,
+   "name": "open_home_menu"
+  },
+  {
+   "file": "source/actions.py",
+   "line": 243,
+   "name": "click_army_bar"
+  },
+  {
+   "file": "source/actions.py",
+   "line": 261,
+   "name": "scroll_down"
+  },
+  {
+   "file": "source/actions.py",
+   "line": 265,
+   "name": "scroll_up"
+  },
+  {
+   "file": "source/adb.py",
+   "line": 134,
+   "name": "get_device_addr"
+  },
+  {
+   "file": "source/adb.py",
+   "line": 622,
+   "name": "tap_small"
+  },
+  {
+   "file": "source/attack/attacklogic.py",
+   "line": 144,
+   "name": "adjacent_side"
+  },
+  {
+   "file": "source/attack/attacklogic.py",
+   "line": 227,
+   "name": "choose_event_troop_side"
+  },
+  {
+   "file": "source/attack/attacklogic.py",
+   "line": 411,
+   "name": "quake_targets"
+  },
+  {
+   "file": "source/attack/attacklogic.py",
+   "line": 429,
+   "name": "deploy_quakes"
+  },
+  {
+   "file": "source/attack/attacklogic.py",
+   "line": 443,
+   "name": "deploy_event_troops"
+  },
+  {
+   "file": "source/attack/threeside_coords.py",
+   "line": 30,
+   "name": "generate_perimeter_coords"
+  },
+  {
+   "file": "source/crb/theme.py",
+   "line": 96,
+   "name": "apply_palette"
+  },
+  {
+   "file": "source/crb/theme.py",
+   "line": 114,
+   "name": "base_font"
+  },
+  {
+   "file": "source/crb/theme.py",
+   "line": 120,
+   "name": "stylesheet"
+  },
+  {
+   "file": "source/crb/widgets.py",
+   "line": 18,
+   "name": "set_reduce_motion"
+  },
+  {
+   "file": "source/ocr_regions.py",
+   "line": 605,
+   "name": "read_attackbar"
+  },
+  {
+   "file": "source/pixel_checks.py",
+   "line": 34,
+   "name": "_rgb"
+  },
+  {
+   "file": "source/pixel_checks.py",
+   "line": 64,
+   "name": "pixel_distance"
+  },
+  {
+   "file": "source/pixel_checks.py",
+   "line": 83,
+   "name": "check_all"
+  },
+  {
+   "file": "source/smart/events.py",
+   "line": 124,
+   "name": "latest_html"
+  },
+  {
+   "file": "source/smart/farm.py",
+   "line": 93,
+   "name": "stop_all"
+  },
+  {
+   "file": "source/storage_checks.py",
+   "line": 93,
+   "name": "is_loot_full_now"
+  },
+  {
+   "file": "source/storage_checks.py",
+   "line": 128,
+   "name": "is_bb_full_now"
+  },
+  {
+   "file": "source/ui2_zoom.py",
+   "line": 186,
+   "name": "swipe_ui2"
+  },
+  {
+   "file": "source/ui2_zoom.py",
+   "line": 205,
+   "name": "drag_ui2"
+  },
+  {
+   "file": "source/updates/client.py",
+   "line": 378,
+   "name": "report_started"
+  },
+  {
+   "file": "source/utils/runtime_paths.py",
+   "line": 91,
+   "name": "cleanup_stale_onefile_tempdirs"
+  },
+  {
+   "file": "source/utils/update_checker.py",
+   "line": 12,
+   "name": "build_window_title"
+  },
+  {
+   "file": "source/walls.py",
+   "line": 122,
+   "name": "cost_region_from_add_button"
+  },
+  {
+   "file": "source/walls.py",
+   "line": 168,
+   "name": "_wall_name_visible"
+  },
+  {
+   "file": "source/walls.py",
+   "line": 234,
+   "name": "find_wall_adjust_buttons"
+  }
+ ],
+ "shared_config_keys": [
+  {
+   "key": "APP_LAUNCH_DIR",
+   "readers": [
+    "attack.csv_script",
+    "ui2_zoom",
+    "utils.runtime_paths"
+   ]
+  },
+  {
+   "key": "AUTO_UPGRADE_KEEP_BUILDERS",
+   "readers": [
+    "crb.upgrade_debug",
+    "upgrades"
+   ]
+  },
+  {
+   "key": "AUTO_UPGRADE_TYPES",
+   "readers": [
+    "crb.form_window",
+    "upgrades"
+   ]
+  },
+  {
+   "key": "BB_ONLY",
+   "readers": [
+    "farming",
+    "main"
+   ]
+  },
+  {
+   "key": "CG_SELECTED_CHALLENGES",
+   "readers": [
+    "clangames",
+    "crb.form_window"
+   ]
+  },
+  {
+   "key": "CG_TROOP_CHALLENGES",
+   "readers": [
+    "clangames",
+    "main"
+   ]
+  },
+  {
+   "key": "COLLECT_RESOURCES",
+   "readers": [
+    "builder_base",
+    "collect"
+   ]
+  },
+  {
+   "key": "CSV_ATTACK_SCRIPT",
+   "readers": [
+    "attack.csv_script",
+    "crb.form_window",
+    "war"
+   ]
+  },
+  {
+   "key": "EMULATOR_DISPLAYS",
+   "readers": [
+    "adb",
+    "crb.store"
+   ]
+  },
+  {
+   "key": "EMULATOR_IP",
+   "readers": [
+    "crb.form_window",
+    "crb.store",
+    "main"
+   ]
+  },
+  {
+   "key": "EMULATOR_PORT",
+   "readers": [
+    "crb.form_window",
+    "crb.store",
+    "main"
+   ]
+  },
+  {
+   "key": "EMULATOR_SELECTION",
+   "readers": [
+    "crb.form_window",
+    "crb.store"
+   ]
+  },
+  {
+   "key": "MULTI_VILLAGE_ENABLED",
+   "readers": [
+    "clangames",
+    "crb.form_window",
+    "farming",
+    "main",
+    "scheduler",
+    "smart.economy"
+   ]
+  },
+  {
+   "key": "SCHED_BREAKS_ENABLED",
+   "readers": [
+    "crb.form_window",
+    "scheduler"
+   ]
+  },
+  {
+   "key": "SELECTED_ARMY_SLOT",
+   "readers": [
+    "clangames",
+    "farming"
+   ]
+  },
+  {
+   "key": "SELECTED_ATTACK_STRATEGY",
+   "readers": [
+    "clangames",
+    "crb.form_window",
+    "farming",
+    "ranked",
+    "war"
+   ]
+  },
+  {
+   "key": "START_PROFILE",
+   "readers": [
+    "main",
+    "profiles.profile_manager"
+   ]
+  },
+  {
+   "key": "SWITCH_ON_BUILDERS_BUSY",
+   "readers": [
+    "farming",
+    "test_switch_cases"
+   ]
+  },
+  {
+   "key": "SWITCH_ON_LOOT_FULL",
+   "readers": [
+    "farming",
+    "smart.economy",
+    "test_switch_cases"
+   ]
+  },
+  {
+   "key": "UPGRADE_WALLS",
+   "readers": [
+    "farming",
+    "smart.economy"
+   ]
+  },
+  {
+   "key": "VILLAGE_COUNT",
+   "readers": [
+    "main",
+    "profiles.profile_manager"
+   ]
+  },
+  {
+   "key": "VILLAGE_SWITCH_MINUTES",
+   "readers": [
+    "farming",
+    "main",
+    "test_switch_cases"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "id": "dune.import-cycle",
+   "severity": "error",
+   "count": 0
+  },
+  {
+   "id": "dune.upward-dependency",
+   "severity": "error",
+   "count": 0
+  },
+  {
+   "id": "dune.long-function",
+   "severity": "warn",
+   "count": 7
+  },
+  {
+   "id": "dune.complexity",
+   "severity": "warn",
+   "count": 18
+  },
+  {
+   "id": "dune.large-file",
+   "severity": "warn",
+   "count": 2
+  },
+  {
+   "id": "dune.near-duplicate",
+   "severity": "warn",
+   "count": 36
+  },
+  {
+   "id": "dune.lazy-import",
+   "severity": "info",
+   "count": 183
+  },
+  {
+   "id": "dune.dead-code",
+   "severity": "warn",
+   "count": 32
+  }
+ ],
+ "new_violations_vs_baseline": {}
+}

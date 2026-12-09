@@ -1,0 +1,28 @@
+[project]
+name = "clash-rekt-bot"
+version = "2.1.11"
+description = "Clash of Clans automation bot (Windows, macOS, Linux) - development metadata only"
+requires-python = ">=3.12,<3.13"
+readme = "README.md"
+
+# Runtime dependencies live in requirements.txt (installed by the launcher into .crb/venv).
+# This file only configures the development harness; it adds no runtime dependency.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+exclude = [".venv", "runtime", "reports", "build", "dist", "__pycache__"]
+
+[tool.ruff.lint]
+# E/F are correctness; I is import order. The source predates these rules, so only the
+# directories listed in validate.bat are linted for now.
+select = ["E", "F", "I"]
+ignore = ["E501", "E402"]
+
+[tool.ruff.lint.per-file-ignores]
+"tools/*" = ["F401"]

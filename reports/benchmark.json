@@ -1,0 +1,75 @@
+{
+ "environment": {
+  "generated": "2026-12-09 11:28:57",
+  "python": "3.12.10",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "processor": "AMD64 Family 23 Model 24 Stepping 1, AuthenticAMD",
+  "cpu_count": 8,
+  "numpy": "2.5.4",
+  "opencv": "5.0.0",
+  "repeats": 5,
+  "note": "Số đo trên máy này; không so sánh với máy khác khi chưa đo lại."
+ },
+ "results": {
+  "audit-index": {
+   "repeats": 5,
+   "median_ms": 1716.124,
+   "p95_ms": 1879.323,
+   "min_ms": 1519.919,
+   "max_ms": 1879.323,
+   "detail": {
+    "modules": 99,
+    "symbols": 1286
+   },
+   "label": "Đọc và lập chỉ mục toàn bộ source (AST)"
+  },
+  "audit-duplicates": {
+   "repeats": 5,
+   "median_ms": 26.425,
+   "p95_ms": 30.807,
+   "min_ms": 24.766,
+   "max_ms": 30.807,
+   "detail": {
+    "identical": 5,
+    "renamed": 3,
+    "near": 36
+   },
+   "label": "Phát hiện trùng lặp (3 tầng)"
+  },
+  "vision-bar-ratio": {
+   "repeats": 5,
+   "median_ms": 0.162,
+   "p95_ms": 0.407,
+   "min_ms": 0.155,
+   "max_ms": 0.407,
+   "detail": {
+    "frame": "860x732",
+    "bars": 3
+   },
+   "label": "Đo % thanh tài nguyên HUD"
+  },
+  "cv2-template-match": {
+   "repeats": 5,
+   "median_ms": 19.729,
+   "p95_ms": 20.59,
+   "min_ms": 19.119,
+   "max_ms": 20.59,
+   "detail": {
+    "screen": "860x732",
+    "template": "40x40"
+   },
+   "label": "Template matching trên khung 860x732"
+  },
+  "config-io": {
+   "repeats": 3,
+   "median_ms": 2.911,
+   "p95_ms": 5.832,
+   "min_ms": 2.869,
+   "max_ms": 5.832,
+   "detail": {
+    "scope": "temp folder, global config only"
+   },
+   "label": "Đọc/ghi config qua file tạm"
+  }
+ }
+}

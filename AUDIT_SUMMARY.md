@@ -1,5 +1,9 @@
 # Clash Rekt Bot - Code Audit Report
 
+> **Đã thay thế (2026-12).** Báo cáo này viết tay và số dòng đã lệch so với code hiện tại.
+> Báo cáo tự động, có baseline và kiểm chứng được nằm ở [`reports/AUDIT_HARNESS.md`](reports/AUDIT_HARNESS.md);
+> cách chạy ở [`AGENTS.md`](AGENTS.md) (`validate.bat`). Giữ file này làm bản ghi lịch sử.
+
 ## What this repo does:
 
 Clash Rekt Bot is a **Clash of Clans automation bot** for Windows, macOS, and Linux that runs on Android emulators. It automates farming, upgrading, hero/siege usage, clan donations, Builder Base battles, and "50% Loot Maxxing" (fast 1-star attacks for loot). The bot screens the emulator via OpenCV template matching, reads resource counters with custom digit recognition, and taps controls via ADB.
