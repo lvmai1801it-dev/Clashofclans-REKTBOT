@@ -59,7 +59,7 @@ Chạy riêng:
 ```bat
 .venv\Scripts\python.exe tools\audit.py
 .venv\Scripts\python.exe -m unittest tests.test_core_logic -v
-.venv\Scripts\python.exe benchmarks\bench.py --repeats 5
+.venv\Scripts\python.exe benchmarks\bench.py --mode full
 ```
 
 Quy ước test:
@@ -75,12 +75,23 @@ Quy ước test:
 
 `tools/audit.py` chỉ đọc. Kết quả:
 
-- `reports/AUDIT_HARNESS.md` — báo cáo tiếng Việt.
+- `reports/AUDIT_HARNESS.md` — báo cáo tổng quan tiếng Việt.
+- `reports/BLOCK_DUPLICATES.md` + `reports/block_duplicates.json` — trùng lặp khối lệnh.
+- `reports/STATE_OWNERSHIP.md` — quyền sở hữu trạng thái dùng chung và config/JSON.
 - `reports/audit_index.json` — chỉ mục class/hàm/method/import kèm file và dòng.
-- `reports/audit_findings.json` — dữ liệu máy đọc.
-- `reports/audit_baseline.json` — baseline Dune.
+- `reports/audit_findings.json` — dữ liệu máy đọc đầy đủ (không cắt xén).
+- `reports/audit_baseline.json` — baseline Dune v2 (theo dõi identity + metric + số lần xuất hiện).
 
-Khi sửa xong nợ kỹ thuật:
+Quy tắc cổng chất lượng:
+
+- Thiếu baseline, JSON hỏng, hoặc sai schema/version → **FAIL** (mã lỗi 2); không tự tạo baseline.
+- `error`/`warn` (`import-cycle`, `upward-dependency`, `exact-duplicate`, `renamed-duplicate`,
+  `near-duplicate`, `long-function`, `complexity`, `large-file`, `dead-code`, `state-ownership`):
+  mọi mục `NEW` hoặc tăng `complexity` / tăng số lần xuất hiện / tăng >5 dòng đều **BLOCK** (mã lỗi 1).
+- `info` (`lazy-import`, `block-duplicate`): chỉ báo cáo, không block build.
+- Khởi tạo/nâng cấp baseline chỉ thực hiện tường minh qua `--bootstrap-baseline` hoặc `--migrate-baseline`.
+
+Khi sửa xong nợ kỹ thuật hoặc chấp nhận nợ một cách tường minh:
 
 ```bat
 .venv\Scripts\python.exe tools\audit.py --update-baseline
@@ -91,8 +102,10 @@ lỗi 1 và `validate.bat` dừng.
 
 ## 6. Benchmark
 
-`benchmarks/bench.py` đo xử lý dữ liệu/ảnh offline. Ghi median, p95, số lần chạy, Python,
-numpy, opencv, CPU. **Không tuyên bố nhanh hơn khi chưa đo lại trên cùng máy.**
+`benchmarks/bench.py` đo xử lý dữ liệu/ảnh offline (có warmup, raw samples, median, p95 nearest-rank,
+min/max, spread, OpenCV thread count, git revision). Chạy `--only` ghi ra `benchmark_partial.json`,
+không ghi đè báo cáo full. Dao động >40% trả về `INCONCLUSIVE` thay vì kết luận đạt/chậm.
+**Không tuyên bố nhanh hơn khi chưa đo lại trên cùng máy.**
 
 ## 7. Không được làm
 

@@ -1,75 +1,322 @@
 {
  "environment": {
-  "generated": "2026-12-09 12:05:43",
+  "generated": "2026-12-09 23:52:36",
+  "git_revision": "63def14-dirty",
+  "mode": "quick",
+  "p95_method": "nearest-rank: sorted[min(n - 1, ceil(0.95 * n) - 1)]",
   "python": "3.12.10",
   "platform": "Windows-10-10.0.19045-SP0",
   "processor": "AMD64 Family 23 Model 24 Stepping 1, AuthenticAMD",
   "cpu_count": 8,
   "numpy": "2.5.4",
   "opencv": "5.0.0",
-  "repeats": 5,
-  "note": "Số đo trên máy này; không so sánh với máy khác khi chưa đo lại."
+  "opencv_threads": 8,
+  "note": "Số đo trên máy này; không so sánh với máy khác khi chưa đo lại cùng điều kiện."
  },
  "results": {
   "audit-index": {
-   "repeats": 5,
-   "median_ms": 2291.061,
-   "p95_ms": 2418.966,
-   "min_ms": 2178.478,
-   "max_ms": 2418.966,
+   "repeats": 3,
+   "warmup": 1,
+   "samples_ms": [
+    2576.8181,
+    2422.0653,
+    2819.2094
+   ],
+   "median_ms": 2576.818,
+   "p95_ms": 2819.209,
+   "min_ms": 2422.065,
+   "max_ms": 2819.209,
+   "iqr_ms": 397.144,
+   "spread_pct": 15.41,
+   "fixture": "source/ (98 modules, 1256 symbols)",
    "detail": {
     "modules": 98,
     "symbols": 1256
    },
-   "label": "Đọc và lập chỉ mục toàn bộ source (AST)"
+   "label": "Đọc và lập chỉ mục toàn bộ source (AST)",
+   "tier": "slow",
+   "verdict": "PASS",
+   "review_signal": false,
+   "delta_pct": null
   },
-  "audit-duplicates": {
-   "repeats": 5,
-   "median_ms": 37.6,
-   "p95_ms": 56.634,
-   "min_ms": 36.059,
-   "max_ms": 56.634,
+  "function-duplicates": {
+   "repeats": 3,
+   "warmup": 1,
+   "samples_ms": [
+    1812.8013,
+    1865.3089,
+    1867.7127
+   ],
+   "median_ms": 1865.309,
+   "p95_ms": 1867.713,
+   "min_ms": 1812.801,
+   "max_ms": 1867.713,
+   "iqr_ms": 54.911,
+   "spread_pct": 2.94,
+   "fixture": "symbols=1256 min_similarity=0.85",
    "detail": {
     "identical": 2,
     "renamed": 3,
-    "near": 12
+    "near": 18
    },
-   "label": "Phát hiện trùng lặp (3 tầng)"
+   "label": "Phát hiện trùng lặp cấp hàm (3 tầng)",
+   "tier": "slow",
+   "verdict": "PASS",
+   "review_signal": false,
+   "delta_pct": null
+  },
+  "block-duplicates": {
+   "repeats": 3,
+   "warmup": 1,
+   "samples_ms": [
+    2177.9177,
+    2568.6704,
+    2218.2357
+   ],
+   "median_ms": 2218.236,
+   "p95_ms": 2568.67,
+   "min_ms": 2177.918,
+   "max_ms": 2568.67,
+   "iqr_ms": 390.753,
+   "spread_pct": 17.62,
+   "fixture": "modules=98 min_stmts=4 min_nodes=30",
+   "detail": {
+    "suites_scanned": 1251,
+    "groups": 428,
+    "incomplete": false
+   },
+   "label": "Phát hiện trùng lặp khối lệnh (Block clones)",
+   "tier": "slow",
+   "verdict": "PASS",
+   "review_signal": false,
+   "delta_pct": null
+  },
+  "full-audit": {
+   "repeats": 3,
+   "warmup": 1,
+   "samples_ms": [
+    9805.0286,
+    9798.59,
+    9966.4368
+   ],
+   "median_ms": 9805.029,
+   "p95_ms": 9966.437,
+   "min_ms": 9798.59,
+   "max_ms": 9966.437,
+   "iqr_ms": 167.847,
+   "spread_pct": 1.71,
+   "fixture": "full source/ (98 modules)",
+   "detail": {
+    "modules": 98,
+    "near": 18,
+    "block_groups": 428,
+    "shared_state": 13,
+    "config_reads": 147
+   },
+   "label": "Toàn bộ pipeline phân tích audit (không ghi file)",
+   "tier": "slow",
+   "verdict": "PASS",
+   "review_signal": false,
+   "delta_pct": null
   },
   "vision-bar-ratio": {
-   "repeats": 5,
-   "median_ms": 0.363,
-   "p95_ms": 0.698,
-   "min_ms": 0.319,
-   "max_ms": 0.698,
+   "repeats": 30,
+   "warmup": 3,
+   "samples_ms": [
+    0.366,
+    0.3046,
+    0.2438,
+    0.2875,
+    0.2667,
+    0.2362,
+    0.2001,
+    0.266,
+    0.2445,
+    0.2121,
+    0.2591,
+    0.3143,
+    0.2228,
+    0.2384,
+    0.2127,
+    0.2367,
+    0.2309,
+    0.2179,
+    0.2178,
+    0.3107,
+    0.2415,
+    0.1919,
+    0.1838,
+    0.1809,
+    0.2335,
+    0.1808,
+    0.1801,
+    0.1785,
+    0.1787,
+    0.1917
+   ],
+   "median_ms": 0.232,
+   "p95_ms": 0.314,
+   "min_ms": 0.178,
+   "max_ms": 0.366,
+   "iqr_ms": 0.067,
+   "spread_pct": 80.75,
+   "fixture": "synthetic HSV frame 860x732",
    "detail": {
     "frame": "860x732",
     "bars": 3
    },
-   "label": "Đo % thanh tài nguyên HUD"
+   "label": "Đo % thanh tài nguyên HUD",
+   "tier": "fast",
+   "verdict": "INCONCLUSIVE",
+   "review_signal": false,
+   "delta_pct": null
   },
   "cv2-template-match": {
-   "repeats": 5,
-   "median_ms": 21.421,
-   "p95_ms": 24.52,
-   "min_ms": 18.153,
-   "max_ms": 24.52,
+   "repeats": 30,
+   "warmup": 3,
+   "samples_ms": [
+    21.6789,
+    20.7625,
+    25.8315,
+    21.5808,
+    21.5009,
+    21.7254,
+    21.8838,
+    21.263,
+    24.2734,
+    25.0013,
+    22.7456,
+    20.0204,
+    20.1001,
+    21.3147,
+    21.3452,
+    21.8469,
+    19.6988,
+    21.1814,
+    20.6112,
+    31.8141,
+    22.115,
+    21.3214,
+    22.04,
+    22.438,
+    20.7804,
+    19.8433,
+    22.466,
+    21.8141,
+    21.5027,
+    22.1517
+   ],
+   "median_ms": 21.63,
+   "p95_ms": 25.831,
+   "min_ms": 19.699,
+   "max_ms": 31.814,
+   "iqr_ms": 0.97,
+   "spread_pct": 56.01,
+   "fixture": "rng(seed=7) 860x732 + template 40x40",
    "detail": {
     "screen": "860x732",
     "template": "40x40"
    },
-   "label": "Template matching trên khung 860x732"
+   "label": "Template matching trên khung 860x732",
+   "tier": "fast",
+   "verdict": "INCONCLUSIVE",
+   "review_signal": false,
+   "delta_pct": null
   },
   "config-io": {
-   "repeats": 3,
-   "median_ms": 4.985,
-   "p95_ms": 7.459,
-   "min_ms": 3.485,
-   "max_ms": 7.459,
+   "repeats": 30,
+   "warmup": 3,
+   "samples_ms": [
+    3.2711,
+    3.6711,
+    4.1173,
+    2.7921,
+    2.5949,
+    3.3795,
+    4.0879,
+    3.8688,
+    2.6831,
+    2.6674,
+    3.3651,
+    3.6582,
+    4.5606,
+    2.7636,
+    2.5369,
+    3.4078,
+    3.6274,
+    4.3248,
+    3.3264,
+    2.6748,
+    3.415,
+    4.5986,
+    3.055,
+    2.7028,
+    2.6506,
+    3.5276,
+    4.3205,
+    3.2292,
+    2.9088,
+    2.5552
+   ],
+   "median_ms": 3.346,
+   "p95_ms": 4.561,
+   "min_ms": 2.537,
+   "max_ms": 4.599,
+   "iqr_ms": 0.968,
+   "spread_pct": 61.62,
+   "fixture": "tempdir global ConfigManager load/save/load",
    "detail": {
     "scope": "temp folder, global config only"
    },
-   "label": "Đọc/ghi config qua file tạm"
+   "label": "Đọc/ghi config qua file tạm",
+   "tier": "fast",
+   "verdict": "INCONCLUSIVE",
+   "review_signal": false,
+   "delta_pct": null
+  }
+ },
+ "verdicts": {
+  "audit-index": {
+   "verdict": "PASS",
+   "review_signal": false,
+   "delta_pct": null,
+   "reason": "Chưa có baseline hiệu năng để đối chiếu; số đo ổn định."
+  },
+  "function-duplicates": {
+   "verdict": "PASS",
+   "review_signal": false,
+   "delta_pct": null,
+   "reason": "Chưa có baseline hiệu năng để đối chiếu; số đo ổn định."
+  },
+  "block-duplicates": {
+   "verdict": "PASS",
+   "review_signal": false,
+   "delta_pct": null,
+   "reason": "Chưa có baseline hiệu năng để đối chiếu; số đo ổn định."
+  },
+  "full-audit": {
+   "verdict": "PASS",
+   "review_signal": false,
+   "delta_pct": null,
+   "reason": "Chưa có baseline hiệu năng để đối chiếu; số đo ổn định."
+  },
+  "vision-bar-ratio": {
+   "verdict": "INCONCLUSIVE",
+   "review_signal": false,
+   "delta_pct": null,
+   "reason": "Dao động môi trường lớn (spread=80.8%, n=30); không đủ bằng chứng kết luận."
+  },
+  "cv2-template-match": {
+   "verdict": "INCONCLUSIVE",
+   "review_signal": false,
+   "delta_pct": null,
+   "reason": "Dao động môi trường lớn (spread=56.0%, n=30); không đủ bằng chứng kết luận."
+  },
+  "config-io": {
+   "verdict": "INCONCLUSIVE",
+   "review_signal": false,
+   "delta_pct": null,
+   "reason": "Dao động môi trường lớn (spread=61.6%, n=30); không đủ bằng chứng kết luận."
   }
  }
 }

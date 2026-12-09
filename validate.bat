@@ -24,7 +24,7 @@ echo.
 echo ============================================================
 echo  3/4  Benchmarks  (offline)
 echo ============================================================
-"%PY%" benchmarks\bench.py --repeats 5
+"%PY%" benchmarks\bench.py --mode quick
 if errorlevel 1 goto :failed
 
 echo.

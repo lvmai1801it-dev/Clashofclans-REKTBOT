@@ -1,247 +1,5261 @@
 {
- "version": 1,
- "generated": "2026-12-09T12:02:41",
+ "version": 2,
+ "generated": "2026-12-09T16:52:02",
  "rules": {
   "dune.import-cycle": [],
   "dune.upward-dependency": [],
   "dune.long-function": [
-   "source/autoit_ocr.py AutoItOcr.read",
-   "source/clangames.py ClanGames.run",
-   "source/clangames.py ClanGames.apply_cg_edit_if_needed",
-   "source/farming.py run_farming",
-   "source/main.py _check_compact_display",
-   "source/main.py main",
-   "source/profiles/profile_manager.py ProfileManager.calibrate_profiles"
+   {
+    "id": "source/autoit_ocr.py AutoItOcr.read",
+    "file": "source/autoit_ocr.py",
+    "symbol": "AutoItOcr.read",
+    "kind": "long-function",
+    "metrics": {
+     "line_count": 159
+    },
+    "count": 1
+   },
+   {
+    "id": "source/clangames.py ClanGames.run",
+    "file": "source/clangames.py",
+    "symbol": "ClanGames.run",
+    "kind": "long-function",
+    "metrics": {
+     "line_count": 137
+    },
+    "count": 1
+   },
+   {
+    "id": "source/clangames.py ClanGames.apply_cg_edit_if_needed",
+    "file": "source/clangames.py",
+    "symbol": "ClanGames.apply_cg_edit_if_needed",
+    "kind": "long-function",
+    "metrics": {
+     "line_count": 129
+    },
+    "count": 1
+   },
+   {
+    "id": "source/farming.py run_farming",
+    "file": "source/farming.py",
+    "symbol": "run_farming",
+    "kind": "long-function",
+    "metrics": {
+     "line_count": 863
+    },
+    "count": 1
+   },
+   {
+    "id": "source/main.py _check_compact_display",
+    "file": "source/main.py",
+    "symbol": "_check_compact_display",
+    "kind": "long-function",
+    "metrics": {
+     "line_count": 154
+    },
+    "count": 1
+   },
+   {
+    "id": "source/main.py main",
+    "file": "source/main.py",
+    "symbol": "main",
+    "kind": "long-function",
+    "metrics": {
+     "line_count": 635
+    },
+    "count": 1
+   },
+   {
+    "id": "source/profiles/profile_manager.py ProfileManager.calibrate_profiles",
+    "file": "source/profiles/profile_manager.py",
+    "symbol": "ProfileManager.calibrate_profiles",
+    "kind": "long-function",
+    "metrics": {
+     "line_count": 132
+    },
+    "count": 1
+   }
   ],
   "dune.complexity": [
-   "source/adb.py prepare_display",
-   "source/attack/lootmax.py _deploy_spells_and_abilities",
-   "source/autoit_ocr.py AutoItOcr.read",
-   "source/clangames.py ClanGames.run",
-   "source/clangames.py ClanGames.apply_cg_edit_if_needed",
-   "source/crb/upgrade_debug.py _UpgradeScanThread.run",
-   "source/crb/widgets.py MultiCheckTree._open",
-   "source/farming.py run_farming",
-   "source/main.py _check_compact_display",
-   "source/main.py main",
-   "source/profiles/profile_manager.py ProfileManager.calibrate_profiles",
-   "source/updates/engine.py _startup_hook",
-   "source/upgrades.py _run_tab",
-   "source/vision.py Vision.__init__",
-   "source/vision.py Vision._detect_tabs_for_scale",
-   "source/vision.py Vision.detect_loot",
-   "source/vision.py Vision.read_builders_free",
-   "source/zoomnorm.py normalize"
+   {
+    "id": "source/adb.py prepare_display",
+    "file": "source/adb.py",
+    "symbol": "prepare_display",
+    "kind": "complexity",
+    "metrics": {
+     "complexity": 32
+    },
+    "count": 1
+   },
+   {
+    "id": "source/attack/lootmax.py _deploy_spells_and_abilities",
+    "file": "source/attack/lootmax.py",
+    "symbol": "_deploy_spells_and_abilities",
+    "kind": "complexity",
+    "metrics": {
+     "complexity": 47
+    },
+    "count": 1
+   },
+   {
+    "id": "source/autoit_ocr.py AutoItOcr.read",
+    "file": "source/autoit_ocr.py",
+    "symbol": "AutoItOcr.read",
+    "kind": "complexity",
+    "metrics": {
+     "complexity": 28
+    },
+    "count": 1
+   },
+   {
+    "id": "source/clangames.py ClanGames.run",
+    "file": "source/clangames.py",
+    "symbol": "ClanGames.run",
+    "kind": "complexity",
+    "metrics": {
+     "complexity": 36
+    },
+    "count": 1
+   },
+   {
+    "id": "source/clangames.py ClanGames.apply_cg_edit_if_needed",
+    "file": "source/clangames.py",
+    "symbol": "ClanGames.apply_cg_edit_if_needed",
+    "kind": "complexity",
+    "metrics": {
+     "complexity": 30
+    },
+    "count": 1
+   },
+   {
+    "id": "source/crb/upgrade_debug.py _UpgradeScanThread.run",
+    "file": "source/crb/upgrade_debug.py",
+    "symbol": "_UpgradeScanThread.run",
+    "kind": "complexity",
+    "metrics": {
+     "complexity": 38
+    },
+    "count": 1
+   },
+   {
+    "id": "source/crb/widgets.py MultiCheckTree._open",
+    "file": "source/crb/widgets.py",
+    "symbol": "MultiCheckTree._open",
+    "kind": "complexity",
+    "metrics": {
+     "complexity": 29
+    },
+    "count": 1
+   },
+   {
+    "id": "source/farming.py run_farming",
+    "file": "source/farming.py",
+    "symbol": "run_farming",
+    "kind": "complexity",
+    "metrics": {
+     "complexity": 230
+    },
+    "count": 1
+   },
+   {
+    "id": "source/main.py _check_compact_display",
+    "file": "source/main.py",
+    "symbol": "_check_compact_display",
+    "kind": "complexity",
+    "metrics": {
+     "complexity": 36
+    },
+    "count": 1
+   },
+   {
+    "id": "source/main.py main",
+    "file": "source/main.py",
+    "symbol": "main",
+    "kind": "complexity",
+    "metrics": {
+     "complexity": 121
+    },
+    "count": 1
+   },
+   {
+    "id": "source/profiles/profile_manager.py ProfileManager.calibrate_profiles",
+    "file": "source/profiles/profile_manager.py",
+    "symbol": "ProfileManager.calibrate_profiles",
+    "kind": "complexity",
+    "metrics": {
+     "complexity": 33
+    },
+    "count": 1
+   },
+   {
+    "id": "source/updates/engine.py _startup_hook",
+    "file": "source/updates/engine.py",
+    "symbol": "_startup_hook",
+    "kind": "complexity",
+    "metrics": {
+     "complexity": 26
+    },
+    "count": 1
+   },
+   {
+    "id": "source/upgrades.py _run_tab",
+    "file": "source/upgrades.py",
+    "symbol": "_run_tab",
+    "kind": "complexity",
+    "metrics": {
+     "complexity": 44
+    },
+    "count": 1
+   },
+   {
+    "id": "source/vision.py Vision.__init__",
+    "file": "source/vision.py",
+    "symbol": "Vision.__init__",
+    "kind": "complexity",
+    "metrics": {
+     "complexity": 30
+    },
+    "count": 1
+   },
+   {
+    "id": "source/vision.py Vision._detect_tabs_for_scale",
+    "file": "source/vision.py",
+    "symbol": "Vision._detect_tabs_for_scale",
+    "kind": "complexity",
+    "metrics": {
+     "complexity": 31
+    },
+    "count": 1
+   },
+   {
+    "id": "source/vision.py Vision.detect_loot",
+    "file": "source/vision.py",
+    "symbol": "Vision.detect_loot",
+    "kind": "complexity",
+    "metrics": {
+     "complexity": 30
+    },
+    "count": 1
+   },
+   {
+    "id": "source/vision.py Vision.read_builders_free",
+    "file": "source/vision.py",
+    "symbol": "Vision.read_builders_free",
+    "kind": "complexity",
+    "metrics": {
+     "complexity": 26
+    },
+    "count": 1
+   },
+   {
+    "id": "source/zoomnorm.py normalize",
+    "file": "source/zoomnorm.py",
+    "symbol": "normalize",
+    "kind": "complexity",
+    "metrics": {
+     "complexity": 26
+    },
+    "count": 1
+   }
   ],
   "dune.large-file": [
-   "source/crb/form_window.py",
-   "source/vision.py"
+   {
+    "id": "source/crb/form_window.py",
+    "file": "source/crb/form_window.py",
+    "symbol": "",
+    "kind": "large-file",
+    "metrics": {
+     "line_count": 1942
+    },
+    "count": 1
+   },
+   {
+    "id": "source/vision.py",
+    "file": "source/vision.py",
+    "symbol": "",
+    "kind": "large-file",
+    "metrics": {
+     "line_count": 1840
+    },
+    "count": 1
+   }
+  ],
+  "dune.exact-duplicate": [
+   {
+    "id": "source/crb/widgets.py MultiCheck.value | source/crb/widgets.py MultiCheckTree.value | source/crb/widgets.py Stepper.value",
+    "file": "source/crb/widgets.py",
+    "symbol": "Stepper.value",
+    "kind": "exact-duplicate",
+    "metrics": {
+     "members": 3
+    },
+    "count": 1
+   },
+   {
+    "id": "source/crb/widgets.py MultiCheck.setValue | source/crb/widgets.py MultiCheckTree.setValue",
+    "file": "source/crb/widgets.py",
+    "symbol": "MultiCheck.setValue",
+    "kind": "exact-duplicate",
+    "metrics": {
+     "members": 2
+    },
+    "count": 1
+   }
+  ],
+  "dune.renamed-duplicate": [
+   {
+    "id": "source/utils/runtime_paths.py resolve_external_resource_path | source/utils/runtime_paths.py resolve_writable_path",
+    "file": "source/utils/runtime_paths.py",
+    "symbol": "resolve_writable_path",
+    "kind": "renamed-duplicate",
+    "metrics": {
+     "members": 2
+    },
+    "count": 1
+   },
+   {
+    "id": "source/vision.py Vision.grab | source/vision.py Vision.grab_full",
+    "file": "source/vision.py",
+    "symbol": "Vision.grab",
+    "kind": "renamed-duplicate",
+    "metrics": {
+     "members": 2
+    },
+    "count": 1
+   },
+   {
+    "id": "source/walls.py cost_region_from_elixir_button | source/walls.py cost_region_from_gold_button",
+    "file": "source/walls.py",
+    "symbol": "cost_region_from_gold_button",
+    "kind": "renamed-duplicate",
+    "metrics": {
+     "members": 2
+    },
+    "count": 1
+   }
   ],
   "dune.near-duplicate": [
-   "source/capital.py _save <-> source/helperhut.py _save",
-   "source/adb.py _require_adb_path <-> source/startup.py _require_adb_path",
-   "source/ocr_regions.py read_attackbar_count <-> source/ocr_regions.py read_attackbar_level",
-   "source/crb/form_window.py FormMainWindow._upg_sub_army <-> source/crb/form_window.py FormMainWindow._upg_sub_equipment",
-   "source/crb/form_window.py FormMainWindow._upg_sub_army <-> source/crb/form_window.py FormMainWindow._upg_sub_pet",
-   "source/crb/form_window.py FormMainWindow._upg_sub_equipment <-> source/crb/form_window.py FormMainWindow._upg_sub_pet",
-   "source/smart/events.py load <-> source/smart/learn.py history",
-   "source/adb.py _get_cached_adb_path <-> source/adb.py _get_cached_target",
-   "source/profiles/profile_manager.py ProfileManager.list_profiles <-> source/profiles/profile_manager.py ProfileManager.get_enabled_profiles",
-   "source/error_popup_watcher.py _imread_unicode_safe <-> source/vision.py Vision._imread_unicode_safe",
-   "source/profiles/shared_prefs.py SharedPrefsManager._stop_game <-> source/profiles/shared_prefs.py SharedPrefsManager._launch_game",
-   "source/donate.py find_donate_buttons <-> source/helperhut.py _green_buttons"
+   {
+    "id": "source/capital.py _save <-> source/helperhut.py _save",
+    "file": "source/capital.py",
+    "symbol": "_save <-> _save",
+    "kind": "near-duplicate",
+    "metrics": {
+     "duplicate_score": 0.973
+    },
+    "count": 1
+   },
+   {
+    "id": "source/adb.py _require_adb_path <-> source/startup.py _require_adb_path",
+    "file": "source/adb.py",
+    "symbol": "_require_adb_path <-> _require_adb_path",
+    "kind": "near-duplicate",
+    "metrics": {
+     "duplicate_score": 0.9667
+    },
+    "count": 1
+   },
+   {
+    "id": "source/crb/form_window.py FormMainWindow._upg_sub_army <-> source/crb/form_window.py FormMainWindow._upg_sub_equipment",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_army <-> FormMainWindow._upg_sub_equipment",
+    "kind": "near-duplicate",
+    "metrics": {
+     "duplicate_score": 0.9483
+    },
+    "count": 1
+   },
+   {
+    "id": "source/crb/form_window.py FormMainWindow._upg_sub_army <-> source/crb/form_window.py FormMainWindow._upg_sub_pet",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_army <-> FormMainWindow._upg_sub_pet",
+    "kind": "near-duplicate",
+    "metrics": {
+     "duplicate_score": 0.9483
+    },
+    "count": 1
+   },
+   {
+    "id": "source/crb/form_window.py FormMainWindow._upg_sub_equipment <-> source/crb/form_window.py FormMainWindow._upg_sub_pet",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_equipment <-> FormMainWindow._upg_sub_pet",
+    "kind": "near-duplicate",
+    "metrics": {
+     "duplicate_score": 0.9483
+    },
+    "count": 1
+   },
+   {
+    "id": "source/ocr_regions.py read_attackbar_count <-> source/ocr_regions.py read_attackbar_level",
+    "file": "source/ocr_regions.py",
+    "symbol": "read_attackbar_count <-> read_attackbar_level",
+    "kind": "near-duplicate",
+    "metrics": {
+     "duplicate_score": 0.9455
+    },
+    "count": 1
+   },
+   {
+    "id": "source/startup.py kill_adb_server <-> source/startup.py start_adb",
+    "file": "source/startup.py",
+    "symbol": "start_adb <-> kill_adb_server",
+    "kind": "near-duplicate",
+    "metrics": {
+     "duplicate_score": 0.9375
+    },
+    "count": 1
+   },
+   {
+    "id": "source/vision.py Vision.read_builders <-> source/vision.py Vision.read_lab_builder",
+    "file": "source/vision.py",
+    "symbol": "Vision.read_builders <-> Vision.read_lab_builder",
+    "kind": "near-duplicate",
+    "metrics": {
+     "duplicate_score": 0.925
+    },
+    "count": 1
+   },
+   {
+    "id": "source/crb/form_window.py FormMainWindow._sync_cg_cbs_from_cfg <-> source/crb/form_window.py FormMainWindow._sync_type_cbs_from_cfg",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._sync_type_cbs_from_cfg <-> FormMainWindow._sync_cg_cbs_from_cfg",
+    "kind": "near-duplicate",
+    "metrics": {
+     "duplicate_score": 0.9211
+    },
+    "count": 1
+   },
+   {
+    "id": "source/attack/air_dragon.py _build_dynamic_hero_lists <-> source/attack/alltroops.py _hero_lists",
+    "file": "source/attack/air_dragon.py",
+    "symbol": "_build_dynamic_hero_lists <-> _hero_lists",
+    "kind": "near-duplicate",
+    "metrics": {
+     "duplicate_score": 0.9211
+    },
+    "count": 1
+   },
+   {
+    "id": "source/crb/widgets.py MultiCheck.__init__ <-> source/crb/widgets.py MultiCheckTree.__init__",
+    "file": "source/crb/widgets.py",
+    "symbol": "MultiCheck.__init__ <-> MultiCheckTree.__init__",
+    "kind": "near-duplicate",
+    "metrics": {
+     "duplicate_score": 0.9192
+    },
+    "count": 1
+   },
+   {
+    "id": "source/startup.py get_default_adb_port <-> source/startup.py get_emulator_display_name",
+    "file": "source/startup.py",
+    "symbol": "get_default_adb_port <-> get_emulator_display_name",
+    "kind": "near-duplicate",
+    "metrics": {
+     "duplicate_score": 0.9167
+    },
+    "count": 1
+   },
+   {
+    "id": "source/crb/form_window.py FormMainWindow._tab_attack <-> source/crb/form_window.py FormMainWindow._tab_smart",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_attack <-> FormMainWindow._tab_smart",
+    "kind": "near-duplicate",
+    "metrics": {
+     "duplicate_score": 0.9048
+    },
+    "count": 1
+   },
+   {
+    "id": "source/vision.py Vision.find_army_button <-> source/vision.py Vision.find_army_dropdown",
+    "file": "source/vision.py",
+    "symbol": "Vision.find_army_button <-> Vision.find_army_dropdown",
+    "kind": "near-duplicate",
+    "metrics": {
+     "duplicate_score": 0.896
+    },
+    "count": 1
+   },
+   {
+    "id": "source/profiles/profile_manager.py ProfileManager.get_enabled_profiles <-> source/profiles/profile_manager.py ProfileManager.list_profiles",
+    "file": "source/profiles/profile_manager.py",
+    "symbol": "ProfileManager.list_profiles <-> ProfileManager.get_enabled_profiles",
+    "kind": "near-duplicate",
+    "metrics": {
+     "duplicate_score": 0.8889
+    },
+    "count": 1
+   },
+   {
+    "id": "source/crb/upgrade_crop.py UpgradeCropDialog._open_image <-> source/crb/upgrade_debug.py UpgradeDebugDialog._open_image",
+    "file": "source/crb/upgrade_crop.py",
+    "symbol": "UpgradeCropDialog._open_image <-> UpgradeDebugDialog._open_image",
+    "kind": "near-duplicate",
+    "metrics": {
+     "duplicate_score": 0.8837
+    },
+    "count": 1
+   },
+   {
+    "id": "source/error_popup_watcher.py _imread_unicode_safe <-> source/vision.py Vision._imread_unicode_safe",
+    "file": "source/error_popup_watcher.py",
+    "symbol": "_imread_unicode_safe <-> Vision._imread_unicode_safe",
+    "kind": "near-duplicate",
+    "metrics": {
+     "duplicate_score": 0.8621
+    },
+    "count": 1
+   },
+   {
+    "id": "source/profiles/config_manager.py ConfigManager._ensure_global_defaults <-> source/profiles/config_manager.py ConfigManager._ensure_profile_defaults",
+    "file": "source/profiles/config_manager.py",
+    "symbol": "ConfigManager._ensure_global_defaults <-> ConfigManager._ensure_profile_defaults",
+    "kind": "near-duplicate",
+    "metrics": {
+     "duplicate_score": 0.8602
+    },
+    "count": 1
+   }
   ],
   "dune.lazy-import": [
-   "actions -> ui2_zoom",
-   "actions -> vision",
-   "adb -> control",
-   "adb -> control",
-   "adb -> startup",
-   "attack.air_dragon -> smart",
-   "attack.alltroops -> attack.lootmax",
-   "attack.attacklogic -> adb",
-   "attack.attacklogic -> attack",
-   "attack.attacklogic -> attack.redline",
-   "attack.attacklogic -> attack.geometry",
-   "attack.attacklogic -> attack.lootmax",
-   "attack.lootmax -> fixed_points",
-   "attack.lootmax -> attack.attacklogic",
-   "attack.lootmax -> battle_end",
-   "attack.lootmax -> attack",
-   "attack.lootmax -> attack.attacklogic",
-   "attack.lootmax -> attack.geometry",
-   "attack.lootmax -> attack.attacklogic",
-   "autoit_ocr -> utils.runtime_paths",
-   "builder_base -> collect",
-   "builder_base -> upgrades",
-   "builder_base -> collect",
-   "builder_base -> ocr_regions",
-   "builder_base -> storage_checks",
-   "builder_base -> attack",
-   "builder_base -> attack.deploy_zone",
-   "capital -> ui2_zoom",
-   "capital -> adb",
-   "clangames -> main",
-   "clangames -> profiles.config_manager",
-   "collect -> zoomnorm",
-   "collect -> upgrades",
-   "crb.app -> utils.runtime_paths",
-   "crb.app -> utils.runtime_paths",
-   "crb.app -> crb.form_window",
-   "crb.app -> startup",
-   "crb.app -> updates.client",
-   "crb.devices -> crb.i18n",
-   "crb.devices -> adb",
-   "crb.devices -> crb.i18n",
-   "crb.form_window -> adb",
-   "crb.form_window -> fixed_points",
-   "crb.form_window -> utils.runtime_paths",
-   "crb.form_window -> ui.bot_worker",
-   "crb.form_window -> smart",
-   "crb.form_window -> smart.service",
-   "crb.form_window -> smart",
-   "crb.form_window -> smart.remote",
-   "crb.form_window -> smart.webdash",
-   "crb.form_window -> attack",
-   "crb.form_window -> attack.deploy_zone",
-   "crb.form_window -> crb.widgets",
-   "crb.form_window -> upgrades",
-   "crb.form_window -> upgrades",
-   "crb.form_window -> upgrades",
-   "crb.form_window -> cg_tree_gen",
-   "crb.form_window -> cg_tree_gen",
-   "crb.form_window -> startup",
-   "crb.form_window -> crb.template_tool",
-   "crb.form_window -> main",
-   "crb.form_window -> main",
-   "crb.form_window -> main",
-   "crb.form_window -> profiles.shared_prefs",
-   "crb.form_window -> profiles.shared_prefs",
-   "crb.form_window -> profiles.shared_prefs",
-   "crb.form_window -> profiles.shared_prefs",
-   "crb.form_window -> adb",
-   "crb.form_window -> startup",
-   "crb.form_window -> adb",
-   "crb.form_window -> startup",
-   "crb.form_window -> adb",
-   "crb.form_window -> startup",
-   "crb.form_window -> attack",
-   "crb.form_window -> attack.deploy_zone",
-   "crb.form_window -> crb.upgrade_debug",
-   "crb.form_window -> crb.upgrade_crop",
-   "crb.form_window -> ui2_zoom",
-   "crb.form_window -> attack.csv_script",
-   "crb.store -> profiles.config_manager",
-   "crb.store -> profiles.config_manager",
-   "crb.store -> adb",
-   "crb.store -> startup",
-   "crb.store -> startup",
-   "crb.store -> adb",
-   "crb.template_tool -> control",
-   "crb.upgrade_crop -> adb",
-   "crb.upgrade_crop -> control",
-   "crb.upgrade_debug -> adb",
-   "crb.upgrade_debug -> control",
-   "crb.upgrade_debug -> vision",
-   "debug_dump -> utils.runtime_paths",
-   "debug_dump -> defaults",
-   "donate -> control",
-   "farming -> main",
-   "farming -> attack.attacklogic",
-   "farming -> attack.attacklogic",
-   "main -> actions",
-   "main -> new_ui_intro",
-   "main -> builder_base",
-   "main -> scheduler",
-   "main -> profiles.shared_prefs",
-   "main -> actions",
-   "obstacles -> zoomnorm",
-   "profiles.profile_manager -> profiles.config_manager",
-   "profiles.profile_manager -> profiles.shared_prefs",
-   "profiles.profile_manager -> actions",
-   "profiles.profile_manager -> actions",
-   "profiles.shared_prefs -> adb",
-   "ranked -> actions",
-   "recovery -> smart",
-   "recovery -> fixed_points",
-   "recovery -> main",
-   "recovery -> control",
-   "smart -> smart.economy",
-   "smart -> smart.learn",
-   "smart -> smart.ledger",
-   "smart -> smart.spend",
-   "smart -> smart.canary",
-   "smart -> smart.economy",
-   "smart -> smart.ledger",
-   "smart -> smart.spend",
-   "smart -> smart.economy",
-   "smart -> smart.events",
-   "smart -> smart.learn",
-   "smart -> smart.ledger",
-   "smart -> smart.remote",
-   "smart -> smart.events",
-   "smart -> smart.lost",
-   "smart -> smart.selfheal",
-   "smart -> smart.basereader",
-   "smart -> main",
-   "smart.canary -> smart",
-   "smart.canary -> smart.selfheal",
-   "smart.economy -> smart",
-   "smart.economy -> smart.ledger",
-   "smart.economy -> smart",
-   "smart.economy -> smart.ledger",
-   "smart.economy -> walls",
-   "smart.economy -> scheduler",
-   "smart.events -> control",
-   "smart.goals -> crb",
-   "smart.goals -> crb.schema",
-   "smart.lost -> smart",
-   "smart.lost -> smart.selfheal",
-   "smart.lost -> adb",
-   "smart.remote -> smart",
-   "smart.remote -> smart.learn",
-   "smart.remote -> smart",
-   "smart.remote -> smart.learn",
-   "smart.remote -> smart.ledger",
-   "smart.service -> control",
-   "smart.service -> control",
-   "smart.service -> main",
-   "smart.service -> adb",
-   "smart.service -> control",
-   "ui.bot_worker -> adb",
-   "ui.bot_worker -> startup",
-   "ui.bot_worker -> smart",
-   "ui.bot_worker -> smart.events",
-   "ui2_zoom -> zoomnorm",
-   "ui2_zoom -> zoomnorm",
-   "ui2_zoom -> zoomnorm",
-   "ui2_zoom -> zoomnorm",
-   "updates.client -> utils.runtime_paths",
-   "upgrades -> pixel_checks",
-   "upgrades -> smart",
-   "vision -> ocr_regions",
-   "vision -> ocr_regions",
-   "vision -> storage_checks",
-   "vision -> builder_base",
-   "vision -> ocr_regions",
-   "vision -> ocr_regions",
-   "vision -> ocr_regions",
-   "vision -> ocr_regions",
-   "vision -> autoit_ocr",
-   "vision -> storage_checks",
-   "walls -> upgrades",
-   "walls -> upgrades",
-   "walls -> upgrades",
-   "war -> actions"
+   {
+    "id": "actions -> ui2_zoom",
+    "file": "source/actions.py",
+    "symbol": "ui2_zoom",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "actions -> vision",
+    "file": "source/actions.py",
+    "symbol": "vision",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "adb -> control",
+    "file": "source/adb.py",
+    "symbol": "control",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 2
+   },
+   {
+    "id": "adb -> startup",
+    "file": "source/adb.py",
+    "symbol": "startup",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "attack.air_dragon -> smart",
+    "file": "source/attack/air_dragon.py",
+    "symbol": "smart",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "attack.alltroops -> attack.lootmax",
+    "file": "source/attack/alltroops.py",
+    "symbol": "attack.lootmax",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "attack.attacklogic -> attack",
+    "file": "source/attack/attacklogic.py",
+    "symbol": "attack",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "attack.attacklogic -> attack.redline",
+    "file": "source/attack/attacklogic.py",
+    "symbol": "attack.redline",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "attack.attacklogic -> attack.geometry",
+    "file": "source/attack/attacklogic.py",
+    "symbol": "attack.geometry",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "attack.attacklogic -> adb",
+    "file": "source/attack/attacklogic.py",
+    "symbol": "adb",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "attack.attacklogic -> attack.lootmax",
+    "file": "source/attack/attacklogic.py",
+    "symbol": "attack.lootmax",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "attack.lootmax -> fixed_points",
+    "file": "source/attack/lootmax.py",
+    "symbol": "fixed_points",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "attack.lootmax -> attack.attacklogic",
+    "file": "source/attack/lootmax.py",
+    "symbol": "attack.attacklogic",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 3
+   },
+   {
+    "id": "attack.lootmax -> attack",
+    "file": "source/attack/lootmax.py",
+    "symbol": "attack",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "attack.lootmax -> attack.geometry",
+    "file": "source/attack/lootmax.py",
+    "symbol": "attack.geometry",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "attack.lootmax -> battle_end",
+    "file": "source/attack/lootmax.py",
+    "symbol": "battle_end",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "autoit_ocr -> utils.runtime_paths",
+    "file": "source/autoit_ocr.py",
+    "symbol": "utils.runtime_paths",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "builder_base -> attack",
+    "file": "source/builder_base.py",
+    "symbol": "attack",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "builder_base -> attack.deploy_zone",
+    "file": "source/builder_base.py",
+    "symbol": "attack.deploy_zone",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "builder_base -> collect",
+    "file": "source/builder_base.py",
+    "symbol": "collect",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 2
+   },
+   {
+    "id": "builder_base -> upgrades",
+    "file": "source/builder_base.py",
+    "symbol": "upgrades",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "builder_base -> ocr_regions",
+    "file": "source/builder_base.py",
+    "symbol": "ocr_regions",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "builder_base -> storage_checks",
+    "file": "source/builder_base.py",
+    "symbol": "storage_checks",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "capital -> ui2_zoom",
+    "file": "source/capital.py",
+    "symbol": "ui2_zoom",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "capital -> adb",
+    "file": "source/capital.py",
+    "symbol": "adb",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "clangames -> main",
+    "file": "source/clangames.py",
+    "symbol": "main",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "clangames -> profiles.config_manager",
+    "file": "source/clangames.py",
+    "symbol": "profiles.config_manager",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "collect -> zoomnorm",
+    "file": "source/collect.py",
+    "symbol": "zoomnorm",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "collect -> upgrades",
+    "file": "source/collect.py",
+    "symbol": "upgrades",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "crb.app -> utils.runtime_paths",
+    "file": "source/crb/app.py",
+    "symbol": "utils.runtime_paths",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 2
+   },
+   {
+    "id": "crb.app -> startup",
+    "file": "source/crb/app.py",
+    "symbol": "startup",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "crb.app -> updates.client",
+    "file": "source/crb/app.py",
+    "symbol": "updates.client",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "crb.app -> crb.form_window",
+    "file": "source/crb/app.py",
+    "symbol": "crb.form_window",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "crb.devices -> crb.i18n",
+    "file": "source/crb/devices.py",
+    "symbol": "crb.i18n",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 2
+   },
+   {
+    "id": "crb.devices -> adb",
+    "file": "source/crb/devices.py",
+    "symbol": "adb",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "crb.form_window -> adb",
+    "file": "source/crb/form_window.py",
+    "symbol": "adb",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 4
+   },
+   {
+    "id": "crb.form_window -> fixed_points",
+    "file": "source/crb/form_window.py",
+    "symbol": "fixed_points",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "crb.form_window -> utils.runtime_paths",
+    "file": "source/crb/form_window.py",
+    "symbol": "utils.runtime_paths",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "crb.form_window -> ui2_zoom",
+    "file": "source/crb/form_window.py",
+    "symbol": "ui2_zoom",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "crb.form_window -> ui.bot_worker",
+    "file": "source/crb/form_window.py",
+    "symbol": "ui.bot_worker",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "crb.form_window -> smart",
+    "file": "source/crb/form_window.py",
+    "symbol": "smart",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 2
+   },
+   {
+    "id": "crb.form_window -> smart.service",
+    "file": "source/crb/form_window.py",
+    "symbol": "smart.service",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "crb.form_window -> smart.remote",
+    "file": "source/crb/form_window.py",
+    "symbol": "smart.remote",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "crb.form_window -> smart.webdash",
+    "file": "source/crb/form_window.py",
+    "symbol": "smart.webdash",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "crb.form_window -> attack.csv_script",
+    "file": "source/crb/form_window.py",
+    "symbol": "attack.csv_script",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "crb.form_window -> attack",
+    "file": "source/crb/form_window.py",
+    "symbol": "attack",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 2
+   },
+   {
+    "id": "crb.form_window -> attack.deploy_zone",
+    "file": "source/crb/form_window.py",
+    "symbol": "attack.deploy_zone",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 2
+   },
+   {
+    "id": "crb.form_window -> profiles.shared_prefs",
+    "file": "source/crb/form_window.py",
+    "symbol": "profiles.shared_prefs",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 4
+   },
+   {
+    "id": "crb.form_window -> crb.widgets",
+    "file": "source/crb/form_window.py",
+    "symbol": "crb.widgets",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "crb.form_window -> upgrades",
+    "file": "source/crb/form_window.py",
+    "symbol": "upgrades",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 3
+   },
+   {
+    "id": "crb.form_window -> cg_tree_gen",
+    "file": "source/crb/form_window.py",
+    "symbol": "cg_tree_gen",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 2
+   },
+   {
+    "id": "crb.form_window -> startup",
+    "file": "source/crb/form_window.py",
+    "symbol": "startup",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 4
+   },
+   {
+    "id": "crb.form_window -> crb.template_tool",
+    "file": "source/crb/form_window.py",
+    "symbol": "crb.template_tool",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "crb.form_window -> main",
+    "file": "source/crb/form_window.py",
+    "symbol": "main",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 3
+   },
+   {
+    "id": "crb.form_window -> crb.upgrade_debug",
+    "file": "source/crb/form_window.py",
+    "symbol": "crb.upgrade_debug",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "crb.form_window -> crb.upgrade_crop",
+    "file": "source/crb/form_window.py",
+    "symbol": "crb.upgrade_crop",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "crb.store -> profiles.config_manager",
+    "file": "source/crb/store.py",
+    "symbol": "profiles.config_manager",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 2
+   },
+   {
+    "id": "crb.store -> adb",
+    "file": "source/crb/store.py",
+    "symbol": "adb",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 2
+   },
+   {
+    "id": "crb.store -> startup",
+    "file": "source/crb/store.py",
+    "symbol": "startup",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 2
+   },
+   {
+    "id": "crb.template_tool -> control",
+    "file": "source/crb/template_tool.py",
+    "symbol": "control",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "crb.upgrade_crop -> adb",
+    "file": "source/crb/upgrade_crop.py",
+    "symbol": "adb",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "crb.upgrade_crop -> control",
+    "file": "source/crb/upgrade_crop.py",
+    "symbol": "control",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "crb.upgrade_debug -> adb",
+    "file": "source/crb/upgrade_debug.py",
+    "symbol": "adb",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "crb.upgrade_debug -> control",
+    "file": "source/crb/upgrade_debug.py",
+    "symbol": "control",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "crb.upgrade_debug -> vision",
+    "file": "source/crb/upgrade_debug.py",
+    "symbol": "vision",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "debug_dump -> defaults",
+    "file": "source/debug_dump.py",
+    "symbol": "defaults",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "donate -> control",
+    "file": "source/donate.py",
+    "symbol": "control",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "farming -> main",
+    "file": "source/farming.py",
+    "symbol": "main",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "farming -> attack.attacklogic",
+    "file": "source/farming.py",
+    "symbol": "attack.attacklogic",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 2
+   },
+   {
+    "id": "main -> actions",
+    "file": "source/main.py",
+    "symbol": "actions",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 2
+   },
+   {
+    "id": "main -> new_ui_intro",
+    "file": "source/main.py",
+    "symbol": "new_ui_intro",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "main -> builder_base",
+    "file": "source/main.py",
+    "symbol": "builder_base",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "main -> scheduler",
+    "file": "source/main.py",
+    "symbol": "scheduler",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "main -> profiles.shared_prefs",
+    "file": "source/main.py",
+    "symbol": "profiles.shared_prefs",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "obstacles -> zoomnorm",
+    "file": "source/obstacles.py",
+    "symbol": "zoomnorm",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "profiles.profile_manager -> profiles.config_manager",
+    "file": "source/profiles/profile_manager.py",
+    "symbol": "profiles.config_manager",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "profiles.profile_manager -> profiles.shared_prefs",
+    "file": "source/profiles/profile_manager.py",
+    "symbol": "profiles.shared_prefs",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "profiles.profile_manager -> actions",
+    "file": "source/profiles/profile_manager.py",
+    "symbol": "actions",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 2
+   },
+   {
+    "id": "profiles.shared_prefs -> adb",
+    "file": "source/profiles/shared_prefs.py",
+    "symbol": "adb",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "ranked -> actions",
+    "file": "source/ranked.py",
+    "symbol": "actions",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "recovery -> fixed_points",
+    "file": "source/recovery.py",
+    "symbol": "fixed_points",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "recovery -> main",
+    "file": "source/recovery.py",
+    "symbol": "main",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "recovery -> control",
+    "file": "source/recovery.py",
+    "symbol": "control",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "recovery -> smart",
+    "file": "source/recovery.py",
+    "symbol": "smart",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "smart -> smart.economy",
+    "file": "source/smart/__init__.py",
+    "symbol": "smart.economy",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 3
+   },
+   {
+    "id": "smart -> smart.learn",
+    "file": "source/smart/__init__.py",
+    "symbol": "smart.learn",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 2
+   },
+   {
+    "id": "smart -> smart.ledger",
+    "file": "source/smart/__init__.py",
+    "symbol": "smart.ledger",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 3
+   },
+   {
+    "id": "smart -> smart.spend",
+    "file": "source/smart/__init__.py",
+    "symbol": "smart.spend",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 2
+   },
+   {
+    "id": "smart -> smart.canary",
+    "file": "source/smart/__init__.py",
+    "symbol": "smart.canary",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "smart -> smart.events",
+    "file": "source/smart/__init__.py",
+    "symbol": "smart.events",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 2
+   },
+   {
+    "id": "smart -> smart.remote",
+    "file": "source/smart/__init__.py",
+    "symbol": "smart.remote",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "smart -> smart.lost",
+    "file": "source/smart/__init__.py",
+    "symbol": "smart.lost",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "smart -> smart.selfheal",
+    "file": "source/smart/__init__.py",
+    "symbol": "smart.selfheal",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "smart -> smart.basereader",
+    "file": "source/smart/__init__.py",
+    "symbol": "smart.basereader",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "smart -> main",
+    "file": "source/smart/__init__.py",
+    "symbol": "main",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "smart.canary -> smart",
+    "file": "source/smart/canary.py",
+    "symbol": "smart",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "smart.canary -> smart.selfheal",
+    "file": "source/smart/canary.py",
+    "symbol": "smart.selfheal",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "smart.economy -> smart",
+    "file": "source/smart/economy.py",
+    "symbol": "smart",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 2
+   },
+   {
+    "id": "smart.economy -> smart.ledger",
+    "file": "source/smart/economy.py",
+    "symbol": "smart.ledger",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 2
+   },
+   {
+    "id": "smart.economy -> walls",
+    "file": "source/smart/economy.py",
+    "symbol": "walls",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "smart.economy -> scheduler",
+    "file": "source/smart/economy.py",
+    "symbol": "scheduler",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "smart.events -> control",
+    "file": "source/smart/events.py",
+    "symbol": "control",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "smart.goals -> crb",
+    "file": "source/smart/goals.py",
+    "symbol": "crb",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "smart.goals -> crb.schema",
+    "file": "source/smart/goals.py",
+    "symbol": "crb.schema",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "smart.lost -> smart",
+    "file": "source/smart/lost.py",
+    "symbol": "smart",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "smart.lost -> smart.selfheal",
+    "file": "source/smart/lost.py",
+    "symbol": "smart.selfheal",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "smart.lost -> adb",
+    "file": "source/smart/lost.py",
+    "symbol": "adb",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "smart.remote -> smart",
+    "file": "source/smart/remote.py",
+    "symbol": "smart",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 2
+   },
+   {
+    "id": "smart.remote -> smart.learn",
+    "file": "source/smart/remote.py",
+    "symbol": "smart.learn",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 2
+   },
+   {
+    "id": "smart.remote -> smart.ledger",
+    "file": "source/smart/remote.py",
+    "symbol": "smart.ledger",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "smart.service -> control",
+    "file": "source/smart/service.py",
+    "symbol": "control",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 3
+   },
+   {
+    "id": "smart.service -> main",
+    "file": "source/smart/service.py",
+    "symbol": "main",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "smart.service -> adb",
+    "file": "source/smart/service.py",
+    "symbol": "adb",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "ui.bot_worker -> smart",
+    "file": "source/ui/bot_worker.py",
+    "symbol": "smart",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "ui.bot_worker -> smart.events",
+    "file": "source/ui/bot_worker.py",
+    "symbol": "smart.events",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "ui.bot_worker -> adb",
+    "file": "source/ui/bot_worker.py",
+    "symbol": "adb",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "ui.bot_worker -> startup",
+    "file": "source/ui/bot_worker.py",
+    "symbol": "startup",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "ui2_zoom -> zoomnorm",
+    "file": "source/ui2_zoom.py",
+    "symbol": "zoomnorm",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 4
+   },
+   {
+    "id": "updates.client -> utils.runtime_paths",
+    "file": "source/updates/client.py",
+    "symbol": "utils.runtime_paths",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "upgrades -> pixel_checks",
+    "file": "source/upgrades.py",
+    "symbol": "pixel_checks",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "upgrades -> smart",
+    "file": "source/upgrades.py",
+    "symbol": "smart",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "vision -> autoit_ocr",
+    "file": "source/vision.py",
+    "symbol": "autoit_ocr",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "vision -> ocr_regions",
+    "file": "source/vision.py",
+    "symbol": "ocr_regions",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 6
+   },
+   {
+    "id": "vision -> storage_checks",
+    "file": "source/vision.py",
+    "symbol": "storage_checks",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 2
+   },
+   {
+    "id": "vision -> builder_base",
+    "file": "source/vision.py",
+    "symbol": "builder_base",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   },
+   {
+    "id": "walls -> upgrades",
+    "file": "source/walls.py",
+    "symbol": "upgrades",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 3
+   },
+   {
+    "id": "war -> actions",
+    "file": "source/war.py",
+    "symbol": "actions",
+    "kind": "lazy-import",
+    "metrics": {},
+    "count": 1
+   }
   ],
   "dune.dead-code": [
-   "source/actions.py scroll_down",
-   "source/actions.py scroll_up",
-   "source/crb/widgets.py set_reduce_motion",
-   "source/ocr_regions.py read_attackbar",
-   "source/pixel_checks.py pixel_distance",
-   "source/pixel_checks.py check_all",
-   "source/storage_checks.py is_loot_full_now"
+   {
+    "id": "source/actions.py scroll_down",
+    "file": "source/actions.py",
+    "symbol": "scroll_down",
+    "kind": "dead-code",
+    "metrics": {
+     "confidence": "documented"
+    },
+    "count": 1
+   },
+   {
+    "id": "source/actions.py scroll_up",
+    "file": "source/actions.py",
+    "symbol": "scroll_up",
+    "kind": "dead-code",
+    "metrics": {
+     "confidence": "documented"
+    },
+    "count": 1
+   },
+   {
+    "id": "source/crb/widgets.py set_reduce_motion",
+    "file": "source/crb/widgets.py",
+    "symbol": "set_reduce_motion",
+    "kind": "dead-code",
+    "metrics": {
+     "confidence": "confirmed"
+    },
+    "count": 1
+   },
+   {
+    "id": "source/ocr_regions.py read_attackbar",
+    "file": "source/ocr_regions.py",
+    "symbol": "read_attackbar",
+    "kind": "dead-code",
+    "metrics": {
+     "confidence": "documented"
+    },
+    "count": 1
+   },
+   {
+    "id": "source/pixel_checks.py pixel_distance",
+    "file": "source/pixel_checks.py",
+    "symbol": "pixel_distance",
+    "kind": "dead-code",
+    "metrics": {
+     "confidence": "documented"
+    },
+    "count": 1
+   },
+   {
+    "id": "source/pixel_checks.py check_all",
+    "file": "source/pixel_checks.py",
+    "symbol": "check_all",
+    "kind": "dead-code",
+    "metrics": {
+     "confidence": "documented"
+    },
+    "count": 1
+   },
+   {
+    "id": "source/storage_checks.py is_loot_full_now",
+    "file": "source/storage_checks.py",
+    "symbol": "is_loot_full_now",
+    "kind": "dead-code",
+    "metrics": {
+     "confidence": "documented"
+    },
+    "count": 1
+   }
+  ],
+  "dune.block-duplicate": [
+   {
+    "id": "EXACT_BLOCK:source/crb/form_window.py FormMainWindow._build_tree_cat_page | source/crb/form_window.py FormMainWindow._build_cg_cat_page",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._build_tree_cat_page",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "EXACT_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "EXACT_BLOCK:source/crb/widgets.py MultiCheck._open | source/crb/widgets.py MultiCheckTree._open",
+    "file": "source/crb/widgets.py",
+    "symbol": "MultiCheck._open",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "EXACT_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "RENAMED_BLOCK:source/vision.py Vision.match_template_region | source/vision.py Vision.match_template_region_multiscale",
+    "file": "source/vision.py",
+    "symbol": "Vision.match_template_region",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "RENAMED_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "EXACT_BLOCK:source/crb/icons.py pixmap | source/crb/icons.py logo_pixmap",
+    "file": "source/crb/icons.py",
+    "symbol": "pixmap",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "EXACT_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "INTRA_FUNCTION_CLONE:source/crb/form_window.py FormMainWindow._tab_stats | source/crb/form_window.py FormMainWindow._tab_stats",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_stats",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "INTRA_FUNCTION_CLONE",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "INTRA_FUNCTION_CLONE:source/clangames.py ClanGames._handle_cg_troops | source/clangames.py ClanGames._handle_cg_troops",
+    "file": "source/clangames.py",
+    "symbol": "ClanGames._handle_cg_troops",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "INTRA_FUNCTION_CLONE",
+     "classification": "TRUE_CLONE",
+     "similarity": 1.0
+    },
+    "count": 2
+   },
+   {
+    "id": "EXACT_BLOCK:source/clangames.py ClanGames._busy | source/clangames.py ClanGames._failed",
+    "file": "source/clangames.py",
+    "symbol": "ClanGames._busy",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "EXACT_BLOCK",
+     "classification": "TRUE_CLONE",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "EXACT_BLOCK:source/crb/form_window.py FormMainWindow._build_deck | source/crb/form_window.py FormMainWindow._refresh_stats",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._build_deck",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "EXACT_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "EXACT_BLOCK:source/farming.py run_farming | source/main.py main",
+    "file": "source/farming.py",
+    "symbol": "run_farming",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "EXACT_BLOCK",
+     "classification": "TRUE_CLONE",
+     "similarity": 1.0
+    },
+    "count": 2
+   },
+   {
+    "id": "EXACT_BLOCK:source/crb/widgets.py MultiCheck.__init__ | source/crb/widgets.py MultiCheckTree.__init__",
+    "file": "source/crb/widgets.py",
+    "symbol": "MultiCheck.__init__",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "EXACT_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 1.0
+    },
+    "count": 2
+   },
+   {
+    "id": "RENAMED_BLOCK:source/main.py check_and_switch_profile_if_needed | source/main.py main",
+    "file": "source/main.py",
+    "symbol": "check_and_switch_profile_if_needed",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "RENAMED_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "EXACT_BLOCK:source/crb/form_window.py FormMainWindow._tab_village | source/crb/form_window.py FormMainWindow._village_sub_upgrades",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_village",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "EXACT_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "INTRA_FUNCTION_CLONE:source/autoit_ocr.py normalize_yellow_loot | source/autoit_ocr.py normalize_yellow_loot",
+    "file": "source/autoit_ocr.py",
+    "symbol": "normalize_yellow_loot",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "INTRA_FUNCTION_CLONE",
+     "classification": "TRUE_CLONE",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "RENAMED_BLOCK:source/clangames.py ClanGames._find_best_edit_match | source/error_popup_watcher.py _match_center",
+    "file": "source/clangames.py",
+    "symbol": "ClanGames._find_best_edit_match",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "RENAMED_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "RENAMED_BLOCK:source/clangames.py ClanGames._failed | source/vision.py Vision.is_cost_red",
+    "file": "source/clangames.py",
+    "symbol": "ClanGames._failed",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "RENAMED_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "INTRA_FUNCTION_CLONE:source/clangames.py ClanGames.apply_cg_edit_if_needed | source/clangames.py ClanGames.apply_cg_edit_if_needed",
+    "file": "source/clangames.py",
+    "symbol": "ClanGames.apply_cg_edit_if_needed",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "INTRA_FUNCTION_CLONE",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "EXACT_BLOCK:source/profiles/profile_manager.py ProfileManager.calibrate_profiles | source/profiles/profile_manager.py ProfileManager.switch_to_profile",
+    "file": "source/profiles/profile_manager.py",
+    "symbol": "ProfileManager.calibrate_profiles",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "EXACT_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "EXACT_BLOCK:source/crb/icons.py pixmap | source/crb/icons.py logo_pixmap | source/crb/icons.py write_app_icons",
+    "file": "source/crb/icons.py",
+    "symbol": "pixmap",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "EXACT_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "EXACT_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_loot_filter | source/crb/form_window.py FormMainWindow._attack_sub_strategy_tuning | source/crb/form_window.py FormMainWindow._attack_sub_ranked_war | source/crb/form_window.py FormMainWindow._village_sub_collect | source/crb/form_window.py FormMainWindow._upg_sub_army | source/crb/form_window.py FormMainWindow._upg_sub_equipment | source/crb/form_window.py FormMainWindow._upg_sub_pet | source/crb/form_window.py FormMainWindow._village_sub_builder | source/crb/form_window.py FormMainWindow._village_sub_helpers | source/crb/form_window.py FormMainWindow._clan_sub_clan | source/crb/form_window.py FormMainWindow._clan_sub_schedule | source/crb/form_window.py FormMainWindow._smart_sub_auto | source/crb/form_window.py FormMainWindow._smart_sub_attacks | source/crb/form_window.py FormMainWindow._smart_sub_remote | source/crb/form_window.py FormMainWindow._tab_system",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_loot_filter",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "EXACT_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "INTRA_FUNCTION_CLONE:source/zoomnorm.py normalize | source/zoomnorm.py normalize",
+    "file": "source/zoomnorm.py",
+    "symbol": "normalize",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "INTRA_FUNCTION_CLONE",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "EXACT_BLOCK:source/crb/form_window.py FormMainWindow._tab_attack | source/crb/form_window.py FormMainWindow._tab_village | source/crb/form_window.py FormMainWindow._village_sub_upgrades | source/crb/form_window.py FormMainWindow._tab_clan | source/crb/form_window.py FormMainWindow._tab_smart",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_attack",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "EXACT_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "RENAMED_BLOCK:source/clangames.py ClanGames.__init__ | source/farming.py run_farming | source/main.py check_and_switch_profile_if_needed",
+    "file": "source/clangames.py",
+    "symbol": "ClanGames.__init__",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "RENAMED_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "EXACT_BLOCK:source/clangames.py ClanGames._find_best_edit_match | source/clangames.py ClanGames._match_edit_region_with_reason",
+    "file": "source/clangames.py",
+    "symbol": "ClanGames._find_best_edit_match",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "EXACT_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "EXACT_BLOCK:source/pixel_checks.py check_pixel | source/pixel_checks.py pixel_distance",
+    "file": "source/pixel_checks.py",
+    "symbol": "check_pixel",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "EXACT_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "EXACT_BLOCK:source/attack/air_dragon.py _build_dynamic_hero_lists | source/attack/alltroops.py _hero_lists",
+    "file": "source/attack/air_dragon.py",
+    "symbol": "_build_dynamic_hero_lists",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "EXACT_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "RENAMED_BLOCK:source/ocr_regions.py read_attackbar_count | source/ocr_regions.py read_attackbar_level",
+    "file": "source/ocr_regions.py",
+    "symbol": "read_attackbar_count",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "RENAMED_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "RENAMED_BLOCK:source/ranked.py run_match | source/war.py run",
+    "file": "source/ranked.py",
+    "symbol": "run_match",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "RENAMED_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "EXACT_BLOCK:source/smart/events.py load | source/smart/learn.py history",
+    "file": "source/smart/events.py",
+    "symbol": "load",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "EXACT_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "RENAMED_BLOCK:source/vision.py Vision.match_template_region | source/vision.py Vision.match_clangames",
+    "file": "source/vision.py",
+    "symbol": "Vision.match_template_region",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "RENAMED_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "EXACT_BLOCK:source/profiles/shared_prefs.py SharedPrefsManager.pull_profile | source/profiles/shared_prefs.py SharedPrefsManager._pull_without_launch",
+    "file": "source/profiles/shared_prefs.py",
+    "symbol": "SharedPrefsManager.pull_profile",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "EXACT_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "EXACT_BLOCK:source/crb/form_window.py FormMainWindow._on_type_changed | source/crb/form_window.py FormMainWindow._sync_cg_cbs_from_cfg | source/crb/form_window.py FormMainWindow._on_cg_changed",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._on_type_changed",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "EXACT_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "RENAMED_BLOCK:source/profiles/profile_manager.py ProfileManager.list_profiles | source/profiles/profile_manager.py ProfileManager.get_enabled_profiles",
+    "file": "source/profiles/profile_manager.py",
+    "symbol": "ProfileManager.list_profiles",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "RENAMED_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "EXACT_BLOCK:source/crb/widgets.py Stepper.__init__ | source/crb/widgets.py Segmented.__init__",
+    "file": "source/crb/widgets.py",
+    "symbol": "Stepper.__init__",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "EXACT_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "INTRA_FUNCTION_CLONE:source/main.py main | source/main.py main",
+    "file": "source/main.py",
+    "symbol": "main",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "INTRA_FUNCTION_CLONE",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 1.0
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/clangames.py ClanGames._busy | source/clangames.py ClanGames._failed",
+    "file": "source/clangames.py",
+    "symbol": "ClanGames._busy",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.9808
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/collect.py _find_all | source/obstacles.py find_obstacles",
+    "file": "source/collect.py",
+    "symbol": "_find_all",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.9747
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/capital.py _save | source/helperhut.py _save",
+    "file": "source/capital.py",
+    "symbol": "_save",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.973
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/ocr_regions.py read_attackbar_count | source/ocr_regions.py read_attackbar_level",
+    "file": "source/ocr_regions.py",
+    "symbol": "read_attackbar_count",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.973
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/pixel_checks.py check_pixel | source/pixel_checks.py pixel_distance",
+    "file": "source/pixel_checks.py",
+    "symbol": "check_pixel",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.9714
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/vision.py Vision.find_army_button | source/vision.py Vision.find_army_dropdown",
+    "file": "source/vision.py",
+    "symbol": "Vision.find_army_button",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.9714
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/vision.py Vision.match_any_template | source/vision.py Vision.find_request_available",
+    "file": "source/vision.py",
+    "symbol": "Vision.match_any_template",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.9697
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/vision.py Vision.is_battle_end | source/vision.py Vision.find_request_available",
+    "file": "source/vision.py",
+    "symbol": "Vision.is_battle_end",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.9697
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._build_tree_cat_page | source/crb/form_window.py FormMainWindow._build_cg_cat_page",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._build_tree_cat_page",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9677
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/adb.py _require_adb_path | source/startup.py _require_adb_path",
+    "file": "source/adb.py",
+    "symbol": "_require_adb_path",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.9667
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_log | source/crb/form_window.py FormMainWindow._build_tree_cat_page",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_log",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9545
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_log | source/crb/form_window.py FormMainWindow._build_cg_cat_page",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_log",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9545
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_log | source/crb/form_window.py FormMainWindow._tab_debug",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_log",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9545
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_loot_filter | source/crb/form_window.py FormMainWindow._upg_sub_building_hero",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_loot_filter",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9545
+    },
+    "count": 4
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_strategy_tuning | source/crb/form_window.py FormMainWindow._upg_sub_building_hero",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_strategy_tuning",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9545
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_ranked_war | source/crb/form_window.py FormMainWindow._upg_sub_building_hero",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_ranked_war",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9545
+    },
+    "count": 4
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_collect | source/crb/form_window.py FormMainWindow._upg_sub_building_hero",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_collect",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9545
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_building_hero | source/crb/form_window.py FormMainWindow._upg_sub_army",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_building_hero",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9545
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_building_hero | source/crb/form_window.py FormMainWindow._upg_sub_equipment",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_building_hero",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9545
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_building_hero | source/crb/form_window.py FormMainWindow._upg_sub_pet",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_building_hero",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9545
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_building_hero | source/crb/form_window.py FormMainWindow._village_sub_builder",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_building_hero",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9545
+    },
+    "count": 3
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_building_hero | source/crb/form_window.py FormMainWindow._village_sub_helpers",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_building_hero",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9545
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_building_hero | source/crb/form_window.py FormMainWindow._clan_sub_clan",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_building_hero",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9545
+    },
+    "count": 3
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_building_hero | source/crb/form_window.py FormMainWindow._clan_sub_schedule",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_building_hero",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9545
+    },
+    "count": 4
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_building_hero | source/crb/form_window.py FormMainWindow._smart_sub_auto",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_building_hero",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9545
+    },
+    "count": 3
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_building_hero | source/crb/form_window.py FormMainWindow._smart_sub_attacks",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_building_hero",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9545
+    },
+    "count": 4
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_building_hero | source/crb/form_window.py FormMainWindow._smart_sub_remote",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_building_hero",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9545
+    },
+    "count": 4
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._build_tree_cat_page | source/crb/form_window.py FormMainWindow._tab_debug",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._build_tree_cat_page",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9545
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._build_cg_cat_page | source/crb/form_window.py FormMainWindow._tab_debug",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._build_cg_cat_page",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9545
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/widgets.py MultiCheck.__init__ | source/crb/widgets.py MultiCheckTree.__init__",
+    "file": "source/crb/widgets.py",
+    "symbol": "MultiCheck.__init__",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9545
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/vision.py Vision.find_army_bars | source/vision.py Vision.find_army_button",
+    "file": "source/vision.py",
+    "symbol": "Vision.find_army_bars",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.9545
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._sync_type_cbs_from_cfg | source/crb/form_window.py FormMainWindow._sync_cg_cbs_from_cfg",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._sync_type_cbs_from_cfg",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9478
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/battle_end.py _end_battle | source/collect.py _collect_cart",
+    "file": "source/battle_end.py",
+    "symbol": "_end_battle",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.9459
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/battle_end.py _end_battle | source/collect.py collect_bb_cart",
+    "file": "source/battle_end.py",
+    "symbol": "_end_battle",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.9459
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/battle_end.py _end_battle | source/obstacles.py _remove_selected",
+    "file": "source/battle_end.py",
+    "symbol": "_end_battle",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.9459
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/collect.py _collect_cart | source/collect.py collect_bb_cart",
+    "file": "source/collect.py",
+    "symbol": "_collect_cart",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.9459
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/collect.py _collect_cart | source/obstacles.py _remove_selected",
+    "file": "source/collect.py",
+    "symbol": "_collect_cart",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.9459
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/collect.py collect_bb_cart | source/obstacles.py _remove_selected",
+    "file": "source/collect.py",
+    "symbol": "collect_bb_cart",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.9459
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/attack/attacklogic.py deploy_dragon_spells | source/attack/attacklogic.py deploy_dragon_spells",
+    "file": "source/attack/attacklogic.py",
+    "symbol": "deploy_dragon_spells",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.9412
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/store.py SettingsStore._purge_from_profiles | source/crb/store.py SettingsStore._sync_to_profiles",
+    "file": "source/crb/store.py",
+    "symbol": "SettingsStore._purge_from_profiles",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.9398
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/vision.py Vision.match_any_template | source/vision.py Vision.is_battle_end",
+    "file": "source/vision.py",
+    "symbol": "Vision.match_any_template",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.9394
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/clangames.py ClanGames._handle_cg_troops | source/vision.py Vision.find_request_available",
+    "file": "source/clangames.py",
+    "symbol": "ClanGames._handle_cg_troops",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.931
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/updates_ui.py UpdateController.show_dialog | source/crb/widgets.py Card.__init__",
+    "file": "source/crb/updates_ui.py",
+    "symbol": "UpdateController.show_dialog",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9268
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/upgrades.py _try_card | source/upgrades.py _try_card",
+    "file": "source/upgrades.py",
+    "symbol": "_try_card",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.9211
+    },
+    "count": 3
+   },
+   {
+    "id": "NEAR_BLOCK:source/clangames.py ClanGames.reset_army_slot | source/farming.py run_farming",
+    "file": "source/clangames.py",
+    "symbol": "ClanGames.reset_army_slot",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.9143
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_loot_filter | source/crb/form_window.py FormMainWindow._smart_sub_attacks",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_loot_filter",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.9118
+    },
+    "count": 4
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_log | source/crb/form_window.py FormMainWindow._tab_stats",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_log",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9091
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_loot_filter | source/crb/form_window.py FormMainWindow._tab_stats",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_loot_filter",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9091
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_strategy_tuning | source/crb/form_window.py FormMainWindow._tab_stats",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_strategy_tuning",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9091
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_ranked_war | source/crb/form_window.py FormMainWindow._tab_stats",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_ranked_war",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9091
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_collect | source/crb/form_window.py FormMainWindow._tab_stats",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_collect",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9091
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_army | source/crb/form_window.py FormMainWindow._tab_stats",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_army",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9091
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_equipment | source/crb/form_window.py FormMainWindow._tab_stats",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_equipment",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9091
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_pet | source/crb/form_window.py FormMainWindow._tab_stats",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_pet",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9091
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_builder | source/crb/form_window.py FormMainWindow._tab_stats",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_builder",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9091
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_helpers | source/crb/form_window.py FormMainWindow._tab_stats",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_helpers",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9091
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._clan_sub_clan | source/crb/form_window.py FormMainWindow._tab_stats",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._clan_sub_clan",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9091
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._clan_sub_schedule | source/crb/form_window.py FormMainWindow._tab_stats",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._clan_sub_schedule",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9091
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_stats | source/crb/form_window.py FormMainWindow._smart_sub_auto",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_stats",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9091
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_stats | source/crb/form_window.py FormMainWindow._smart_sub_attacks",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_stats",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9091
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_stats | source/crb/form_window.py FormMainWindow._smart_sub_remote",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_stats",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.9091
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/profiles/profile_manager.py ProfileManager._find_profile_boxes | source/vision.py Vision.match_two_templates",
+    "file": "source/profiles/profile_manager.py",
+    "symbol": "ProfileManager._find_profile_boxes",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.9032
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/profiles/profile_manager.py ProfileManager._find_profile_boxes | source/vision.py Vision.find_all_templates",
+    "file": "source/profiles/profile_manager.py",
+    "symbol": "ProfileManager._find_profile_boxes",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8986
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_loot_filter | source/crb/form_window.py FormMainWindow._attack_sub_ranked_war",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_loot_filter",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 4
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_loot_filter | source/crb/form_window.py FormMainWindow._village_sub_collect",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_loot_filter",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_loot_filter | source/crb/form_window.py FormMainWindow._upg_sub_army",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_loot_filter",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_loot_filter | source/crb/form_window.py FormMainWindow._upg_sub_equipment",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_loot_filter",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_loot_filter | source/crb/form_window.py FormMainWindow._upg_sub_pet",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_loot_filter",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_loot_filter | source/crb/form_window.py FormMainWindow._village_sub_builder",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_loot_filter",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_loot_filter | source/crb/form_window.py FormMainWindow._village_sub_helpers",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_loot_filter",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_loot_filter | source/crb/form_window.py FormMainWindow._clan_sub_clan",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_loot_filter",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 3
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_loot_filter | source/crb/form_window.py FormMainWindow._clan_sub_schedule",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_loot_filter",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 4
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_loot_filter | source/crb/form_window.py FormMainWindow._smart_sub_auto",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_loot_filter",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 5
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_loot_filter | source/crb/form_window.py FormMainWindow._smart_sub_remote",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_loot_filter",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 5
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_ranked_war | source/crb/form_window.py FormMainWindow._village_sub_collect",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_ranked_war",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_ranked_war | source/crb/form_window.py FormMainWindow._upg_sub_army",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_ranked_war",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_ranked_war | source/crb/form_window.py FormMainWindow._upg_sub_equipment",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_ranked_war",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_ranked_war | source/crb/form_window.py FormMainWindow._upg_sub_pet",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_ranked_war",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_ranked_war | source/crb/form_window.py FormMainWindow._village_sub_builder",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_ranked_war",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_ranked_war | source/crb/form_window.py FormMainWindow._village_sub_helpers",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_ranked_war",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_ranked_war | source/crb/form_window.py FormMainWindow._clan_sub_clan",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_ranked_war",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_ranked_war | source/crb/form_window.py FormMainWindow._clan_sub_schedule",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_ranked_war",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 4
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_ranked_war | source/crb/form_window.py FormMainWindow._smart_sub_auto",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_ranked_war",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_ranked_war | source/crb/form_window.py FormMainWindow._smart_sub_attacks",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_ranked_war",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 4
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_ranked_war | source/crb/form_window.py FormMainWindow._smart_sub_remote",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_ranked_war",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 5
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_collect | source/crb/form_window.py FormMainWindow._upg_sub_army",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_collect",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_collect | source/crb/form_window.py FormMainWindow._upg_sub_equipment",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_collect",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_collect | source/crb/form_window.py FormMainWindow._upg_sub_pet",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_collect",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_collect | source/crb/form_window.py FormMainWindow._village_sub_builder",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_collect",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_collect | source/crb/form_window.py FormMainWindow._village_sub_helpers",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_collect",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_collect | source/crb/form_window.py FormMainWindow._clan_sub_clan",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_collect",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_collect | source/crb/form_window.py FormMainWindow._clan_sub_schedule",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_collect",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_collect | source/crb/form_window.py FormMainWindow._smart_sub_auto",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_collect",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_collect | source/crb/form_window.py FormMainWindow._smart_sub_attacks",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_collect",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_collect | source/crb/form_window.py FormMainWindow._smart_sub_remote",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_collect",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 3
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_army | source/crb/form_window.py FormMainWindow._upg_sub_equipment",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_army",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_army | source/crb/form_window.py FormMainWindow._upg_sub_pet",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_army",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_army | source/crb/form_window.py FormMainWindow._village_sub_builder",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_army",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_army | source/crb/form_window.py FormMainWindow._village_sub_helpers",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_army",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_army | source/crb/form_window.py FormMainWindow._clan_sub_clan",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_army",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_army | source/crb/form_window.py FormMainWindow._clan_sub_schedule",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_army",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_army | source/crb/form_window.py FormMainWindow._smart_sub_auto",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_army",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_army | source/crb/form_window.py FormMainWindow._smart_sub_attacks",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_army",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_army | source/crb/form_window.py FormMainWindow._smart_sub_remote",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_army",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_equipment | source/crb/form_window.py FormMainWindow._upg_sub_pet",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_equipment",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_equipment | source/crb/form_window.py FormMainWindow._village_sub_builder",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_equipment",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_equipment | source/crb/form_window.py FormMainWindow._village_sub_helpers",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_equipment",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_equipment | source/crb/form_window.py FormMainWindow._clan_sub_clan",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_equipment",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_equipment | source/crb/form_window.py FormMainWindow._clan_sub_schedule",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_equipment",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_equipment | source/crb/form_window.py FormMainWindow._smart_sub_auto",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_equipment",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_equipment | source/crb/form_window.py FormMainWindow._smart_sub_attacks",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_equipment",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_equipment | source/crb/form_window.py FormMainWindow._smart_sub_remote",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_equipment",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_pet | source/crb/form_window.py FormMainWindow._village_sub_builder",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_pet",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_pet | source/crb/form_window.py FormMainWindow._village_sub_helpers",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_pet",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_pet | source/crb/form_window.py FormMainWindow._clan_sub_clan",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_pet",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_pet | source/crb/form_window.py FormMainWindow._clan_sub_schedule",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_pet",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_pet | source/crb/form_window.py FormMainWindow._smart_sub_auto",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_pet",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_pet | source/crb/form_window.py FormMainWindow._smart_sub_attacks",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_pet",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_pet | source/crb/form_window.py FormMainWindow._smart_sub_remote",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_pet",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_builder | source/crb/form_window.py FormMainWindow._village_sub_helpers",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_builder",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_builder | source/crb/form_window.py FormMainWindow._clan_sub_clan",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_builder",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_builder | source/crb/form_window.py FormMainWindow._clan_sub_schedule",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_builder",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_builder | source/crb/form_window.py FormMainWindow._smart_sub_auto",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_builder",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_builder | source/crb/form_window.py FormMainWindow._smart_sub_attacks",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_builder",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_builder | source/crb/form_window.py FormMainWindow._smart_sub_remote",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_builder",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 3
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_helpers | source/crb/form_window.py FormMainWindow._clan_sub_clan",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_helpers",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 3
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_helpers | source/crb/form_window.py FormMainWindow._clan_sub_schedule",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_helpers",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_helpers | source/crb/form_window.py FormMainWindow._smart_sub_auto",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_helpers",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_helpers | source/crb/form_window.py FormMainWindow._smart_sub_attacks",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_helpers",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_helpers | source/crb/form_window.py FormMainWindow._smart_sub_remote",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_helpers",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 3
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._clan_sub_clan | source/crb/form_window.py FormMainWindow._clan_sub_schedule",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._clan_sub_clan",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._clan_sub_clan | source/crb/form_window.py FormMainWindow._smart_sub_auto",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._clan_sub_clan",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 5
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._clan_sub_clan | source/crb/form_window.py FormMainWindow._smart_sub_attacks",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._clan_sub_clan",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._clan_sub_clan | source/crb/form_window.py FormMainWindow._smart_sub_remote",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._clan_sub_clan",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 3
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._clan_sub_schedule | source/crb/form_window.py FormMainWindow._smart_sub_auto",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._clan_sub_schedule",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._clan_sub_schedule | source/crb/form_window.py FormMainWindow._smart_sub_attacks",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._clan_sub_schedule",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 4
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._clan_sub_schedule | source/crb/form_window.py FormMainWindow._smart_sub_remote",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._clan_sub_schedule",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 5
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._smart_sub_auto | source/crb/form_window.py FormMainWindow._smart_sub_attacks",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._smart_sub_auto",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 3
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._smart_sub_auto | source/crb/form_window.py FormMainWindow._smart_sub_remote",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._smart_sub_auto",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 5
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._smart_sub_attacks | source/crb/form_window.py FormMainWindow._smart_sub_remote",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._smart_sub_attacks",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8966
+    },
+    "count": 3
+   },
+   {
+    "id": "NEAR_BLOCK:source/ui/bot_worker.py BotWorker.run | source/ui/bot_worker.py BotWorker.stop",
+    "file": "source/ui/bot_worker.py",
+    "symbol": "BotWorker.run",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8947
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/clangames.py ClanGames._tap_remove | source/clangames.py ClanGames.apply_cg_edit_if_needed",
+    "file": "source/clangames.py",
+    "symbol": "ClanGames._tap_remove",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8936
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/collect.py _close_popup | source/helperhut.py _close",
+    "file": "source/collect.py",
+    "symbol": "_close_popup",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "DIFFERENT_RESPONSIBILITY",
+     "similarity": 0.8936
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/clangames.py ClanGames.run | source/clangames.py ClanGames._trash_active_challenge",
+    "file": "source/clangames.py",
+    "symbol": "ClanGames.run",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8929
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_strategy_tuning | source/crb/form_window.py FormMainWindow._village_sub_helpers",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_strategy_tuning",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8889
+    },
+    "count": 3
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_strategy_tuning | source/crb/form_window.py FormMainWindow._clan_sub_clan",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_strategy_tuning",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8889
+    },
+    "count": 4
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_strategy_tuning | source/crb/form_window.py FormMainWindow._tab_system",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_strategy_tuning",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8889
+    },
+    "count": 3
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_helpers | source/crb/form_window.py FormMainWindow._tab_system",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_helpers",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8889
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._clan_sub_clan | source/crb/form_window.py FormMainWindow._tab_system",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._clan_sub_clan",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8889
+    },
+    "count": 3
+   },
+   {
+    "id": "NEAR_BLOCK:source/ocr_regions.py read_troop_quantity | source/ocr_regions.py read_attackbar_count",
+    "file": "source/ocr_regions.py",
+    "symbol": "read_troop_quantity",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "DIFFERENT_RESPONSIBILITY",
+     "similarity": 0.8889
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/ocr_regions.py read_troop_quantity | source/ocr_regions.py read_attackbar_level",
+    "file": "source/ocr_regions.py",
+    "symbol": "read_troop_quantity",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "DIFFERENT_RESPONSIBILITY",
+     "similarity": 0.8889
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/template_tool.py TemplateToolDialog._build_template_panel | source/crb/template_tool.py TemplateToolDialog._build_preview_controls",
+    "file": "source/crb/template_tool.py",
+    "symbol": "TemplateToolDialog._build_template_panel",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8837
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_loot_filter | source/crb/form_window.py FormMainWindow._tab_system",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_loot_filter",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8824
+    },
+    "count": 3
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_strategy_tuning | source/crb/form_window.py FormMainWindow._smart_sub_auto",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_strategy_tuning",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8824
+    },
+    "count": 4
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._clan_sub_schedule | source/crb/form_window.py FormMainWindow._clan_sub_schedule",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._clan_sub_schedule",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8824
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._smart_sub_auto | source/crb/form_window.py FormMainWindow._tab_system",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._smart_sub_auto",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8824
+    },
+    "count": 5
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._smart_sub_attacks | source/crb/form_window.py FormMainWindow._smart_sub_attacks",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._smart_sub_attacks",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8824
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._smart_sub_remote | source/crb/form_window.py FormMainWindow._smart_sub_remote",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._smart_sub_remote",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8824
+    },
+    "count": 3
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_loot_filter | source/crb/form_window.py FormMainWindow._attack_sub_strategy_tuning",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_loot_filter",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8788
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_strategy_tuning | source/crb/form_window.py FormMainWindow._village_sub_collect",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_strategy_tuning",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8788
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_strategy_tuning | source/crb/form_window.py FormMainWindow._smart_sub_attacks",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_strategy_tuning",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8788
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_strategy_tuning | source/crb/form_window.py FormMainWindow._smart_sub_remote",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_strategy_tuning",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8788
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/collect.py _close_popup | source/upgrades.py _close_window",
+    "file": "source/collect.py",
+    "symbol": "_close_popup",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "DIFFERENT_RESPONSIBILITY",
+     "similarity": 0.875
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_attack | source/crb/form_window.py FormMainWindow._attack_sub_loot_filter",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_attack",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_attack | source/crb/form_window.py FormMainWindow._attack_sub_strategy_tuning",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_attack",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_attack | source/crb/form_window.py FormMainWindow._attack_sub_ranked_war",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_attack",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_attack | source/crb/form_window.py FormMainWindow._village_sub_collect",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_attack",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_attack | source/crb/form_window.py FormMainWindow._upg_sub_army",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_attack",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_attack | source/crb/form_window.py FormMainWindow._upg_sub_equipment",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_attack",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_attack | source/crb/form_window.py FormMainWindow._upg_sub_pet",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_attack",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_attack | source/crb/form_window.py FormMainWindow._village_sub_builder",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_attack",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_attack | source/crb/form_window.py FormMainWindow._village_sub_helpers",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_attack",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_attack | source/crb/form_window.py FormMainWindow._clan_sub_clan",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_attack",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_attack | source/crb/form_window.py FormMainWindow._clan_sub_schedule",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_attack",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_attack | source/crb/form_window.py FormMainWindow._tab_stats",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_attack",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_attack | source/crb/form_window.py FormMainWindow._smart_sub_auto",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_attack",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_attack | source/crb/form_window.py FormMainWindow._smart_sub_attacks",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_attack",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_attack | source/crb/form_window.py FormMainWindow._smart_sub_remote",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_attack",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_loot_filter | source/crb/form_window.py FormMainWindow._tab_village",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_loot_filter",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_loot_filter | source/crb/form_window.py FormMainWindow._village_sub_upgrades",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_loot_filter",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_loot_filter | source/crb/form_window.py FormMainWindow._tab_clan",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_loot_filter",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_loot_filter | source/crb/form_window.py FormMainWindow._tab_smart",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_loot_filter",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_strategy_tuning | source/crb/form_window.py FormMainWindow._tab_village",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_strategy_tuning",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_strategy_tuning | source/crb/form_window.py FormMainWindow._village_sub_upgrades",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_strategy_tuning",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_strategy_tuning | source/crb/form_window.py FormMainWindow._tab_clan",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_strategy_tuning",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_strategy_tuning | source/crb/form_window.py FormMainWindow._tab_smart",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_strategy_tuning",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_ranked_war | source/crb/form_window.py FormMainWindow._tab_village",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_ranked_war",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_ranked_war | source/crb/form_window.py FormMainWindow._village_sub_upgrades",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_ranked_war",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_ranked_war | source/crb/form_window.py FormMainWindow._tab_clan",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_ranked_war",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_ranked_war | source/crb/form_window.py FormMainWindow._tab_smart",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_ranked_war",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_village | source/crb/form_window.py FormMainWindow._village_sub_collect",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_village",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_village | source/crb/form_window.py FormMainWindow._upg_sub_army",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_village",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_village | source/crb/form_window.py FormMainWindow._upg_sub_equipment",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_village",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_village | source/crb/form_window.py FormMainWindow._upg_sub_pet",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_village",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_village | source/crb/form_window.py FormMainWindow._village_sub_builder",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_village",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_village | source/crb/form_window.py FormMainWindow._village_sub_helpers",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_village",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_village | source/crb/form_window.py FormMainWindow._clan_sub_clan",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_village",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_village | source/crb/form_window.py FormMainWindow._clan_sub_schedule",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_village",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_village | source/crb/form_window.py FormMainWindow._tab_stats",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_village",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_village | source/crb/form_window.py FormMainWindow._smart_sub_auto",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_village",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_village | source/crb/form_window.py FormMainWindow._smart_sub_attacks",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_village",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_village | source/crb/form_window.py FormMainWindow._smart_sub_remote",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_village",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_collect | source/crb/form_window.py FormMainWindow._village_sub_upgrades",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_collect",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_collect | source/crb/form_window.py FormMainWindow._tab_clan",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_collect",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_collect | source/crb/form_window.py FormMainWindow._tab_smart",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_collect",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_upgrades | source/crb/form_window.py FormMainWindow._upg_sub_army",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_upgrades",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_upgrades | source/crb/form_window.py FormMainWindow._upg_sub_equipment",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_upgrades",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_upgrades | source/crb/form_window.py FormMainWindow._upg_sub_pet",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_upgrades",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_upgrades | source/crb/form_window.py FormMainWindow._village_sub_builder",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_upgrades",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_upgrades | source/crb/form_window.py FormMainWindow._village_sub_helpers",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_upgrades",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_upgrades | source/crb/form_window.py FormMainWindow._clan_sub_clan",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_upgrades",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_upgrades | source/crb/form_window.py FormMainWindow._clan_sub_schedule",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_upgrades",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_upgrades | source/crb/form_window.py FormMainWindow._tab_stats",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_upgrades",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_upgrades | source/crb/form_window.py FormMainWindow._smart_sub_auto",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_upgrades",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_upgrades | source/crb/form_window.py FormMainWindow._smart_sub_attacks",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_upgrades",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_upgrades | source/crb/form_window.py FormMainWindow._smart_sub_remote",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_upgrades",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_building_hero | source/crb/form_window.py FormMainWindow._tab_stats",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_building_hero",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._build_tree_cat_page | source/crb/form_window.py FormMainWindow._tab_stats",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._build_tree_cat_page",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_army | source/crb/form_window.py FormMainWindow._tab_clan",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_army",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_army | source/crb/form_window.py FormMainWindow._tab_smart",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_army",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_equipment | source/crb/form_window.py FormMainWindow._tab_clan",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_equipment",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_equipment | source/crb/form_window.py FormMainWindow._tab_smart",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_equipment",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_pet | source/crb/form_window.py FormMainWindow._tab_clan",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_pet",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._upg_sub_pet | source/crb/form_window.py FormMainWindow._tab_smart",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._upg_sub_pet",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_builder | source/crb/form_window.py FormMainWindow._tab_clan",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_builder",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_builder | source/crb/form_window.py FormMainWindow._tab_smart",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_builder",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_helpers | source/crb/form_window.py FormMainWindow._tab_clan",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_helpers",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._village_sub_helpers | source/crb/form_window.py FormMainWindow._tab_smart",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._village_sub_helpers",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_clan | source/crb/form_window.py FormMainWindow._clan_sub_clan",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_clan",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_clan | source/crb/form_window.py FormMainWindow._clan_sub_schedule",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_clan",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_clan | source/crb/form_window.py FormMainWindow._tab_stats",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_clan",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_clan | source/crb/form_window.py FormMainWindow._smart_sub_auto",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_clan",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_clan | source/crb/form_window.py FormMainWindow._smart_sub_attacks",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_clan",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_clan | source/crb/form_window.py FormMainWindow._smart_sub_remote",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_clan",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._clan_sub_clan | source/crb/form_window.py FormMainWindow._tab_smart",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._clan_sub_clan",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._build_cg_cat_page | source/crb/form_window.py FormMainWindow._tab_stats",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._build_cg_cat_page",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._clan_sub_schedule | source/crb/form_window.py FormMainWindow._tab_smart",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._clan_sub_schedule",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_stats | source/crb/form_window.py FormMainWindow._tab_smart",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_stats",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_stats | source/crb/form_window.py FormMainWindow._tab_debug",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_stats",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_smart | source/crb/form_window.py FormMainWindow._smart_sub_auto",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_smart",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_smart | source/crb/form_window.py FormMainWindow._smart_sub_attacks",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_smart",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_smart | source/crb/form_window.py FormMainWindow._smart_sub_remote",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_smart",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8636
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/farming.py run_farming | source/main.py main",
+    "file": "source/farming.py",
+    "symbol": "run_farming",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "DIFFERENT_RESPONSIBILITY",
+     "similarity": 0.8627
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_strategy_tuning | source/crb/form_window.py FormMainWindow._attack_sub_ranked_war",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_strategy_tuning",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8621
+    },
+    "count": 2
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_strategy_tuning | source/crb/form_window.py FormMainWindow._upg_sub_army",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_strategy_tuning",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8621
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_strategy_tuning | source/crb/form_window.py FormMainWindow._upg_sub_equipment",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_strategy_tuning",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8621
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_strategy_tuning | source/crb/form_window.py FormMainWindow._upg_sub_pet",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_strategy_tuning",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8621
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_strategy_tuning | source/crb/form_window.py FormMainWindow._village_sub_builder",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_strategy_tuning",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8621
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_strategy_tuning | source/crb/form_window.py FormMainWindow._clan_sub_schedule",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_strategy_tuning",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8621
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/attack/alltroops.py run_attack | source/attack/alltroops.py run_attack",
+    "file": "source/attack/alltroops.py",
+    "symbol": "run_attack",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8615
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/profiles/config_manager.py ConfigManager._ensure_global_defaults | source/profiles/config_manager.py ConfigManager._ensure_profile_defaults",
+    "file": "source/profiles/config_manager.py",
+    "symbol": "ConfigManager._ensure_global_defaults",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8539
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/builder_base.py _match_multiscale | source/capital.py _find_airship",
+    "file": "source/builder_base.py",
+    "symbol": "_match_multiscale",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8529
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_loot_filter | source/crb/form_window.py FormMainWindow._attack_sub_loot_filter",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_loot_filter",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8529
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_ranked_war | source/crb/form_window.py FormMainWindow._attack_sub_ranked_war",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._attack_sub_ranked_war",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8529
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._smart_sub_auto | source/crb/form_window.py FormMainWindow._smart_sub_auto",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._smart_sub_auto",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8529
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._tab_system | source/crb/form_window.py FormMainWindow._tab_system",
+    "file": "source/crb/form_window.py",
+    "symbol": "FormMainWindow._tab_system",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8529
+    },
+    "count": 4
+   },
+   {
+    "id": "NEAR_BLOCK:source/crb/upgrade_crop.py UpgradeCropDialog.__init__ | source/crb/upgrade_crop.py UpgradeCropDialog.__init__",
+    "file": "source/crb/upgrade_crop.py",
+    "symbol": "UpgradeCropDialog.__init__",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "GUI_BOILERPLATE",
+     "similarity": 0.8511
+    },
+    "count": 1
+   },
+   {
+    "id": "NEAR_BLOCK:source/helperhut.py _close | source/upgrades.py _close_window",
+    "file": "source/helperhut.py",
+    "symbol": "_close",
+    "kind": "block-duplicate",
+    "metrics": {
+     "clone_kind": "NEAR_BLOCK",
+     "classification": "NEEDS_REVIEW",
+     "similarity": 0.8511
+    },
+    "count": 1
+   }
+  ],
+  "dune.state-ownership": [
+   {
+    "id": "adb.DEBUG_VISION",
+    "file": "source/adb.py",
+    "symbol": "adb.DEBUG_VISION",
+    "kind": "state-ownership",
+    "metrics": {
+     "writers": 1,
+     "readers": 0
+    },
+    "count": 1
+   },
+   {
+    "id": "adb._CACHED_TARGET",
+    "file": "source/adb.py",
+    "symbol": "adb._CACHED_TARGET",
+    "kind": "state-ownership",
+    "metrics": {
+     "writers": 2,
+     "readers": 0
+    },
+    "count": 1
+   },
+   {
+    "id": "attack.deploy_zone.ENABLED",
+    "file": "source/attack/deploy_zone.py",
+    "symbol": "attack.deploy_zone.ENABLED",
+    "kind": "state-ownership",
+    "metrics": {
+     "writers": 1,
+     "readers": 0
+    },
+    "count": 1
+   },
+   {
+    "id": "control.BotControl.hold_until",
+    "file": "source/control.py",
+    "symbol": "control.BotControl.hold_until",
+    "kind": "state-ownership",
+    "metrics": {
+     "writers": 2,
+     "readers": 1
+    },
+    "count": 1
+   },
+   {
+    "id": "control.BotControl.paused",
+    "file": "source/control.py",
+    "symbol": "control.BotControl.paused",
+    "kind": "state-ownership",
+    "metrics": {
+     "writers": 2,
+     "readers": 2
+    },
+    "count": 1
+   },
+   {
+    "id": "control.BotControl.running",
+    "file": "source/control.py",
+    "symbol": "control.BotControl.running",
+    "kind": "state-ownership",
+    "metrics": {
+     "writers": 2,
+     "readers": 4
+    },
+    "count": 1
+   },
+   {
+    "id": "control.BotControl.stop_requested",
+    "file": "source/control.py",
+    "symbol": "control.BotControl.stop_requested",
+    "kind": "state-ownership",
+    "metrics": {
+     "writers": 1,
+     "readers": 1
+    },
+    "count": 1
+   },
+   {
+    "id": "control.BotControl.worker",
+    "file": "source/control.py",
+    "symbol": "control.BotControl.worker",
+    "kind": "state-ownership",
+    "metrics": {
+     "writers": 1,
+     "readers": 2
+    },
+    "count": 1
+   },
+   {
+    "id": "main.active_config",
+    "file": "source/main.py",
+    "symbol": "main.active_config",
+    "kind": "state-ownership",
+    "metrics": {
+     "writers": 2,
+     "readers": 1
+    },
+    "count": 1
+   },
+   {
+    "id": "main.active_profiles",
+    "file": "source/main.py",
+    "symbol": "main.active_profiles",
+    "kind": "state-ownership",
+    "metrics": {
+     "writers": 2,
+     "readers": 3
+    },
+    "count": 1
+   },
+   {
+    "id": "main.last_profile_switch",
+    "file": "source/main.py",
+    "symbol": "main.last_profile_switch",
+    "kind": "state-ownership",
+    "metrics": {
+     "writers": 2,
+     "readers": 1
+    },
+    "count": 1
+   },
+   {
+    "id": "main.loot_full_confirmed_profiles",
+    "file": "source/main.py",
+    "symbol": "main.loot_full_confirmed_profiles",
+    "kind": "state-ownership",
+    "metrics": {
+     "writers": 2,
+     "readers": 0
+    },
+    "count": 1
+   },
+   {
+    "id": "main.profile_loot_status",
+    "file": "source/main.py",
+    "symbol": "main.profile_loot_status",
+    "kind": "state-ownership",
+    "metrics": {
+     "writers": 1,
+     "readers": 0
+    },
+    "count": 1
+   }
   ]
  }
 }

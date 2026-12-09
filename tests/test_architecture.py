@@ -39,13 +39,28 @@ class DuneTest(unittest.TestCase):
         self.assertEqual(unmapped, [], f'unmapped top-level packages: {unmapped}')
 
     def test_shared_vision_state_is_documented_not_multiply_written(self):
-        # Actions/vision are allowed to share the module-level state; a second writer outside
-        # its owning module is what the rule catches.
+        # Phase 3 fixed state_ownership() so it catches cross-module attribute/class/container
+        # mutations rather than only own-module `global` writes. Lock the exact pre-existing set
+        # of shared mutable states; any NEW shared state or new writer fails immediately.
+        known_shared_states = {
+            'adb.DEBUG_VISION',
+            'adb._CACHED_TARGET',
+            'attack.deploy_zone.ENABLED',
+            'control.BotControl.hold_until',
+            'control.BotControl.paused',
+            'control.BotControl.running',
+            'control.BotControl.stop_requested',
+            'control.BotControl.worker',
+            'main.active_config',
+            'main.active_profiles',
+            'main.last_profile_switch',
+            'main.loot_full_confirmed_profiles',
+            'main.profile_loot_status',
+        }
         findings = audit.state_ownership(MODULES)
-        unexpected = [f for f in findings
-                      if not f['state'].startswith(('vision.', 'control.', 'scheduler.'))]
+        unexpected = [f for f in findings if f['state'] not in known_shared_states]
         self.assertEqual(unexpected, [],
-                         f'state written from several modules: {unexpected}')
+                         f'new shared mutable state written across modules: {unexpected}')
 
 
 if __name__ == '__main__':
