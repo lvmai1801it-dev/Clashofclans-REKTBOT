@@ -31,8 +31,13 @@ Quy tắc:
   harness theo dõi các import này riêng (`dune.lazy-import`, mức `info`).
 - **Không import ngược tầng.** `vision` không được import `farming`; `actions` không được
   import `upgrades`.
+- **BotControl ownership (Phase 4):** module ngoài điều khiển phiên chạy qua API của
+  `control.BotControl` (`reset_session` / `end_session` / `request_stop` / `set_hold` /
+  `clear_hold` / `attach_worker`), không gán trực tiếp `running` / `hold_until` / `worker`.
+  `adb` tự quản cache serial qua `adb.set_cached_target()`.
 - Trạng thái dùng chung phải có **một chủ sở hữu** rõ ràng. Không ghi vào biến toàn cục của
-  module khác (trừ trường hợp đã có, xem baseline).
+  module khác (trừ trường hợp đã có, xem baseline). `tests/test_architecture.py` khóa đúng 9
+  trạng thái shared được chấp nhận — trạng thái hoặc writer mới làm test FAIL.
 - Vấn đề kiến trúc **đã có** được ghi trong `reports/audit_baseline.json`. Không thêm vi phạm
   mới; sửa dần khi chạm vào module đó.
 

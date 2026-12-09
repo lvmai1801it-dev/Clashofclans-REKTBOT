@@ -93,9 +93,7 @@ class BotWorker(QThread):
             print(f'[LOG] Pruned {removed} old log file(s) (retention: {days} days)')
 
     def run(A):
-        control.BotControl.running = True
-        control.BotControl.paused = False
-        control.BotControl.stop_requested = False
+        control.BotControl.reset_session()
         main.profile_loot_status = {}
         A.status.emit('Running')
         A.stats = Stats()
@@ -196,9 +194,7 @@ class BotWorker(QThread):
         A.status.emit('Running')
 
     def stop(A):
-        control.BotControl.running = False
-        control.BotControl.paused = False
-        control.BotControl.stop_requested = True     # next screenshot/tap raises BotStopped
+        control.BotControl.request_stop()            # next screenshot/tap raises BotStopped
         main.profile_loot_status = {}
         main.stop_error_popup_watchdog_for_cleanup()
         if A.stats and not A.stats._paused:

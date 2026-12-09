@@ -1,6 +1,6 @@
 {
  "version": 2,
- "generated": "2026-12-09T16:52:02",
+ "generated": "2026-12-10T00:49:59",
  "rules": {
   "dune.import-cycle": [],
   "dune.upward-dependency": [],
@@ -61,7 +61,7 @@
     "symbol": "main",
     "kind": "long-function",
     "metrics": {
-     "line_count": 635
+     "line_count": 633
     },
     "count": 1
    },
@@ -3696,18 +3696,6 @@
     "count": 3
    },
    {
-    "id": "NEAR_BLOCK:source/ui/bot_worker.py BotWorker.run | source/ui/bot_worker.py BotWorker.stop",
-    "file": "source/ui/bot_worker.py",
-    "symbol": "BotWorker.run",
-    "kind": "block-duplicate",
-    "metrics": {
-     "clone_kind": "NEAR_BLOCK",
-     "classification": "NEEDS_REVIEW",
-     "similarity": 0.8947
-    },
-    "count": 1
-   },
-   {
     "id": "NEAR_BLOCK:source/clangames.py ClanGames._tap_remove | source/clangames.py ClanGames.apply_cg_edit_if_needed",
     "file": "source/clangames.py",
     "symbol": "ClanGames._tap_remove",
@@ -5125,17 +5113,6 @@
     "count": 1
    },
    {
-    "id": "adb._CACHED_TARGET",
-    "file": "source/adb.py",
-    "symbol": "adb._CACHED_TARGET",
-    "kind": "state-ownership",
-    "metrics": {
-     "writers": 2,
-     "readers": 0
-    },
-    "count": 1
-   },
-   {
     "id": "attack.deploy_zone.ENABLED",
     "file": "source/attack/deploy_zone.py",
     "symbol": "attack.deploy_zone.ENABLED",
@@ -5147,35 +5124,13 @@
     "count": 1
    },
    {
-    "id": "control.BotControl.hold_until",
-    "file": "source/control.py",
-    "symbol": "control.BotControl.hold_until",
-    "kind": "state-ownership",
-    "metrics": {
-     "writers": 2,
-     "readers": 1
-    },
-    "count": 1
-   },
-   {
     "id": "control.BotControl.paused",
     "file": "source/control.py",
     "symbol": "control.BotControl.paused",
     "kind": "state-ownership",
     "metrics": {
      "writers": 2,
-     "readers": 2
-    },
-    "count": 1
-   },
-   {
-    "id": "control.BotControl.running",
-    "file": "source/control.py",
-    "symbol": "control.BotControl.running",
-    "kind": "state-ownership",
-    "metrics": {
-     "writers": 2,
-     "readers": 4
+     "readers": 3
     },
     "count": 1
    },
@@ -5185,19 +5140,8 @@
     "symbol": "control.BotControl.stop_requested",
     "kind": "state-ownership",
     "metrics": {
-     "writers": 1,
+     "writers": 2,
      "readers": 1
-    },
-    "count": 1
-   },
-   {
-    "id": "control.BotControl.worker",
-    "file": "source/control.py",
-    "symbol": "control.BotControl.worker",
-    "kind": "state-ownership",
-    "metrics": {
-     "writers": 1,
-     "readers": 2
     },
     "count": 1
    },

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09T23:50:58",
+ "generated": "2026-12-10T00:50:24",
  "python": "3.12.10",
  "modules": [
   {
@@ -3371,7 +3371,23 @@
   {
    "file": "source/adb.py",
    "line": 60,
-   "end_line": 65,
+   "end_line": 64,
+   "module": "adb",
+   "qualname": "set_cached_target",
+   "kind": "function",
+   "args": [
+    "serial"
+   ],
+   "decorators": [],
+   "complexity": 1,
+   "statements": 8,
+   "lines": 5,
+   "doc": "Register a verified device serial (after display setup / a reconnect) so ADB calls reuse it instead of re-running `adb devices`. adb owns its own cache."
+  },
+  {
+   "file": "source/adb.py",
+   "line": 67,
+   "end_line": 72,
    "module": "adb",
    "qualname": "_require_adb_path",
    "kind": "function",
@@ -3384,8 +3400,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 68,
-   "end_line": 69,
+   "line": 75,
+   "end_line": 76,
    "module": "adb",
    "qualname": "get_target_addr",
    "kind": "function",
@@ -3398,8 +3414,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 72,
-   "end_line": 73,
+   "line": 79,
+   "end_line": 80,
    "module": "adb",
    "qualname": "get_bluestacks_addr",
    "kind": "function",
@@ -3412,8 +3428,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 81,
-   "end_line": 88,
+   "line": 88,
+   "end_line": 95,
    "module": "adb",
    "qualname": "get_connected_devices",
    "kind": "function",
@@ -3426,8 +3442,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 91,
-   "end_line": 103,
+   "line": 98,
+   "end_line": 110,
    "module": "adb",
    "qualname": "_device_matches_port",
    "kind": "function",
@@ -3443,8 +3459,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 106,
-   "end_line": 115,
+   "line": 113,
+   "end_line": 122,
    "module": "adb",
    "qualname": "_get_configured_connected_device",
    "kind": "function",
@@ -3459,8 +3475,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 121,
-   "end_line": 126,
+   "line": 128,
+   "end_line": 133,
    "module": "adb",
    "qualname": "_run_subprocess",
    "kind": "function",
@@ -3475,8 +3491,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 129,
-   "end_line": 136,
+   "line": 136,
+   "end_line": 143,
    "module": "adb",
    "qualname": "check_stop",
    "kind": "function",
@@ -3489,8 +3505,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 139,
-   "end_line": 147,
+   "line": 146,
+   "end_line": 154,
    "module": "adb",
    "qualname": "_input",
    "kind": "function",
@@ -3505,8 +3521,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 150,
-   "end_line": 158,
+   "line": 157,
+   "end_line": 165,
    "module": "adb",
    "qualname": "adb",
    "kind": "function",
@@ -3521,8 +3537,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 161,
-   "end_line": 170,
+   "line": 168,
+   "end_line": 177,
    "module": "adb",
    "qualname": "adb_target",
    "kind": "function",
@@ -3537,8 +3553,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 173,
-   "end_line": 198,
+   "line": 180,
+   "end_line": 205,
    "module": "adb",
    "qualname": "get_active_target",
    "kind": "function",
@@ -3551,8 +3567,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 201,
-   "end_line": 218,
+   "line": 208,
+   "end_line": 225,
    "module": "adb",
    "qualname": "connect_emulator",
    "kind": "function",
@@ -3565,8 +3581,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 221,
-   "end_line": 274,
+   "line": 228,
+   "end_line": 281,
    "module": "adb",
    "qualname": "wait_for_device",
    "kind": "function",
@@ -3581,8 +3597,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 277,
-   "end_line": 281,
+   "line": 284,
+   "end_line": 288,
    "module": "adb",
    "qualname": "_device_states_quiet",
    "kind": "function",
@@ -3595,8 +3611,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 284,
-   "end_line": 292,
+   "line": 291,
+   "end_line": 299,
    "module": "adb",
    "qualname": "is_app_running",
    "kind": "function",
@@ -3611,8 +3627,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 295,
-   "end_line": 304,
+   "line": 302,
+   "end_line": 311,
    "module": "adb",
    "qualname": "is_app_in_foreground",
    "kind": "function",
@@ -3627,8 +3643,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 307,
-   "end_line": 322,
+   "line": 314,
+   "end_line": 329,
    "module": "adb",
    "qualname": "app_display_id",
    "kind": "function",
@@ -3643,8 +3659,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 325,
-   "end_line": 327,
+   "line": 332,
+   "end_line": 334,
    "module": "adb",
    "qualname": "launch_app",
    "kind": "function",
@@ -3659,8 +3675,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 330,
-   "end_line": 332,
+   "line": 337,
+   "end_line": 339,
    "module": "adb",
    "qualname": "force_stop",
    "kind": "function",
@@ -3675,8 +3691,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 335,
-   "end_line": 352,
+   "line": 342,
+   "end_line": 359,
    "module": "adb",
    "qualname": "_capture",
    "kind": "function",
@@ -3693,8 +3709,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 355,
-   "end_line": 385,
+   "line": 362,
+   "end_line": 392,
    "module": "adb",
    "qualname": "screenshot",
    "kind": "function",
@@ -3707,8 +3723,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 388,
-   "end_line": 433,
+   "line": 395,
+   "end_line": 440,
    "module": "adb",
    "qualname": "recorded_frame",
    "kind": "function",
@@ -3723,8 +3739,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 436,
-   "end_line": 452,
+   "line": 443,
+   "end_line": 459,
    "module": "adb",
    "qualname": "_read_adb_device_states",
    "kind": "function",
@@ -3740,8 +3756,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 455,
-   "end_line": 465,
+   "line": 462,
+   "end_line": 472,
    "module": "adb",
    "qualname": "_resolve_ready_serial_for_target",
    "kind": "function",
@@ -3757,8 +3773,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 468,
-   "end_line": 469,
+   "line": 475,
+   "end_line": 476,
    "module": "adb",
    "qualname": "DeviceLostError",
    "kind": "class",
@@ -3773,8 +3789,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 475,
-   "end_line": 480,
+   "line": 482,
+   "end_line": 487,
    "module": "adb",
    "qualname": "_bot_running",
    "kind": "function",
@@ -3787,8 +3803,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 483,
-   "end_line": 491,
+   "line": 490,
+   "end_line": 498,
    "module": "adb",
    "qualname": "_emulator_gone",
    "kind": "function",
@@ -3801,8 +3817,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 494,
-   "end_line": 528,
+   "line": 501,
+   "end_line": 535,
    "module": "adb",
    "qualname": "_reconnect",
    "kind": "function",
@@ -3819,8 +3835,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 531,
-   "end_line": 568,
+   "line": 538,
+   "end_line": 575,
    "module": "adb",
    "qualname": "ensure_connected",
    "kind": "function",
@@ -3833,8 +3849,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 571,
-   "end_line": 576,
+   "line": 578,
+   "end_line": 583,
    "module": "adb",
    "qualname": "tap",
    "kind": "function",
@@ -3850,8 +3866,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 579,
-   "end_line": 582,
+   "line": 586,
+   "end_line": 589,
    "module": "adb",
    "qualname": "tap_raw",
    "kind": "function",
@@ -3867,8 +3883,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 585,
-   "end_line": 588,
+   "line": 592,
+   "end_line": 595,
    "module": "adb",
    "qualname": "back",
    "kind": "function",
@@ -3881,8 +3897,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 591,
-   "end_line": 592,
+   "line": 598,
+   "end_line": 599,
    "module": "adb",
    "qualname": "swipe",
    "kind": "function",
@@ -3901,8 +3917,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 595,
-   "end_line": 611,
+   "line": 602,
+   "end_line": 618,
    "module": "adb",
    "qualname": "tap_batch_small",
    "kind": "function",
@@ -3917,8 +3933,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 617,
-   "end_line": 631,
+   "line": 624,
+   "end_line": 638,
    "module": "adb",
    "qualname": "check_screen_size",
    "kind": "function",
@@ -3931,8 +3947,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 638,
-   "end_line": 642,
+   "line": 645,
+   "end_line": 649,
    "module": "adb",
    "qualname": "display_endpoint",
    "kind": "function",
@@ -3948,8 +3964,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 645,
-   "end_line": 648,
+   "line": 652,
+   "end_line": 655,
    "module": "adb",
    "qualname": "configured_display",
    "kind": "function",
@@ -3965,8 +3981,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 651,
-   "end_line": 652,
+   "line": 658,
+   "end_line": 659,
    "module": "adb",
    "qualname": "DisplaySetupError",
    "kind": "class",
@@ -3981,8 +3997,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 655,
-   "end_line": 676,
+   "line": 662,
+   "end_line": 683,
    "module": "adb",
    "qualname": "_display_serial",
    "kind": "function",
@@ -3999,8 +4015,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 679,
-   "end_line": 752,
+   "line": 686,
+   "end_line": 759,
    "module": "adb",
    "qualname": "prepare_display",
    "kind": "function",
@@ -4018,8 +4034,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 755,
-   "end_line": 758,
+   "line": 762,
+   "end_line": 765,
    "module": "adb",
    "qualname": "screen_density",
    "kind": "function",
@@ -4032,8 +4048,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 761,
-   "end_line": 769,
+   "line": 768,
+   "end_line": 776,
    "module": "adb",
    "qualname": "ensure_ready",
    "kind": "function",
@@ -4048,8 +4064,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 772,
-   "end_line": 786,
+   "line": 779,
+   "end_line": 793,
    "module": "adb",
    "qualname": "save_treasure_screenshot",
    "kind": "function",
@@ -4062,8 +4078,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 789,
-   "end_line": 793,
+   "line": 796,
+   "end_line": 800,
    "module": "adb",
    "qualname": "debug_tap_overlay",
    "kind": "function",
@@ -8275,7 +8291,7 @@
   {
    "file": "source/control.py",
    "line": 12,
-   "end_line": 49,
+   "end_line": 85,
    "module": "control",
    "qualname": "BotControl",
    "kind": "class",
@@ -8283,7 +8299,7 @@
    "decorators": [],
    "complexity": 1,
    "statements": 0,
-   "lines": 38,
+   "lines": 74,
    "doc": ""
   },
   {
@@ -8308,8 +8324,118 @@
   },
   {
    "file": "source/control.py",
-   "line": 28,
-   "end_line": 31,
+   "line": 29,
+   "end_line": 34,
+   "module": "control",
+   "qualname": "BotControl.reset_session",
+   "kind": "function",
+   "args": [
+    "A"
+   ],
+   "decorators": [
+    "classmethod"
+   ],
+   "complexity": 1,
+   "statements": 26,
+   "lines": 6,
+   "doc": "Start a fresh session: running, not paused, no pending stop, no hold."
+  },
+  {
+   "file": "source/control.py",
+   "line": 37,
+   "end_line": 40,
+   "module": "control",
+   "qualname": "BotControl.end_session",
+   "kind": "function",
+   "args": [
+    "A"
+   ],
+   "decorators": [
+    "classmethod"
+   ],
+   "complexity": 1,
+   "statements": 8,
+   "lines": 4,
+   "doc": "The bot thread ends its own session (end condition / startup failure): graceful unwind, no BotStopped raise (stop_requested stays False)."
+  },
+  {
+   "file": "source/control.py",
+   "line": 43,
+   "end_line": 47,
+   "module": "control",
+   "qualname": "BotControl.request_stop",
+   "kind": "function",
+   "args": [
+    "A"
+   ],
+   "decorators": [
+    "classmethod"
+   ],
+   "complexity": 1,
+   "statements": 20,
+   "lines": 5,
+   "doc": "User Stop: the next ADB call raises control.BotStopped so the bot unwinds fast."
+  },
+  {
+   "file": "source/control.py",
+   "line": 50,
+   "end_line": 52,
+   "module": "control",
+   "qualname": "BotControl.set_hold",
+   "kind": "function",
+   "args": [
+    "A",
+    "seconds"
+   ],
+   "decorators": [
+    "classmethod"
+   ],
+   "complexity": 2,
+   "statements": 23,
+   "lines": 3,
+   "doc": "Leave the village alone for `seconds` (device conflict / remote /backoff). <= 0 clears."
+  },
+  {
+   "file": "source/control.py",
+   "line": 55,
+   "end_line": 56,
+   "module": "control",
+   "qualname": "BotControl.clear_hold",
+   "kind": "function",
+   "args": [
+    "A"
+   ],
+   "decorators": [
+    "classmethod"
+   ],
+   "complexity": 1,
+   "statements": 6,
+   "lines": 2,
+   "doc": ""
+  },
+  {
+   "file": "source/control.py",
+   "line": 59,
+   "end_line": 61,
+   "module": "control",
+   "qualname": "BotControl.attach_worker",
+   "kind": "function",
+   "args": [
+    "A",
+    "worker"
+   ],
+   "decorators": [
+    "classmethod"
+   ],
+   "complexity": 1,
+   "statements": 9,
+   "lines": 3,
+   "doc": "Register the Qt BotWorker (GUI thread) so the bot can reach its signals."
+  },
+  {
+   "file": "source/control.py",
+   "line": 64,
+   "end_line": 67,
    "module": "control",
    "qualname": "BotControl.wait_for_enter",
    "kind": "function",
@@ -8324,8 +8450,8 @@
   },
   {
    "file": "source/control.py",
-   "line": 34,
-   "end_line": 45,
+   "line": 70,
+   "end_line": 81,
    "module": "control",
    "qualname": "BotControl.wait_for_continue",
    "kind": "function",
@@ -8344,8 +8470,8 @@
   },
   {
    "file": "source/control.py",
-   "line": 48,
-   "end_line": 49,
+   "line": 84,
+   "end_line": 85,
    "module": "control",
    "qualname": "BotControl.continue_clicked",
    "kind": "function",
@@ -8721,7 +8847,7 @@
    ],
    "decorators": [],
    "complexity": 2,
-   "statements": 568,
+   "statements": 569,
    "lines": 63,
    "doc": ""
   },
@@ -14534,7 +14660,7 @@
   {
    "file": "source/main.py",
    "line": 632,
-   "end_line": 1266,
+   "end_line": 1264,
    "module": "main",
    "qualname": "main",
    "kind": "function",
@@ -14543,8 +14669,8 @@
    ],
    "decorators": [],
    "complexity": 121,
-   "statements": 2455,
-   "lines": 635,
+   "statements": 2444,
+   "lines": 633,
    "doc": ""
   },
   {
@@ -15055,7 +15181,7 @@
   {
    "file": "source/profiles/config_manager.py",
    "line": 56,
-   "end_line": 153,
+   "end_line": 155,
    "module": "profiles.config_manager",
    "qualname": "ConfigManager",
    "kind": "class",
@@ -15063,7 +15189,7 @@
    "decorators": [],
    "complexity": 1,
    "statements": 0,
-   "lines": 98,
+   "lines": 100,
    "doc": ""
   },
   {
@@ -15153,7 +15279,7 @@
   {
    "file": "source/profiles/config_manager.py",
    "line": 132,
-   "end_line": 146,
+   "end_line": 148,
    "module": "profiles.config_manager",
    "qualname": "ConfigManager.save",
    "kind": "function",
@@ -15164,14 +15290,14 @@
    ],
    "decorators": [],
    "complexity": 6,
-   "statements": 92,
-   "lines": 15,
-   "doc": ""
+   "statements": 94,
+   "lines": 17,
+   "doc": "Persist cfg. NOTE: saving to a profile pops the GLOBAL_KEYS out of `cfg` IN PLACE — pass a copy when the dict is reused after the call [...]"
   },
   {
    "file": "source/profiles/config_manager.py",
-   "line": 148,
-   "end_line": 153,
+   "line": 150,
+   "end_line": 155,
    "module": "profiles.config_manager",
    "qualname": "ConfigManager.ensure_profile_config",
    "kind": "function",
@@ -18304,7 +18430,7 @@
    ],
    "decorators": [],
    "complexity": 2,
-   "statements": 47,
+   "statements": 41,
    "lines": 6,
    "doc": "Leave the village alone for `minutes` (the bot keeps its place and carries on afterwards)."
   },
@@ -19532,7 +19658,7 @@
   {
    "file": "source/ui/bot_worker.py",
    "line": 59,
-   "end_line": 225,
+   "end_line": 221,
    "module": "ui.bot_worker",
    "qualname": "BotWorker",
    "kind": "class",
@@ -19542,7 +19668,7 @@
    "decorators": [],
    "complexity": 1,
    "statements": 0,
-   "lines": 167,
+   "lines": 163,
    "doc": ""
   },
   {
@@ -19581,7 +19707,7 @@
   {
    "file": "source/ui/bot_worker.py",
    "line": 95,
-   "end_line": 133,
+   "end_line": 131,
    "module": "ui.bot_worker",
    "qualname": "BotWorker.run",
    "kind": "function",
@@ -19590,14 +19716,14 @@
    ],
    "decorators": [],
    "complexity": 6,
-   "statements": 263,
-   "lines": 39,
+   "statements": 247,
+   "lines": 37,
    "doc": ""
   },
   {
    "file": "source/ui/bot_worker.py",
-   "line": 135,
-   "end_line": 182,
+   "line": 133,
+   "end_line": 180,
    "module": "ui.bot_worker",
    "qualname": "BotWorker._run_main_with_device_recovery",
    "kind": "function",
@@ -19612,8 +19738,8 @@
   },
   {
    "file": "source/ui/bot_worker.py",
-   "line": 184,
-   "end_line": 189,
+   "line": 182,
+   "end_line": 187,
    "module": "ui.bot_worker",
    "qualname": "BotWorker.pause",
    "kind": "function",
@@ -19628,8 +19754,8 @@
   },
   {
    "file": "source/ui/bot_worker.py",
-   "line": 191,
-   "end_line": 196,
+   "line": 189,
+   "end_line": 194,
    "module": "ui.bot_worker",
    "qualname": "BotWorker.resume",
    "kind": "function",
@@ -19644,8 +19770,8 @@
   },
   {
    "file": "source/ui/bot_worker.py",
-   "line": 198,
-   "end_line": 225,
+   "line": 196,
+   "end_line": 221,
    "module": "ui.bot_worker",
    "qualname": "BotWorker.stop",
    "kind": "function",
@@ -19654,8 +19780,8 @@
    ],
    "decorators": [],
    "complexity": 10,
-   "statements": 187,
-   "lines": 28,
+   "statements": 171,
+   "lines": 26,
    "doc": ""
   },
   {

@@ -24,6 +24,42 @@ class BotControl:
         if A.worker:
             A.worker.config_changed.emit({'cfg': cfg, 'profile': profile})
 
+    # ---- ownership API: module ngoài gửi yêu cầu điều khiển qua đây thay vì gán trực tiếp ----
+    @classmethod
+    def reset_session(A):
+        """Start a fresh session: running, not paused, no pending stop, no hold."""
+        A.running = True
+        A.paused = False
+        A.stop_requested = False
+        A.hold_until = 0.0
+
+    @classmethod
+    def end_session(A):
+        """The bot thread ends its own session (end condition / startup failure): graceful unwind,
+        no BotStopped raise (stop_requested stays False)."""
+        A.running = False
+
+    @classmethod
+    def request_stop(A):
+        """User Stop: the next ADB call raises control.BotStopped so the bot unwinds fast."""
+        A.running = False
+        A.paused = False
+        A.stop_requested = True
+
+    @classmethod
+    def set_hold(A, seconds):
+        """Leave the village alone for `seconds` (device conflict / remote /backoff). <= 0 clears."""
+        A.hold_until = time.time() + seconds if seconds > 0 else 0.0
+
+    @classmethod
+    def clear_hold(A):
+        A.hold_until = 0.0
+
+    @classmethod
+    def attach_worker(A, worker):
+        """Register the Qt BotWorker (GUI thread) so the bot can reach its signals."""
+        A.worker = worker
+
     @staticmethod
     def wait_for_enter():
         BotControl.enter_pressed = False

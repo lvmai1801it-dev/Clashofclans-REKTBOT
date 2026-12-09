@@ -130,6 +130,8 @@ class ConfigManager:
         return merged
 
     def save(self, cfg, profile=None):
+        """Persist cfg. NOTE: saving to a profile pops the GLOBAL_KEYS out of `cfg` IN PLACE —
+        pass a copy when the dict is reused after the call (form_window.save_to_all_profiles)."""
         name = profile
         if name:
             for key in GLOBAL_KEYS:

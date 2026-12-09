@@ -63,6 +63,50 @@ class ConfigManagerTest(unittest.TestCase):
         cfg = config_manager.ConfigManager().load()
         self.assertEqual(cfg['WALL_START_FILL_PERCENT'], 90)
 
+    def test_profile_save_excludes_global_keys_by_removing_them_from_the_input(self):
+        # Documented trap: saving to a profile pops GLOBAL_KEYS out of the dict IN PLACE.
+        # Callers that reuse the dict afterwards must pass a copy (form_window does).
+        cm = config_manager.ConfigManager()
+        cfg = dict(cm.load('alpha'))
+        self.assertIn('MULTI_VILLAGE_ENABLED', cfg)
+        cm.save(cfg, 'alpha')
+        self.assertNotIn('MULTI_VILLAGE_ENABLED', cfg)          # mutated in place
+        saved = json.loads((Path(self.tmp.name) / 'alpha' / 'config.json')
+                           .read_text(encoding='utf-8'))
+        self.assertNotIn('MULTI_VILLAGE_ENABLED', saved)
+
+    def test_two_profiles_keep_independent_values(self):
+        cm = config_manager.ConfigManager()
+        cm.save({'ATTACK_MIN_GOLD': 1000}, 'alpha')
+        cm.save({'ATTACK_MIN_GOLD': 2000}, 'beta')
+        self.assertEqual(cm.load('alpha')['ATTACK_MIN_GOLD'], 1000)
+        self.assertEqual(cm.load('beta')['ATTACK_MIN_GOLD'], 2000)
+
+    def test_unknown_keys_survive_a_round_trip(self):
+        cm = config_manager.ConfigManager()
+        cm.save({'MY_UNKNOWN_KEY': 'kept'}, 'alpha')
+        self.assertEqual(cm.load('alpha')['MY_UNKNOWN_KEY'], 'kept')
+
+    def test_a_deleted_profile_key_is_refilled_with_its_default(self):
+        cm = config_manager.ConfigManager()
+        cm.save({'ATTACK_MIN_GOLD': 1234}, 'alpha')
+        cfg = cm.load('alpha')
+        del cfg['ATTACK_MIN_GOLD']
+        cm.save(cfg, 'alpha')
+        self.assertEqual(cm.load('alpha')['ATTACK_MIN_GOLD'],
+                         defaults.ATTACK_MIN_GOLD)          # _ensure_profile_defaults refills
+
+    def test_temporary_strategy_override_is_a_copy_not_persisted(self):
+        # war.py / ranked.py pattern: build war_cfg = copy.copy(cfg), override the strategy,
+        # never call ConfigManager.save — the persistent profile config stays untouched.
+        import copy
+        cfg = {'SELECTED_ATTACK_STRATEGY': 'edragon', 'CSV_ATTACK_SCRIPT': None}
+        override = copy.copy(cfg)
+        override['SELECTED_ATTACK_STRATEGY'] = 'csv'
+        override['CSV_ATTACK_SCRIPT'] = 'my_script.csv'
+        self.assertEqual(cfg['SELECTED_ATTACK_STRATEGY'], 'edragon')
+        self.assertIsNone(cfg['CSV_ATTACK_SCRIPT'])
+
 
 class WallThresholdTest(unittest.TestCase):
     def test_defaults_when_nothing_is_set(self):

@@ -57,6 +57,13 @@ def _get_cached_target():
     return _CACHED_TARGET
 
 
+def set_cached_target(serial):
+    """Register a verified device serial (after display setup / a reconnect) so ADB calls
+    reuse it instead of re-running `adb devices`. adb owns its own cache."""
+    global _CACHED_TARGET
+    _CACHED_TARGET = serial
+
+
 def _require_adb_path():
     adb_path = _resolve_adb_path()
     if adb_path:

@@ -39,18 +39,16 @@ class DuneTest(unittest.TestCase):
         self.assertEqual(unmapped, [], f'unmapped top-level packages: {unmapped}')
 
     def test_shared_vision_state_is_documented_not_multiply_written(self):
-        # Phase 3 fixed state_ownership() so it catches cross-module attribute/class/container
-        # mutations rather than only own-module `global` writes. Lock the exact pre-existing set
-        # of shared mutable states; any NEW shared state or new writer fails immediately.
+        # Phase 4 ownership contract: BotControl.running / hold_until / worker are written ONLY
+        # through the BotControl API (control.py), so they must never appear as shared again.
+        # The set below is the remaining shared mutable state accepted by review
+        # (reports/STATE_OWNERSHIP_PLAN.md); any NEW shared state fails immediately.
         known_shared_states = {
             'adb.DEBUG_VISION',
             'adb._CACHED_TARGET',
             'attack.deploy_zone.ENABLED',
-            'control.BotControl.hold_until',
             'control.BotControl.paused',
-            'control.BotControl.running',
             'control.BotControl.stop_requested',
-            'control.BotControl.worker',
             'main.active_config',
             'main.active_profiles',
             'main.last_profile_switch',

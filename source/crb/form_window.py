@@ -180,7 +180,7 @@ class FormMainWindow(QMainWindow):
 
         from ui.bot_worker import BotWorker
         self.worker = BotWorker()
-        control.BotControl.worker = self.worker
+        control.BotControl.attach_worker(self.worker)
         self.worker.status.connect(self._on_status)
         self.worker.finished.connect(lambda: self._on_status('Stopped'))
 

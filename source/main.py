@@ -635,9 +635,7 @@ def main(stats):
     global current_profile_index, last_profile_switch
 
     pending_under_attack_check = True
-    BotControl.running = True
-    BotControl.paused = False
-    BotControl.hold_until = 0.0
+    BotControl.reset_session()
     _set_runtime_recovery_state(profile='__global__', mode='startup')
     print('[STARTUP]Launching bot + Starting ADB server')
     startup_clock = time.monotonic()
@@ -660,18 +658,18 @@ def main(stats):
                 display_target, display_mode, wait_seconds=240, check_cancel=adb.check_stop)
         except adb.DisplaySetupError as exc:
             print(f'[STARTUP] {exc}')
-            BotControl.running = False
+            BotControl.end_session()
             return
         print(f'[STARTUP] Display verified on {serial}: {width}x{height}, {dpi} DPI.')
         step(f'display verified {width}x{height} dpi={dpi}')
-        adb._CACHED_TARGET = serial
+        adb.set_cached_target(serial)
         # One Vision for the whole session: startup check and the farming loop share it.
         vision = Vision(display_size=(860, 732))
         step(f'vision ready ({len(vision.templates)} templates)')
         try:
             ready, reason = _check_compact_display(vision)
         except Exception:
-            BotControl.running = False
+            BotControl.end_session()
             raise
         if reason == 'builder_base':
             # The profile is not loaded yet, so BB_ONLY is unknown. Defer the decision to
@@ -679,7 +677,7 @@ def main(stats):
             step('builder base seen, mode decided after the profile loads')
         elif not ready:
             print(f'[STARTUP] Village not ready ({reason}), stopping before the farm loop')
-            BotControl.running = False
+            BotControl.end_session()
             return
         else:
             step('village ready')
@@ -853,7 +851,7 @@ def main(stats):
                         if now < BotControl.hold_until:
                             vision._error_popup_pending = None      # nothing is tapped while holding
                             return None
-                        BotControl.hold_until = 0.0
+                        BotControl.clear_hold()
                         held = getattr(vision, '_device_conflict_pending', None)
                         vision._device_conflict_pending = None
                         vision._error_popup_pending = None
@@ -876,7 +874,7 @@ def main(stats):
                         if wait_seconds > 0:
                             vision._device_conflict_pending = vision._error_popup_pending
                             vision._error_popup_pending = None
-                            BotControl.hold_until = now + wait_seconds
+                            BotControl.set_hold(wait_seconds)
                             print(f'[ERROR] Another device is connecting to this village. '
                                   f'Reconnecting in {wait_seconds / 60:g} minute(s)')
                             return None
@@ -999,7 +997,7 @@ def main(stats):
                           'main display (0). The bot can only see and tap the main display, so it sees the '
                           "emulator's home screen instead of the game. On MuMu Player: Settings -> Other -> "
                           'turn off "Keep running in the background", restart MuMu, then press Start again.')
-                    BotControl.running = False
+                    BotControl.end_session()
                     raise control.BotStopped()
                 relaunches += 1
                 if relaunches > MAX_STARTUP_RELAUNCHES:
@@ -1015,7 +1013,7 @@ def main(stats):
                                     vision.grab())
                     except Exception:
                         pass
-                    BotControl.running = False
+                    BotControl.end_session()
                     raise control.BotStopped()
                 print('[STARTUP]Not on home village, relaunching app')
                 adb.force_stop(PACKAGE)
@@ -1217,7 +1215,7 @@ def main(stats):
                         if handoff_recoveries >= MAX_HANDOFF_RECOVERIES:
                             print(f'[MAIN]Profile handoff still unconfirmed after '
                                   f'{handoff_recoveries} recoveries, stopping the bot')
-                            BotControl.running = False
+                            BotControl.end_session()
                             break
                         handoff_recoveries += 1
                         print(f'[MAIN]Handoff recovery {handoff_recoveries}/'
@@ -1252,7 +1250,7 @@ def main(stats):
                     continue
                 elif result == 'END_CONDITION':
                     print('[BOT] End condition reached, stopping the bot')
-                    BotControl.running = False
+                    BotControl.end_session()
                     break
                 elif result == 'PROFILE_SWITCH':
                     check_and_switch_profile_if_needed(profile_manager, adb, vision, global_config, recovery,

@@ -85,7 +85,7 @@ def back_off(minutes):
     """Leave the village alone for `minutes` (the bot keeps its place and carries on afterwards)."""
     from control import BotControl
     minutes = max(0.0, min(float(minutes), 24 * 60))
-    BotControl.hold_until = time.time() + minutes * 60 if minutes else 0.0
+    BotControl.set_hold(minutes * 60 if minutes else 0)
     return minutes
 
 
