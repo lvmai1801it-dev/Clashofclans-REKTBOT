@@ -12,7 +12,6 @@ import copy
 import time
 
 import fixed_points as fp
-from actions import click_point
 from adb import tap
 from ui2_zoom import zoom_out
 

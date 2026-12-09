@@ -120,11 +120,3 @@ summary{{cursor:pointer;color:#ffb938}}</style></head><body>
     (d / 'index.html').write_text(page, encoding='utf-8')
     return d / 'index.html'
 
-
-def latest_html():
-    """Newest replay page on disk, or None."""
-    root = Path(resolve_writable_path('logs')) / 'replay'
-    if not root.exists():
-        return None
-    pages = sorted(root.glob('*/index.html'))
-    return pages[-1] if pages else None

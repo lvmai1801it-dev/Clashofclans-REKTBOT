@@ -1,6 +1,6 @@
 # Reconstructed from Pyarmor-decrypted bytecode (utils.runtime_paths, Python 3.10).
 from pathlib import Path
-import sys, os
+import shutil, sys, os
 
 
 def is_frozen():
@@ -45,6 +45,35 @@ def resolve_writable_path(relative_path):
     return app_root() / path
 
 
+def adb_candidates():
+    """adb.exe locations to try, bundled folder first (see resolve_adb_path)."""
+    exe = 'adb.exe' if os.name == 'nt' else 'adb'
+    parent = app_root().parent
+    return [
+        resolve_resource_path(f'Tools/adb/{exe}'),
+        resolve_resource_path(f'Tools/platform-tools/{exe}'),
+        parent / f'runtime/Tools/platform-tools/{exe}',
+        parent / f'runtime/Tools/adb/{exe}',
+        parent / f'.crb/venv/Lib/site-packages/adbutils/binaries/{exe}',
+        resolve_resource_path(f'adb/{exe}'),
+        resolve_resource_path(exe),
+    ]
+
+
+def resolve_adb_path():
+    candidates = adb_candidates()
+    for candidate in candidates[:2]:
+        if candidate.exists():
+            return str(candidate)
+    on_path = shutil.which('adb')
+    if on_path:
+        return on_path
+    for candidate in candidates[2:]:
+        if candidate.exists():
+            return str(candidate)
+    return None
+
+
 def resolve_external_resource_path(relative_path):
     path = Path(relative_path)
     if path.is_absolute():
@@ -56,51 +85,3 @@ def ensure_runtime_dirs():
     for name in ('logs', 'profiles', 'treasureloot'):
         resolve_writable_path(name).mkdir(parents=True, exist_ok=True)
 
-
-_STALE_TEMPDIR_MIN_AGE_SECONDS = 600
-
-
-def _running_exe_paths():
-    import psutil
-    paths = []
-    for proc in psutil.process_iter(['exe']):
-        exe = proc.info.get('exe')
-        if exe:
-            paths.append(os.path.normcase(exe))
-    return paths
-
-
-def _remove_stale_tempdirs(folders):
-    import shutil
-    import time
-    running = _running_exe_paths()
-    now = time.time()
-    for folder in folders:
-        try:
-            if now - folder.stat().st_mtime < _STALE_TEMPDIR_MIN_AGE_SECONDS:
-                continue
-            prefix = os.path.normcase(str(folder)) + os.sep
-            # Skip dirs that still host a running executable
-            if any(p.startswith(prefix) for p in running):
-                continue
-            shutil.rmtree(folder, ignore_errors=True)
-        except Exception:
-            continue
-
-
-def cleanup_stale_onefile_tempdirs():
-    try:
-        import re
-        import threading
-        this_dir = Path(__file__).resolve().parent.parent
-        # Only acts when running from an onefile extraction under ...\AutoClashBasicTemp\<n>_<n>\
-        if this_dir.parent.name != 'AutoClashBasicTemp':
-            return None
-        pattern = re.compile('^\\d+_\\d+$')
-        stale = [d for d in this_dir.parent.iterdir()
-                 if d.name != this_dir.name and d.is_dir() and pattern.match(d.name)]
-        if stale:
-            threading.Thread(target=_remove_stale_tempdirs, args=(stale,),
-                             name='stale-tempdir-cleanup', daemon=True).start()
-    except Exception:
-        pass

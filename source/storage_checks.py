@@ -125,14 +125,6 @@ def is_bb_elixir_full(screen) -> bool:
     return pc.check_pixel(screen, _BB_FULL_KEY["elixir"])
 
 
-def is_bb_full_now(screen) -> dict:
-    """Kiểm cả hai kho làng phụ. BB không có dark elixir."""
-    return {
-        "gold": is_bb_gold_full(screen),
-        "elixir": is_bb_elixir_full(screen),
-    }
-
-
 def is_on_builder_base(screen) -> bool:
     """Đang ở làng phụ không — IsMainPageBuilderBase dùng pixel 844,65."""
     return pc.check_pixel(screen, "is_on_builder_base")

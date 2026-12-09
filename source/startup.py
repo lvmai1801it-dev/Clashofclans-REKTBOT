@@ -6,10 +6,13 @@ import time
 import os
 import re
 import json
-import shutil
 import sys
 from pathlib import Path
-from utils.runtime_paths import resolve_resource_path, resolve_writable_path
+from utils.runtime_paths import (
+    resolve_writable_path,
+    adb_candidates as _adb_candidates,
+    resolve_adb_path as _resolve_adb_path,
+)
 
 _SUBPROCESS_FLAGS = subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
 
@@ -40,37 +43,6 @@ def _kill_adb_processes():
 
 BLUESTACKS_CONF = Path('C:\\ProgramData\\BlueStacks_nxt\\bluestacks.conf')
 BOT_CONFIG_PATH = resolve_writable_path('bot.config')
-
-
-def _adb_candidates():
-    # Bundled adb first: Tools/adb (Windows release) or Tools/platform-tools (fetched by the launcher on
-    # macOS / Linux / Windows), then the PATH (see _resolve_adb_path), then loose copies.
-    exe = 'adb.exe' if os.name == 'nt' else 'adb'
-    from utils.runtime_paths import app_root
-    parent = app_root().parent
-    return [
-        resolve_resource_path(f'Tools/adb/{exe}'),
-        resolve_resource_path(f'Tools/platform-tools/{exe}'),
-        parent / f'runtime/Tools/platform-tools/{exe}',
-        parent / f'runtime/Tools/adb/{exe}',
-        parent / f'.crb/venv/Lib/site-packages/adbutils/binaries/{exe}',
-        resolve_resource_path(f'adb/{exe}'),
-        resolve_resource_path(exe),
-    ]
-
-
-def _resolve_adb_path():
-    candidates = _adb_candidates()
-    for candidate in candidates[:2]:
-        if candidate.exists():
-            return str(candidate)
-    on_path = shutil.which('adb')
-    if on_path:
-        return on_path
-    for candidate in candidates[2:]:
-        if candidate.exists():
-            return str(candidate)
-    return None
 
 
 def _require_adb_path():

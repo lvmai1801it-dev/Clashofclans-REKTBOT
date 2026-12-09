@@ -592,20 +592,25 @@ def dead_code(symbols: list[Symbol], modules: dict[str, ModuleInfo]) -> list[dic
                 usage[node.attr] += 1
             elif isinstance(node, ast.Constant) and isinstance(node.value, str):
                 usage[node.value] += 1
-    # Tools and benchmarks call source functions too; a name used only from there is not dead.
-    for path in sorted((ROOT / 'tools').glob('*.py')):
-        try:
-            tree = ast.parse(path.read_text(encoding='utf-8'), filename=str(path))
-        except (OSError, SyntaxError):
-            continue
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Name):
-                usage[node.id] += 1
-            elif isinstance(node, ast.Attribute):
-                usage[node.attr] += 1
-            elif isinstance(node, ast.Constant) and isinstance(node.value, str):
-                usage[node.value] += 1
+    # Tools, tests, benchmarks and the launcher call source functions too; a name used only from
+    # there is not dead. `runtime/Tools/*` is third-party (uiautomator2) and would drown the counts,
+    # so only runtime/*.py is read.
+    for folder, pattern in (('tools', '**/*.py'), ('tests', '**/*.py'),
+                            ('benchmarks', '**/*.py'), ('runtime', '*.py')):
+        for path in sorted((ROOT / folder).glob(pattern)):
+            try:
+                tree = ast.parse(path.read_text(encoding='utf-8'), filename=str(path))
+            except (OSError, SyntaxError):
+                continue
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Name):
+                    usage[node.id] += 1
+                elif isinstance(node, ast.Attribute):
+                    usage[node.attr] += 1
+                elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+                    usage[node.value] += 1
     findings = []
+    documented = _documented_names()
     for sym in symbols:
         if sym.kind != 'function' or '.' in sym.qualname:
             continue
@@ -619,8 +624,27 @@ def dead_code(symbols: list[Symbol], modules: dict[str, ModuleInfo]) -> list[dic
                for d in sym.decorators):
             continue
         if usage.get(sym.qualname, 0) == 0:
-            findings.append({'file': sym.file, 'line': sym.lineno, 'name': sym.qualname})
+            # A name still written up in docs may be a public helper someone calls by hand.
+            findings.append({'file': sym.file, 'line': sym.lineno, 'name': sym.qualname,
+                             'confidence': 'documented' if sym.qualname in documented
+                             else 'confirmed'})
     return findings
+
+
+def _documented_names() -> set[str]:
+    """Function names mentioned in docs/ or CHANGELOG.md: dead in code, alive on paper."""
+    names: set[str] = set()
+    paths = sorted((ROOT / 'docs').rglob('*.md'))
+    changelog = ROOT / 'CHANGELOG.md'
+    if changelog.exists():
+        paths.append(changelog)
+    for path in paths:
+        try:
+            text = path.read_text(encoding='utf-8', errors='replace')
+        except OSError:
+            continue
+        names.update(re.findall(r'\b[A-Za-z_]\w{2,}\b', text))
+    return names
 
 
 def state_ownership(modules: dict[str, ModuleInfo]) -> list[dict]:
@@ -852,7 +876,11 @@ def write_report(path: Path, *, modules, symbols, duplicates, cycles, upward, un
     else:
         add('Không có.')
     add('')
-
+    add('*Giới hạn đã kiểm: phép dò chỉ so khớp **toàn hàm**. Hai hàm lớn dùng chung một khối '
+        'câu lệnh giống nhau bên trong thì không bị bắt — kiểm tra thủ công thấy phần lớn ở các '
+        'hàm dựng UI trong `crb/form_window.py` (cùng khuôn "tạo tab + row"), nên đọc thêm khi '
+        'sửa các file đó.*')
+    add('')
     add('## 5. Code dư thừa')
     add('')
     add('### 5.1 Import không dùng')
@@ -863,8 +891,12 @@ def write_report(path: Path, *, modules, symbols, duplicates, cycles, upward, un
     add('')
     add('### 5.2 Hàm cấp module không được tham chiếu')
     add('')
-    add(md_table(['File', 'Dòng', 'Tên'],
-                 [[d['file'], d['line'], d['name']] for d in dead]) if dead
+    add('`confirmed` = không xuất hiện ở bất kỳ file .py nào (source/tools/tests/benchmarks/runtime); '
+        '`documented` = còn được nhắc trong docs/CHANGELOG nên có thể là API gọi tay.')
+    add('')
+    add(md_table(['File', 'Dòng', 'Tên', 'Mức'],
+                 [[d['file'], d['line'], d['name'], d.get('confidence', 'confirmed')]
+                  for d in dead]) if dead
         else 'Không có. Hàm được framework gọi (Qt slot, property) đã loại trừ.')
     add('')
 
@@ -942,15 +974,27 @@ def write_report(path: Path, *, modules, symbols, duplicates, cycles, upward, un
 # ----------------------------------------------------------------------------- main
 
 def baseline_ids(rules: list[dict]) -> dict[str, list[str]]:
-    return {r['id']: r['violations'] for r in rules}
+    return {r['id']: [baseline_key(v) for v in r['violations']] for r in rules}
+
+
+_METRIC_TAIL = re.compile(r' \([^()]*\)$')
+
+
+def baseline_key(violation: str) -> str:
+    """Identity of a violation that survives line shifts and metric changes.
+
+    Without this, editing a file above a known finding (every line moves) made the whole
+    baseline look new. The numbers stay in the printed report; only the identity drops them.
+    """
+    return _METRIC_TAIL.sub('', re.sub(r':\d+', '', violation))
 
 
 def compare_baseline(rules: list[dict], baseline: dict) -> dict[str, list[str]]:
     known = baseline.get('rules', {})
     new: dict[str, list[str]] = {}
     for rule in rules:
-        old = set(known.get(rule['id'], []))
-        fresh = [v for v in rule['violations'] if v not in old]
+        old = {baseline_key(v) for v in known.get(rule['id'], [])}
+        fresh = [v for v in rule['violations'] if baseline_key(v) not in old]
         if fresh:
             new[rule['id']] = fresh
     return new
@@ -1049,11 +1093,13 @@ def main(argv: list[str]) -> int:
         print(f'[audit] baseline -> {BASELINE.relative_to(ROOT)}')
         return 0
 
+    documented_dead = sum(1 for d in dead if d.get('confidence') == 'documented')
     print(f'[audit] modules={len(modules)} symbols={len(symbols)} '
           f'cycles={len(cycles)} upward={len(upward)} '
           f'dup(identical/renamed/near)='
           f'{len(duplicates["identical"])}/{len(duplicates["renamed"])}/{len(duplicates["near"])} '
-          f'unused={len(unused)} dead={len(dead)}')
+          f'unused={len(unused)} dead={len(dead)}'
+          f'{f" ({documented_dead} documented)" if documented_dead else ""}')
     print(f'[audit] report -> {(reports / "AUDIT_HARNESS.md").relative_to(ROOT)}')
 
     if not baseline:

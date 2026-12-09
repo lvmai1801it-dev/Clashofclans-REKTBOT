@@ -183,40 +183,6 @@ def _retry_gesture(gesture_func, retries=5, backoff=0.35, device=None):
     return False
 
 
-def swipe_ui2(x1, y1, x2, y2, duration=0.3):
-    dur = duration
-    d = _get_device()
-    if d is None:
-        print('[SWIPE] Device connection failed')
-        return False
-    print(f'[SWIPE] Swiping ({x1},{y1}) -> ({x2},{y2}) duration={dur}s')
-    try:
-        ok = _retry_gesture(lambda: d.swipe(x1, y1, x2, y2, duration=dur), device=d)
-        if ok:
-            print('[SWIPE] OK Swipe successful')
-            return True
-        print('[SWIPE] FAIL Swipe failed after retries')
-        return False
-    except Exception as e:
-        print(f'[SWIPE] FAIL Swipe failed: {e}')
-        return False
-
-
-def drag_ui2(x1, y1, x2, y2, duration=0.8):
-    d = _get_device()
-    if d is None:
-        print('[DRAG] Device connection failed')
-        return False
-    try:
-        ok = _retry_gesture(lambda: d.drag(x1, y1, x2, y2, duration=duration), device=d)
-        if ok:
-            return True
-        return False
-    except Exception as e:
-        print(f'[DRAG] FAIL Drag failed: {e}')
-        return False
-
-
 def _stage(d, timeout=5.0):
     """The game's GL view. Right after a launch the uiautomator hierarchy sometimes does not list it
     ('stage not found', 10/11 Nov); the app's root content view covers the same screen area."""

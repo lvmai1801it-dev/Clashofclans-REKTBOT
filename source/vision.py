@@ -1251,32 +1251,10 @@ class Vision:
         return int(text) if text else None
 
     def find_treasure_hunt(B):
-        screen = B.grab()
-        gray = cv2.cvtColor(screen, cv2.COLOR_BGR2GRAY)
-        tpl = B.templates.get('treasure_hunt')
-        if not tpl:              # template not cut yet (e.g. an 860x732 set during migration)
-            return None
-        res = cv2.matchTemplate(gray, tpl['img'], cv2.TM_CCOEFF_NORMED)
-        _, max_val, _, max_loc = cv2.minMaxLoc(res)
-        if VISION_DEBUG:
-            print(f'[VISION] Treasure hunt score: {max_val:.3f}')
-        if max_val >= 0.85:
-            return max_loc[0] + tpl['w'] // 2, max_loc[1] + tpl['h'] // 2
-        return None
+        return B.match_template(B.grab(), 'treasure_hunt')
 
     def find_treasure_chest(B):
-        screen = B.grab()
-        gray = cv2.cvtColor(screen, cv2.COLOR_BGR2GRAY)
-        tpl = B.templates.get('treasure_chest')
-        if not tpl:              # template not cut yet (e.g. an 860x732 set during migration)
-            return None
-        res = cv2.matchTemplate(gray, tpl['img'], cv2.TM_CCOEFF_NORMED)
-        _, max_val, _, max_loc = cv2.minMaxLoc(res)
-        if VISION_DEBUG:
-            print(f'[VISION] Treasure chest score: {max_val:.3f}')
-        if max_val >= 0.85:
-            return max_loc[0] + tpl['w'] // 2, max_loc[1] + tpl['h'] // 2
-        return None
+        return B.match_template(B.grab(), 'treasure_chest')
 
     def read_battle_end_loot(M, debug=False):
         """Battle-end loot, read once the result screen has stopped changing.

@@ -1,6 +1,6 @@
 {
  "environment": {
-  "generated": "2026-12-09 11:28:57",
+  "generated": "2026-12-09 12:05:43",
   "python": "3.12.10",
   "platform": "Windows-10-10.0.19045-SP0",
   "processor": "AMD64 Family 23 Model 24 Stepping 1, AuthenticAMD",
@@ -13,35 +13,35 @@
  "results": {
   "audit-index": {
    "repeats": 5,
-   "median_ms": 1716.124,
-   "p95_ms": 1879.323,
-   "min_ms": 1519.919,
-   "max_ms": 1879.323,
+   "median_ms": 2291.061,
+   "p95_ms": 2418.966,
+   "min_ms": 2178.478,
+   "max_ms": 2418.966,
    "detail": {
-    "modules": 99,
-    "symbols": 1286
+    "modules": 98,
+    "symbols": 1256
    },
    "label": "Đọc và lập chỉ mục toàn bộ source (AST)"
   },
   "audit-duplicates": {
    "repeats": 5,
-   "median_ms": 26.425,
-   "p95_ms": 30.807,
-   "min_ms": 24.766,
-   "max_ms": 30.807,
+   "median_ms": 37.6,
+   "p95_ms": 56.634,
+   "min_ms": 36.059,
+   "max_ms": 56.634,
    "detail": {
-    "identical": 5,
+    "identical": 2,
     "renamed": 3,
-    "near": 36
+    "near": 12
    },
    "label": "Phát hiện trùng lặp (3 tầng)"
   },
   "vision-bar-ratio": {
    "repeats": 5,
-   "median_ms": 0.162,
-   "p95_ms": 0.407,
-   "min_ms": 0.155,
-   "max_ms": 0.407,
+   "median_ms": 0.363,
+   "p95_ms": 0.698,
+   "min_ms": 0.319,
+   "max_ms": 0.698,
    "detail": {
     "frame": "860x732",
     "bars": 3
@@ -50,10 +50,10 @@
   },
   "cv2-template-match": {
    "repeats": 5,
-   "median_ms": 19.729,
-   "p95_ms": 20.59,
-   "min_ms": 19.119,
-   "max_ms": 20.59,
+   "median_ms": 21.421,
+   "p95_ms": 24.52,
+   "min_ms": 18.153,
+   "max_ms": 24.52,
    "detail": {
     "screen": "860x732",
     "template": "40x40"
@@ -62,10 +62,10 @@
   },
   "config-io": {
    "repeats": 3,
-   "median_ms": 2.911,
-   "p95_ms": 5.832,
-   "min_ms": 2.869,
-   "max_ms": 5.832,
+   "median_ms": 4.985,
+   "p95_ms": 7.459,
+   "min_ms": 3.485,
+   "max_ms": 7.459,
    "detail": {
     "scope": "temp folder, global config only"
    },

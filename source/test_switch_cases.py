@@ -1,6 +1,6 @@
 import sys, time
 sys.path.insert(0, r'f:\ForkCOC\Clashofclans-REKTBOT\source')
-import main, farming, scheduler
+import main, scheduler
 from stats import Stats
 
 def test_cases_simulation():

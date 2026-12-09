@@ -89,10 +89,3 @@ def launch(spec, base_cfg=None, headless=False, autostart=True):
         results.append((name, port, proc.pid))
     return results
 
-
-def stop_all():
-    for name, proc in list(_procs.items()):
-        if proc.poll() is None:
-            proc.terminate()
-            _log(f'{name} stopped')
-        _procs.pop(name, None)

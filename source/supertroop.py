@@ -13,16 +13,11 @@ import time
 import cv2
 
 from adb import swipe, tap
-from ui2_zoom import zoom_out, zoom_out_home
+from ui2_zoom import zoom_out_home
 
 import fixed_points as fp
 from fixed_points import (
-    SUPER_TROOP_BARREL_SEARCH as BARREL_SEARCH,
     SUPER_TROOP_WINDOW_BADGE_REGION as WINDOW_BADGE_REGION,
-    SUPER_TROOP_COUNTER_REGION as COUNTER_REGION,
-    SUPER_TROOP_CLOSE_REGION as CLOSE_REGION,
-    SUPER_TROOP_CARD_COLUMNS as CARD_COLUMNS,
-    SUPER_TROOP_CARD_ROWS as CARD_ROWS,
     SUPER_TROOP_CARD_TAP_DY as CARD_TAP_DY,
     SUPER_TROOP_SCROLL as SCROLL,
     SUPER_TROOP_DIALOG_CLOSE_REGION as DIALOG_CLOSE_REGION,

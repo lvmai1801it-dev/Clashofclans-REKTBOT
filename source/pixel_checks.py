@@ -19,22 +19,10 @@ Da cong san vao tung toa do duoi day, nen dung truc tiep screen[y, x].
 
 from __future__ import annotations
 
-import numpy as np
-
-from fixed_points import (
-    PIXEL_BOTTOM_OFFSET_Y as BOTTOM_OFFSET_Y,
-    PIXEL_MID_OFFSET_Y as MID_OFFSET_Y,
-    PIXEL_CHECKS,
-)
+from fixed_points import PIXEL_CHECKS
 
 
 # (x, y, rgb, tolerance) â€” rgb la so nguyen 0xRRGGBB nhu AutoIt
-
-
-def _rgb(pixel_bgr):
-    """BGR (nhu OpenCV) -> 0xRRGGBB (nhu AutoIt)."""
-    b, g, r = int(pixel_bgr[0]), int(pixel_bgr[1]), int(pixel_bgr[2])
-    return (r << 16) | (g << 8) | b
 
 
 def check_pixel(screen, key, capture=None):

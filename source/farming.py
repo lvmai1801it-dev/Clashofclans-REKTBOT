@@ -9,7 +9,6 @@ from actions import (click_point, resolve_chest_reward_sequence, dismiss_home_st
 import fixed_points as fp
 import debug_dump
 from walls import upgrade_walls
-import random  # imported but unused in this module
 from ui2_zoom import zoom_out, zoom_out_verified
 from attack import edragon as attack_edragon
 from attack import dragon as attack_dragon

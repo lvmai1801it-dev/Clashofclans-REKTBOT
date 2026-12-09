@@ -7,7 +7,7 @@
 # actually be dropped) and takes the edge whose deploy line comes closest to the Town Hall.
 from attack import redline
 from attack.attacklogic import closest_side_index
-from attack.geometry import FOUR_SIDES, THREE_SIDES
+from attack.geometry import THREE_SIDES
 
 # THREE_SIDES[i] is the same edge as FOUR_SIDES[j] (drawn in the other direction)
 THREE_TO_FOUR = {0: 3, 1: 2, 2: 1}

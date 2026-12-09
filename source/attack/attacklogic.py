@@ -35,7 +35,7 @@ import time
 import random
 import math
 from adb import tap, tap_raw, tap_batch_small
-from attack.threeside_coords import THREE_SIDES
+from attack.geometry import THREE_SIDES
 
 RAGE_SPACING_SIDE = 140
 RAGE_FORWARD_1 = 160
@@ -141,10 +141,6 @@ def closest_side_index(th_pos, sides):
     return best_idx
 
 
-def adjacent_side(idx):
-    return (idx + 1) % len(THREE_SIDES)
-
-
 def build_line_points(side_line, center, width, count):
     # `count` points evenly spread along the side's direction over a span of
     # `width` px centred on `center`.
@@ -222,19 +218,6 @@ def retap_heroes(tabs, hero_list):
         if name in tabs:
             tap(*tabs[name])
             wait(0.1)
-
-
-def choose_event_troop_side(hero_side, mode='same'):
-    m = mode
-    side = hero_side
-    n_sides = len(THREE_SIDES)
-    if m == 'same':
-        return side
-    if m == 'adjacent':
-        return (side + 1) % n_sides
-    if m == 'random':
-        return random.randint(0, n_sides - 1)
-    return side
 
 
 def read_battle_snapshot(vision, tabs, prefixes=('troop_', 'event_', 'spell_'), log_prefix=None):
@@ -406,61 +389,6 @@ def dump_remaining_troops(tabs, vision, side_line, center, troop_counts=None, ex
         wait(0.3)
     if dumped:                                          # whatever the game refused: try again
         redeploy_missing(vision, tabs, dumped, side_line, center, width, counts)
-
-
-def quake_targets(hero_pos, th_pos):
-    th = th_pos
-    hx, hy = hero_pos
-    tx, ty = th
-    dx = tx - hx
-    dy = ty - hy
-    dist = math.hypot(dx, dy)
-    if dist == 0:
-        return []
-    dx /= dist
-    dy /= dist
-    return [
-        th,
-        (int(hx + dx * QUAKE_NEAR), int(hy + dy * QUAKE_NEAR)),
-        (int(hx + dx * QUAKE_FAR), int(hy + dy * QUAKE_FAR)),
-    ]
-
-
-def deploy_quakes(tab_pos, targets):
-    pts = targets
-    tap(*tab_pos)
-    wait(0.4)
-    x0, y0 = pts[0]
-    for _ in range(3):
-        tap(x0, y0)
-        wait(0.18)
-    for x, y in pts[1:]:
-        for _ in range(4):
-            tap(x, y)
-            wait(0.18)
-
-
-def deploy_event_troops(tabs, vision, side_line, snapshot_counts=None):
-    line = side_line
-    snap = snapshot_counts
-    (x1, y1), (x2, y2) = line
-    for name, tab_pos in tabs.items():
-        if not name.startswith('event_'):
-            continue
-        if snap is not None and name in snap:
-            count = snap[name]
-        else:
-            count = vision.read_troop_count(tab_pos)
-        if not count or count <= 0:
-            count = EVENT_FALLBACK
-            print(f'[EVENT] {name} OCR failed, using fallback: {count}')
-        else:
-            print(f'[EVENT] {name}={count}')
-        points = build_line_points(side_line=line, center=((x1 + x2) // 2, (y1 + y2) // 2),
-                                   width=EVENT_TROOP_WIDTH, count=count)
-        deploy_troop(tab_pos, points)
-        if snap is not None and name in snap:
-            snap[name] = max(0, int(snap.get(name, 0)) - int(count))
 
 
 def deploy_event_troops_air(tabs, vision, side_line, snapshot_counts=None):

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09T11:28:38",
+ "generated": "2026-12-09T12:05:09",
  "python": "3.12.10",
  "modules": [
   {
@@ -28,7 +28,7 @@
    "imports": [
     {
      "module": "utils.runtime_paths",
-     "line": 11
+     "line": 10
     }
    ],
    "config_keys": [
@@ -128,7 +128,7 @@
      "line": 37
     },
     {
-     "module": "attack.threeside_coords",
+     "module": "attack.geometry",
      "line": 38
     }
    ],
@@ -413,18 +413,6 @@
    ]
   },
   {
-   "name": "attack.threeside_coords",
-   "file": "source/attack/threeside_coords.py",
-   "imports": [
-    {
-     "module": "attack.geometry",
-     "line": 2
-    }
-   ],
-   "config_keys": [],
-   "globals": []
-  },
-  {
    "name": "autoit_ocr",
    "file": "source/autoit_ocr.py",
    "imports": [],
@@ -471,14 +459,18 @@
    "imports": [
     {
      "module": "adb",
-     "line": 21
+     "line": 20
     },
     {
      "module": "debug_dump",
-     "line": 22
+     "line": 21
     },
     {
      "module": "ui2_zoom",
+     "line": 22
+    },
+    {
+     "module": "utils",
      "line": 23
     },
     {
@@ -491,7 +483,6 @@
     }
    ],
    "config_keys": [
-    "BB_ATTACKS_ENABLED",
     "BB_ATTACKS_PER_VISIT",
     "BB_INTERVAL_MINUTES",
     "COLLECT_RESOURCES"
@@ -515,17 +506,20 @@
      "line": 17
     },
     {
-     "module": "fixed_points",
-     "line": 19
+     "module": "utils",
+     "line": 18
     },
     {
      "module": "fixed_points",
      "line": 20
+    },
+    {
+     "module": "fixed_points",
+     "line": 21
     }
    ],
    "config_keys": [
-    "CAPITAL_MAX_RAIDS",
-    "CAPITAL_RAIDS_ENABLED"
+    "CAPITAL_MAX_RAIDS"
    ],
    "globals": [
     "AIRSHIP_SCALES",
@@ -601,17 +595,20 @@
      "line": 14
     },
     {
-     "module": "fixed_points",
-     "line": 16
+     "module": "utils",
+     "line": 15
     },
     {
      "module": "fixed_points",
      "line": 17
+    },
+    {
+     "module": "fixed_points",
+     "line": 18
     }
    ],
    "config_keys": [
-    "COLLECT_LOOT_CART",
-    "COLLECT_RESOURCES"
+    "COLLECT_LOOT_CART"
    ],
    "globals": [
     "BB_BUBBLES",
@@ -863,23 +860,23 @@
    "imports": [
     {
      "module": "fixed_points",
-     "line": 13
+     "line": 12
     },
     {
      "module": "adb",
-     "line": 36
+     "line": 35
     },
     {
      "module": "crb.devices",
-     "line": 37
+     "line": 36
     },
     {
      "module": "digit_ocr",
-     "line": 38
+     "line": 37
     },
     {
      "module": "utils.runtime_paths",
-     "line": 39
+     "line": 38
     }
    ],
    "config_keys": [],
@@ -1224,6 +1221,14 @@
     },
     {
      "module": "ui2_zoom",
+     "line": 12
+    },
+    {
+     "module": "attack",
+     "line": 13
+    },
+    {
+     "module": "attack.edragon",
      "line": 13
     },
     {
@@ -1231,7 +1236,7 @@
      "line": 14
     },
     {
-     "module": "attack.edragon",
+     "module": "attack.dragon",
      "line": 14
     },
     {
@@ -1239,7 +1244,7 @@
      "line": 15
     },
     {
-     "module": "attack.dragon",
+     "module": "attack.csv_script",
      "line": 15
     },
     {
@@ -1247,92 +1252,84 @@
      "line": 16
     },
     {
-     "module": "attack.csv_script",
+     "module": "attack.alltroops",
      "line": 16
     },
     {
-     "module": "attack",
-     "line": 17
-    },
-    {
-     "module": "attack.alltroops",
-     "line": 17
-    },
-    {
      "module": "war",
-     "line": 18
+     "line": 17
     },
     {
      "module": "builder_base",
-     "line": 19
+     "line": 18
     },
     {
      "module": "ranked",
-     "line": 20
+     "line": 19
     },
     {
      "module": "scheduler",
-     "line": 21
+     "line": 20
     },
     {
      "module": "battle_end",
-     "line": 22
+     "line": 21
     },
     {
      "module": "collect",
-     "line": 23
+     "line": 22
     },
     {
      "module": "upgrades",
-     "line": 24
+     "line": 23
     },
     {
      "module": "capital",
-     "line": 25
+     "line": 24
     },
     {
      "module": "donate",
-     "line": 26
+     "line": 25
     },
     {
      "module": "rewards",
-     "line": 27
+     "line": 26
     },
     {
      "module": "obstacles",
-     "line": 28
+     "line": 27
     },
     {
      "module": "supertroop",
-     "line": 29
+     "line": 28
     },
     {
      "module": "helperhut",
-     "line": 30
+     "line": 29
     },
     {
      "module": "smart",
-     "line": 31
+     "line": 30
     },
     {
      "module": "attack",
-     "line": 33
+     "line": 32
     },
     {
      "module": "attack.scripted",
-     "line": 33
+     "line": 32
     },
     {
      "module": "attack",
-     "line": 34
+     "line": 33
     },
     {
      "module": "attack.lootmax",
-     "line": 34
+     "line": 33
     },
     {
      "module": "fixed_points",
-     "line": 36
+     "line": 35
     }
    ],
    "config_keys": [
@@ -1793,20 +1790,23 @@
      "line": 18
     },
     {
-     "module": "ui2_zoom",
+     "module": "utils",
      "line": 19
     },
     {
-     "module": "fixed_points",
-     "line": 21
+     "module": "ui2_zoom",
+     "line": 20
     },
     {
      "module": "fixed_points",
      "line": 22
+    },
+    {
+     "module": "fixed_points",
+     "line": 23
     }
    ],
    "config_keys": [
-    "HELPER_HUT_ENABLED",
     "HELPER_HUT_POS"
    ],
    "globals": [
@@ -1827,22 +1827,26 @@
     },
     {
      "module": "vision",
-     "line": 8
+     "line": 7
     },
     {
      "module": "stats",
-     "line": 9
+     "line": 8
     },
     {
      "module": "profiles.profile_manager",
-     "line": 10
+     "line": 9
     },
     {
      "module": "profiles.config_manager",
-     "line": 11
+     "line": 10
     },
     {
      "module": "clangames",
+     "line": 11
+    },
+    {
+     "module": "control",
      "line": 12
     },
     {
@@ -1850,11 +1854,11 @@
      "line": 13
     },
     {
-     "module": "control",
+     "module": "adb",
      "line": 14
     },
     {
-     "module": "adb",
+     "module": "actions",
      "line": 15
     },
     {
@@ -1862,28 +1866,24 @@
      "line": 16
     },
     {
-     "module": "actions",
+     "module": "fixed_points",
      "line": 17
     },
     {
-     "module": "fixed_points",
+     "module": "error_popup_watcher",
      "line": 18
     },
     {
-     "module": "error_popup_watcher",
+     "module": "farming",
      "line": 19
     },
     {
-     "module": "farming",
+     "module": "recovery",
      "line": 20
     },
     {
-     "module": "recovery",
-     "line": 21
-    },
-    {
      "module": "new_ui_intro",
-     "line": 22
+     "line": 21
     }
    ],
    "config_keys": [
@@ -1945,13 +1945,15 @@
      "line": 15
     },
     {
+     "module": "utils",
+     "line": 16
+    },
+    {
      "module": "fixed_points",
-     "line": 17
+     "line": 18
     }
    ],
-   "config_keys": [
-    "REMOVE_OBSTACLES"
-   ],
+   "config_keys": [],
    "globals": [
     "INTERVAL_SECONDS",
     "MATCH_THRESHOLD",
@@ -2005,7 +2007,7 @@
    "imports": [
     {
      "module": "fixed_points",
-     "line": 24
+     "line": 22
     }
    ],
    "config_keys": [],
@@ -2130,8 +2132,12 @@
      "line": 21
     },
     {
+     "module": "utils",
+     "line": 22
+    },
+    {
      "module": "fixed_points",
-     "line": 23
+     "line": 24
     }
    ],
    "config_keys": [
@@ -2170,17 +2176,19 @@
      "line": 9
     },
     {
-     "module": "fixed_points",
-     "line": 11
+     "module": "utils",
+     "line": 10
     },
     {
      "module": "fixed_points",
      "line": 12
+    },
+    {
+     "module": "fixed_points",
+     "line": 13
     }
    ],
-   "config_keys": [
-    "CLAIM_EVENT_REWARDS"
-   ],
+   "config_keys": [],
    "globals": [
     "CLAIM_THRESHOLD",
     "INTERVAL_SECONDS",
@@ -2527,7 +2535,7 @@
    "imports": [
     {
      "module": "utils.runtime_paths",
-     "line": 12
+     "line": 11
     }
    ],
    "config_keys": [],
@@ -2604,10 +2612,6 @@
    "imports": [
     {
      "module": "main",
-     "line": 3
-    },
-    {
-     "module": "farming",
      "line": 3
     },
     {
@@ -2813,9 +2817,7 @@
    "config_keys": [
     "APP_LAUNCH_DIR"
    ],
-   "globals": [
-    "_STALE_TEMPDIR_MIN_AGE_SECONDS"
-   ]
+   "globals": []
   },
   {
    "name": "utils.update_checker",
@@ -2874,27 +2876,23 @@
    "imports": [
     {
      "module": "actions",
-     "line": 8
+     "line": 7
     },
     {
      "module": "defaults",
-     "line": 9
+     "line": 8
     },
     {
      "module": "debug_dump",
+     "line": 9
+    },
+    {
+     "module": "fixed_points",
      "line": 10
     },
     {
-     "module": "fixed_points",
-     "line": 11
-    },
-    {
      "module": "utils.runtime_paths",
-     "line": 12
-    },
-    {
-     "module": "fixed_points",
-     "line": 14
+     "line": 11
     }
    ],
    "config_keys": [
@@ -2928,20 +2926,16 @@
      "line": 14
     },
     {
-     "module": "actions",
+     "module": "adb",
      "line": 15
     },
     {
-     "module": "adb",
+     "module": "ui2_zoom",
      "line": 16
     },
     {
-     "module": "ui2_zoom",
-     "line": 17
-    },
-    {
      "module": "fixed_points",
-     "line": 19
+     "line": 18
     }
    ],
    "config_keys": [
@@ -3005,23 +2999,7 @@
   {
    "file": "source/actions.py",
    "line": 28,
-   "end_line": 34,
-   "module": "actions",
-   "qualname": "open_home_menu",
-   "kind": "function",
-   "args": [
-    "adb"
-   ],
-   "decorators": [],
-   "complexity": 2,
-   "statements": 38,
-   "lines": 7,
-   "doc": ""
-  },
-  {
-   "file": "source/actions.py",
-   "line": 37,
-   "end_line": 42,
+   "end_line": 33,
    "module": "actions",
    "qualname": "close_home_menu",
    "kind": "function",
@@ -3037,8 +3015,8 @@
   },
   {
    "file": "source/actions.py",
-   "line": 45,
-   "end_line": 51,
+   "line": 36,
+   "end_line": 42,
    "module": "actions",
    "qualname": "close_home_menu_and_reset",
    "kind": "function",
@@ -3054,8 +3032,8 @@
   },
   {
    "file": "source/actions.py",
-   "line": 54,
-   "end_line": 67,
+   "line": 45,
+   "end_line": 58,
    "module": "actions",
    "qualname": "dismiss_home_star_bonus",
    "kind": "function",
@@ -3072,8 +3050,8 @@
   },
   {
    "file": "source/actions.py",
-   "line": 70,
-   "end_line": 75,
+   "line": 61,
+   "end_line": 66,
    "module": "actions",
    "qualname": "tap_return_home",
    "kind": "function",
@@ -3089,8 +3067,8 @@
   },
   {
    "file": "source/actions.py",
-   "line": 88,
-   "end_line": 106,
+   "line": 79,
+   "end_line": 97,
    "module": "actions",
    "qualname": "dismiss_welcome_back",
    "kind": "function",
@@ -3107,8 +3085,8 @@
   },
   {
    "file": "source/actions.py",
-   "line": 109,
-   "end_line": 127,
+   "line": 100,
+   "end_line": 118,
    "module": "actions",
    "qualname": "dismiss_home_popups",
    "kind": "function",
@@ -3125,8 +3103,8 @@
   },
   {
    "file": "source/actions.py",
-   "line": 143,
-   "end_line": 165,
+   "line": 134,
+   "end_line": 156,
    "module": "actions",
    "qualname": "find_continue_button",
    "kind": "function",
@@ -3141,8 +3119,8 @@
   },
   {
    "file": "source/actions.py",
-   "line": 168,
-   "end_line": 175,
+   "line": 159,
+   "end_line": 166,
    "module": "actions",
    "qualname": "looks_like_snack_table",
    "kind": "function",
@@ -3157,8 +3135,8 @@
   },
   {
    "file": "source/actions.py",
-   "line": 178,
-   "end_line": 182,
+   "line": 169,
+   "end_line": 173,
    "module": "actions",
    "qualname": "find_streak_reward_chest",
    "kind": "function",
@@ -3174,8 +3152,8 @@
   },
   {
    "file": "source/actions.py",
-   "line": 185,
-   "end_line": 189,
+   "line": 176,
+   "end_line": 180,
    "module": "actions",
    "qualname": "village_buttons_hidden",
    "kind": "function",
@@ -3191,8 +3169,8 @@
   },
   {
    "file": "source/actions.py",
-   "line": 192,
-   "end_line": 240,
+   "line": 183,
+   "end_line": 231,
    "module": "actions",
    "qualname": "resolve_reward_scene",
    "kind": "function",
@@ -3209,26 +3187,8 @@
   },
   {
    "file": "source/actions.py",
-   "line": 243,
-   "end_line": 248,
-   "module": "actions",
-   "qualname": "click_army_bar",
-   "kind": "function",
-   "args": [
-    "adb",
-    "bars",
-    "slot_index"
-   ],
-   "decorators": [],
-   "complexity": 2,
-   "statements": 30,
-   "lines": 6,
-   "doc": ""
-  },
-  {
-   "file": "source/actions.py",
-   "line": 251,
-   "end_line": 253,
+   "line": 234,
+   "end_line": 236,
    "module": "actions",
    "qualname": "click_point",
    "kind": "function",
@@ -3244,8 +3204,8 @@
   },
   {
    "file": "source/actions.py",
-   "line": 256,
-   "end_line": 258,
+   "line": 239,
+   "end_line": 241,
    "module": "actions",
    "qualname": "click_point_raw",
    "kind": "function",
@@ -3261,8 +3221,8 @@
   },
   {
    "file": "source/actions.py",
-   "line": 261,
-   "end_line": 262,
+   "line": 244,
+   "end_line": 245,
    "module": "actions",
    "qualname": "scroll_down",
    "kind": "function",
@@ -3277,8 +3237,8 @@
   },
   {
    "file": "source/actions.py",
-   "line": 265,
-   "end_line": 266,
+   "line": 248,
+   "end_line": 249,
    "module": "actions",
    "qualname": "scroll_up",
    "kind": "function",
@@ -3293,8 +3253,8 @@
   },
   {
    "file": "source/actions.py",
-   "line": 269,
-   "end_line": 283,
+   "line": 252,
+   "end_line": 266,
    "module": "actions",
    "qualname": "wait_for_chest_continue",
    "kind": "function",
@@ -3311,8 +3271,8 @@
   },
   {
    "file": "source/actions.py",
-   "line": 286,
-   "end_line": 308,
+   "line": 269,
+   "end_line": 291,
    "module": "actions",
    "qualname": "resolve_chest_reward_sequence",
    "kind": "function",
@@ -3329,8 +3289,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 18,
-   "end_line": 23,
+   "line": 21,
+   "end_line": 26,
    "module": "adb",
    "qualname": "set_host",
    "kind": "function",
@@ -3345,8 +3305,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 26,
-   "end_line": 29,
+   "line": 29,
+   "end_line": 32,
    "module": "adb",
    "qualname": "set_port",
    "kind": "function",
@@ -3361,8 +3321,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 32,
-   "end_line": 35,
+   "line": 35,
+   "end_line": 38,
    "module": "adb",
    "qualname": "set_emulator",
    "kind": "function",
@@ -3377,36 +3337,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 38,
-   "end_line": 52,
-   "module": "adb",
-   "qualname": "_adb_candidates",
-   "kind": "function",
-   "args": [],
-   "decorators": [],
-   "complexity": 2,
-   "statements": 64,
-   "lines": 15,
-   "doc": ""
-  },
-  {
-   "file": "source/adb.py",
-   "line": 55,
-   "end_line": 66,
-   "module": "adb",
-   "qualname": "_resolve_adb_path",
-   "kind": "function",
-   "args": [],
-   "decorators": [],
-   "complexity": 6,
-   "statements": 49,
-   "lines": 12,
-   "doc": ""
-  },
-  {
-   "file": "source/adb.py",
-   "line": 74,
-   "end_line": 78,
+   "line": 46,
+   "end_line": 50,
    "module": "adb",
    "qualname": "_get_cached_adb_path",
    "kind": "function",
@@ -3419,8 +3351,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 81,
-   "end_line": 85,
+   "line": 53,
+   "end_line": 57,
    "module": "adb",
    "qualname": "_get_cached_target",
    "kind": "function",
@@ -3433,8 +3365,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 88,
-   "end_line": 93,
+   "line": 60,
+   "end_line": 65,
    "module": "adb",
    "qualname": "_require_adb_path",
    "kind": "function",
@@ -3447,8 +3379,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 96,
-   "end_line": 97,
+   "line": 68,
+   "end_line": 69,
    "module": "adb",
    "qualname": "get_target_addr",
    "kind": "function",
@@ -3461,8 +3393,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 100,
-   "end_line": 101,
+   "line": 72,
+   "end_line": 73,
    "module": "adb",
    "qualname": "get_bluestacks_addr",
    "kind": "function",
@@ -3475,8 +3407,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 109,
-   "end_line": 116,
+   "line": 81,
+   "end_line": 88,
    "module": "adb",
    "qualname": "get_connected_devices",
    "kind": "function",
@@ -3489,8 +3421,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 119,
-   "end_line": 131,
+   "line": 91,
+   "end_line": 103,
    "module": "adb",
    "qualname": "_device_matches_port",
    "kind": "function",
@@ -3506,22 +3438,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 134,
-   "end_line": 146,
-   "module": "adb",
-   "qualname": "get_device_addr",
-   "kind": "function",
-   "args": [],
-   "decorators": [],
-   "complexity": 9,
-   "statements": 62,
-   "lines": 13,
-   "doc": ""
-  },
-  {
-   "file": "source/adb.py",
-   "line": 149,
-   "end_line": 158,
+   "line": 106,
+   "end_line": 115,
    "module": "adb",
    "qualname": "_get_configured_connected_device",
    "kind": "function",
@@ -3536,8 +3454,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 164,
-   "end_line": 169,
+   "line": 121,
+   "end_line": 126,
    "module": "adb",
    "qualname": "_run_subprocess",
    "kind": "function",
@@ -3552,8 +3470,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 172,
-   "end_line": 179,
+   "line": 129,
+   "end_line": 136,
    "module": "adb",
    "qualname": "check_stop",
    "kind": "function",
@@ -3566,8 +3484,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 182,
-   "end_line": 190,
+   "line": 139,
+   "end_line": 147,
    "module": "adb",
    "qualname": "_input",
    "kind": "function",
@@ -3582,8 +3500,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 193,
-   "end_line": 201,
+   "line": 150,
+   "end_line": 158,
    "module": "adb",
    "qualname": "adb",
    "kind": "function",
@@ -3598,8 +3516,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 204,
-   "end_line": 213,
+   "line": 161,
+   "end_line": 170,
    "module": "adb",
    "qualname": "adb_target",
    "kind": "function",
@@ -3614,8 +3532,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 216,
-   "end_line": 241,
+   "line": 173,
+   "end_line": 198,
    "module": "adb",
    "qualname": "get_active_target",
    "kind": "function",
@@ -3628,8 +3546,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 244,
-   "end_line": 261,
+   "line": 201,
+   "end_line": 218,
    "module": "adb",
    "qualname": "connect_emulator",
    "kind": "function",
@@ -3642,8 +3560,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 264,
-   "end_line": 317,
+   "line": 221,
+   "end_line": 274,
    "module": "adb",
    "qualname": "wait_for_device",
    "kind": "function",
@@ -3658,8 +3576,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 320,
-   "end_line": 324,
+   "line": 277,
+   "end_line": 281,
    "module": "adb",
    "qualname": "_device_states_quiet",
    "kind": "function",
@@ -3672,8 +3590,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 327,
-   "end_line": 335,
+   "line": 284,
+   "end_line": 292,
    "module": "adb",
    "qualname": "is_app_running",
    "kind": "function",
@@ -3688,8 +3606,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 338,
-   "end_line": 347,
+   "line": 295,
+   "end_line": 304,
    "module": "adb",
    "qualname": "is_app_in_foreground",
    "kind": "function",
@@ -3704,8 +3622,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 350,
-   "end_line": 365,
+   "line": 307,
+   "end_line": 322,
    "module": "adb",
    "qualname": "app_display_id",
    "kind": "function",
@@ -3720,8 +3638,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 368,
-   "end_line": 370,
+   "line": 325,
+   "end_line": 327,
    "module": "adb",
    "qualname": "launch_app",
    "kind": "function",
@@ -3736,8 +3654,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 373,
-   "end_line": 375,
+   "line": 330,
+   "end_line": 332,
    "module": "adb",
    "qualname": "force_stop",
    "kind": "function",
@@ -3752,8 +3670,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 378,
-   "end_line": 395,
+   "line": 335,
+   "end_line": 352,
    "module": "adb",
    "qualname": "_capture",
    "kind": "function",
@@ -3770,8 +3688,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 398,
-   "end_line": 428,
+   "line": 355,
+   "end_line": 385,
    "module": "adb",
    "qualname": "screenshot",
    "kind": "function",
@@ -3784,8 +3702,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 431,
-   "end_line": 476,
+   "line": 388,
+   "end_line": 433,
    "module": "adb",
    "qualname": "recorded_frame",
    "kind": "function",
@@ -3800,8 +3718,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 479,
-   "end_line": 495,
+   "line": 436,
+   "end_line": 452,
    "module": "adb",
    "qualname": "_read_adb_device_states",
    "kind": "function",
@@ -3817,8 +3735,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 498,
-   "end_line": 508,
+   "line": 455,
+   "end_line": 465,
    "module": "adb",
    "qualname": "_resolve_ready_serial_for_target",
    "kind": "function",
@@ -3834,8 +3752,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 511,
-   "end_line": 512,
+   "line": 468,
+   "end_line": 469,
    "module": "adb",
    "qualname": "DeviceLostError",
    "kind": "class",
@@ -3850,8 +3768,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 518,
-   "end_line": 523,
+   "line": 475,
+   "end_line": 480,
    "module": "adb",
    "qualname": "_bot_running",
    "kind": "function",
@@ -3864,8 +3782,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 526,
-   "end_line": 534,
+   "line": 483,
+   "end_line": 491,
    "module": "adb",
    "qualname": "_emulator_gone",
    "kind": "function",
@@ -3878,8 +3796,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 537,
-   "end_line": 571,
+   "line": 494,
+   "end_line": 528,
    "module": "adb",
    "qualname": "_reconnect",
    "kind": "function",
@@ -3896,8 +3814,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 574,
-   "end_line": 611,
+   "line": 531,
+   "end_line": 568,
    "module": "adb",
    "qualname": "ensure_connected",
    "kind": "function",
@@ -3910,8 +3828,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 614,
-   "end_line": 619,
+   "line": 571,
+   "end_line": 576,
    "module": "adb",
    "qualname": "tap",
    "kind": "function",
@@ -3927,25 +3845,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 622,
-   "end_line": 627,
-   "module": "adb",
-   "qualname": "tap_small",
-   "kind": "function",
-   "args": [
-    "x",
-    "y"
-   ],
-   "decorators": [],
-   "complexity": 3,
-   "statements": 51,
-   "lines": 6,
-   "doc": ""
-  },
-  {
-   "file": "source/adb.py",
-   "line": 630,
-   "end_line": 633,
+   "line": 579,
+   "end_line": 582,
    "module": "adb",
    "qualname": "tap_raw",
    "kind": "function",
@@ -3961,8 +3862,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 636,
-   "end_line": 639,
+   "line": 585,
+   "end_line": 588,
    "module": "adb",
    "qualname": "back",
    "kind": "function",
@@ -3975,8 +3876,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 642,
-   "end_line": 643,
+   "line": 591,
+   "end_line": 592,
    "module": "adb",
    "qualname": "swipe",
    "kind": "function",
@@ -3995,8 +3896,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 646,
-   "end_line": 662,
+   "line": 595,
+   "end_line": 611,
    "module": "adb",
    "qualname": "tap_batch_small",
    "kind": "function",
@@ -4011,8 +3912,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 668,
-   "end_line": 682,
+   "line": 617,
+   "end_line": 631,
    "module": "adb",
    "qualname": "check_screen_size",
    "kind": "function",
@@ -4025,8 +3926,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 689,
-   "end_line": 693,
+   "line": 638,
+   "end_line": 642,
    "module": "adb",
    "qualname": "display_endpoint",
    "kind": "function",
@@ -4042,8 +3943,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 696,
-   "end_line": 699,
+   "line": 645,
+   "end_line": 648,
    "module": "adb",
    "qualname": "configured_display",
    "kind": "function",
@@ -4059,8 +3960,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 702,
-   "end_line": 703,
+   "line": 651,
+   "end_line": 652,
    "module": "adb",
    "qualname": "DisplaySetupError",
    "kind": "class",
@@ -4075,8 +3976,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 706,
-   "end_line": 727,
+   "line": 655,
+   "end_line": 676,
    "module": "adb",
    "qualname": "_display_serial",
    "kind": "function",
@@ -4093,8 +3994,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 730,
-   "end_line": 803,
+   "line": 679,
+   "end_line": 752,
    "module": "adb",
    "qualname": "prepare_display",
    "kind": "function",
@@ -4112,8 +4013,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 806,
-   "end_line": 809,
+   "line": 755,
+   "end_line": 758,
    "module": "adb",
    "qualname": "screen_density",
    "kind": "function",
@@ -4126,8 +4027,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 812,
-   "end_line": 820,
+   "line": 761,
+   "end_line": 769,
    "module": "adb",
    "qualname": "ensure_ready",
    "kind": "function",
@@ -4142,8 +4043,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 823,
-   "end_line": 837,
+   "line": 772,
+   "end_line": 786,
    "module": "adb",
    "qualname": "save_treasure_screenshot",
    "kind": "function",
@@ -4156,8 +4057,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 840,
-   "end_line": 844,
+   "line": 789,
+   "end_line": 793,
    "module": "adb",
    "qualname": "debug_tap_overlay",
    "kind": "function",
@@ -4559,23 +4460,7 @@
   {
    "file": "source/attack/attacklogic.py",
    "line": 144,
-   "end_line": 145,
-   "module": "attack.attacklogic",
-   "qualname": "adjacent_side",
-   "kind": "function",
-   "args": [
-    "idx"
-   ],
-   "decorators": [],
-   "complexity": 1,
-   "statements": 10,
-   "lines": 2,
-   "doc": ""
-  },
-  {
-   "file": "source/attack/attacklogic.py",
-   "line": 148,
-   "end_line": 175,
+   "end_line": 171,
    "module": "attack.attacklogic",
    "qualname": "build_line_points",
    "kind": "function",
@@ -4593,8 +4478,8 @@
   },
   {
    "file": "source/attack/attacklogic.py",
-   "line": 178,
-   "end_line": 188,
+   "line": 174,
+   "end_line": 184,
    "module": "attack.attacklogic",
    "qualname": "build_direction_vectors",
    "kind": "function",
@@ -4610,8 +4495,8 @@
   },
   {
    "file": "source/attack/attacklogic.py",
-   "line": 191,
-   "end_line": 197,
+   "line": 187,
+   "end_line": 193,
    "module": "attack.attacklogic",
    "qualname": "offset_point",
    "kind": "function",
@@ -4630,8 +4515,8 @@
   },
   {
    "file": "source/attack/attacklogic.py",
-   "line": 200,
-   "end_line": 203,
+   "line": 196,
+   "end_line": 199,
    "module": "attack.attacklogic",
    "qualname": "deploy_troop",
    "kind": "function",
@@ -4647,8 +4532,8 @@
   },
   {
    "file": "source/attack/attacklogic.py",
-   "line": 206,
-   "end_line": 215,
+   "line": 202,
+   "end_line": 211,
    "module": "attack.attacklogic",
    "qualname": "deploy_heroes",
    "kind": "function",
@@ -4665,8 +4550,8 @@
   },
   {
    "file": "source/attack/attacklogic.py",
-   "line": 218,
-   "end_line": 224,
+   "line": 214,
+   "end_line": 220,
    "module": "attack.attacklogic",
    "qualname": "retap_heroes",
    "kind": "function",
@@ -4682,25 +4567,8 @@
   },
   {
    "file": "source/attack/attacklogic.py",
-   "line": 227,
-   "end_line": 237,
-   "module": "attack.attacklogic",
-   "qualname": "choose_event_troop_side",
-   "kind": "function",
-   "args": [
-    "hero_side",
-    "mode"
-   ],
-   "decorators": [],
-   "complexity": 4,
-   "statements": 48,
-   "lines": 11,
-   "doc": ""
-  },
-  {
-   "file": "source/attack/attacklogic.py",
-   "line": 240,
-   "end_line": 267,
+   "line": 223,
+   "end_line": 250,
    "module": "attack.attacklogic",
    "qualname": "read_battle_snapshot",
    "kind": "function",
@@ -4718,8 +4586,8 @@
   },
   {
    "file": "source/attack/attacklogic.py",
-   "line": 270,
-   "end_line": 283,
+   "line": 253,
+   "end_line": 266,
    "module": "attack.attacklogic",
    "qualname": "build_dragon_spell_targets",
    "kind": "function",
@@ -4735,8 +4603,8 @@
   },
   {
    "file": "source/attack/attacklogic.py",
-   "line": 286,
-   "end_line": 310,
+   "line": 269,
+   "end_line": 293,
    "module": "attack.attacklogic",
    "qualname": "deploy_dragon_spells",
    "kind": "function",
@@ -4754,8 +4622,8 @@
   },
   {
    "file": "source/attack/attacklogic.py",
-   "line": 313,
-   "end_line": 317,
+   "line": 296,
+   "end_line": 300,
    "module": "attack.attacklogic",
    "qualname": "find_siege_tab",
    "kind": "function",
@@ -4770,8 +4638,8 @@
   },
   {
    "file": "source/attack/attacklogic.py",
-   "line": 320,
-   "end_line": 332,
+   "line": 303,
+   "end_line": 315,
    "module": "attack.attacklogic",
    "qualname": "deploy_siege_if_present",
    "kind": "function",
@@ -4788,8 +4656,8 @@
   },
   {
    "file": "source/attack/attacklogic.py",
-   "line": 335,
-   "end_line": 377,
+   "line": 318,
+   "end_line": 360,
    "module": "attack.attacklogic",
    "qualname": "dump_remaining_spells_on_th",
    "kind": "function",
@@ -4807,8 +4675,8 @@
   },
   {
    "file": "source/attack/attacklogic.py",
-   "line": 380,
-   "end_line": 408,
+   "line": 363,
+   "end_line": 391,
    "module": "attack.attacklogic",
    "qualname": "dump_remaining_troops",
    "kind": "function",
@@ -4829,61 +4697,8 @@
   },
   {
    "file": "source/attack/attacklogic.py",
-   "line": 411,
-   "end_line": 426,
-   "module": "attack.attacklogic",
-   "qualname": "quake_targets",
-   "kind": "function",
-   "args": [
-    "hero_pos",
-    "th_pos"
-   ],
-   "decorators": [],
-   "complexity": 2,
-   "statements": 95,
-   "lines": 16,
-   "doc": ""
-  },
-  {
-   "file": "source/attack/attacklogic.py",
-   "line": 429,
-   "end_line": 440,
-   "module": "attack.attacklogic",
-   "qualname": "deploy_quakes",
-   "kind": "function",
-   "args": [
-    "tab_pos",
-    "targets"
-   ],
-   "decorators": [],
-   "complexity": 4,
-   "statements": 60,
-   "lines": 12,
-   "doc": ""
-  },
-  {
-   "file": "source/attack/attacklogic.py",
-   "line": 443,
-   "end_line": 463,
-   "module": "attack.attacklogic",
-   "qualname": "deploy_event_troops",
-   "kind": "function",
-   "args": [
-    "tabs",
-    "vision",
-    "side_line",
-    "snapshot_counts"
-   ],
-   "decorators": [],
-   "complexity": 9,
-   "statements": 157,
-   "lines": 21,
-   "doc": ""
-  },
-  {
-   "file": "source/attack/attacklogic.py",
-   "line": 466,
-   "end_line": 487,
+   "line": 394,
+   "end_line": 415,
    "module": "attack.attacklogic",
    "qualname": "deploy_event_troops_air",
    "kind": "function",
@@ -4901,8 +4716,8 @@
   },
   {
    "file": "source/attack/attacklogic.py",
-   "line": 501,
-   "end_line": 505,
+   "line": 429,
+   "end_line": 433,
    "module": "attack.attacklogic",
    "qualname": "tap_is_safe",
    "kind": "function",
@@ -4917,8 +4732,8 @@
   },
   {
    "file": "source/attack/attacklogic.py",
-   "line": 508,
-   "end_line": 518,
+   "line": 436,
+   "end_line": 446,
    "module": "attack.attacklogic",
    "qualname": "shift_line_outward",
    "kind": "function",
@@ -4934,8 +4749,8 @@
   },
   {
    "file": "source/attack/attacklogic.py",
-   "line": 521,
-   "end_line": 527,
+   "line": 449,
+   "end_line": 455,
    "module": "attack.attacklogic",
    "qualname": "_safe_points",
    "kind": "function",
@@ -4953,8 +4768,8 @@
   },
   {
    "file": "source/attack/attacklogic.py",
-   "line": 530,
-   "end_line": 556,
+   "line": 458,
+   "end_line": 484,
    "module": "attack.attacklogic",
    "qualname": "_red_line_points",
    "kind": "function",
@@ -4974,8 +4789,8 @@
   },
   {
    "file": "source/attack/attacklogic.py",
-   "line": 559,
-   "end_line": 596,
+   "line": 487,
+   "end_line": 524,
    "module": "attack.attacklogic",
    "qualname": "redeploy_missing",
    "kind": "function",
@@ -4997,8 +4812,8 @@
   },
   {
    "file": "source/attack/attacklogic.py",
-   "line": 599,
-   "end_line": 611,
+   "line": 527,
+   "end_line": 539,
    "module": "attack.attacklogic",
    "qualname": "sweep_leftover_troops",
    "kind": "function",
@@ -5013,8 +4828,8 @@
   },
   {
    "file": "source/attack/attacklogic.py",
-   "line": 623,
-   "end_line": 628,
+   "line": 551,
+   "end_line": 556,
    "module": "attack.attacklogic",
    "qualname": "bar_is_full",
    "kind": "function",
@@ -5030,8 +4845,8 @@
   },
   {
    "file": "source/attack/attacklogic.py",
-   "line": 631,
-   "end_line": 706,
+   "line": 559,
+   "end_line": 634,
    "module": "attack.attacklogic",
    "qualname": "deploy_hidden_cards",
    "kind": "function",
@@ -6478,56 +6293,6 @@
    "doc": ""
   },
   {
-   "file": "source/attack/threeside_coords.py",
-   "line": 5,
-   "end_line": 16,
-   "module": "attack.threeside_coords",
-   "qualname": "line_points",
-   "kind": "function",
-   "args": [
-    "p1",
-    "p2",
-    "count"
-   ],
-   "decorators": [],
-   "complexity": 2,
-   "statements": 72,
-   "lines": 12,
-   "doc": ""
-  },
-  {
-   "file": "source/attack/threeside_coords.py",
-   "line": 19,
-   "end_line": 27,
-   "module": "attack.threeside_coords",
-   "qualname": "interleave_lists",
-   "kind": "function",
-   "args": [
-    "lists"
-   ],
-   "decorators": [],
-   "complexity": 5,
-   "statements": 44,
-   "lines": 9,
-   "doc": ""
-  },
-  {
-   "file": "source/attack/threeside_coords.py",
-   "line": 30,
-   "end_line": 41,
-   "module": "attack.threeside_coords",
-   "qualname": "generate_perimeter_coords",
-   "kind": "function",
-   "args": [
-    "count"
-   ],
-   "decorators": [],
-   "complexity": 3,
-   "statements": 68,
-   "lines": 12,
-   "doc": ""
-  },
-  {
    "file": "source/autoit_ocr.py",
    "line": 36,
    "end_line": 52,
@@ -6927,8 +6692,8 @@
   },
   {
    "file": "source/builder_base.py",
-   "line": 58,
-   "end_line": 63,
+   "line": 56,
+   "end_line": 61,
    "module": "builder_base",
    "qualname": "_load_state",
    "kind": "function",
@@ -6941,8 +6706,8 @@
   },
   {
    "file": "source/builder_base.py",
-   "line": 66,
-   "end_line": 72,
+   "line": 64,
+   "end_line": 70,
    "module": "builder_base",
    "qualname": "_save_state",
    "kind": "function",
@@ -6955,8 +6720,8 @@
   },
   {
    "file": "source/builder_base.py",
-   "line": 78,
-   "end_line": 79,
+   "line": 76,
+   "end_line": 77,
    "module": "builder_base",
    "qualname": "_log",
    "kind": "function",
@@ -6971,8 +6736,8 @@
   },
   {
    "file": "source/builder_base.py",
-   "line": 82,
-   "end_line": 83,
+   "line": 80,
+   "end_line": 81,
    "module": "builder_base",
    "qualname": "due",
    "kind": "function",
@@ -6980,15 +6745,15 @@
     "cfg"
    ],
    "decorators": [],
-   "complexity": 2,
-   "statements": 21,
+   "complexity": 1,
+   "statements": 9,
    "lines": 2,
    "doc": ""
   },
   {
    "file": "source/builder_base.py",
-   "line": 86,
-   "end_line": 87,
+   "line": 84,
+   "end_line": 85,
    "module": "builder_base",
    "qualname": "_on_bb",
    "kind": "function",
@@ -7003,26 +6768,8 @@
   },
   {
    "file": "source/builder_base.py",
-   "line": 90,
-   "end_line": 96,
-   "module": "builder_base",
-   "qualname": "_wait",
-   "kind": "function",
-   "args": [
-    "cond",
-    "seconds",
-    "step"
-   ],
-   "decorators": [],
-   "complexity": 3,
-   "statements": 31,
-   "lines": 7,
-   "doc": ""
-  },
-  {
-   "file": "source/builder_base.py",
-   "line": 99,
-   "end_line": 106,
+   "line": 88,
+   "end_line": 95,
    "module": "builder_base",
    "qualname": "_line_points",
    "kind": "function",
@@ -7038,8 +6785,8 @@
   },
   {
    "file": "source/builder_base.py",
-   "line": 109,
-   "end_line": 130,
+   "line": 98,
+   "end_line": 119,
    "module": "builder_base",
    "qualname": "_stage_points",
    "kind": "function",
@@ -7056,8 +6803,8 @@
   },
   {
    "file": "source/builder_base.py",
-   "line": 133,
-   "end_line": 148,
+   "line": 122,
+   "end_line": 137,
    "module": "builder_base",
    "qualname": "_deploy_stage",
    "kind": "function",
@@ -7073,8 +6820,8 @@
   },
   {
    "file": "source/builder_base.py",
-   "line": 154,
-   "end_line": 168,
+   "line": 143,
+   "end_line": 157,
    "module": "builder_base",
    "qualname": "_match_multiscale",
    "kind": "function",
@@ -7092,8 +6839,8 @@
   },
   {
    "file": "source/builder_base.py",
-   "line": 171,
-   "end_line": 202,
+   "line": 160,
+   "end_line": 191,
    "module": "builder_base",
    "qualname": "_find_boat",
    "kind": "function",
@@ -7112,8 +6859,8 @@
   },
   {
    "file": "source/builder_base.py",
-   "line": 205,
-   "end_line": 206,
+   "line": 194,
+   "end_line": 195,
    "module": "builder_base",
    "qualname": "on_builder_base",
    "kind": "function",
@@ -7128,8 +6875,8 @@
   },
   {
    "file": "source/builder_base.py",
-   "line": 209,
-   "end_line": 211,
+   "line": 198,
+   "end_line": 200,
    "module": "builder_base",
    "qualname": "_at_home_village",
    "kind": "function",
@@ -7144,8 +6891,8 @@
   },
   {
    "file": "source/builder_base.py",
-   "line": 214,
-   "end_line": 222,
+   "line": 203,
+   "end_line": 211,
    "module": "builder_base",
    "qualname": "go_to_builder_base",
    "kind": "function",
@@ -7160,8 +6907,8 @@
   },
   {
    "file": "source/builder_base.py",
-   "line": 225,
-   "end_line": 232,
+   "line": 214,
+   "end_line": 221,
    "module": "builder_base",
    "qualname": "_close_dialogs",
    "kind": "function",
@@ -7177,8 +6924,8 @@
   },
   {
    "file": "source/builder_base.py",
-   "line": 235,
-   "end_line": 253,
+   "line": 224,
+   "end_line": 242,
    "module": "builder_base",
    "qualname": "go_home",
    "kind": "function",
@@ -7193,8 +6940,8 @@
   },
   {
    "file": "source/builder_base.py",
-   "line": 256,
-   "end_line": 262,
+   "line": 245,
+   "end_line": 251,
    "module": "builder_base",
    "qualname": "_dismiss_bonus",
    "kind": "function",
@@ -7209,8 +6956,8 @@
   },
   {
    "file": "source/builder_base.py",
-   "line": 268,
-   "end_line": 279,
+   "line": 257,
+   "end_line": 268,
    "module": "builder_base",
    "qualname": "_FreezeCheck",
    "kind": "class",
@@ -7223,8 +6970,8 @@
   },
   {
    "file": "source/builder_base.py",
-   "line": 271,
-   "end_line": 272,
+   "line": 260,
+   "end_line": 261,
    "module": "builder_base",
    "qualname": "_FreezeCheck.__init__",
    "kind": "function",
@@ -7239,8 +6986,8 @@
   },
   {
    "file": "source/builder_base.py",
-   "line": 274,
-   "end_line": 279,
+   "line": 263,
+   "end_line": 268,
    "module": "builder_base",
    "qualname": "_FreezeCheck.update",
    "kind": "function",
@@ -7256,8 +7003,8 @@
   },
   {
    "file": "source/builder_base.py",
-   "line": 282,
-   "end_line": 333,
+   "line": 271,
+   "end_line": 322,
    "module": "builder_base",
    "qualname": "attack_once",
    "kind": "function",
@@ -7273,8 +7020,8 @@
   },
   {
    "file": "source/builder_base.py",
-   "line": 336,
-   "end_line": 344,
+   "line": 325,
+   "end_line": 333,
    "module": "builder_base",
    "qualname": "_bb_chores",
    "kind": "function",
@@ -7290,8 +7037,8 @@
   },
   {
    "file": "source/builder_base.py",
-   "line": 347,
-   "end_line": 358,
+   "line": 336,
+   "end_line": 347,
    "module": "builder_base",
    "qualname": "_bb_collect_after",
    "kind": "function",
@@ -7307,8 +7054,8 @@
   },
   {
    "file": "source/builder_base.py",
-   "line": 361,
-   "end_line": 400,
+   "line": 350,
+   "end_line": 389,
    "module": "builder_base",
    "qualname": "read_report",
    "kind": "function",
@@ -7324,8 +7071,8 @@
   },
   {
    "file": "source/builder_base.py",
-   "line": 403,
-   "end_line": 423,
+   "line": 392,
+   "end_line": 412,
    "module": "builder_base",
    "qualname": "run_only",
    "kind": "function",
@@ -7344,8 +7091,8 @@
   },
   {
    "file": "source/builder_base.py",
-   "line": 426,
-   "end_line": 445,
+   "line": 415,
+   "end_line": 434,
    "module": "builder_base",
    "qualname": "run",
    "kind": "function",
@@ -7363,8 +7110,8 @@
   },
   {
    "file": "source/capital.py",
-   "line": 54,
-   "end_line": 55,
+   "line": 55,
+   "end_line": 56,
    "module": "capital",
    "qualname": "_log",
    "kind": "function",
@@ -7379,8 +7126,8 @@
   },
   {
    "file": "source/capital.py",
-   "line": 58,
-   "end_line": 59,
+   "line": 59,
+   "end_line": 60,
    "module": "capital",
    "qualname": "due",
    "kind": "function",
@@ -7388,33 +7135,15 @@
     "cfg"
    ],
    "decorators": [],
-   "complexity": 2,
-   "statements": 21,
+   "complexity": 1,
+   "statements": 9,
    "lines": 2,
    "doc": ""
   },
   {
    "file": "source/capital.py",
-   "line": 62,
-   "end_line": 68,
-   "module": "capital",
-   "qualname": "_wait",
-   "kind": "function",
-   "args": [
-    "cond",
-    "seconds",
-    "step"
-   ],
-   "decorators": [],
-   "complexity": 3,
-   "statements": 31,
-   "lines": 7,
-   "doc": ""
-  },
-  {
-   "file": "source/capital.py",
-   "line": 71,
-   "end_line": 75,
+   "line": 63,
+   "end_line": 67,
    "module": "capital",
    "qualname": "_save",
    "kind": "function",
@@ -7430,8 +7159,8 @@
   },
   {
    "file": "source/capital.py",
-   "line": 78,
-   "end_line": 79,
+   "line": 70,
+   "end_line": 71,
    "module": "capital",
    "qualname": "_on_capital",
    "kind": "function",
@@ -7446,8 +7175,8 @@
   },
   {
    "file": "source/capital.py",
-   "line": 82,
-   "end_line": 83,
+   "line": 74,
+   "end_line": 75,
    "module": "capital",
    "qualname": "_on_raid_map",
    "kind": "function",
@@ -7462,8 +7191,8 @@
   },
   {
    "file": "source/capital.py",
-   "line": 86,
-   "end_line": 111,
+   "line": 78,
+   "end_line": 103,
    "module": "capital",
    "qualname": "_find_airship",
    "kind": "function",
@@ -7479,8 +7208,8 @@
   },
   {
    "file": "source/capital.py",
-   "line": 114,
-   "end_line": 136,
+   "line": 106,
+   "end_line": 128,
    "module": "capital",
    "qualname": "go_to_capital",
    "kind": "function",
@@ -7495,8 +7224,8 @@
   },
   {
    "file": "source/capital.py",
-   "line": 139,
-   "end_line": 149,
+   "line": 131,
+   "end_line": 141,
    "module": "capital",
    "qualname": "go_home",
    "kind": "function",
@@ -7511,8 +7240,8 @@
   },
   {
    "file": "source/capital.py",
-   "line": 152,
-   "end_line": 157,
+   "line": 144,
+   "end_line": 149,
    "module": "capital",
    "qualname": "_in_battle",
    "kind": "function",
@@ -7527,8 +7256,8 @@
   },
   {
    "file": "source/capital.py",
-   "line": 160,
-   "end_line": 168,
+   "line": 152,
+   "end_line": 160,
    "module": "capital",
    "qualname": "_live_cards",
    "kind": "function",
@@ -7543,8 +7272,8 @@
   },
   {
    "file": "source/capital.py",
-   "line": 171,
-   "end_line": 193,
+   "line": 163,
+   "end_line": 185,
    "module": "capital",
    "qualname": "_deploy_all",
    "kind": "function",
@@ -7559,8 +7288,8 @@
   },
   {
    "file": "source/capital.py",
-   "line": 196,
-   "end_line": 205,
+   "line": 188,
+   "end_line": 197,
    "module": "capital",
    "qualname": "_next_raid_if_offered",
    "kind": "function",
@@ -7575,8 +7304,8 @@
   },
   {
    "file": "source/capital.py",
-   "line": 208,
-   "end_line": 218,
+   "line": 200,
+   "end_line": 210,
    "module": "capital",
    "qualname": "_confirm_attack",
    "kind": "function",
@@ -7591,8 +7320,8 @@
   },
   {
    "file": "source/capital.py",
-   "line": 221,
-   "end_line": 238,
+   "line": 213,
+   "end_line": 230,
    "module": "capital",
    "qualname": "_raid_battle",
    "kind": "function",
@@ -7607,8 +7336,8 @@
   },
   {
    "file": "source/capital.py",
-   "line": 241,
-   "end_line": 296,
+   "line": 233,
+   "end_line": 288,
    "module": "capital",
    "qualname": "run",
    "kind": "function",
@@ -8400,8 +8129,8 @@
     "cfg"
    ],
    "decorators": [],
-   "complexity": 2,
-   "statements": 21,
+   "complexity": 1,
+   "statements": 9,
    "lines": 2,
    "doc": ""
   },
@@ -10876,8 +10605,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 45,
-   "end_line": 58,
+   "line": 44,
+   "end_line": 57,
    "module": "crb.template_tool",
    "qualname": "CaptureThread",
    "kind": "class",
@@ -10892,8 +10621,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 49,
-   "end_line": 58,
+   "line": 48,
+   "end_line": 57,
    "module": "crb.template_tool",
    "qualname": "CaptureThread.run",
    "kind": "function",
@@ -10908,8 +10637,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 61,
-   "end_line": 215,
+   "line": 60,
+   "end_line": 214,
    "module": "crb.template_tool",
    "qualname": "CanvasWidget",
    "kind": "class",
@@ -10924,8 +10653,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 64,
-   "end_line": 77,
+   "line": 63,
+   "end_line": 76,
    "module": "crb.template_tool",
    "qualname": "CanvasWidget.__init__",
    "kind": "function",
@@ -10940,8 +10669,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 79,
-   "end_line": 81,
+   "line": 78,
+   "end_line": 80,
    "module": "crb.template_tool",
    "qualname": "CanvasWidget.set_image",
    "kind": "function",
@@ -10957,8 +10686,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 83,
-   "end_line": 98,
+   "line": 82,
+   "end_line": 97,
    "module": "crb.template_tool",
    "qualname": "CanvasWidget.reset_view",
    "kind": "function",
@@ -10973,8 +10702,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 100,
-   "end_line": 102,
+   "line": 99,
+   "end_line": 101,
    "module": "crb.template_tool",
    "qualname": "CanvasWidget.set_crop_rect",
    "kind": "function",
@@ -10990,8 +10719,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 104,
-   "end_line": 108,
+   "line": 103,
+   "end_line": 107,
    "module": "crb.template_tool",
    "qualname": "CanvasWidget.raw_to_screen",
    "kind": "function",
@@ -11007,8 +10736,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 110,
-   "end_line": 115,
+   "line": 109,
+   "end_line": 114,
    "module": "crb.template_tool",
    "qualname": "CanvasWidget.screen_to_raw",
    "kind": "function",
@@ -11024,8 +10753,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 117,
-   "end_line": 151,
+   "line": 116,
+   "end_line": 150,
    "module": "crb.template_tool",
    "qualname": "CanvasWidget.paintEvent",
    "kind": "function",
@@ -11041,8 +10770,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 153,
-   "end_line": 164,
+   "line": 152,
+   "end_line": 163,
    "module": "crb.template_tool",
    "qualname": "CanvasWidget.wheelEvent",
    "kind": "function",
@@ -11058,8 +10787,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 166,
-   "end_line": 184,
+   "line": 165,
+   "end_line": 183,
    "module": "crb.template_tool",
    "qualname": "CanvasWidget.mousePressEvent",
    "kind": "function",
@@ -11075,8 +10804,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 186,
-   "end_line": 202,
+   "line": 185,
+   "end_line": 201,
    "module": "crb.template_tool",
    "qualname": "CanvasWidget.mouseMoveEvent",
    "kind": "function",
@@ -11092,8 +10821,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 204,
-   "end_line": 215,
+   "line": 203,
+   "end_line": 214,
    "module": "crb.template_tool",
    "qualname": "CanvasWidget.mouseReleaseEvent",
    "kind": "function",
@@ -11109,8 +10838,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 218,
-   "end_line": 824,
+   "line": 217,
+   "end_line": 823,
    "module": "crb.template_tool",
    "qualname": "TemplateToolDialog",
    "kind": "class",
@@ -11125,8 +10854,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 219,
-   "end_line": 239,
+   "line": 218,
+   "end_line": 238,
    "module": "crb.template_tool",
    "qualname": "TemplateToolDialog.__init__",
    "kind": "function",
@@ -11142,8 +10871,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 241,
-   "end_line": 248,
+   "line": 240,
+   "end_line": 247,
    "module": "crb.template_tool",
    "qualname": "TemplateToolDialog._find_templates_dir",
    "kind": "function",
@@ -11158,8 +10887,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 250,
-   "end_line": 257,
+   "line": 249,
+   "end_line": 256,
    "module": "crb.template_tool",
    "qualname": "TemplateToolDialog._init_ui",
    "kind": "function",
@@ -11174,8 +10903,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 259,
-   "end_line": 321,
+   "line": 258,
+   "end_line": 320,
    "module": "crb.template_tool",
    "qualname": "TemplateToolDialog._build_template_panel",
    "kind": "function",
@@ -11190,8 +10919,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 323,
-   "end_line": 417,
+   "line": 322,
+   "end_line": 416,
    "module": "crb.template_tool",
    "qualname": "TemplateToolDialog._build_capture_panel",
    "kind": "function",
@@ -11206,8 +10935,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 419,
-   "end_line": 494,
+   "line": 418,
+   "end_line": 493,
    "module": "crb.template_tool",
    "qualname": "TemplateToolDialog._build_preview_controls",
    "kind": "function",
@@ -11222,8 +10951,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 496,
-   "end_line": 500,
+   "line": 495,
+   "end_line": 499,
    "module": "crb.template_tool",
    "qualname": "TemplateToolDialog._copy_roi_to_clipboard",
    "kind": "function",
@@ -11238,8 +10967,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 502,
-   "end_line": 531,
+   "line": 501,
+   "end_line": 530,
    "module": "crb.template_tool",
    "qualname": "TemplateToolDialog._populate_ocr_dirs",
    "kind": "function",
@@ -11254,8 +10983,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 533,
-   "end_line": 539,
+   "line": 532,
+   "end_line": 538,
    "module": "crb.template_tool",
    "qualname": "TemplateToolDialog._on_preset_roi_picked",
    "kind": "function",
@@ -11271,8 +11000,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 541,
-   "end_line": 593,
+   "line": 540,
+   "end_line": 592,
    "module": "crb.template_tool",
    "qualname": "TemplateToolDialog._run_test_ocr",
    "kind": "function",
@@ -11287,8 +11016,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 595,
-   "end_line": 615,
+   "line": 594,
+   "end_line": 614,
    "module": "crb.template_tool",
    "qualname": "TemplateToolDialog._load_template_list",
    "kind": "function",
@@ -11303,8 +11032,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 617,
-   "end_line": 618,
+   "line": 616,
+   "end_line": 617,
    "module": "crb.template_tool",
    "qualname": "TemplateToolDialog._filter_category",
    "kind": "function",
@@ -11319,8 +11048,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 620,
-   "end_line": 635,
+   "line": 619,
+   "end_line": 634,
    "module": "crb.template_tool",
    "qualname": "TemplateToolDialog._filter_list",
    "kind": "function",
@@ -11335,8 +11064,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 637,
-   "end_line": 663,
+   "line": 636,
+   "end_line": 662,
    "module": "crb.template_tool",
    "qualname": "TemplateToolDialog._on_item_selected",
    "kind": "function",
@@ -11353,8 +11082,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 665,
-   "end_line": 674,
+   "line": 664,
+   "end_line": 673,
    "module": "crb.template_tool",
    "qualname": "TemplateToolDialog._capture_screen",
    "kind": "function",
@@ -11369,8 +11098,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 676,
-   "end_line": 684,
+   "line": 675,
+   "end_line": 683,
    "module": "crb.template_tool",
    "qualname": "TemplateToolDialog._on_captured",
    "kind": "function",
@@ -11386,8 +11115,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 686,
-   "end_line": 691,
+   "line": 685,
+   "end_line": 690,
    "module": "crb.template_tool",
    "qualname": "TemplateToolDialog._on_capture_failed",
    "kind": "function",
@@ -11403,8 +11132,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 693,
-   "end_line": 705,
+   "line": 692,
+   "end_line": 704,
    "module": "crb.template_tool",
    "qualname": "TemplateToolDialog._open_file",
    "kind": "function",
@@ -11419,8 +11148,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 707,
-   "end_line": 719,
+   "line": 706,
+   "end_line": 718,
    "module": "crb.template_tool",
    "qualname": "TemplateToolDialog._on_crop_selected",
    "kind": "function",
@@ -11436,8 +11165,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 721,
-   "end_line": 729,
+   "line": 720,
+   "end_line": 728,
    "module": "crb.template_tool",
    "qualname": "TemplateToolDialog._on_spin_changed",
    "kind": "function",
@@ -11452,8 +11181,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 731,
-   "end_line": 753,
+   "line": 730,
+   "end_line": 752,
    "module": "crb.template_tool",
    "qualname": "TemplateToolDialog._refresh_preview",
    "kind": "function",
@@ -11468,8 +11197,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 755,
-   "end_line": 759,
+   "line": 754,
+   "end_line": 758,
    "module": "crb.template_tool",
    "qualname": "TemplateToolDialog._update_save_btn",
    "kind": "function",
@@ -11484,8 +11213,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 761,
-   "end_line": 782,
+   "line": 760,
+   "end_line": 781,
    "module": "crb.template_tool",
    "qualname": "TemplateToolDialog._save_crop",
    "kind": "function",
@@ -11500,8 +11229,8 @@
   },
   {
    "file": "source/crb/template_tool.py",
-   "line": 784,
-   "end_line": 824,
+   "line": 783,
+   "end_line": 823,
    "module": "crb.template_tool",
    "qualname": "TemplateToolDialog._save_custom_crop",
    "kind": "function",
@@ -11549,20 +11278,6 @@
    "line": 74,
    "end_line": 75,
    "module": "crb.theme",
-   "qualname": "display_family",
-   "kind": "function",
-   "args": [],
-   "decorators": [],
-   "complexity": 1,
-   "statements": 5,
-   "lines": 2,
-   "doc": ""
-  },
-  {
-   "file": "source/crb/theme.py",
-   "line": 78,
-   "end_line": 79,
-   "module": "crb.theme",
    "qualname": "ui_family",
    "kind": "function",
    "args": [],
@@ -11574,8 +11289,8 @@
   },
   {
    "file": "source/crb/theme.py",
-   "line": 82,
-   "end_line": 89,
+   "line": 78,
+   "end_line": 85,
    "module": "crb.theme",
    "qualname": "mono_family",
    "kind": "function",
@@ -11588,8 +11303,8 @@
   },
   {
    "file": "source/crb/theme.py",
-   "line": 92,
-   "end_line": 93,
+   "line": 88,
+   "end_line": 89,
    "module": "crb.theme",
    "qualname": "colors",
    "kind": "function",
@@ -11600,56 +11315,6 @@
    "complexity": 1,
    "statements": 10,
    "lines": 2,
-   "doc": ""
-  },
-  {
-   "file": "source/crb/theme.py",
-   "line": 96,
-   "end_line": 111,
-   "module": "crb.theme",
-   "qualname": "apply_palette",
-   "kind": "function",
-   "args": [
-    "app",
-    "scheme"
-   ],
-   "decorators": [],
-   "complexity": 1,
-   "statements": 183,
-   "lines": 16,
-   "doc": ""
-  },
-  {
-   "file": "source/crb/theme.py",
-   "line": 114,
-   "end_line": 117,
-   "module": "crb.theme",
-   "qualname": "base_font",
-   "kind": "function",
-   "args": [
-    "scale"
-   ],
-   "decorators": [],
-   "complexity": 1,
-   "statements": 17,
-   "lines": 4,
-   "doc": ""
-  },
-  {
-   "file": "source/crb/theme.py",
-   "line": 120,
-   "end_line": 223,
-   "module": "crb.theme",
-   "qualname": "stylesheet",
-   "kind": "function",
-   "args": [
-    "scheme",
-    "scale"
-   ],
-   "decorators": [],
-   "complexity": 2,
-   "statements": 668,
-   "lines": 104,
    "doc": ""
   },
   {
@@ -13786,8 +13451,8 @@
   },
   {
    "file": "source/donate.py",
-   "line": 46,
-   "end_line": 47,
+   "line": 45,
+   "end_line": 46,
    "module": "donate",
    "qualname": "_log",
    "kind": "function",
@@ -13802,8 +13467,8 @@
   },
   {
    "file": "source/donate.py",
-   "line": 50,
-   "end_line": 52,
+   "line": 49,
+   "end_line": 51,
    "module": "donate",
    "qualname": "due",
    "kind": "function",
@@ -13818,8 +13483,8 @@
   },
   {
    "file": "source/donate.py",
-   "line": 55,
-   "end_line": 56,
+   "line": 54,
+   "end_line": 55,
    "module": "donate",
    "qualname": "_give_requested_on",
    "kind": "function",
@@ -13834,8 +13499,8 @@
   },
   {
    "file": "source/donate.py",
-   "line": 63,
-   "end_line": 81,
+   "line": 62,
+   "end_line": 80,
    "module": "donate",
    "qualname": "_wanted",
    "kind": "function",
@@ -13850,8 +13515,8 @@
   },
   {
    "file": "source/donate.py",
-   "line": 84,
-   "end_line": 98,
+   "line": 83,
+   "end_line": 97,
    "module": "donate",
    "qualname": "find_donate_buttons",
    "kind": "function",
@@ -13866,8 +13531,8 @@
   },
   {
    "file": "source/donate.py",
-   "line": 101,
-   "end_line": 118,
+   "line": 100,
+   "end_line": 117,
    "module": "donate",
    "qualname": "_find_slot",
    "kind": "function",
@@ -13884,8 +13549,8 @@
   },
   {
    "file": "source/donate.py",
-   "line": 131,
-   "end_line": 137,
+   "line": 130,
+   "end_line": 136,
    "module": "donate",
    "qualname": "request_is_specific",
    "kind": "function",
@@ -13902,8 +13567,8 @@
   },
   {
    "file": "source/donate.py",
-   "line": 140,
-   "end_line": 150,
+   "line": 139,
+   "end_line": 149,
    "module": "donate",
    "qualname": "donation_window_open",
    "kind": "function",
@@ -13918,8 +13583,8 @@
   },
   {
    "file": "source/donate.py",
-   "line": 153,
-   "end_line": 172,
+   "line": 152,
+   "end_line": 171,
    "module": "donate",
    "qualname": "coloured_cards",
    "kind": "function",
@@ -13934,8 +13599,8 @@
   },
   {
    "file": "source/donate.py",
-   "line": 180,
-   "end_line": 193,
+   "line": 179,
+   "end_line": 192,
    "module": "donate",
    "qualname": "_gave_something",
    "kind": "function",
@@ -13952,8 +13617,8 @@
   },
   {
    "file": "source/donate.py",
-   "line": 196,
-   "end_line": 209,
+   "line": 195,
+   "end_line": 208,
    "module": "donate",
    "qualname": "_fill_with",
    "kind": "function",
@@ -13970,8 +13635,8 @@
   },
   {
    "file": "source/donate.py",
-   "line": 212,
-   "end_line": 237,
+   "line": 211,
+   "end_line": 236,
    "module": "donate",
    "qualname": "_give_requested",
    "kind": "function",
@@ -13987,8 +13652,8 @@
   },
   {
    "file": "source/donate.py",
-   "line": 240,
-   "end_line": 277,
+   "line": 239,
+   "end_line": 276,
    "module": "donate",
    "qualname": "_donate_into_window",
    "kind": "function",
@@ -14005,8 +13670,8 @@
   },
   {
    "file": "source/donate.py",
-   "line": 280,
-   "end_line": 298,
+   "line": 279,
+   "end_line": 297,
    "module": "donate",
    "qualname": "run",
    "kind": "function",
@@ -14022,8 +13687,8 @@
   },
   {
    "file": "source/donate.py",
-   "line": 304,
-   "end_line": 306,
+   "line": 303,
+   "end_line": 305,
    "module": "donate",
    "qualname": "chat_open",
    "kind": "function",
@@ -14039,8 +13704,8 @@
   },
   {
    "file": "source/donate.py",
-   "line": 309,
-   "end_line": 315,
+   "line": 308,
+   "end_line": 314,
    "module": "donate",
    "qualname": "_open_chat",
    "kind": "function",
@@ -14055,8 +13720,8 @@
   },
   {
    "file": "source/donate.py",
-   "line": 318,
-   "end_line": 373,
+   "line": 317,
+   "end_line": 372,
    "module": "donate",
    "qualname": "run_only",
    "kind": "function",
@@ -14288,8 +13953,8 @@
   },
   {
    "file": "source/farming.py",
-   "line": 61,
-   "end_line": 75,
+   "line": 60,
+   "end_line": 74,
    "module": "farming",
    "qualname": "_builders_free_confirmed",
    "kind": "function",
@@ -14306,8 +13971,8 @@
   },
   {
    "file": "source/farming.py",
-   "line": 78,
-   "end_line": 91,
+   "line": 77,
+   "end_line": 90,
    "module": "farming",
    "qualname": "_save_frame",
    "kind": "function",
@@ -14323,8 +13988,8 @@
   },
   {
    "file": "source/farming.py",
-   "line": 94,
-   "end_line": 108,
+   "line": 93,
+   "end_line": 107,
    "module": "farming",
    "qualname": "_battle_timeout_snapshot",
    "kind": "function",
@@ -14339,8 +14004,8 @@
   },
   {
    "file": "source/farming.py",
-   "line": 111,
-   "end_line": 973,
+   "line": 110,
+   "end_line": 972,
    "module": "farming",
    "qualname": "run_farming",
    "kind": "function",
@@ -14424,8 +14089,8 @@
     "cfg"
    ],
    "decorators": [],
-   "complexity": 2,
-   "statements": 21,
+   "complexity": 1,
+   "statements": 9,
    "lines": 2,
    "doc": ""
   },
@@ -14550,8 +14215,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 61,
-   "end_line": 63,
+   "line": 60,
+   "end_line": 62,
    "module": "main",
    "qualname": "apply_config",
    "kind": "function",
@@ -14566,8 +14231,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 66,
-   "end_line": 71,
+   "line": 65,
+   "end_line": 70,
    "module": "main",
    "qualname": "_set_runtime_recovery_state",
    "kind": "function",
@@ -14583,8 +14248,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 74,
-   "end_line": 80,
+   "line": 73,
+   "end_line": 79,
    "module": "main",
    "qualname": "_get_runtime_recovery_profile",
    "kind": "function",
@@ -14597,8 +14262,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 83,
-   "end_line": 93,
+   "line": 82,
+   "end_line": 92,
    "module": "main",
    "qualname": "stop_error_popup_watchdog_for_cleanup",
    "kind": "function",
@@ -14611,8 +14276,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 96,
-   "end_line": 109,
+   "line": 95,
+   "end_line": 108,
    "module": "main",
    "qualname": "pause_if_needed",
    "kind": "function",
@@ -14625,8 +14290,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 112,
-   "end_line": 118,
+   "line": 111,
+   "end_line": 117,
    "module": "main",
    "qualname": "device_conflict_wait_seconds",
    "kind": "function",
@@ -14639,8 +14304,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 121,
-   "end_line": 124,
+   "line": 120,
+   "end_line": 123,
    "module": "main",
    "qualname": "_warn_missing_error_templates",
    "kind": "function",
@@ -14655,8 +14320,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 127,
-   "end_line": 137,
+   "line": 126,
+   "end_line": 136,
    "module": "main",
    "qualname": "wait_for_village_under_attack_to_clear",
    "kind": "function",
@@ -14673,8 +14338,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 140,
-   "end_line": 154,
+   "line": 139,
+   "end_line": 153,
    "module": "main",
    "qualname": "_handle_return_bonus",
    "kind": "function",
@@ -14690,8 +14355,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 157,
-   "end_line": 236,
+   "line": 156,
+   "end_line": 235,
    "module": "main",
    "qualname": "run_pre_home_village_checks",
    "kind": "function",
@@ -14708,8 +14373,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 239,
-   "end_line": 273,
+   "line": 238,
+   "end_line": 272,
    "module": "main",
    "qualname": "_ensure_mode_screen",
    "kind": "function",
@@ -14725,8 +14390,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 276,
-   "end_line": 283,
+   "line": 275,
+   "end_line": 282,
    "module": "main",
    "qualname": "_set_profile_handoff",
    "kind": "function",
@@ -14742,8 +14407,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 286,
-   "end_line": 295,
+   "line": 285,
+   "end_line": 294,
    "module": "main",
    "qualname": "_home_handoff_blocked",
    "kind": "function",
@@ -14758,8 +14423,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 298,
-   "end_line": 320,
+   "line": 297,
+   "end_line": 319,
    "module": "main",
    "qualname": "_confirm_handoff",
    "kind": "function",
@@ -14776,8 +14441,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 323,
-   "end_line": 376,
+   "line": 322,
+   "end_line": 375,
    "module": "main",
    "qualname": "_confirm_profile_ready",
    "kind": "function",
@@ -14794,8 +14459,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 379,
-   "end_line": 442,
+   "line": 378,
+   "end_line": 441,
    "module": "main",
    "qualname": "check_and_switch_profile_if_needed",
    "kind": "function",
@@ -14816,8 +14481,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 445,
-   "end_line": 458,
+   "line": 444,
+   "end_line": 457,
    "module": "main",
    "qualname": "_disable_unmigrated_chores",
    "kind": "function",
@@ -14830,8 +14495,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 461,
-   "end_line": 474,
+   "line": 460,
+   "end_line": 473,
    "module": "main",
    "qualname": "_inactivity_dialog",
    "kind": "function",
@@ -14847,8 +14512,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 477,
-   "end_line": 630,
+   "line": 476,
+   "end_line": 629,
    "module": "main",
    "qualname": "_check_compact_display",
    "kind": "function",
@@ -14863,8 +14528,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 633,
-   "end_line": 1267,
+   "line": 632,
+   "end_line": 1266,
    "module": "main",
    "qualname": "main",
    "kind": "function",
@@ -14911,8 +14576,8 @@
   },
   {
    "file": "source/obstacles.py",
-   "line": 32,
-   "end_line": 33,
+   "line": 33,
+   "end_line": 34,
    "module": "obstacles",
    "qualname": "_log",
    "kind": "function",
@@ -14927,8 +14592,8 @@
   },
   {
    "file": "source/obstacles.py",
-   "line": 36,
-   "end_line": 37,
+   "line": 37,
+   "end_line": 38,
    "module": "obstacles",
    "qualname": "due",
    "kind": "function",
@@ -14936,15 +14601,15 @@
     "cfg"
    ],
    "decorators": [],
-   "complexity": 2,
-   "statements": 21,
+   "complexity": 1,
+   "statements": 9,
    "lines": 2,
    "doc": ""
   },
   {
    "file": "source/obstacles.py",
-   "line": 40,
-   "end_line": 49,
+   "line": 41,
+   "end_line": 50,
    "module": "obstacles",
    "qualname": "_templates",
    "kind": "function",
@@ -14957,8 +14622,8 @@
   },
   {
    "file": "source/obstacles.py",
-   "line": 52,
-   "end_line": 68,
+   "line": 53,
+   "end_line": 69,
    "module": "obstacles",
    "qualname": "find_obstacles",
    "kind": "function",
@@ -14973,8 +14638,8 @@
   },
   {
    "file": "source/obstacles.py",
-   "line": 71,
-   "end_line": 82,
+   "line": 72,
+   "end_line": 83,
    "module": "obstacles",
    "qualname": "_remove_selected",
    "kind": "function",
@@ -14989,8 +14654,8 @@
   },
   {
    "file": "source/obstacles.py",
-   "line": 85,
-   "end_line": 109,
+   "line": 86,
+   "end_line": 110,
    "module": "obstacles",
    "qualname": "run",
    "kind": "function",
@@ -15006,8 +14671,8 @@
   },
   {
    "file": "source/ocr_regions.py",
-   "line": 213,
-   "end_line": 215,
+   "line": 193,
+   "end_line": 195,
    "module": "ocr_regions",
    "qualname": "clean_digits",
    "kind": "function",
@@ -15022,8 +14687,8 @@
   },
   {
    "file": "source/ocr_regions.py",
-   "line": 218,
-   "end_line": 220,
+   "line": 198,
+   "end_line": 200,
    "module": "ocr_regions",
    "qualname": "clean_dash",
    "kind": "function",
@@ -15038,8 +14703,8 @@
   },
   {
    "file": "source/ocr_regions.py",
-   "line": 223,
-   "end_line": 225,
+   "line": 203,
+   "end_line": 205,
    "module": "ocr_regions",
    "qualname": "clean_lower",
    "kind": "function",
@@ -15054,8 +14719,8 @@
   },
   {
    "file": "source/ocr_regions.py",
-   "line": 236,
-   "end_line": 238,
+   "line": 216,
+   "end_line": 218,
    "module": "ocr_regions",
    "qualname": "apply_clean",
    "kind": "function",
@@ -15071,8 +14736,8 @@
   },
   {
    "file": "source/ocr_regions.py",
-   "line": 288,
-   "end_line": 303,
+   "line": 268,
+   "end_line": 283,
    "module": "ocr_regions",
    "qualname": "read_region",
    "kind": "function",
@@ -15089,8 +14754,8 @@
   },
   {
    "file": "source/ocr_regions.py",
-   "line": 306,
-   "end_line": 344,
+   "line": 286,
+   "end_line": 324,
    "module": "ocr_regions",
    "qualname": "read_bb_trophy",
    "kind": "function",
@@ -15106,8 +14771,8 @@
   },
   {
    "file": "source/ocr_regions.py",
-   "line": 353,
-   "end_line": 368,
+   "line": 333,
+   "end_line": 348,
    "module": "ocr_regions",
    "qualname": "normalize_builder_count",
    "kind": "function",
@@ -15122,8 +14787,8 @@
   },
   {
    "file": "source/ocr_regions.py",
-   "line": 371,
-   "end_line": 402,
+   "line": 351,
+   "end_line": 382,
    "module": "ocr_regions",
    "qualname": "_read_builders_raw",
    "kind": "function",
@@ -15143,8 +14808,8 @@
   },
   {
    "file": "source/ocr_regions.py",
-   "line": 405,
-   "end_line": 424,
+   "line": 385,
+   "end_line": 404,
    "module": "ocr_regions",
    "qualname": "read_builders",
    "kind": "function",
@@ -15161,8 +14826,8 @@
   },
   {
    "file": "source/ocr_regions.py",
-   "line": 427,
-   "end_line": 459,
+   "line": 407,
+   "end_line": 439,
    "module": "ocr_regions",
    "qualname": "read_lab_builder",
    "kind": "function",
@@ -15179,8 +14844,8 @@
   },
   {
    "file": "source/ocr_regions.py",
-   "line": 462,
-   "end_line": 483,
+   "line": 442,
+   "end_line": 463,
    "module": "ocr_regions",
    "qualname": "read_troop_quantity",
    "kind": "function",
@@ -15199,8 +14864,8 @@
   },
   {
    "file": "source/ocr_regions.py",
-   "line": 486,
-   "end_line": 516,
+   "line": 466,
+   "end_line": 496,
    "module": "ocr_regions",
    "qualname": "read_capacity",
    "kind": "function",
@@ -15218,8 +14883,8 @@
   },
   {
    "file": "source/ocr_regions.py",
-   "line": 522,
-   "end_line": 551,
+   "line": 502,
+   "end_line": 531,
    "module": "ocr_regions",
    "qualname": "find_attackbar_tiles",
    "kind": "function",
@@ -15235,8 +14900,8 @@
   },
   {
    "file": "source/ocr_regions.py",
-   "line": 554,
-   "end_line": 577,
+   "line": 534,
+   "end_line": 557,
    "module": "ocr_regions",
    "qualname": "read_attackbar_count",
    "kind": "function",
@@ -15253,8 +14918,8 @@
   },
   {
    "file": "source/ocr_regions.py",
-   "line": 580,
-   "end_line": 602,
+   "line": 560,
+   "end_line": 582,
    "module": "ocr_regions",
    "qualname": "read_attackbar_level",
    "kind": "function",
@@ -15271,8 +14936,8 @@
   },
   {
    "file": "source/ocr_regions.py",
-   "line": 605,
-   "end_line": 617,
+   "line": 585,
+   "end_line": 597,
    "module": "ocr_regions",
    "qualname": "read_attackbar",
    "kind": "function",
@@ -15288,24 +14953,8 @@
   },
   {
    "file": "source/pixel_checks.py",
-   "line": 34,
-   "end_line": 37,
-   "module": "pixel_checks",
-   "qualname": "_rgb",
-   "kind": "function",
-   "args": [
-    "pixel_bgr"
-   ],
-   "decorators": [],
-   "complexity": 1,
-   "statements": 42,
-   "lines": 4,
-   "doc": "BGR (nhu OpenCV) -> 0xRRGGBB (nhu AutoIt)."
-  },
-  {
-   "file": "source/pixel_checks.py",
-   "line": 40,
-   "end_line": 61,
+   "line": 28,
+   "end_line": 49,
    "module": "pixel_checks",
    "qualname": "check_pixel",
    "kind": "function",
@@ -15322,8 +14971,8 @@
   },
   {
    "file": "source/pixel_checks.py",
-   "line": 64,
-   "end_line": 80,
+   "line": 52,
+   "end_line": 68,
    "module": "pixel_checks",
    "qualname": "pixel_distance",
    "kind": "function",
@@ -15339,8 +14988,8 @@
   },
   {
    "file": "source/pixel_checks.py",
-   "line": 83,
-   "end_line": 85,
+   "line": 71,
+   "end_line": 73,
    "module": "pixel_checks",
    "qualname": "check_all",
    "kind": "function",
@@ -16505,8 +16154,8 @@
   },
   {
    "file": "source/ranked.py",
-   "line": 42,
-   "end_line": 43,
+   "line": 43,
+   "end_line": 44,
    "module": "ranked",
    "qualname": "_log",
    "kind": "function",
@@ -16521,8 +16170,8 @@
   },
   {
    "file": "source/ranked.py",
-   "line": 46,
-   "end_line": 61,
+   "line": 47,
+   "end_line": 62,
    "module": "ranked",
    "qualname": "_digits",
    "kind": "function",
@@ -16539,8 +16188,8 @@
   },
   {
    "file": "source/ranked.py",
-   "line": 64,
-   "end_line": 74,
+   "line": 65,
+   "end_line": 75,
    "module": "ranked",
    "qualname": "read_counter",
    "kind": "function",
@@ -16556,8 +16205,8 @@
   },
   {
    "file": "source/ranked.py",
-   "line": 77,
-   "end_line": 81,
+   "line": 78,
+   "end_line": 82,
    "module": "ranked",
    "qualname": "_attacks_left_today",
    "kind": "function",
@@ -16572,8 +16221,8 @@
   },
   {
    "file": "source/ranked.py",
-   "line": 84,
-   "end_line": 131,
+   "line": 85,
+   "end_line": 132,
    "module": "ranked",
    "qualname": "handle_battle_menu",
    "kind": "function",
@@ -16589,26 +16238,8 @@
   },
   {
    "file": "source/ranked.py",
-   "line": 134,
-   "end_line": 140,
-   "module": "ranked",
-   "qualname": "_wait",
-   "kind": "function",
-   "args": [
-    "cond",
-    "seconds",
-    "step"
-   ],
-   "decorators": [],
-   "complexity": 3,
-   "statements": 31,
-   "lines": 7,
-   "doc": ""
-  },
-  {
-   "file": "source/ranked.py",
-   "line": 143,
-   "end_line": 198,
+   "line": 135,
+   "end_line": 190,
    "module": "ranked",
    "qualname": "run_match",
    "kind": "function",
@@ -16645,8 +16276,8 @@
   },
   {
    "file": "source/rewards.py",
-   "line": 25,
-   "end_line": 26,
+   "line": 26,
+   "end_line": 27,
    "module": "rewards",
    "qualname": "_log",
    "kind": "function",
@@ -16661,8 +16292,8 @@
   },
   {
    "file": "source/rewards.py",
-   "line": 29,
-   "end_line": 30,
+   "line": 30,
+   "end_line": 31,
    "module": "rewards",
    "qualname": "due",
    "kind": "function",
@@ -16670,15 +16301,15 @@
     "cfg"
    ],
    "decorators": [],
-   "complexity": 2,
-   "statements": 21,
+   "complexity": 1,
+   "statements": 9,
    "lines": 2,
    "doc": ""
   },
   {
    "file": "source/rewards.py",
-   "line": 33,
-   "end_line": 34,
+   "line": 34,
+   "end_line": 35,
    "module": "rewards",
    "qualname": "_events_open",
    "kind": "function",
@@ -16693,8 +16324,8 @@
   },
   {
    "file": "source/rewards.py",
-   "line": 37,
-   "end_line": 70,
+   "line": 38,
+   "end_line": 71,
    "module": "rewards",
    "qualname": "run",
    "kind": "function",
@@ -17506,20 +17137,6 @@
    "doc": ""
   },
   {
-   "file": "source/smart/events.py",
-   "line": 124,
-   "end_line": 130,
-   "module": "smart.events",
-   "qualname": "latest_html",
-   "kind": "function",
-   "args": [],
-   "decorators": [],
-   "complexity": 3,
-   "statements": 40,
-   "lines": 7,
-   "doc": "Newest replay page on disk, or None."
-  },
-  {
    "file": "source/smart/farm.py",
    "line": 18,
    "end_line": 19,
@@ -17601,20 +17218,6 @@
    "statements": 207,
    "lines": 27,
    "doc": "Start one bot per listed instance. Returns [(name, port, pid or error text)]."
-  },
-  {
-   "file": "source/smart/farm.py",
-   "line": 93,
-   "end_line": 98,
-   "module": "smart.farm",
-   "qualname": "stop_all",
-   "kind": "function",
-   "args": [],
-   "decorators": [],
-   "complexity": 3,
-   "statements": 38,
-   "lines": 6,
-   "doc": ""
   },
   {
    "file": "source/smart/goals.py",
@@ -18916,8 +18519,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 17,
-   "end_line": 28,
+   "line": 20,
+   "end_line": 31,
    "module": "startup",
    "qualname": "_run_subprocess",
    "kind": "function",
@@ -18932,8 +18535,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 31,
-   "end_line": 38,
+   "line": 34,
+   "end_line": 41,
    "module": "startup",
    "qualname": "_kill_adb_processes",
    "kind": "function",
@@ -18946,36 +18549,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 45,
-   "end_line": 59,
-   "module": "startup",
-   "qualname": "_adb_candidates",
-   "kind": "function",
-   "args": [],
-   "decorators": [],
-   "complexity": 2,
-   "statements": 64,
-   "lines": 15,
-   "doc": ""
-  },
-  {
-   "file": "source/startup.py",
-   "line": 62,
-   "end_line": 73,
-   "module": "startup",
-   "qualname": "_resolve_adb_path",
-   "kind": "function",
-   "args": [],
-   "decorators": [],
-   "complexity": 6,
-   "statements": 49,
-   "lines": 12,
-   "doc": ""
-  },
-  {
-   "file": "source/startup.py",
-   "line": 76,
-   "end_line": 81,
+   "line": 48,
+   "end_line": 53,
    "module": "startup",
    "qualname": "_require_adb_path",
    "kind": "function",
@@ -18988,8 +18563,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 163,
-   "end_line": 164,
+   "line": 135,
+   "end_line": 136,
    "module": "startup",
    "qualname": "_default_bot_config",
    "kind": "function",
@@ -19002,8 +18577,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 167,
-   "end_line": 188,
+   "line": 139,
+   "end_line": 160,
    "module": "startup",
    "qualname": "_load_bot_config",
    "kind": "function",
@@ -19016,8 +18591,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 191,
-   "end_line": 192,
+   "line": 163,
+   "end_line": 164,
    "module": "startup",
    "qualname": "_save_bot_config",
    "kind": "function",
@@ -19032,8 +18607,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 195,
-   "end_line": 199,
+   "line": 167,
+   "end_line": 171,
    "module": "startup",
    "qualname": "_is_emulator_config_applied",
    "kind": "function",
@@ -19048,8 +18623,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 202,
-   "end_line": 207,
+   "line": 174,
+   "end_line": 179,
    "module": "startup",
    "qualname": "_set_emulator_config_applied",
    "kind": "function",
@@ -19065,8 +18640,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 210,
-   "end_line": 214,
+   "line": 182,
+   "end_line": 186,
    "module": "startup",
    "qualname": "_normalize_emulator_key",
    "kind": "function",
@@ -19081,8 +18656,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 217,
-   "end_line": 218,
+   "line": 189,
+   "end_line": 190,
    "module": "startup",
    "qualname": "get_selected_emulator",
    "kind": "function",
@@ -19095,8 +18670,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 221,
-   "end_line": 224,
+   "line": 193,
+   "end_line": 196,
    "module": "startup",
    "qualname": "set_selected_emulator",
    "kind": "function",
@@ -19111,8 +18686,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 227,
-   "end_line": 229,
+   "line": 199,
+   "end_line": 201,
    "module": "startup",
    "qualname": "get_default_adb_port",
    "kind": "function",
@@ -19127,8 +18702,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 232,
-   "end_line": 233,
+   "line": 204,
+   "end_line": 205,
    "module": "startup",
    "qualname": "get_supported_emulators",
    "kind": "function",
@@ -19141,8 +18716,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 236,
-   "end_line": 238,
+   "line": 208,
+   "end_line": 210,
    "module": "startup",
    "qualname": "get_emulator_display_name",
    "kind": "function",
@@ -19157,8 +18732,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 241,
-   "end_line": 277,
+   "line": 213,
+   "end_line": 249,
    "module": "startup",
    "qualname": "_uninstall_dirs",
    "kind": "function",
@@ -19173,8 +18748,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 280,
-   "end_line": 288,
+   "line": 252,
+   "end_line": 260,
    "module": "startup",
    "qualname": "_find_in",
    "kind": "function",
@@ -19191,8 +18766,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 294,
-   "end_line": 313,
+   "line": 266,
+   "end_line": 285,
    "module": "startup",
    "qualname": "_resolve_emulator_executable",
    "kind": "function",
@@ -19207,8 +18782,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 316,
-   "end_line": 323,
+   "line": 288,
+   "end_line": 295,
    "module": "startup",
    "qualname": "is_emulator_running",
    "kind": "function",
@@ -19223,8 +18798,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 326,
-   "end_line": 336,
+   "line": 298,
+   "end_line": 308,
    "module": "startup",
    "qualname": "_launch_detached",
    "kind": "function",
@@ -19239,8 +18814,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 339,
-   "end_line": 347,
+   "line": 311,
+   "end_line": 319,
    "module": "startup",
    "qualname": "launch_emulator",
    "kind": "function",
@@ -19255,8 +18830,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 350,
-   "end_line": 374,
+   "line": 322,
+   "end_line": 346,
    "module": "startup",
    "qualname": "stop_emulator",
    "kind": "function",
@@ -19272,8 +18847,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 377,
-   "end_line": 387,
+   "line": 349,
+   "end_line": 359,
    "module": "startup",
    "qualname": "wait_for_emulator",
    "kind": "function",
@@ -19289,8 +18864,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 390,
-   "end_line": 400,
+   "line": 362,
+   "end_line": 372,
    "module": "startup",
    "qualname": "restart_emulator_for_recovery",
    "kind": "function",
@@ -19305,8 +18880,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 403,
-   "end_line": 405,
+   "line": 375,
+   "end_line": 377,
    "module": "startup",
    "qualname": "start_adb",
    "kind": "function",
@@ -19319,8 +18894,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 408,
-   "end_line": 410,
+   "line": 380,
+   "end_line": 382,
    "module": "startup",
    "qualname": "kill_adb_server",
    "kind": "function",
@@ -19333,8 +18908,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 413,
-   "end_line": 445,
+   "line": 385,
+   "end_line": 417,
    "module": "startup",
    "qualname": "enforce_ldplayer_config",
    "kind": "function",
@@ -19347,8 +18922,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 448,
-   "end_line": 491,
+   "line": 420,
+   "end_line": 463,
    "module": "startup",
    "qualname": "enforce_bluestacks_config",
    "kind": "function",
@@ -19361,8 +18936,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 494,
-   "end_line": 520,
+   "line": 466,
+   "end_line": 492,
    "module": "startup",
    "qualname": "ensure_emulator_config_ready",
    "kind": "function",
@@ -19378,8 +18953,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 523,
-   "end_line": 531,
+   "line": 495,
+   "end_line": 503,
    "module": "startup",
    "qualname": "enforce_emulator_config",
    "kind": "function",
@@ -19692,23 +19267,7 @@
   {
    "file": "source/storage_checks.py",
    "line": 128,
-   "end_line": 133,
-   "module": "storage_checks",
-   "qualname": "is_bb_full_now",
-   "kind": "function",
-   "args": [
-    "screen"
-   ],
-   "decorators": [],
-   "complexity": 1,
-   "statements": 12,
-   "lines": 6,
-   "doc": "Kiểm cả hai kho làng phụ. BB không có dark elixir."
-  },
-  {
-   "file": "source/storage_checks.py",
-   "line": 136,
-   "end_line": 138,
+   "end_line": 130,
    "module": "storage_checks",
    "qualname": "is_on_builder_base",
    "kind": "function",
@@ -19723,8 +19282,8 @@
   },
   {
    "file": "source/supertroop.py",
-   "line": 40,
-   "end_line": 41,
+   "line": 35,
+   "end_line": 36,
    "module": "supertroop",
    "qualname": "_log",
    "kind": "function",
@@ -19739,8 +19298,8 @@
   },
   {
    "file": "source/supertroop.py",
-   "line": 44,
-   "end_line": 46,
+   "line": 39,
+   "end_line": 41,
    "module": "supertroop",
    "qualname": "due",
    "kind": "function",
@@ -19755,8 +19314,8 @@
   },
   {
    "file": "source/supertroop.py",
-   "line": 49,
-   "end_line": 51,
+   "line": 44,
+   "end_line": 46,
    "module": "supertroop",
    "qualname": "_wanted",
    "kind": "function",
@@ -19771,8 +19330,8 @@
   },
   {
    "file": "source/supertroop.py",
-   "line": 54,
-   "end_line": 55,
+   "line": 49,
+   "end_line": 50,
    "module": "supertroop",
    "qualname": "_window_open",
    "kind": "function",
@@ -19787,8 +19346,8 @@
   },
   {
    "file": "source/supertroop.py",
-   "line": 58,
-   "end_line": 69,
+   "line": 53,
+   "end_line": 64,
    "module": "supertroop",
    "qualname": "open_window",
    "kind": "function",
@@ -19803,8 +19362,8 @@
   },
   {
    "file": "source/supertroop.py",
-   "line": 72,
-   "end_line": 82,
+   "line": 67,
+   "end_line": 77,
    "module": "supertroop",
    "qualname": "close_window",
    "kind": "function",
@@ -19819,8 +19378,8 @@
   },
   {
    "file": "source/supertroop.py",
-   "line": 85,
-   "end_line": 88,
+   "line": 80,
+   "end_line": 83,
    "module": "supertroop",
    "qualname": "_find_card",
    "kind": "function",
@@ -19837,8 +19396,8 @@
   },
   {
    "file": "source/supertroop.py",
-   "line": 91,
-   "end_line": 134,
+   "line": 86,
+   "end_line": 129,
    "module": "supertroop",
    "qualname": "boost",
    "kind": "function",
@@ -19855,8 +19414,8 @@
   },
   {
    "file": "source/supertroop.py",
-   "line": 137,
-   "end_line": 150,
+   "line": 132,
+   "end_line": 145,
    "module": "supertroop",
    "qualname": "run",
    "kind": "function",
@@ -20202,47 +19761,7 @@
   {
    "file": "source/ui2_zoom.py",
    "line": 186,
-   "end_line": 202,
-   "module": "ui2_zoom",
-   "qualname": "swipe_ui2",
-   "kind": "function",
-   "args": [
-    "x1",
-    "y1",
-    "x2",
-    "y2",
-    "duration"
-   ],
-   "decorators": [],
-   "complexity": 4,
-   "statements": 82,
-   "lines": 17,
-   "doc": ""
-  },
-  {
-   "file": "source/ui2_zoom.py",
-   "line": 205,
-   "end_line": 217,
-   "module": "ui2_zoom",
-   "qualname": "drag_ui2",
-   "kind": "function",
-   "args": [
-    "x1",
-    "y1",
-    "x2",
-    "y2",
-    "duration"
-   ],
-   "decorators": [],
-   "complexity": 4,
-   "statements": 51,
-   "lines": 13,
-   "doc": ""
-  },
-  {
-   "file": "source/ui2_zoom.py",
-   "line": 220,
-   "end_line": 230,
+   "end_line": 196,
    "module": "ui2_zoom",
    "qualname": "_stage",
    "kind": "function",
@@ -20258,8 +19777,8 @@
   },
   {
    "file": "source/ui2_zoom.py",
-   "line": 242,
-   "end_line": 282,
+   "line": 208,
+   "end_line": 248,
    "module": "ui2_zoom",
    "qualname": "_find_touch_device",
    "kind": "function",
@@ -20274,8 +19793,8 @@
   },
   {
    "file": "source/ui2_zoom.py",
-   "line": 285,
-   "end_line": 327,
+   "line": 251,
+   "end_line": 293,
    "module": "ui2_zoom",
    "qualname": "_sendevent_pinch",
    "kind": "function",
@@ -20301,8 +19820,8 @@
   },
   {
    "file": "source/ui2_zoom.py",
-   "line": 330,
-   "end_line": 391,
+   "line": 296,
+   "end_line": 357,
    "module": "ui2_zoom",
    "qualname": "zoom_out_multi",
    "kind": "function",
@@ -20319,8 +19838,8 @@
   },
   {
    "file": "source/ui2_zoom.py",
-   "line": 394,
-   "end_line": 400,
+   "line": 360,
+   "end_line": 366,
    "module": "ui2_zoom",
    "qualname": "zoom_out",
    "kind": "function",
@@ -20335,8 +19854,8 @@
   },
   {
    "file": "source/ui2_zoom.py",
-   "line": 407,
-   "end_line": 431,
+   "line": 373,
+   "end_line": 397,
    "module": "ui2_zoom",
    "qualname": "_pinch",
    "kind": "function",
@@ -20353,8 +19872,8 @@
   },
   {
    "file": "source/ui2_zoom.py",
-   "line": 434,
-   "end_line": 462,
+   "line": 400,
+   "end_line": 428,
    "module": "ui2_zoom",
    "qualname": "zoom_out_verified",
    "kind": "function",
@@ -20370,8 +19889,8 @@
   },
   {
    "file": "source/ui2_zoom.py",
-   "line": 465,
-   "end_line": 483,
+   "line": 431,
+   "end_line": 449,
    "module": "ui2_zoom",
    "qualname": "zoom_out_home",
    "kind": "function",
@@ -22401,6 +21920,42 @@
    "doc": "Run every enabled tab. Builders read their counter from the Build menu tab. The home-HUD pill is NOT used any more: HOME_BUILDER_COUNT_REGION points at [...]"
   },
   {
+   "file": "source/utils/__init__.py",
+   "line": 10,
+   "end_line": 20,
+   "module": "utils",
+   "qualname": "wait_until",
+   "kind": "function",
+   "args": [
+    "cond",
+    "seconds",
+    "step"
+   ],
+   "decorators": [],
+   "complexity": 3,
+   "statements": 33,
+   "lines": 11,
+   "doc": "Poll cond() every step seconds until it is true or seconds have passed. cond() is called once more after the deadline, so a slow condition is still seen."
+  },
+  {
+   "file": "source/utils/__init__.py",
+   "line": 23,
+   "end_line": 25,
+   "module": "utils",
+   "qualname": "feature_due",
+   "kind": "function",
+   "args": [
+    "cfg",
+    "key",
+    "next_run"
+   ],
+   "decorators": [],
+   "complexity": 2,
+   "statements": 20,
+   "lines": 3,
+   "doc": "Feature toggled on and its cooldown has passed. Same one-liner in six modules."
+  },
+  {
    "file": "source/utils/runtime_paths.py",
    "line": 6,
    "end_line": 7,
@@ -22477,7 +22032,35 @@
   {
    "file": "source/utils/runtime_paths.py",
    "line": 48,
-   "end_line": 52,
+   "end_line": 60,
+   "module": "utils.runtime_paths",
+   "qualname": "adb_candidates",
+   "kind": "function",
+   "args": [],
+   "decorators": [],
+   "complexity": 2,
+   "statements": 64,
+   "lines": 13,
+   "doc": "adb.exe locations to try, bundled folder first (see resolve_adb_path)."
+  },
+  {
+   "file": "source/utils/runtime_paths.py",
+   "line": 63,
+   "end_line": 74,
+   "module": "utils.runtime_paths",
+   "qualname": "resolve_adb_path",
+   "kind": "function",
+   "args": [],
+   "decorators": [],
+   "complexity": 6,
+   "statements": 49,
+   "lines": 12,
+   "doc": ""
+  },
+  {
+   "file": "source/utils/runtime_paths.py",
+   "line": 77,
+   "end_line": 81,
    "module": "utils.runtime_paths",
    "qualname": "resolve_external_resource_path",
    "kind": "function",
@@ -22492,8 +22075,8 @@
   },
   {
    "file": "source/utils/runtime_paths.py",
-   "line": 55,
-   "end_line": 57,
+   "line": 84,
+   "end_line": 86,
    "module": "utils.runtime_paths",
    "qualname": "ensure_runtime_dirs",
    "kind": "function",
@@ -22502,64 +22085,6 @@
    "complexity": 2,
    "statements": 18,
    "lines": 3,
-   "doc": ""
-  },
-  {
-   "file": "source/utils/runtime_paths.py",
-   "line": 63,
-   "end_line": 70,
-   "module": "utils.runtime_paths",
-   "qualname": "_running_exe_paths",
-   "kind": "function",
-   "args": [],
-   "decorators": [],
-   "complexity": 3,
-   "statements": 40,
-   "lines": 8,
-   "doc": ""
-  },
-  {
-   "file": "source/utils/runtime_paths.py",
-   "line": 73,
-   "end_line": 88,
-   "module": "utils.runtime_paths",
-   "qualname": "_remove_stale_tempdirs",
-   "kind": "function",
-   "args": [
-    "folders"
-   ],
-   "decorators": [],
-   "complexity": 6,
-   "statements": 72,
-   "lines": 16,
-   "doc": ""
-  },
-  {
-   "file": "source/utils/runtime_paths.py",
-   "line": 91,
-   "end_line": 106,
-   "module": "utils.runtime_paths",
-   "qualname": "cleanup_stale_onefile_tempdirs",
-   "kind": "function",
-   "args": [],
-   "decorators": [],
-   "complexity": 7,
-   "statements": 91,
-   "lines": 16,
-   "doc": ""
-  },
-  {
-   "file": "source/utils/update_checker.py",
-   "line": 12,
-   "end_line": 13,
-   "module": "utils.update_checker",
-   "qualname": "build_window_title",
-   "kind": "function",
-   "args": [],
-   "decorators": [],
-   "complexity": 1,
-   "statements": 7,
-   "lines": 2,
    "doc": ""
   },
   {
@@ -22581,7 +22106,7 @@
   {
    "file": "source/vision.py",
    "line": 59,
-   "end_line": 1862,
+   "end_line": 1840,
    "module": "vision",
    "qualname": "Vision",
    "kind": "class",
@@ -22589,7 +22114,7 @@
    "decorators": [],
    "complexity": 1,
    "statements": 0,
-   "lines": 1804,
+   "lines": 1782,
    "doc": ""
   },
   {
@@ -23445,7 +22970,7 @@
   {
    "file": "source/vision.py",
    "line": 1253,
-   "end_line": 1265,
+   "end_line": 1254,
    "module": "vision",
    "qualname": "Vision.find_treasure_hunt",
    "kind": "function",
@@ -23453,15 +22978,15 @@
     "B"
    ],
    "decorators": [],
-   "complexity": 4,
-   "statements": 104,
-   "lines": 13,
+   "complexity": 1,
+   "statements": 10,
+   "lines": 2,
    "doc": ""
   },
   {
    "file": "source/vision.py",
-   "line": 1267,
-   "end_line": 1279,
+   "line": 1256,
+   "end_line": 1257,
    "module": "vision",
    "qualname": "Vision.find_treasure_chest",
    "kind": "function",
@@ -23469,15 +22994,15 @@
     "B"
    ],
    "decorators": [],
-   "complexity": 4,
-   "statements": 104,
-   "lines": 13,
+   "complexity": 1,
+   "statements": 10,
+   "lines": 2,
    "doc": ""
   },
   {
    "file": "source/vision.py",
-   "line": 1281,
-   "end_line": 1296,
+   "line": 1259,
+   "end_line": 1274,
    "module": "vision",
    "qualname": "Vision.read_battle_end_loot",
    "kind": "function",
@@ -23493,8 +23018,8 @@
   },
   {
    "file": "source/vision.py",
-   "line": 1298,
-   "end_line": 1354,
+   "line": 1276,
+   "end_line": 1332,
    "module": "vision",
    "qualname": "Vision._read_battle_end_loot_once",
    "kind": "function",
@@ -23510,8 +23035,8 @@
   },
   {
    "file": "source/vision.py",
-   "line": 1356,
-   "end_line": 1389,
+   "line": 1334,
+   "end_line": 1367,
    "module": "vision",
    "qualname": "Vision.detect_battle_end_stars",
    "kind": "function",
@@ -23527,8 +23052,8 @@
   },
   {
    "file": "source/vision.py",
-   "line": 1391,
-   "end_line": 1433,
+   "line": 1369,
+   "end_line": 1411,
    "module": "vision",
    "qualname": "Vision.match_template",
    "kind": "function",
@@ -23547,8 +23072,8 @@
   },
   {
    "file": "source/vision.py",
-   "line": 1435,
-   "end_line": 1447,
+   "line": 1413,
+   "end_line": 1425,
    "module": "vision",
    "qualname": "Vision.collect_collectors",
    "kind": "function",
@@ -23565,8 +23090,8 @@
   },
   {
    "file": "source/vision.py",
-   "line": 1449,
-   "end_line": 1483,
+   "line": 1427,
+   "end_line": 1461,
    "module": "vision",
    "qualname": "Vision._troop_count_box_from_x",
    "kind": "function",
@@ -23587,8 +23112,8 @@
   },
   {
    "file": "source/vision.py",
-   "line": 1485,
-   "end_line": 1551,
+   "line": 1463,
+   "end_line": 1529,
    "module": "vision",
    "qualname": "Vision.read_troop_count",
    "kind": "function",
@@ -23606,8 +23131,8 @@
   },
   {
    "file": "source/vision.py",
-   "line": 1553,
-   "end_line": 1571,
+   "line": 1531,
+   "end_line": 1549,
    "module": "vision",
    "qualname": "Vision.match_digit_battle",
    "kind": "function",
@@ -23623,8 +23148,8 @@
   },
   {
    "file": "source/vision.py",
-   "line": 1573,
-   "end_line": 1594,
+   "line": 1551,
+   "end_line": 1572,
    "module": "vision",
    "qualname": "Vision.match_digit",
    "kind": "function",
@@ -23640,8 +23165,8 @@
   },
   {
    "file": "source/vision.py",
-   "line": 1598,
-   "end_line": 1622,
+   "line": 1576,
+   "end_line": 1600,
    "module": "vision",
    "qualname": "Vision.find_request_available",
    "kind": "function",
@@ -23657,8 +23182,8 @@
   },
   {
    "file": "source/vision.py",
-   "line": 1624,
-   "end_line": 1644,
+   "line": 1602,
+   "end_line": 1622,
    "module": "vision",
    "qualname": "Vision.find_cg_request_available",
    "kind": "function",
@@ -23674,8 +23199,8 @@
   },
   {
    "file": "source/vision.py",
-   "line": 1646,
-   "end_line": 1647,
+   "line": 1624,
+   "end_line": 1625,
    "module": "vision",
    "qualname": "Vision.th_inside_allowed_area",
    "kind": "function",
@@ -23692,8 +23217,8 @@
   },
   {
    "file": "source/vision.py",
-   "line": 1649,
-   "end_line": 1658,
+   "line": 1627,
+   "end_line": 1636,
    "module": "vision",
    "qualname": "Vision.debug_draw_th_grid",
    "kind": "function",
@@ -23710,8 +23235,8 @@
   },
   {
    "file": "source/vision.py",
-   "line": 1660,
-   "end_line": 1674,
+   "line": 1638,
+   "end_line": 1652,
    "module": "vision",
    "qualname": "Vision.is_cost_red",
    "kind": "function",
@@ -23728,8 +23253,8 @@
   },
   {
    "file": "source/vision.py",
-   "line": 1676,
-   "end_line": 1683,
+   "line": 1654,
+   "end_line": 1661,
    "module": "vision",
    "qualname": "Vision.capture_region",
    "kind": "function",
@@ -23745,8 +23270,8 @@
   },
   {
    "file": "source/vision.py",
-   "line": 1685,
-   "end_line": 1721,
+   "line": 1663,
+   "end_line": 1699,
    "module": "vision",
    "qualname": "Vision.find_error_dialog",
    "kind": "function",
@@ -23761,8 +23286,8 @@
   },
   {
    "file": "source/vision.py",
-   "line": 1723,
-   "end_line": 1747,
+   "line": 1701,
+   "end_line": 1725,
    "module": "vision",
    "qualname": "Vision.find_upgrade_buttons",
    "kind": "function",
@@ -23778,8 +23303,8 @@
   },
   {
    "file": "source/vision.py",
-   "line": 1749,
-   "end_line": 1771,
+   "line": 1727,
+   "end_line": 1749,
    "module": "vision",
    "qualname": "Vision.match_two_templates",
    "kind": "function",
@@ -23797,8 +23322,8 @@
   },
   {
    "file": "source/vision.py",
-   "line": 1773,
-   "end_line": 1783,
+   "line": 1751,
+   "end_line": 1761,
    "module": "vision",
    "qualname": "Vision.debug_match_score",
    "kind": "function",
@@ -23815,8 +23340,8 @@
   },
   {
    "file": "source/vision.py",
-   "line": 1787,
-   "end_line": 1822,
+   "line": 1765,
+   "end_line": 1800,
    "module": "vision",
    "qualname": "Vision.match_clangames",
    "kind": "function",
@@ -23834,8 +23359,8 @@
   },
   {
    "file": "source/vision.py",
-   "line": 1824,
-   "end_line": 1862,
+   "line": 1802,
+   "end_line": 1840,
    "module": "vision",
    "qualname": "Vision.find_clan_games_start_scaled",
    "kind": "function",
@@ -23851,8 +23376,8 @@
   },
   {
    "file": "source/walls.py",
-   "line": 57,
-   "end_line": 67,
+   "line": 48,
+   "end_line": 58,
    "module": "walls",
    "qualname": "_wall_frame",
    "kind": "function",
@@ -23867,8 +23392,8 @@
   },
   {
    "file": "source/walls.py",
-   "line": 70,
-   "end_line": 71,
+   "line": 61,
+   "end_line": 62,
    "module": "walls",
    "qualname": "_WallScreenUnavailable",
    "kind": "class",
@@ -23883,8 +23408,8 @@
   },
   {
    "file": "source/walls.py",
-   "line": 74,
-   "end_line": 78,
+   "line": 65,
+   "end_line": 69,
    "module": "walls",
    "qualname": "_wall_cost_red",
    "kind": "function",
@@ -23900,8 +23425,8 @@
   },
   {
    "file": "source/walls.py",
-   "line": 81,
-   "end_line": 88,
+   "line": 72,
+   "end_line": 79,
    "module": "walls",
    "qualname": "_random_point_in_region",
    "kind": "function",
@@ -23916,8 +23441,8 @@
   },
   {
    "file": "source/walls.py",
-   "line": 91,
-   "end_line": 94,
+   "line": 82,
+   "end_line": 85,
    "module": "walls",
    "qualname": "_scroll_wall_list_down",
    "kind": "function",
@@ -23932,8 +23457,8 @@
   },
   {
    "file": "source/walls.py",
-   "line": 97,
-   "end_line": 101,
+   "line": 88,
+   "end_line": 92,
    "module": "walls",
    "qualname": "_scroll_wall_list_up",
    "kind": "function",
@@ -23948,8 +23473,26 @@
   },
   {
    "file": "source/walls.py",
-   "line": 104,
-   "end_line": 110,
+   "line": 95,
+   "end_line": 100,
+   "module": "walls",
+   "qualname": "_cost_check_region",
+   "kind": "function",
+   "args": [
+    "button",
+    "x_offset",
+    "y_offset"
+   ],
+   "decorators": [],
+   "complexity": 1,
+   "statements": 49,
+   "lines": 6,
+   "doc": ""
+  },
+  {
+   "file": "source/walls.py",
+   "line": 103,
+   "end_line": 104,
    "module": "walls",
    "qualname": "cost_region_from_gold_button",
    "kind": "function",
@@ -23958,14 +23501,14 @@
    ],
    "decorators": [],
    "complexity": 1,
-   "statements": 49,
-   "lines": 7,
+   "statements": 6,
+   "lines": 2,
    "doc": ""
   },
   {
    "file": "source/walls.py",
-   "line": 113,
-   "end_line": 119,
+   "line": 107,
+   "end_line": 108,
    "module": "walls",
    "qualname": "cost_region_from_elixir_button",
    "kind": "function",
@@ -23974,14 +23517,14 @@
    ],
    "decorators": [],
    "complexity": 1,
-   "statements": 49,
-   "lines": 7,
+   "statements": 6,
+   "lines": 2,
    "doc": ""
   },
   {
    "file": "source/walls.py",
-   "line": 122,
-   "end_line": 128,
+   "line": 111,
+   "end_line": 112,
    "module": "walls",
    "qualname": "cost_region_from_add_button",
    "kind": "function",
@@ -23990,14 +23533,14 @@
    ],
    "decorators": [],
    "complexity": 1,
-   "statements": 49,
-   "lines": 7,
+   "statements": 6,
+   "lines": 2,
    "doc": ""
   },
   {
    "file": "source/walls.py",
-   "line": 131,
-   "end_line": 142,
+   "line": 115,
+   "end_line": 126,
    "module": "walls",
    "qualname": "save_cost_roi_debug_image",
    "kind": "function",
@@ -24014,8 +23557,8 @@
   },
   {
    "file": "source/walls.py",
-   "line": 145,
-   "end_line": 165,
+   "line": 129,
+   "end_line": 149,
    "module": "walls",
    "qualname": "_read_storage_amounts",
    "kind": "function",
@@ -24031,27 +23574,8 @@
   },
   {
    "file": "source/walls.py",
-   "line": 168,
-   "end_line": 180,
-   "module": "walls",
-   "qualname": "_wall_name_visible",
-   "kind": "function",
-   "args": [
-    "vision",
-    "screen",
-    "region",
-    "scales"
-   ],
-   "decorators": [],
-   "complexity": 6,
-   "statements": 120,
-   "lines": 13,
-   "doc": ""
-  },
-  {
-   "file": "source/walls.py",
-   "line": 183,
-   "end_line": 195,
+   "line": 152,
+   "end_line": 164,
    "module": "walls",
    "qualname": "_wall_confirmation",
    "kind": "function",
@@ -24067,8 +23591,8 @@
   },
   {
    "file": "source/walls.py",
-   "line": 198,
-   "end_line": 231,
+   "line": 167,
+   "end_line": 200,
    "module": "walls",
    "qualname": "find_upgrade_buttons",
    "kind": "function",
@@ -24084,25 +23608,8 @@
   },
   {
    "file": "source/walls.py",
-   "line": 234,
-   "end_line": 243,
-   "module": "walls",
-   "qualname": "find_wall_adjust_buttons",
-   "kind": "function",
-   "args": [
-    "vision",
-    "screen"
-   ],
-   "decorators": [],
-   "complexity": 5,
-   "statements": 77,
-   "lines": 10,
-   "doc": ""
-  },
-  {
-   "file": "source/walls.py",
-   "line": 246,
-   "end_line": 319,
+   "line": 203,
+   "end_line": 276,
    "module": "walls",
    "qualname": "find_wall_entry",
    "kind": "function",
@@ -24119,8 +23626,8 @@
   },
   {
    "file": "source/walls.py",
-   "line": 322,
-   "end_line": 380,
+   "line": 279,
+   "end_line": 337,
    "module": "walls",
    "qualname": "_confirm_wall_purchase",
    "kind": "function",
@@ -24141,8 +23648,8 @@
   },
   {
    "file": "source/walls.py",
-   "line": 383,
-   "end_line": 416,
+   "line": 340,
+   "end_line": 373,
    "module": "walls",
    "qualname": "perform_wall_upgrade",
    "kind": "function",
@@ -24161,8 +23668,8 @@
   },
   {
    "file": "source/walls.py",
-   "line": 419,
-   "end_line": 427,
+   "line": 376,
+   "end_line": 384,
    "module": "walls",
    "qualname": "_fill_limits",
    "kind": "function",
@@ -24177,8 +23684,8 @@
   },
   {
    "file": "source/walls.py",
-   "line": 430,
-   "end_line": 441,
+   "line": 387,
+   "end_line": 398,
    "module": "walls",
    "qualname": "_storage_fill",
    "kind": "function",
@@ -24194,8 +23701,8 @@
   },
   {
    "file": "source/walls.py",
-   "line": 444,
-   "end_line": 560,
+   "line": 401,
+   "end_line": 517,
    "module": "walls",
    "qualname": "upgrade_walls",
    "kind": "function",
@@ -24214,8 +23721,8 @@
   },
   {
    "file": "source/war.py",
-   "line": 37,
-   "end_line": 38,
+   "line": 36,
+   "end_line": 37,
    "module": "war",
    "qualname": "_log",
    "kind": "function",
@@ -24230,8 +23737,8 @@
   },
   {
    "file": "source/war.py",
-   "line": 41,
-   "end_line": 42,
+   "line": 40,
+   "end_line": 41,
    "module": "war",
    "qualname": "_war_button",
    "kind": "function",
@@ -24246,8 +23753,8 @@
   },
   {
    "file": "source/war.py",
-   "line": 45,
-   "end_line": 52,
+   "line": 44,
+   "end_line": 51,
    "module": "war",
    "qualname": "_go_home_from_war_map",
    "kind": "function",
@@ -24262,8 +23769,8 @@
   },
   {
    "file": "source/war.py",
-   "line": 55,
-   "end_line": 60,
+   "line": 54,
+   "end_line": 59,
    "module": "war",
    "qualname": "due",
    "kind": "function",
@@ -24278,8 +23785,8 @@
   },
   {
    "file": "source/war.py",
-   "line": 63,
-   "end_line": 137,
+   "line": 62,
+   "end_line": 136,
    "module": "war",
    "qualname": "run",
    "kind": "function",

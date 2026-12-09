@@ -3,7 +3,6 @@
 from startup import get_selected_emulator, start_adb, ensure_emulator_config_ready
 import adb
 import time
-import random  # imported but unused in this module
 import threading
 from vision import Vision
 from stats import Stats
@@ -14,7 +13,7 @@ import control
 from control import BotControl
 from adb import tap, swipe, save_treasure_screenshot
 import actions
-from actions import click_point, resolve_chest_reward_sequence
+from actions import resolve_chest_reward_sequence
 import fixed_points as fp
 from error_popup_watcher import ErrorPopupWatcher
 import farming

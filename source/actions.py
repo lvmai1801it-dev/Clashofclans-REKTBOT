@@ -25,15 +25,6 @@ def is_home_menu_open(screen):
     return float(((r > 170) & (g < 90) & (b < 90)).mean()) >= fp.HOME_MENU_OPEN_MIN_RED_FRACTION
 
 
-def open_home_menu(adb):
-    a = adb
-    if not is_home_menu_open(a.screenshot()):
-        click_point(a, fp.HOME_BUILD_BUTTON)
-        time.sleep(1.5)
-    click_point(a, fp.HOME_MENU_BUILDERS_TAB)
-    time.sleep(1)
-
-
 def close_home_menu(adb, vision=None):
     v = vision
     if v is not None and not is_home_menu_open(v.grab()):
@@ -238,14 +229,6 @@ def resolve_reward_scene(adb, vision, allow_hits=False):
         if not pos:
             time.sleep(0.5)
     return done
-
-
-def click_army_bar(adb, bars, slot_index):
-    idx = slot_index
-    if idx >= len(bars):
-        raise ValueError('Selected army slot does not exist')
-    x, y = bars[idx]
-    adb.tap(x, y)
 
 
 def click_point(adb, pos):

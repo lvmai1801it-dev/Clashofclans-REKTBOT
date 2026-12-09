@@ -13,6 +13,7 @@ import time
 import cv2
 
 from adb import tap
+from utils import feature_due
 
 from fixed_points import (
     LEGACY_HOME_HUD_REGIONS as HUD,
@@ -34,7 +35,7 @@ def _log(msg):
 
 
 def due(cfg):
-    return bool(cfg.get('REMOVE_OBSTACLES', False)) and time.time() >= _state['next_run']
+    return feature_due(cfg, 'REMOVE_OBSTACLES', _state['next_run'])
 
 
 def _templates():

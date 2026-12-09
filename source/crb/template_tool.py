@@ -6,7 +6,6 @@ Includes mouse wheel zoom, pan, manual coordinate input (X, Y, W, H),
 real-time ROI (x1, y1, x2, y2) display + copy/paste, and Digit OCR Testing.
 """
 
-import os
 from pathlib import Path
 import cv2
 import numpy as np
@@ -35,8 +34,8 @@ from PySide6.QtWidgets import (
 
 import adb
 from crb.devices import screenshot_image
-from digit_ocr import DigitOCR, load_image_gray
-from utils.runtime_paths import app_root, resolve_writable_path
+from digit_ocr import DigitOCR
+from utils.runtime_paths import app_root
 
 
 TARGET_DIR_NAME = "templates_860x732"

@@ -15,6 +15,7 @@ import time
 import cv2
 
 from adb import swipe, tap
+from utils import feature_due, wait_until as _wait
 
 import fixed_points as fp
 from fixed_points import (
@@ -56,16 +57,7 @@ def _log(msg):
 
 
 def due(cfg):
-    return bool(cfg.get('CAPITAL_RAIDS_ENABLED', False)) and time.time() >= _state['next_run']
-
-
-def _wait(cond, seconds, step=1.0):
-    end = time.time() + seconds
-    while time.time() < end:
-        if cond():
-            return True
-        time.sleep(step)
-    return cond()
+    return feature_due(cfg, 'CAPITAL_RAIDS_ENABLED', _state['next_run'])
 
 
 def _save(vision, tag):

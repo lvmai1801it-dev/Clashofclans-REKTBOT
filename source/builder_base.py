@@ -16,15 +16,14 @@ import random
 import time
 
 import cv2
-import numpy as np
 
 from adb import swipe, tap
 import debug_dump
 from ui2_zoom import zoom_out
+from utils import feature_due, wait_until as _wait
 
 import fixed_points as fp
 from fixed_points import (
-    BB_BOAT_REGION,
     BB_BATTLE_REGION,
     BB_BATTLE_BUTTON,
     BB_FIND_NOW_REGION,
@@ -39,7 +38,6 @@ from fixed_points import (
     BB_STAGE_LINES as STAGE_LINES,
     BB_HOME_BOAT_PANS as HOME_BOAT_PANS,
     BB_BOAT_PANS,
-    BB_CORNER_PANS,
     BB_SAFE_TAP as SAFE_TAP,
     BB_HOME_UI_ZONES as HOME_UI_ZONES,
 )
@@ -80,20 +78,11 @@ def _log(msg):
 
 
 def due(cfg):
-    return bool(cfg.get('BB_ATTACKS_ENABLED', False)) and time.time() >= _state['next_visit']
+    return feature_due(cfg, 'BB_ATTACKS_ENABLED', _state['next_visit'])
 
 
 def _on_bb(vision):
     return vision.match_template_region(BB_BATTLE_REGION, 'bb_battle_axes', 0.8) is not None
-
-
-def _wait(cond, seconds, step=1.0):
-    end = time.time() + seconds
-    while time.time() < end:
-        if cond():
-            return True
-        time.sleep(step)
-    return cond()
 
 
 def _line_points(line, n):

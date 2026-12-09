@@ -5,10 +5,13 @@ import random
 import os
 import time
 import re
-import shutil
 import cv2
 import numpy as np
-from utils.runtime_paths import resolve_resource_path, resolve_writable_path
+from utils.runtime_paths import (
+    resolve_writable_path,
+    adb_candidates as _adb_candidates,
+    resolve_adb_path as _resolve_adb_path,
+)
 
 EMULATOR_HOST = '127.0.0.1'
 ADB_PORT = '5556'
@@ -33,37 +36,6 @@ def set_emulator(emulator_name):
     global EMULATOR_NAME, _CACHED_TARGET
     EMULATOR_NAME = (emulator_name or 'bluestacks').strip().lower()
     _CACHED_TARGET = None
-
-
-def _adb_candidates():
-    # Bundled adb first: Tools/adb (Windows release) or Tools/platform-tools (fetched by the launcher on
-    # macOS / Linux / Windows), then the PATH (see _resolve_adb_path), then loose copies.
-    exe = 'adb.exe' if os.name == 'nt' else 'adb'
-    from utils.runtime_paths import app_root
-    parent = app_root().parent
-    return [
-        resolve_resource_path(f'Tools/adb/{exe}'),
-        resolve_resource_path(f'Tools/platform-tools/{exe}'),
-        parent / f'runtime/Tools/platform-tools/{exe}',
-        parent / f'runtime/Tools/adb/{exe}',
-        parent / f'.crb/venv/Lib/site-packages/adbutils/binaries/{exe}',
-        resolve_resource_path(f'adb/{exe}'),
-        resolve_resource_path(exe),
-    ]
-
-
-def _resolve_adb_path():
-    candidates = _adb_candidates()
-    for candidate in candidates[:2]:
-        if candidate.exists():
-            return str(candidate)
-    on_path = shutil.which('adb')
-    if on_path:
-        return on_path
-    for candidate in candidates[2:]:
-        if candidate.exists():
-            return str(candidate)
-    return None
 
 
 ADB_PATH = _resolve_adb_path()
@@ -129,21 +101,6 @@ def _device_matches_port(serial, port):
         except (IndexError, ValueError):
             pass
     return False
-
-
-def get_device_addr():
-    devices = get_connected_devices()
-    if not devices:
-        raise RuntimeError('No ADB devices found')
-    if len(devices) == 1:
-        return devices[0]
-    for device in devices:
-        if _device_matches_port(device, ADB_PORT):
-            return device
-    for device in devices:
-        if device.startswith('127.0.0.1') or device.startswith('localhost') or device.startswith('emulator-'):
-            return device
-    return devices[0]
 
 
 def _get_configured_connected_device(devices):
@@ -615,14 +572,6 @@ def tap(x, y):
     if DEBUG_TAPS and DEBUG_VISION:
         debug_tap_overlay(DEBUG_VISION, x, y)
     jx = x + random.randint(-5, 5)
-    jy = y + random.randint(-2, 2)
-    _input(['shell', 'input', 'tap', str(jx), str(jy)])
-
-
-def tap_small(x, y):
-    if DEBUG_TAPS and DEBUG_VISION:
-        debug_tap_overlay(DEBUG_VISION, x, y)
-    jx = x + random.randint(-2, 2)
     jy = y + random.randint(-2, 2)
     _input(['shell', 'input', 'tap', str(jx), str(jy)])
 

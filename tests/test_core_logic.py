@@ -8,6 +8,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -119,6 +120,33 @@ class WallThresholdTest(unittest.TestCase):
         self.assertEqual(walls._read_storage_amounts(V()), (None, None))
 
 
+class WallCostRegionTest(unittest.TestCase):
+    """The price probe box: width/height around the tile button, y moved by the feature offset."""
+
+    def test_gold_and_elixir_boxes_sit_above_the_button(self):
+        self.assertEqual(walls.cost_region_from_gold_button((100, 200)), (54, 162, 146, 182))
+        self.assertEqual(walls.cost_region_from_elixir_button((100, 200)), (54, 162, 146, 182))
+
+    def test_add_button_uses_its_own_offset(self):
+        self.assertEqual(walls.cost_region_from_add_button((100, 200)), (54, 242, 146, 262))
+
+
+class FeatureDueTest(unittest.TestCase):
+    """The shared due() predicate that six feature modules import."""
+
+    def test_disabled_feature_is_never_due(self):
+        from utils import feature_due
+        self.assertFalse(feature_due({}, 'X', 0))
+
+    def test_enabled_and_cooldown_passed(self):
+        from utils import feature_due
+        self.assertTrue(feature_due({'X': True}, 'X', 0))
+
+    def test_enabled_but_still_cooling_down(self):
+        from utils import feature_due
+        self.assertFalse(feature_due({'X': True}, 'X', time.time() + 3600))
+
+
 class RuntimePathsTest(unittest.TestCase):
     def test_writable_path_follows_the_launch_directory(self):
         from utils import runtime_paths
@@ -132,6 +160,85 @@ class RuntimePathsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             absolute = Path(tmp) / 'x.json'
             self.assertEqual(runtime_paths.resolve_writable_path(str(absolute)), absolute)
+
+
+class AdbPathTest(unittest.TestCase):
+    """Locks the bundled-first / PATH / loose-copy order the bot has always used."""
+
+    def setUp(self):
+        from utils import runtime_paths
+        self.rp = runtime_paths
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name) / 'app'
+        self.root.mkdir()
+        for ctx in (patch.dict(os.environ, {'APP_LAUNCH_DIR': str(self.root)}),
+                    patch.object(runtime_paths, 'bundle_root',
+                                 lambda: Path(self.tmp.name) / 'bundle')):
+            ctx.start()
+            self.addCleanup(ctx.stop)
+        self.exe = 'adb.exe' if os.name == 'nt' else 'adb'
+
+    def test_candidates_keep_the_bundled_order(self):
+        got = [Path(p) for p in self.rp.adb_candidates()]
+        parent = self.root.parent
+        self.assertEqual(got, [
+            self.root / 'Tools' / 'adb' / self.exe,
+            self.root / 'Tools' / 'platform-tools' / self.exe,
+            parent / 'runtime' / 'Tools' / 'platform-tools' / self.exe,
+            parent / 'runtime' / 'Tools' / 'adb' / self.exe,
+            parent / '.crb' / 'venv' / 'Lib' / 'site-packages' / 'adbutils' / 'binaries' / self.exe,
+            self.root / 'adb' / self.exe,
+            self.root / self.exe,
+        ])
+
+    def test_bundled_copy_wins_over_path(self):
+        bundled = self.root / 'Tools' / 'platform-tools' / self.exe
+        bundled.parent.mkdir(parents=True)
+        bundled.write_bytes(b'')
+        with patch.object(self.rp.shutil, 'which', lambda name: '/from/path/adb'):
+            self.assertEqual(self.rp.resolve_adb_path(), str(bundled))
+
+    def test_path_wins_over_loose_copy(self):
+        loose = self.root / self.exe
+        loose.write_bytes(b'')
+        with patch.object(self.rp.shutil, 'which', lambda name: '/from/path/adb'):
+            self.assertEqual(self.rp.resolve_adb_path(), '/from/path/adb')
+
+    def test_loose_copy_is_the_last_resort(self):
+        loose = self.root / self.exe
+        loose.write_bytes(b'')
+        with patch.object(self.rp.shutil, 'which', lambda name: None):
+            self.assertEqual(self.rp.resolve_adb_path(), str(loose))
+
+    def test_nothing_found_returns_none(self):
+        with patch.object(self.rp.shutil, 'which', lambda name: None):
+            self.assertIsNone(self.rp.resolve_adb_path())
+
+
+class WaitUntilTest(unittest.TestCase):
+    """The shared poll loop that builder_base / capital / ranked import as _wait."""
+
+    def test_true_condition_returns_at_once(self):
+        from utils import wait_until
+        self.assertTrue(wait_until(lambda: True, 10, step=5))
+
+    def test_a_condition_that_never_holds_returns_false(self):
+        from utils import wait_until
+        calls = []
+        self.assertFalse(wait_until(lambda: calls.append(1) or False, 0, step=5))
+        self.assertEqual(len(calls), 1)   # one last check after the deadline
+
+    def test_polls_until_the_condition_holds(self):
+        from utils import wait_until
+        state = {'n': 0}
+
+        def cond():
+            state['n'] += 1
+            return state['n'] >= 3
+
+        self.assertTrue(wait_until(cond, 10, step=0.001))
+        self.assertEqual(state['n'], 3)
 
 
 class DebugDumpTest(unittest.TestCase):

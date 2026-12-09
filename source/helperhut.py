@@ -15,8 +15,9 @@ import time
 import cv2
 import numpy as np
 
-from adb import swipe, tap
-from ui2_zoom import zoom_out, zoom_out_home
+from adb import tap
+from utils import feature_due
+from ui2_zoom import zoom_out_home
 
 import fixed_points as fp
 from fixed_points import (
@@ -25,7 +26,6 @@ from fixed_points import (
     HELPER_HUT_ASSIGN_REGION as ASSIGN_REGION,
     HELPER_HUT_CONFIRM_REGION as CONFIRM_REGION,
     LEGACY_HOME_SAFE_CLOSE_POINT as SAFE_TAP,
-    HELPER_HUT_LIST_SCROLL as LIST_SCROLL,
 )
 
 
@@ -37,7 +37,7 @@ def _log(msg):
 
 
 def due(cfg):
-    return bool(cfg.get('HELPER_HUT_ENABLED', False)) and time.time() >= _state['next_run']
+    return feature_due(cfg, 'HELPER_HUT_ENABLED', _state['next_run'])
 
 
 def _save(vision, tag):

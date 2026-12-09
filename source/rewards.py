@@ -7,6 +7,7 @@
 import time
 
 from adb import tap
+from utils import feature_due
 
 import fixed_points as fp
 from fixed_points import (
@@ -27,7 +28,7 @@ def _log(msg):
 
 
 def due(cfg):
-    return bool(cfg.get('CLAIM_EVENT_REWARDS', False)) and time.time() >= _state['next_run']
+    return feature_due(cfg, 'CLAIM_EVENT_REWARDS', _state['next_run'])
 
 
 def _events_open(vision):

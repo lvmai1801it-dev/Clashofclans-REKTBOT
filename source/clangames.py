@@ -11,7 +11,7 @@ from actions import click_point
 import os
 from pathlib import Path
 import defaults
-from utils.runtime_paths import resolve_resource_path, resolve_writable_path
+from utils.runtime_paths import resolve_writable_path
 
 CG_DEBUG = False
 CG_EDIT_VISUAL_DEBUG = False

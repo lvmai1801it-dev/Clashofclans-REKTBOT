@@ -14,14 +14,14 @@ Chỉ đo xử lý dữ liệu và ảnh. Không có game, emulator hay mạng. 
 
 | Benchmark | Mô tả | Lần chạy | Median (ms) | p95 (ms) | Min | Max |
 |---|---|---|---|---|---|---|
-| `audit-index` | Đọc và lập chỉ mục toàn bộ source (AST) | 5 | 1716.124 | 1879.323 | 1519.919 | 1879.323 |
-| `audit-duplicates` | Phát hiện trùng lặp (3 tầng) | 5 | 26.425 | 30.807 | 24.766 | 30.807 |
-| `vision-bar-ratio` | Đo % thanh tài nguyên HUD | 5 | 0.162 | 0.407 | 0.155 | 0.407 |
-| `cv2-template-match` | Template matching trên khung 860x732 | 5 | 19.729 | 20.59 | 19.119 | 20.59 |
-| `config-io` | Đọc/ghi config qua file tạm | 3 | 2.911 | 5.832 | 2.869 | 5.832 |
+| `audit-index` | Đọc và lập chỉ mục toàn bộ source (AST) | 5 | 2291.061 | 2418.966 | 2178.478 | 2418.966 |
+| `audit-duplicates` | Phát hiện trùng lặp (3 tầng) | 5 | 37.6 | 56.634 | 36.059 | 56.634 |
+| `vision-bar-ratio` | Đo % thanh tài nguyên HUD | 5 | 0.363 | 0.698 | 0.319 | 0.698 |
+| `cv2-template-match` | Template matching trên khung 860x732 | 5 | 21.421 | 24.52 | 18.153 | 24.52 |
+| `config-io` | Đọc/ghi config qua file tạm | 3 | 4.985 | 7.459 | 3.485 | 7.459 |
 
-- `audit-index`: {"modules": 99, "symbols": 1286}
-- `audit-duplicates`: {"identical": 5, "renamed": 3, "near": 36}
+- `audit-index`: {"modules": 98, "symbols": 1256}
+- `audit-duplicates`: {"identical": 2, "renamed": 3, "near": 12}
 - `vision-bar-ratio`: {"frame": "860x732", "bars": 3}
 - `cv2-template-match`: {"screen": "860x732", "template": "40x40"}
 - `config-io`: {"scope": "temp folder, global config only"}

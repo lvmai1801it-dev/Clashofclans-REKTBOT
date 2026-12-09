@@ -19,6 +19,7 @@ from adb import tap
 from ui2_zoom import zoom_out
 import fixed_points as fp
 from actions import click_point
+from utils import wait_until as _wait
 
 from fixed_points import (
     RANKED_CARD_REGION,
@@ -129,15 +130,6 @@ def handle_battle_menu(vision, cfg):
             cv2.imwrite(path, screen)
             _log(f'Ranked card is in a state without a template yet, saved {path}')
     return None
-
-
-def _wait(cond, seconds, step=1.0):
-    end = time.time() + seconds
-    while time.time() < end:
-        if cond():
-            return True
-        time.sleep(step)
-    return cond()
 
 
 def run_match(adb, vision, cfg, attack_modules, pause_if_needed=None):

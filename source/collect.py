@@ -12,6 +12,7 @@ import time
 import cv2
 
 from adb import tap
+from utils import feature_due
 
 import fixed_points as fp
 from fixed_points import (
@@ -19,7 +20,6 @@ from fixed_points import (
     COLLECT_CART_LABEL_TO_CART_DY as CART_LABEL_TO_CART_DY,
     COLLECT_CART_WINDOW_REGION as CART_WINDOW_REGION,
     LEGACY_HOME_SAFE_CLOSE_POINT as SAFE_TAP,
-    COLLECT_BB_CART_SEARCH as BB_CART_SEARCH,
     COLLECT_BB_CART_BUTTON_REGION as BB_CART_BUTTON_REGION,
 )
 
@@ -37,7 +37,7 @@ def _log(msg):
 
 
 def due(cfg):
-    return bool(cfg.get('COLLECT_RESOURCES', False)) and time.time() >= _state['next_run']
+    return feature_due(cfg, 'COLLECT_RESOURCES', _state['next_run'])
 
 
 def _find_all(vision, screen, key, threshold=BUBBLE_THRESHOLD):

@@ -1,6 +1,5 @@
 # walls.py -- reconstructed from statically-decrypted Pyarmor bytecode (ACBot Basic v1.6.7)
 # Python 3.10. Pyarmor enter/exit wrappers stripped; local names re-chosen from usage.
-import math
 import time
 import random
 import numpy as np
@@ -10,14 +9,6 @@ from defaults import WALL_START_FILL_PERCENT, WALL_STOP_FILL_PERCENT
 import debug_dump
 import fixed_points as fp
 from utils.runtime_paths import resolve_writable_path
-
-from fixed_points import (
-    WALL_ACTION_REGION,
-    WALL_NAME_REGION,
-    WALL_CONFIRM_TITLE_REGION,
-    WALL_BATCH_TITLE_REGION,
-    WALL_BATCH_OKAY_REGION,
-)
 
 
 MAX_SCROLLS = 8
@@ -101,31 +92,24 @@ def _scroll_wall_list_up(adb):
     adb.swipe(x1, y1, x2, y2, 600)
 
 
-def cost_region_from_gold_button(gold_btn):
-    x, y = gold_btn
-    y = y + COST_CHECK_Y_OFFSET
-    x = x + COST_CHECK_X_OFFSET
+def _cost_check_region(button, x_offset, y_offset):
+    x, y = button
     half_w = COST_CHECK_WIDTH // 2
     half_h = COST_CHECK_HEIGHT // 2
-    return (x - half_w, y - half_h, x + half_w, y + half_h)
+    return (x + x_offset - half_w, y + y_offset - half_h,
+            x + x_offset + half_w, y + y_offset + half_h)
+
+
+def cost_region_from_gold_button(gold_btn):
+    return _cost_check_region(gold_btn, COST_CHECK_X_OFFSET, COST_CHECK_Y_OFFSET)
 
 
 def cost_region_from_elixir_button(elixir_btn):
-    x, y = elixir_btn
-    y = y + COST_CHECK_Y_OFFSET
-    x = x + COST_CHECK_X_OFFSET
-    half_w = COST_CHECK_WIDTH // 2
-    half_h = COST_CHECK_HEIGHT // 2
-    return (x - half_w, y - half_h, x + half_w, y + half_h)
+    return _cost_check_region(elixir_btn, COST_CHECK_X_OFFSET, COST_CHECK_Y_OFFSET)
 
 
 def cost_region_from_add_button(add1_btn):
-    x, y = add1_btn
-    y = y + ADD1_CHECK_Y_OFFSET
-    x = x + ADD1_CHECK_X_OFFSET
-    half_w = COST_CHECK_WIDTH // 2
-    half_h = COST_CHECK_HEIGHT // 2
-    return (x - half_w, y - half_h, x + half_w, y + half_h)
+    return _cost_check_region(add1_btn, ADD1_CHECK_X_OFFSET, ADD1_CHECK_Y_OFFSET)
 
 
 def save_cost_roi_debug_image(vision, region, tag):
@@ -163,21 +147,6 @@ def _read_storage_amounts(vision, screen=None):
         return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
 
     return _amount(gold), _amount(elixir)
-
-
-def _wall_name_visible(vision, screen, region, scales):
-    template = vision.templates.get('wall_upgrade')
-    if template is None:
-        return False
-    x1, y1, x2, y2 = region
-    gray = cv2.cvtColor(screen[y1:y2, x1:x2], cv2.COLOR_BGR2GRAY)
-    for scale in scales:
-        name = cv2.resize(template['img'], None, fx=scale, fy=scale)
-        if name.shape[0] <= gray.shape[0] and name.shape[1] <= gray.shape[1]:
-            score = cv2.minMaxLoc(cv2.matchTemplate(gray, name, cv2.TM_CCOEFF_NORMED))[1]
-            if score >= 0.75:
-                return True
-    return False
 
 
 def _wall_confirmation(vision, screen):
@@ -229,18 +198,6 @@ def find_upgrade_buttons(vision, screen=None):
         elif elixir >= 0.10 and elixir_btn is None:
             elixir_btn = (x, y)
     return (gold_btn, elixir_btn)
-
-
-def find_wall_adjust_buttons(vision, screen=None):
-    v = vision
-    if screen is None:
-        screen = v.grab()
-    add1_btn = v.match_template(screen, 'wall_add1', 0.7, region=fp.WALL_BUTTON_REGION)
-    add10_btn = v.match_template(screen, 'wall_add10', 0.7, region=fp.WALL_BUTTON_REGION)
-    if add1_btn and add10_btn and add10_btn[0] >= add1_btn[0]:
-        add10_btn = None
-    remove_btn = v.match_template(screen, 'wall_remove', 0.7, region=fp.WALL_BUTTON_REGION)
-    return (add1_btn, add10_btn, remove_btn)
 
 
 def find_wall_entry(adb, vision, pause_if_needed=None):

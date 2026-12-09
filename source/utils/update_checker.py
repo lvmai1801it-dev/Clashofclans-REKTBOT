@@ -8,6 +8,3 @@ try:
 except OSError:
     APP_VERSION = '?'
 
-
-def build_window_title():
-    return f'{APP_NAME} v{APP_VERSION}'
