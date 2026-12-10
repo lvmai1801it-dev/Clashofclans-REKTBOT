@@ -923,6 +923,9 @@ def strongly_connected(modules: dict[str, ModuleInfo]) -> list[list[str]]:
 
 
 def layer_of(module: str) -> int | None:
+    """Dune tier of a module: an exact `package.module` entry wins over its package entry."""
+    if module in LAYER_OF:
+        return LAYER_OF[module]
     return LAYER_OF.get(module.split('.')[0])
 
 

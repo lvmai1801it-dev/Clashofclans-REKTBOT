@@ -38,6 +38,20 @@ class DuneTest(unittest.TestCase):
         unmapped = sorted(t for t in tops if t not in audit.LAYER_OF)
         self.assertEqual(unmapped, [], f'unmapped top-level packages: {unmapped}')
 
+    def test_dotted_module_tier_beats_its_package_tier(self):
+        # A package may hold modules of different tiers (core.scheduler is tier 2 while
+        # core.fixed_points is tier 1). An exact `pkg.module` entry must win over the package.
+        saved = dict(audit.LAYER_OF)
+        try:
+            audit.LAYER_OF.update({'probe': 1, 'probe.heavy': 3})
+            self.assertEqual(audit.layer_of('probe.light'), 1)     # inherits the package tier
+            self.assertEqual(audit.layer_of('probe.heavy'), 3)     # exact module wins
+            self.assertEqual(audit.layer_of('probe'), 1)
+            self.assertIsNone(audit.layer_of('nowhere.at.all'))
+        finally:
+            audit.LAYER_OF.clear()
+            audit.LAYER_OF.update(saved)
+
     def test_shared_vision_state_is_documented_not_multiply_written(self):
         # Phase 4 ownership contract: BotControl.running / hold_until / worker are written ONLY
         # through the BotControl API (control.py), so they must never appear as shared again.
@@ -52,7 +66,6 @@ class DuneTest(unittest.TestCase):
             'main.active_config',
             'main.active_profiles',
             'main.last_profile_switch',
-            'main.loot_full_confirmed_profiles',
             'main.profile_loot_status',
         }
         findings = audit.state_ownership(MODULES)
