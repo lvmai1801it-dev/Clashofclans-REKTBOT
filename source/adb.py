@@ -599,7 +599,7 @@ def swipe(x1, y1, x2, y2, duration=300):
     _input(['shell', 'input', 'swipe', str(x1), str(y1), str(x2), str(y2), str(duration)])
 
 
-def tap_batch_small(coords):
+def tap_batch_small(coords, *, exact=False):
     points = coords
     if not points:
         return None
@@ -607,8 +607,8 @@ def tap_batch_small(coords):
     target = _get_cached_target()
     commands = []
     for x, y in points:
-        jx = x + random.randint(-2, 2)
-        jy = y + random.randint(-2, 2)
+        jx = x if exact else x + random.randint(-2, 2)
+        jy = y if exact else y + random.randint(-2, 2)
         commands.append(f'input tap {jx} {jy}')
     shell_cmd = ' ; '.join(commands)
     try:

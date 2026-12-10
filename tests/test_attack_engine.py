@@ -106,77 +106,36 @@ class DeployZoneValidationTest(unittest.TestCase):
         self.assertAlmostEqual(cy, 149.5, delta=1.0)
 
 
+CENTER = (430, 366)
+SIDES = {
+    'NW': [(200, 270), (235, 240), (285, 210)],
+    'NE': [(550, 210), (600, 240), (645, 270)],
+    'SE': [(550, 510), (600, 480), (645, 445)],
+    'SW': [(200, 445), (235, 480), (285, 510)],
+}
+RING = sum(SIDES.values(), [])
+
+
 class AllTroopsGroupingTest(unittest.TestCase):
-    def test_spread_is_deterministic_and_evenly_anchored_from_shared_offset(self):
-        ring = [(80 + i * 20, 300) for i in range(24)]
-        random.seed(11)
-        first = alltroops._spread(ring, 10, start=3)
-        random.seed(11)
-        second = alltroops._spread(ring, 10, start=3)
-        self.assertEqual(first, second)
-        self.assertEqual(len(first), 10)
-        # 10 troops / 3 per spot -> 4 anchors: 3, 9, 15, 21 (evenly spaced 6 apart)
-        for point, anchor in zip(first, [ring[i] for i in (3, 3, 3, 9, 9, 9, 15, 15, 21, 21)]):
-            self.assertLessEqual(abs(point[0] - anchor[0]), 7)
-            self.assertLessEqual(abs(point[1] - anchor[1]), 6)
-
-    def test_jitter_that_leaves_safe_ground_falls_back_to_the_ring_point(self):
-        # only the jittered pixels (+5, +1) are forbidden; the ring anchors themselves are safe
-        ring = [(200, 300), (240, 300), (280, 300)]
-        mask = np.zeros(SHAPE, bool)
-        for x, y in ring:
-            mask[y + 1, x + 5] = True
-        stats = {'corrected': 0}
-        with patch.object(alltroops, 'jitter', side_effect=lambda x, y: (x + 5, y + 1)):
-            points = alltroops._spread(ring, 3, mask, start=0, stats=stats)
-        self.assertEqual(points, ring)
-        self.assertEqual(stats['corrected'], 3)
-
-    def test_empty_ring_never_crashes(self):
+    def test_spread_uses_multiple_exact_points_in_side_order(self):
+        points = SIDES['NW']
+        self.assertEqual(alltroops._spread(points, 10), points[:1] * 4 + points[1:2] * 3 + points[2:] * 3)
+        self.assertEqual(alltroops._spread(points, 1), [points[1]])
         self.assertEqual(alltroops._spread([], 10), [])
 
-    def test_safe_jitter_without_mask_only_jitters(self):
-        with patch.object(alltroops, 'jitter', return_value=(201, 299)):
-            self.assertEqual(alltroops._safe_jitter((200, 300)), ((201, 299), False))
+    def test_select_side_filters_axes_duplicates_unsafe_and_singletons(self):
+        mask = np.zeros(SHAPE, bool)
+        invalid = SIDES['NE'][0]
+        mask[invalid[1], invalid[0]] = True
+        points = [invalid, (430, 200), (200, 366), (859, 731), SIDES['SE'][0], *SIDES['NW'], SIDES['NW'][0]]
+        self.assertEqual(alltroops._select_side(points, CENTER, _frame().shape, mask), ('NW', SIDES['NW']))
 
-    def test_jitter_with_onnx_disabled_falls_back_away_from_ui(self):
-        # ONNX off (no mask): jitter into the troop-bar UI falls back to the safe anchor instead
-        with patch.object(alltroops, 'jitter', return_value=(100, 650)):
-            self.assertEqual(alltroops._safe_jitter((200, 300)), ((200, 300), True))
-
-    def test_jitter_near_screen_edge_never_returns_a_known_invalid_point(self):
-        with patch.object(alltroops, 'jitter', return_value=(860, 300)):
-            self.assertEqual(alltroops._safe_jitter((845, 300)), ((845, 300), True))
-            self.assertEqual(alltroops._safe_jitter((855, 300)), (None, True))
-
-    def test_invalid_original_anchor_is_skipped_not_returned(self):
-        ring = [(100, 700), (200, 300)]        # first anchor sits in the troop-bar UI
-        with patch.object(alltroops, 'jitter', side_effect=lambda x, y: (x, y)):
-            self.assertEqual(alltroops._spread(ring, 2, start=0), [(200, 300)])
-
-    def test_tank_and_dps_counts_share_compatible_grid_anchors(self):
-        ring = [(60 + i * 8, 300) for i in range(96)]
-        with patch.object(alltroops, 'jitter', side_effect=lambda x, y: (x, y)):
-            tanks = alltroops._spread(ring, 4, start=8)
-            dps = alltroops._spread(ring, 18, start=8)
-        self.assertEqual(len(tanks), 4)
-        self.assertEqual(len(dps), 18)
-        self.assertTrue(set(tanks) <= set(dps))
-
-    def test_nearest_anchor_is_the_validated_ring_point_closest_to_the_townhall(self):
-        ring = [(100, 100), (500, 300), (200, 600)]
-        self.assertEqual(alltroops._nearest(ring, (480, 310)), (500, 300))
-
-    def test_debug_images_accept_siege_and_hero_tuple_coordinates(self):
-        frame = _frame()
-        stats = {'raw': 3, 'validated': 2, 'rejected': 1, 'origin': (430, 366),
-                 'mask_center': (440, 330)}
-        zone = alltroops._draw_zone_debug(frame, None, [(200, 300)], (430, 366), 'src', stats)
-        waves = alltroops._draw_waves_debug(frame, [(200, 300)], (430, 366),
-                                            [('wave', 'wave1', [(201, 300)])],
-                                            siege_point=(202, 300), corrected=1)
-        self.assertEqual(zone.shape, frame.shape)
-        self.assertEqual(waves.shape, frame.shape)
+    def test_zone_overlay_marks_only_selected_side_green(self):
+        points = SIDES['NW']
+        image = alltroops._draw_zone_debug(_frame(), None, RING, CENTER, 'ONNX', 'NW', points)
+        for x, y in RING:
+            self.assertEqual(tuple(image[y, x]), (0, 255, 0) if (x, y) in points else (110, 110, 110))
+        self.assertEqual(tuple(image[CENTER[1], CENTER[0]]), (255, 0, 255))
 
 
 class _Vision:
@@ -196,63 +155,82 @@ class _Vision:
 
 
 class RunAttackIntegrationTest(unittest.TestCase):
-    def test_siege_hero_duke_and_leftover_receive_coordinate_tuples(self):
-        ring = [(60 + i * 8, 300) for i in range(96)]
-        siege_calls, hero_calls, troop_calls, events = [], [], [], []
+    def _run(self, chosen, points=RING, valid_source=True):
+        vision = _Vision()
+        hidden = {'troop_archer': (180, 800), 'event_yeti': (500, 800), 'spell_rage': (590, 800)}
+        snapshot = {'troop_giant': 4, 'troop_archer': 18, 'event_yeti': 4, 'spell_rage': 2}
+        mask = np.zeros(SHAPE, bool)
+        def ring(_frame, center, source_log):
+            source_log.append('deploy_zone.onnx (12 points)' if valid_source else 'outer deploy edges')
+            return points
+        with patch.object(alltroops, 'set_attack_runtime_settings'), \
+             patch.object(alltroops, 'read_battle_snapshot', return_value=snapshot), \
+             patch.object(alltroops, '_save_debug'), \
+             patch.object(alltroops, 'bar_is_full', return_value=True), \
+             patch.object(vision, 'detect_tabs', side_effect=[vision.TABS, hidden, vision.TABS, vision.TABS]), \
+             patch.object(alltroops, 'deploy_siege_if_present') as siege, \
+             patch.object(alltroops, 'deploy_troop') as troops, \
+             patch.object(alltroops, 'deploy_heroes') as heroes, \
+             patch.object(alltroops, 'swipe'), patch.object(alltroops.time, 'sleep'), \
+             patch.object(alltroops, 'retap_heroes'), patch.object(alltroops, 'wait_before_retap'), \
+             patch.object(alltroops, 'wait'), \
+             patch('attack.lootmax.find_unknown_cards', return_value=[(555, 800, 2, 'troop'), (560, 800, 1, 'spell')]), \
+             patch.object(deploy_zone, 'deploy_ring', side_effect=ring) as generate, \
+             patch.object(deploy_zone, 'last_mask', return_value=mask), \
+             patch.object(deploy_zone, 'last_classes', return_value=None), \
+             patch.object(deploy_zone, 'last_stats', return_value={'mask_center': CENTER}), \
+             patch.object(alltroops.random, 'choice', side_effect=lambda eligible: next(pair for pair in eligible if pair[0] == chosen)) as choice:
+            self.assertEqual(alltroops.run_attack(None, vision), 'alltroops')
+        generate.assert_called_once()
+        return choice, siege, troops, heroes
 
-        def deploy_siege(tabs, point, vision=None):
-            siege_calls.append(point)
-            events.append('siege')
-            return True
+    def test_each_battle_selects_once_and_all_waves_keep_that_side(self):
+        for side, points in SIDES.items():
+            with self.subTest(side=side):
+                choice, siege, troops, heroes = self._run(side)
+                choice.assert_called_once()
+                self.assertEqual({name for name, _ in choice.call_args.args[0]}, set(SIDES))
+                siege.assert_called_once()
+                self.assertIn(siege.call_args.args[1], points)
+                self.assertTrue(siege.call_args.kwargs['exact'])
+                self.assertEqual([call.args[2][0]['name'] for call in heroes.call_args_list],
+                                 ['hero_queen', 'hero_duke'])
+                self.assertTrue(all(call.args[1] in points for call in heroes.call_args_list))
+                self.assertEqual([call.args[0] for call in troops.call_args_list].count((100, 800)), 2)
+                self.assertTrue({(500, 800), (555, 800)} <= {call.args[0] for call in troops.call_args_list})
+                for call in troops.call_args_list:
+                    self.assertTrue(call.kwargs['exact'])
+                    self.assertNotIn(call.args[0], ((590, 800), (560, 800)))
+                    self.assertTrue(set(call.args[1]) <= set(points))
 
-        def deploy_troop(pos, pts):
-            troop_calls.append((pos, list(pts)))
-            events.append(('troop', pos))
+    def test_no_valid_side_and_fallback_source_never_deploy(self):
+        for points, valid_source in (([], True), ([SIDES['NW'][0]], True), (RING, False)):
+            for mock in self._run('NW', points, valid_source):
+                mock.assert_not_called()
 
-        with patch.object(alltroops, 'set_attack_runtime_settings', lambda cfg: None), \
-                patch.object(alltroops, 'read_battle_snapshot',
-                             side_effect=[{'troop_giant': 4, 'troop_archer': 18},
-                                          {'troop_giant': 2}]), \
-                patch.object(alltroops, '_save_debug', lambda *a, **k: None), \
-                patch.object(alltroops, 'bar_is_full', return_value=False), \
-                patch.object(alltroops, 'deploy_siege_if_present', deploy_siege), \
-                patch.object(alltroops, 'deploy_troop', deploy_troop), \
-                patch.object(alltroops, 'deploy_heroes',
-                             lambda tabs, pt, heroes: hero_calls.append((pt, heroes))), \
-                patch.object(alltroops, 'retap_heroes', lambda *a: None), \
-                patch.object(alltroops, 'wait_before_retap', lambda s: None), \
-                patch.object(alltroops, 'wait', lambda s: None), \
-                patch.object(alltroops, 'sweep_leftover_troops',
-                             lambda v: events.append('sweep')), \
-                patch.object(alltroops, 'jitter', side_effect=lambda x, y: (x, y)), \
-                patch.object(deploy_zone, 'deploy_ring', return_value=ring), \
-                patch.object(deploy_zone, 'last_mask', return_value=None), \
-                patch.object(deploy_zone, 'last_classes', return_value=None), \
-                patch.object(deploy_zone, 'last_stats',
-                             return_value={'raw': 96, 'validated': 96, 'rejected': 0,
-                                           'origin': (430, 366), 'mask_center': None}), \
-                patch.object(deploy_zone, 'onnx_ready', return_value=(False, 'off')):
-            random.seed(7)
-            result = alltroops.run_attack(None, _Vision())
+    def test_exact_batch_preserves_validated_points_and_default_still_jitters(self):
+        import adb
+        with patch.object(adb, '_get_cached_adb_path', return_value='adb'), \
+             patch.object(adb, '_get_cached_target', return_value='stub'), \
+             patch.object(adb, '_run_subprocess') as run, \
+             patch.object(adb.random, 'randint', return_value=2) as jitter:
+            adb.tap_batch_small([(200, 270)], exact=True)
+            self.assertEqual(run.call_args.args[0][-1], 'input tap 200 270')
+            jitter.assert_not_called()
+            adb.tap_batch_small([(200, 270)])
+            self.assertEqual(run.call_args.args[0][-1], 'input tap 202 272')
 
-        self.assertEqual(result, 'alltroops')
-        self.assertEqual(siege_calls, [alltroops._nearest(ring, (430, 366))])
-        self.assertEqual(len(hero_calls), 2)                 # queen, then duke
-        for point, _heroes in hero_calls:
-            self.assertIsInstance(point, tuple)
-            self.assertEqual(len(point), 2)
-            self.assertTrue(all(isinstance(v, int) for v in point))
-            self.assertTrue(deploy_zone.is_safe_point(point, SHAPE))
-        self.assertEqual(hero_calls[1][1], [{'name': 'hero_duke'}])
-        wave1 = [pts for pos, pts in troop_calls if pos == (100, 800)]
-        wave2 = [pts for pos, pts in troop_calls if pos == (180, 800)]
-        self.assertEqual([len(p) for p in wave1], [4, 2])    # wave 1 giants, then 2 leftovers
-        self.assertEqual([len(p) for p in wave2], [18])
-        self.assertTrue(set(wave1[0]) <= set(wave2[0]))      # shared grid anchors
-        for _pos, pts in troop_calls:
-            for pt in pts:
-                self.assertTrue(deploy_zone.is_safe_point(pt, SHAPE))
-        self.assertEqual(events[-1], 'sweep')                # shared sweep stays the last resort
+    def test_farming_does_not_sweep_alltroops_but_keeps_other_strategies(self):
+        import farming
+        with patch('attack.attacklogic.sweep_leftover_troops') as sweep, \
+             patch('attack.attacklogic.deploy_hidden_cards') as hidden:
+            vision = _Vision()
+            farming._finish_deployment(vision, 'alltroops')
+            sweep.assert_not_called()
+            hidden.assert_not_called()
+            farming._finish_deployment(vision, 'edragon')
+            sweep.assert_called_once_with(vision)
+            hidden.assert_called_once()
 
 
 if __name__ == '__main__':

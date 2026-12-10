@@ -107,6 +107,25 @@ def _battle_timeout_snapshot(vision):
         return False
 
 
+def _finish_deployment(vision, strategy):
+    if strategy == 'alltroops':  # AllTroops already swept using its selected side.
+        return
+    try:
+        from attack.attacklogic import sweep_leftover_troops
+        sweep_leftover_troops(vision)
+    except Exception as e:
+        print(f'[DEPLOY] Leftover check failed: {e.__class__.__name__}: {e}')
+    # UPDATE (20 Nov): spells beyond the right edge of a scrolling battle bar (13+ cards)
+    # were never played. Loot Maxxing does this itself, before it ends the battle.
+    if strategy != 'lootmax':
+        try:
+            from attack.attacklogic import deploy_hidden_cards
+            seen = {k: v[0] for k, v in (getattr(vision, 'tab_matches', {}) or {}).items() if v}
+            deploy_hidden_cards(vision, seen, getattr(vision, 'last_th_pos', None))
+        except Exception as e:
+            print(f'[ATTACK] Cards beyond the bar were not played: {e.__class__.__name__}: {e}')
+
+
 def run_farming(adb, vision, stats, active_config, pause_if_needed,
                 profile_manager=None, global_config=None, recovery=None, clan_games=None):
     cfg = active_config
@@ -829,20 +848,7 @@ def run_farming(adb, vision, stats, active_config, pause_if_needed,
                 used = module.run_attack(adb, vision, cfg)
                 if isinstance(used, str):        # a strategy handed the attack to another one
                     strategy = used
-                try:                             # FIX (17 Nov): troops the game refused never stay behind
-                    from attack.attacklogic import sweep_leftover_troops
-                    sweep_leftover_troops(vision)
-                except Exception as e:
-                    print(f'[DEPLOY] Leftover check failed: {e.__class__.__name__}: {e}')
-                # UPDATE (20 Nov): spells beyond the right edge of a scrolling battle bar (13+ cards)
-                # were never played. Loot Maxxing does this itself, before it ends the battle.
-                if strategy != 'lootmax':
-                    try:
-                        from attack.attacklogic import deploy_hidden_cards
-                        seen = {k: v[0] for k, v in (getattr(vision, 'tab_matches', {}) or {}).items() if v}
-                        deploy_hidden_cards(vision, seen, getattr(vision, 'last_th_pos', None))
-                    except Exception as e:
-                        print(f'[ATTACK] Cards beyond the bar were not played: {e.__class__.__name__}: {e}')
+                _finish_deployment(vision, strategy)
                 print('[BATTLE] Attack finished, waiting for battle to end')
             except Exception as e:
                 print(f"[ATTACK] Strategy '{strategy}' crashed: {e.__class__.__name__}: {e}")

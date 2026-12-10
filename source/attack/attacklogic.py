@@ -193,10 +193,10 @@ def offset_point(origin, forward, side, f_dist, s_dist):
     return (int(ox + fx * f + sx * s), int(oy + fy * f + sy * s))
 
 
-def deploy_troop(tab_pos, coords):
+def deploy_troop(tab_pos, coords, *, exact=False):
     tap(*tab_pos)
     wait(0.1)
-    tap_batch_small(coords)
+    tap_batch_small(coords, exact=True) if exact else tap_batch_small(coords)
 
 
 def deploy_heroes(tabs, drop_point, hero_list):
@@ -300,7 +300,7 @@ def find_siege_tab(tabs):
     return None
 
 
-def deploy_siege_if_present(tabs, drop_point, vision=None):
+def deploy_siege_if_present(tabs, drop_point, vision=None, *, exact=False):
     v = vision
     siege = find_siege_tab(tabs)
     if not siege:
@@ -310,7 +310,7 @@ def deploy_siege_if_present(tabs, drop_point, vision=None):
         v.cached_siege_tab = pos
     tap(*pos)
     time.sleep(0.1)
-    tap(*drop_point)
+    (tap_raw if exact else tap)(*drop_point)
     time.sleep(0.1)
     return True
 

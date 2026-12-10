@@ -7,10 +7,7 @@
 # Spells are NEVER used: spell cards are left untouched, hidden spell cards behind the bar's
 # scroll arrow are skipped, and nothing is cast at the end of the battle.
 #
-# Drop points come from attack.deploy_zone: the deploy_zone.onnx model marks the red zone where
-# dropping is forbidden; the ring of drop points hugs the OUTSIDE of that zone around the whole
-# base, so "everything and the heroes" always has somewhere legal to land. Without the model the
-# red-line border / outer edges serve as the ring.
+# All deployment uses one side of the validated ONNX ring per battle.
 import os
 import random
 import time
@@ -21,15 +18,15 @@ import numpy as np
 from adb import swipe
 from attack import deploy_zone
 from attack.attacklogic import (BASE_CENTRE, BAR_SCROLL_BACK, BAR_SCROLL_LEFT, bar_is_full,
-                                deploy_heroes, deploy_siege_if_present, deploy_troop, jitter,
+                                deploy_heroes, deploy_siege_if_present, deploy_troop,
                                 read_battle_snapshot, retap_heroes, set_attack_runtime_settings,
-                                sweep_leftover_troops, wait, wait_before_retap)
+                                wait, wait_before_retap)
 from utils.runtime_paths import resolve_writable_path
 
 # ---------------------------------------------------------------- debug images (runtime/logs/alltroops_debug)
 # One folder for everything, auto-pruned to the newest DEBUG_KEEP images: delete the folder to
 # clean up. Three pictures per battle:
-#   ..._zone.png    the forbidden zone (red tint) + the generated drop ring (green) + the TH marker
+#   ..._zone.png    the forbidden zone (red tint) + the selected side (green) + grey unused points + base centre
 #   ..._classes.png the raw model prediction: red = no-deploy, blue = interface, plain = deployable
 #   ..._waves.png   what was tapped where: orange = wave 1 tanks, cyan = wave 2 army,
 #                   yellow = wave 3 heroes, white X = siege machine
@@ -38,7 +35,6 @@ DEBUG_KEEP = 30
 
 _DEBUG_COLORS = {
     'zone': (60, 60, 220),
-    'ring': (60, 220, 60),
     'siege': (255, 255, 255),
     'wave1': (0, 140, 255),
     'wave2': (255, 220, 0),
@@ -78,27 +74,20 @@ def _put(vis, text, x, y, color):
     cv2.putText(vis, text, (x, y), cv2.FONT_HERSHEY_SIMPLEX, 0.55, color, 2, cv2.LINE_AA)
 
 
-def _draw_zone_debug(frame, mask, ring, th_pos, note, stats=None):
-    """Forbidden zone + drop ring + origins + validation counts, for human eyes."""
+def _draw_zone_debug(frame, mask, ring, center, note, side, points):
     vis = frame.copy()
     if mask is not None:
         overlay = vis.copy()
         overlay[mask] = _DEBUG_COLORS['zone']
         vis = cv2.addWeighted(overlay, 0.45, vis, 0.55, 0)
-    for x, y in ring:
-        cv2.circle(vis, (int(x), int(y)), 4, _DEBUG_COLORS['ring'], -1)
-    for label, point, color in (('TH', th_pos, _DEBUG_COLORS['th']),
-                                ('origin', (stats or {}).get('origin'), (0, 165, 255)),
-                                ('geo centre', (stats or {}).get('mask_center'), (255, 255, 0))):
-        if point is not None:
-            cv2.drawMarker(vis, (int(point[0]), int(point[1])), color,
-                           cv2.MARKER_CROSS, 26, 3 if label == 'TH' else 2)
-    _put(vis, 'magenta = TH | orange = ring origin | cyan = geometric centre',
+    for point in ring:
+        cv2.circle(vis, point, 3, (110, 110, 110), -1)
+    for point in points:
+        cv2.circle(vis, point, 4, (0, 255, 0), -1)
+    cv2.drawMarker(vis, tuple(map(int, center)), _DEBUG_COLORS['th'], cv2.MARKER_CROSS, 26, 3)
+    _put(vis, f'Side: {side or "none"} | total points: {len(ring)} | selected points: {len(points)}',
          12, 24, (255, 255, 255))
-    _put(vis, f'drop ring: {len(ring)} pts | {note}', 12, 48, (255, 255, 255))
-    if stats:
-        _put(vis, f"raw {stats.get('raw', 0)} | validated {stats.get('validated', 0)} | "
-                  f"rejected {stats.get('rejected', 0)}", 12, 72, (255, 255, 255))
+    _put(vis, note, 12, 48, (255, 255, 255))
     return vis
 
 
@@ -114,17 +103,17 @@ def _draw_classes_debug(frame, cls):
     return vis
 
 
-def _draw_waves_debug(frame, ring, th_pos, wave_points, siege_point=None, corrected=0):
-    """The plan vs the taps: grey = ring anchors (planned), colours = actual jittered taps."""
+def _draw_waves_debug(frame, ring, center, wave_points, siege_point=None):
+    """The plan vs the taps: grey = selected anchors, colours = actual taps."""
     vis = frame.copy()
     for x, y in ring:
         cv2.circle(vis, (int(x), int(y)), 3, (90, 90, 90), -1)
-    cv2.drawMarker(vis, (int(th_pos[0]), int(th_pos[1])), _DEBUG_COLORS['th'],
+    cv2.drawMarker(vis, tuple(map(int, center)), _DEBUG_COLORS['th'],
                    cv2.MARKER_CROSS, 26, 2)
     if siege_point is not None:
         sx, sy = int(siege_point[0]), int(siege_point[1])
         cv2.drawMarker(vis, (sx, sy), _DEBUG_COLORS['siege'], cv2.MARKER_TILTED_CROSS, 22, 3)
-    _put(vis, f'planned = grey anchors | actual taps = colours | jitter corrected: {corrected}',
+    _put(vis, 'selected anchors = grey | actual taps = colours',
          12, 24, (255, 255, 255))
     y = 48
     for label, key, pts in wave_points:
@@ -145,7 +134,7 @@ HEALER_TAB = 'troop_healer'
 DEFAULT_TAPS_PER_CARD = 4      # troop-count OCR failed: still drop a few of that card
 MAX_TAPS_PER_CARD = 250        # allow dropping large stacks (e.g. 100+ goblins/barbarians/archers)
 HERO_RETAP_SECONDS = 5
-TROOPS_PER_SPOT = 3            # spread evenly: at most 3 troops per spot around the ring
+TROOPS_PER_SPOT = 3
 
 
 def _hero_lists(tabs):
@@ -158,45 +147,32 @@ def _hero_lists(tabs):
             [{'name': 'hero_duke'}] if 'hero_duke' in tabs else [])
 
 
-def _safe_jitter(point, zone_mask=None, shape=None):
-    """((x, y), corrected): the jittered tap if safe, else the anchor if safe, else (None, True).
-    With no ONNX mask, is_safe_point still checks bounds/margin/UI rectangles."""
-    shape = zone_mask.shape if zone_mask is not None else (shape or (732, 860))
-    anchor = (int(point[0]), int(point[1]))
-    tap = jitter(*anchor)
-    if deploy_zone.is_safe_point(tap, shape, zone_mask):
-        return tap, False
-    if deploy_zone.is_safe_point(anchor, shape, zone_mask):
-        return anchor, True
-    return None, True
+def _select_side(ring, center, shape, mask):
+    cx, cy = center
+    sides = {}
+    for x, y in dict.fromkeys(ring):
+        if x == cx or y == cy or not deploy_zone.is_safe_point((x, y), shape, mask):
+            continue
+        side = ('N' if y < cy else 'S') + ('W' if x < cx else 'E')
+        sides.setdefault(side, []).append((x, y))
+    eligible = [(name, sorted(points)) for name, points in sides.items() if len(points) >= 2]
+    return random.choice(eligible) if eligible else (None, [])
 
 
-def _spread(ring, count, zone_mask=None, start=None, stats=None, shape=None):
-    """Tap coordinates for `count` troops, in EVEN GROUPS on a shared anchor grid.
-
-    Anchors sit on a fixed slot grid (at most 24 slots), so cards with different counts reuse the
-    same compatible anchors (4 tanks -> 2 slots, 18 DPS -> 6 slots, same start slot) instead of
-    each count spacing its own. Every tap is jitter-checked; invalid anchors are skipped."""
-    m = len(ring)
-    if not m:
+def _spread(points, count):
+    if not points or count <= 0:
         return []
-    n = max(1, int(count))
-    spots = min(m, max(1, -(-n // TROOPS_PER_SPOT))) if n > TROOPS_PER_SPOT else min(m, n)
-    shares = [n // spots + (1 if i < n % spots else 0) for i in range(spots)]
-    step = max(1, m // 24)
-    slots = m // step
-    start_slot = (random.randrange(m) if start is None else int(start)) // step % slots
-    pts = []
-    for i, share in enumerate(shares):
-        anchor = ring[((start_slot + (i * slots) // spots) % slots) * step]
-        for _ in range(share):
-            tap, corrected = _safe_jitter(anchor, zone_mask, shape)
-            if tap is None:
-                continue
-            if corrected and stats is not None:
-                stats['corrected'] = int(stats.get('corrected', 0)) + 1
-            pts.append(tap)
-    return pts
+    spots = min(len(points), count if count <= TROOPS_PER_SPOT else -(-count // TROOPS_PER_SPOT))
+    per_spot, extra = divmod(count, spots)
+    return [point for i, point in enumerate(_anchors(points, spots))
+            for _ in range(per_spot + (i < extra))]
+
+
+def _anchors(points, spots):
+    if spots == 1:
+        return [points[len(points) // 2]]
+    last = len(points) - 1
+    return [points[round(i * last / (spots - 1))] for i in range(spots)]
 
 
 def _nearest(ring, target):
@@ -219,8 +195,7 @@ def _cards(tabs, snapshot, keep):
     return out
 
 
-def _deploy_hidden_troops(vision, tabs, ring, zone_mask=None, start=None, stats=None,
-                          log_prefix='ALLTROOPS', shape=None):
+def _deploy_hidden_troops(vision, tabs, points, log_prefix='ALLTROOPS'):
     """Troops/events only (never spells): cards beyond the bar's right edge, then any visible
     card still showing a count - both on the validated ring, so leftovers cannot bypass it."""
     if bar_is_full(vision, tabs):
@@ -231,11 +206,11 @@ def _deploy_hidden_troops(vision, tabs, ring, zone_mask=None, start=None, stats=
             fresh = {k: p for k, p in now.items() if k not in set(tabs or {})}
             counts = read_battle_snapshot(vision, fresh, prefixes=('troop_', 'event_'), log_prefix=None)
             for name, pos in fresh.items():
-                if name.startswith(('spell_', 'siege_')):
+                if not name.startswith(('troop_', 'event_', 'hero_')):
                     continue
                 n = min(int(counts.get(name, 0) or 0) or DEFAULT_TAPS_PER_CARD, MAX_TAPS_PER_CARD)
                 print(f'[{log_prefix}] {n}x {name.split("_", 1)[1]} from beyond the end of the bar')
-                deploy_troop(pos, _spread(ring, n, zone_mask, start, stats, shape))
+                deploy_troop(pos, _spread(points, n), exact=True)
                 wait(0.4)
             # cards no picture recognises that still show a count: play only troop-shaped ones
             try:
@@ -245,7 +220,7 @@ def _deploy_hidden_troops(vision, tabs, ring, zone_mask=None, start=None, stats=
                         continue
                     n = min(int(n) or 1, MAX_TAPS_PER_CARD)
                     print(f'[{log_prefix}] {n}x card without a picture (x={x}) from beyond the end of the bar')
-                    deploy_troop((int(x), int(y)), _spread(ring, n, zone_mask, start, stats, shape))
+                    deploy_troop((int(x), int(y)), _spread(points, n), exact=True)
                     wait(0.4)
             except Exception as exc:
                 print(f'[{log_prefix}] unknown cards beyond the bar were not checked: {exc.__class__.__name__}: {exc}')
@@ -261,7 +236,7 @@ def _deploy_hidden_troops(vision, tabs, ring, zone_mask=None, start=None, stats=
                                        log_prefix=None)
     for name, pos in left_tabs.items():
         if name.startswith(('troop_', 'event_')) and left_counts.get(name):
-            deploy_troop(pos, _spread(ring, int(left_counts[name]), zone_mask, start, stats, shape))
+            deploy_troop(pos, _spread(points, int(left_counts[name])), exact=True)
             wait(0.4)
 
 
@@ -278,42 +253,32 @@ def run_attack(adb, vision, active_config=None):
     ring = deploy_zone.deploy_ring(frame0, center=(int(th_pos[0]), int(th_pos[1])), source_log=source)
     zone_mask = deploy_zone.last_mask()
     stats = deploy_zone.last_stats()
-    ready, why = deploy_zone.onnx_ready()
-    print(f'[ALLTROOPS] drop zone: {source[0] if source else "outer edges"}'
-          + (f" | raw {stats.get('raw', 0)} validated {stats.get('validated', 0)}"
-             f" rejected {stats.get('rejected', 0)}" if stats else '')
-          + ('' if ready else f' (model not used: {why})'))
-    if not ring:
-        print('[ALLTROOPS] no validated drop point, deployment skipped')
-        return 'alltroops'
-    # one shared ring offset for every card, so groups stay coordinated across the three waves
-    start = random.randrange(len(ring))
-    jitter_stats = {'corrected': 0}
-
-    # debug images: the zone + ring and the raw model prediction (one folder, auto-pruned)
+    center = stats.get('mask_center') or stats.get('origin') or th_pos
+    note = source[0] if source else 'unknown drop zone'
+    side, points = _select_side(ring, center, frame0.shape, zone_mask) if note.startswith('deploy_zone.onnx') else (None, [])
     stamp = time.strftime('%Y%m%d_%H-%M-%S')
-    _save_debug(_draw_zone_debug(frame0, zone_mask, ring, th_pos, source[0] if source else '?', stats),
-                stamp, 'zone')
+    _save_debug(_draw_zone_debug(frame0, zone_mask, ring, center, note, side, points), stamp, 'zone')
     _save_debug(_draw_classes_debug(frame0, deploy_zone.last_classes()), stamp, 'classes')
-    print(f'[ALLTROOPS] debug images -> {DEBUG_DIR_NAME} (newest {DEBUG_KEEP} kept)')
+    print(f'[ALLTROOPS] {note} | side={side} total={len(ring)} selected={len(points)}')
+    if not points:
+        print('[ALLTROOPS] no valid ONNX side; deployment skipped')
+        return 'alltroops'
 
     # ------------------------------------------------------------------ wave 1: tanks + wall breakers
-    siege_point = None
-    candidate = _nearest(ring, th_pos)
-    siege_tap, siege_corrected = _safe_jitter(candidate, zone_mask, frame0.shape)
-    if siege_tap is not None and deploy_siege_if_present(tabs, siege_tap, vision=v):
-        jitter_stats['corrected'] += int(siege_corrected)
-        siege_point = siege_tap
-        print(f'[ALLTROOPS] wave 1: siege machine at {siege_tap} (planned anchor {candidate})')
+    siege_point = _nearest(points, th_pos)
+    if deploy_siege_if_present(tabs, siege_point, vision=v, exact=True):
+        print(f'[ALLTROOPS] wave 1: siege machine at {siege_point}')
         wait(0.5)
+    else:
+        siege_point = None
     wave1_pts = []
     tanks = _cards(tabs, snapshot, lambda n: n in TANK_TABS or n in WALL_TABS)
     random.shuffle(tanks)
     for name, pos, n in tanks:
         print(f'[ALLTROOPS] wave 1 (tanks): {n}x {name[6:]}')
-        pts = _spread(ring, n, zone_mask, start, jitter_stats, frame0.shape)
+        pts = _spread(points, n)
         wave1_pts += pts
-        deploy_troop(pos, pts)
+        deploy_troop(pos, pts, exact=True)
         wait(random.uniform(0.25, 0.55))
     if tanks:
         wait(random.uniform(0.8, 1.4))
@@ -326,9 +291,9 @@ def run_attack(adb, vision, active_config=None):
     wave2_pts = []
     for name, pos, n in healers + dps:
         print(f'[ALLTROOPS] wave 2 (army): {n}x {name.split("_", 1)[1]}')
-        pts = _spread(ring, n, zone_mask, start, jitter_stats, frame0.shape)
+        pts = _spread(points, n)
         wave2_pts += pts
-        deploy_troop(pos, pts)
+        deploy_troop(pos, pts, exact=True)
         wait(random.uniform(0.2, 0.45))
     if healers or dps:
         wait(random.uniform(0.8, 1.4))
@@ -336,37 +301,21 @@ def run_attack(adb, vision, active_config=None):
     # ------------------------------------------------------------------ wave 3: heroes + abilities
     main_heroes, duke_heroes = _hero_lists(tabs)
     wave3_pts = []
-    if main_heroes:
-        hero_point = _nearest(ring, th_pos)
-        print(f'[ALLTROOPS] wave 3 (heroes): '
-              + ', '.join(h['name'][5:] for h in main_heroes + duke_heroes))
-        hero_tap, hero_corrected = _safe_jitter(hero_point, zone_mask, frame0.shape)
-        if hero_tap is not None:
-            jitter_stats['corrected'] += int(hero_corrected)
-            deploy_heroes(tabs, hero_tap, main_heroes)
-            wave3_pts.append(hero_tap)
-        if duke_heroes:
-            second = min((p for p in ring if p != hero_point),
-                         key=lambda p: (p[0] - th_pos[0]) ** 2 + (p[1] - th_pos[1]) ** 2,
-                         default=hero_point)
-            duke_tap, duke_corrected = _safe_jitter(second, zone_mask, frame0.shape)
-            if duke_tap is not None:
-                jitter_stats['corrected'] += int(duke_corrected)
-                deploy_heroes(tabs, duke_tap, duke_heroes)
-                wave3_pts.append(duke_tap)
+    heroes = main_heroes + duke_heroes
+    if heroes:
+        print('[ALLTROOPS] wave 3 (heroes): ' + ', '.join(h['name'][5:] for h in heroes))
+        for point, group in zip(sorted(points, key=lambda p: (p[0] - th_pos[0]) ** 2 + (p[1] - th_pos[1]) ** 2)[:2],
+                                [group for group in (main_heroes, duke_heroes) if group]):
+            deploy_heroes(tabs, point, group)
+            wave3_pts.append(point)
         wait_before_retap(HERO_RETAP_SECONDS)
-        retap_heroes(tabs, main_heroes + duke_heroes)
+        retap_heroes(tabs, heroes)
 
-    # ------------------------------------------------------------------ leftovers: validated ring, then shared sweep
-    _deploy_hidden_troops(v, tabs, ring, zone_mask, start, jitter_stats, shape=frame0.shape)
-    sweep_leftover_troops(v)          # troop_/event_ cards only - spells stay untouched
-
-    # debug image: planned anchors vs the taps actually sent (after jitter correction)
-    _save_debug(_draw_waves_debug(frame0, ring, th_pos,
+    _deploy_hidden_troops(v, tabs, points)
+    _save_debug(_draw_waves_debug(frame0, points, center,
                                   [(f'wave1 tanks ({len(wave1_pts)})', 'wave1', wave1_pts),
                                    (f'wave2 army ({len(wave2_pts)})', 'wave2', wave2_pts),
                                    (f'wave3 heroes ({len(wave3_pts)})', 'wave3', wave3_pts)],
-                                  siege_point=siege_point,
-                                  corrected=jitter_stats['corrected']), stamp, 'waves')
+                                  siege_point=siege_point), stamp, 'waves')
     print('=== ALLTROOPS DEPLOY DONE (no spells used) ===')
     return 'alltroops'
