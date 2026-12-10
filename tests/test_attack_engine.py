@@ -15,7 +15,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'source'))
 
-from attack import alltroops, deploy_zone   # noqa: E402
+from attack import alltroops, attacklogic, deploy_zone   # noqa: E402
 
 SHAPE = (732, 860)
 
@@ -123,40 +123,82 @@ RING = sum(SIDES.values(), [])
 
 
 SIDE_24 = [(60 + i * 30, 500) for i in range(24)]               # ordered along one side
+SIDE_STEP = 30                                                  # px between two SIDE_24 points
+
+
+def _clustered_side():
+    """A side whose ONNX points crowd one end: 10 points 1 px apart, then 10 points 50 px apart."""
+    return [(100 + i, 500) for i in range(10)] + [(160 + i * 50, 500) for i in range(10)]
+
+
+def _holed_side():
+    """A side missing its middle (a building hides it): two 200 px stretches, 200 px hole."""
+    return [(100 + i * 40, 500) for i in range(6)] + [(500 + i * 40, 500) for i in range(6)]
+
+
+def _gaps(points):
+    """Distance in pixels between consecutive deployments along the side, in deploy order."""
+    return [math.dist(a, b) for a, b in zip(points, points[1:])]
 
 
 class AllTroopsDistributionTest(unittest.TestCase):
-    """ATTACK ENGINE V1.2: even distribution along the one selected side.
+    """ATTACK ENGINE V1.4: taps are spread by REAL arc length along the side.
 
-    The old `_anchors` always started and ended on the first and last point of the side, so every
-    card dumped its troops on the same two corners. These lock the slot-centre distribution that
-    replaced it (the previous test locked the corner behaviour itself)."""
+    V1.2/V1.3 sampled by point index, so a stretch with many dense ONNX points soaked up the taps
+    while a sparse stretch got none (index distance != distance on the map). These lock the
+    arc-length version, measured in pixels, plus the count-correctness rules of V1.4."""
 
-    def test_one_troop_lands_on_the_middle_of_the_side(self):
-        self.assertEqual(alltroops._spread(SIDE_24, 1), [SIDE_24[12]])
-        self.assertEqual(alltroops._spread(SIDES['NW'], 1), [SIDES['NW'][1]])
+    def test_one_troop_lands_at_the_middle_of_the_actual_length(self):
+        for side in (SIDE_24, SIDES['NW'], _clustered_side(), _holed_side()):
+            with self.subTest(side=side[:2]):
+                lengths = alltroops._arc_lengths(side)
+                middle = lengths[-1] / 2
+                picked = alltroops._spread(side, 1)[0]
+                self.assertEqual(abs(lengths[side.index(picked)] - middle),
+                                 min(abs(L - middle) for L in lengths))
+                for lane in ([1.0], [7.0], [1234.0]):      # a moved lane cursor never moves it
+                    self.assertEqual(alltroops._spread(side, 1, lane), [picked])
 
     def test_small_stacks_never_start_or_end_on_the_two_corners(self):
-        for count in (2, 3, 6, 10):
+        for side in (SIDE_24, _clustered_side()):
+            for count in (2, 3, 6, 10):
+                with self.subTest(side=side[:1], count=count):
+                    pts = alltroops._spread(side, count)
+                    self.assertEqual(len(pts), count)
+                    self.assertNotIn(side[0], pts)
+                    self.assertNotIn(side[-1], pts)
+
+    def test_pixel_gaps_stay_even_on_a_regular_side(self):
+        for count in (6, 10):
             with self.subTest(count=count):
                 pts = alltroops._spread(SIDE_24, count)
-                self.assertEqual(len(pts), count)
-                self.assertNotIn(SIDE_24[0], pts)
-                self.assertNotIn(SIDE_24[-1], pts)
+                gaps = _gaps(pts)
+                ideal = alltroops._arc_lengths(SIDE_24)[-1] / count
+                self.assertLessEqual(max(gaps) - min(gaps), SIDE_STEP)   # one point spacing
+                self.assertLessEqual(abs(sum(gaps) / len(gaps) - ideal), SIDE_STEP)
+                self.assertGreater(pts[0][0], SIDE_24[0][0])             # neither corner is used
+                self.assertLess(pts[-1][0], SIDE_24[-1][0])
 
-    def test_points_are_spread_over_the_whole_side(self):
-        for count, expected in ((6, 6), (10, 10), (24, 24)):
-            with self.subTest(count=count):
-                idx = sorted({SIDE_24.index(p) for p in alltroops._spread(SIDE_24, count)})
-                self.assertEqual(len(idx), expected)
-                gaps = [b - a for a, b in zip(idx, idx[1:])]
-                if len(gaps) > 1:                    # even spacing: no gap more than one step off
-                    self.assertLessEqual(max(gaps) - min(gaps), 1)
-                self.assertLess(idx[0], len(SIDE_24) // 4)
-                self.assertGreater(idx[-1], len(SIDE_24) * 3 // 4)
+    def test_a_dense_stretch_does_not_soak_up_the_taps(self):
+        # 10 points 1 px apart, then 6 points 50 px apart: 1.4% of the length is index 0..9.
+        side = _clustered_side()
+        pts = alltroops._spread(side, 6)
+        self.assertEqual(len(set(pts)), 6)
+        self.assertLessEqual(sum(p in side[:10] for p in pts), 1)     # dense end gets ~its share
+        dense_gaps = _gaps(pts)
+        self.assertGreater(min(dense_gaps), 30)                       # taps spread over the length
+        self.assertGreater(pts[-1][0], side[9][0] + 100)              # the sparse end is used
+
+    def test_a_hole_in_the_middle_does_not_pull_taps_to_the_ends(self):
+        side = _holed_side()                                          # a building hides the middle
+        pts = alltroops._spread(side, 6)
+        self.assertEqual(len(set(pts)), 6)
+        ideal = alltroops._arc_lengths(side)[-1] / 6
+        self.assertLessEqual(max(_gaps(pts)), ideal + 200)              # only the hole is jumped
+        self.assertTrue(any(p[0] < 150 for p in pts) and any(p[0] > 450 for p in pts))
 
     def test_more_troops_than_points_uses_every_point_evenly(self):
-        for count in (24, 60):
+        for count in (24, 60, 300):
             with self.subTest(count=count):
                 pts = alltroops._spread(SIDE_24, count)
                 self.assertEqual(len(pts), count)                     # nothing lost
@@ -165,37 +207,62 @@ class AllTroopsDistributionTest(unittest.TestCase):
                 self.assertLessEqual(max(per_point.values()) - min(per_point.values()), 1)
 
     def test_spread_only_returns_points_from_the_given_side(self):
-        for count in (1, 6, 24, 60):
+        for count in (1, 2, 6, 10, 24, 60, 300):
             with self.subTest(count=count):
-                self.assertTrue(set(alltroops._spread(SIDE_24, count)) <= set(SIDE_24))
+                pts = alltroops._spread(SIDE_24, count)
+                self.assertEqual(len(pts), count)
+                self.assertTrue(set(pts) <= set(SIDE_24))
         self.assertEqual(alltroops._spread([], 10), [])
         self.assertEqual(alltroops._spread(SIDE_24, 0), [])
-
-    def test_uneven_spacing_and_a_hole_in_the_middle_still_spread(self):
-        # Real ONNX rings are denser in some stretches and can miss a whole stretch (a building).
-        side = [(60 + i, 300) for i in range(8)] + [(400 + i * 60, 300) for i in range(8)]
-        pts = alltroops._spread(side, 6)
-        self.assertEqual(len(set(pts)), 6)
-        self.assertLessEqual(max(side.index(p) for p in pts) - min(side.index(p) for p in pts), 15)
-        self.assertTrue(any(p in side[:8] for p in pts) and any(p in side[8:] for p in pts))
 
     def test_a_side_with_few_points_still_deploys_on_them(self):
         few = SIDES['NW'][:2]
         self.assertEqual(set(alltroops._spread(few, 5)), set(few))
 
-    def test_lane_cursor_makes_the_next_card_fill_the_gaps(self):
+    def test_lane_cursor_makes_consecutive_cards_fill_the_gaps(self):
         lane = [0.0]
-        first = alltroops._spread(SIDE_24, 6, lane)
-        second = alltroops._spread(SIDE_24, 6, lane)
-        self.assertEqual(len(set(first)), 6)
-        self.assertEqual(len(set(second)), 6)
-        self.assertGreater(len(set(first) | set(second)), 6)           # not the same anchors again
+        cards = [alltroops._spread(SIDE_24, 6, lane) for _ in range(2)]
+        self.assertEqual([len(card) for card in cards], [6, 6])
+        self.assertEqual(len(set(cards[0])), 6)
+        self.assertEqual(len(set(cards[1])), 6)
+        self.assertNotEqual(set(cards[0]), set(cards[1]))              # not the same anchors again
+        self.assertGreater(len(set(cards[0]) | set(cards[1])), 6)
+        for card in cards:                                            # still evenly spread
+            self.assertLessEqual(max(_gaps(card)) - min(_gaps(card)), SIDE_STEP * 3)
 
     def test_reverse_deploys_the_other_way_round_the_same_points(self):
         forward = alltroops._spread(SIDE_24, 6)
         backward = alltroops._spread(SIDE_24, 6, None, True)
         self.assertEqual(set(forward), set(backward))
         self.assertEqual(backward, list(reversed(forward)))
+
+    def test_unreadable_count_is_unknown_not_empty(self):
+        # The real snapshot reader turns a None OCR result into 0; the game hides empty cards, so 0
+        # can only mean "unreadable" and the card must still be played.
+        tabs = {'troop_giant': (100, 800), 'troop_archer': (180, 800)}
+        vision = _CountVision({(100, 800): None, (180, 800): 7})
+        counts = attacklogic.read_battle_snapshot(vision, tabs, prefixes=('troop_',))
+        self.assertEqual(counts, {'troop_giant': 0, 'troop_archer': 7})
+        cards = {name: n for name, _pos, n in alltroops._cards(tabs, counts, lambda _n: True)}
+        self.assertEqual(cards, {'troop_giant': alltroops.DEFAULT_TAPS_PER_CARD, 'troop_archer': 7})
+
+    def test_a_large_read_count_is_not_trimmed(self):
+        # 300 read troops must all be dropped; MAX_TAPS_PER_CARD only makes the read loud.
+        big = {'troop_archer': 300}
+        cards = {name: n for name, _pos, n in
+                 alltroops._cards({'troop_archer': (180, 800)}, big, lambda _n: True)}
+        self.assertEqual(cards, {'troop_archer': 300})
+        seen = []
+
+        def spread(n):
+            seen.append(n)
+            return [(100, 300)] * n
+
+        with patch.object(alltroops, 'read_battle_snapshot', return_value=big), \
+                patch.object(alltroops, 'deploy_troop') as troop:
+            alltroops._deploy_hidden_troops(_Vision(), {'troop_archer': (180, 800)}, spread)
+        self.assertEqual(seen, [300])
+        self.assertEqual(len(troop.call_args.args[1]), 300)
 
     def test_select_sides_dedupes_points_along_the_side(self):
         sides = alltroops._select_sides([*RING, *SIDES['SE'], SIDES['SE'][0]],
@@ -287,6 +354,20 @@ class MultiSideTest(unittest.TestCase):
         self.assertEqual(alltroops._directions({'ATTACK_DIRECTIONS': 'x'}), 1)
 
 
+class _CountVision:
+    """Vision stub for the REAL read_battle_snapshot: read_troop_count returns per-tab values."""
+
+    def __init__(self, counts):
+        self.counts = counts
+        self.tab_matches = {}
+
+    def read_troop_count(self, pos, screen=None):
+        return self.counts.get(pos)
+
+    def grab(self):
+        return _frame()
+
+
 class _Vision:
     """Minimal fake vision for run_attack: fixed tabs, frame and town hall, no device."""
 
@@ -368,6 +449,24 @@ class RunAttackIntegrationTest(unittest.TestCase):
         self.assertEqual(len(giant), 4)                            # the card's count, no more, no less
         self.assertEqual(sum(p in SIDES['NW'] for p in giant), 2)  # 4 troops over 2 sides = 2 / 2
         self.assertEqual(sum(p in SIDES['SE'] for p in giant), 2)
+
+    def test_every_direction_and_count_keeps_every_troop_on_the_chosen_sides(self):
+        for k in (1, 2, 3, 4):
+            sides = sorted(SIDES.items())[:k]
+            for count in (1, 2, 6, 10, 24, 60, 300):
+                with self.subTest(directions=k, count=count):
+                    lanes = {name: [0.0] for name, _p in sides}
+                    per_side = {name: 0 for name, _p in sides}
+                    taps = []
+                    for (name, points), c in zip(sides, alltroops._split(count, sides, 0)):
+                        per_side[name] += c
+                        got = alltroops._spread(points, c, lanes[name])
+                        self.assertEqual(len(got), c)
+                        self.assertTrue(set(got) <= set(points))
+                        taps += got
+                    self.assertEqual(len(taps), count)                 # nothing lost, none invented
+                    self.assertEqual(sum(per_side.values()), count)
+                    self.assertLessEqual(max(per_side.values()) - min(per_side.values()), 1)
 
     def test_requested_directions_capped_by_the_valid_sides(self):
         sample = self._run(('NW',), points=SIDES['NW'] + SIDES['SE'], directions=4)[0]

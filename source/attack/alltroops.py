@@ -151,7 +151,7 @@ TANK_TABS = {
 WALL_TABS = {'troop_wall_breaker', 'troop_super_wall_breaker'}
 HEALER_TAB = 'troop_healer'
 DEFAULT_TAPS_PER_CARD = 4      # troop-count OCR failed: still drop a few of that card
-MAX_TAPS_PER_CARD = 250        # allow dropping large stacks (e.g. 100+ goblins/barbarians/archers)
+MAX_TAPS_PER_CARD = 250        # a read count above this is logged as a suspected OCR misread
 HERO_RETAP_SECONDS = 5
 
 
@@ -198,32 +198,78 @@ def _directions(config):
         return 1
 
 
-def _spread(points, count, lane=None, reverse=False):
-    """`count` taps on evenly spaced points of the side, continuing this battle's `lane` cursor.
+def _arc_lengths(points):
+    """Cumulative distance along the ordered side points: [0, d1, d1+d2, ...]."""
+    out = [0.0]
+    for (x1, y1), (x2, y2) in zip(points, points[1:]):
+        out.append(out[-1] + math.hypot(x2 - x1, y2 - y1))
+    return out
 
-    Anchors are slot centres, so a single troop lands near the middle of the side and a card
-    never starts or ends on the two corners. `lane[0]` moves half a slot on for the next card,
-    so successive cards fill the gaps the previous one left instead of stacking on one anchor."""
+
+def _spread(points, count, lane=None, reverse=False):
+    """`count` taps spread by TRUE arc length along the side, continuing the battle's `lane`.
+
+    Anchors sit at the centre of equal-length windows, so one troop lands at the middle of the side
+    whatever the lane has done, and no card starts or ends on the two corners. Measuring real
+    distance is the point: each window is served by the points it covers, so a dense stretch of
+    ONNX points no longer soaks up the taps while a sparse stretch gets none. `lane[0]` moves on
+    one card at a time, aiming the next card a quarter window off this one to fill its gaps."""
     if not points or count <= 0:
         return []
     spots = min(len(points), count)
-    anchors = _anchors(points, spots, lane[0] if lane else 0.0, reverse)
+    shift = 0.0 if (lane is None or spots <= 1) else (0.25 if lane[0] % 2 else -0.25)
+    anchors = _anchors(points, spots, shift, reverse)
     if lane is not None:
-        lane[0] += len(points) / spots / 2.0
+        lane[0] += 1
     return [anchors[i % spots] for i in range(count)]
 
 
-def _anchors(points, spots, phase=0.0, reverse=False):
-    """`spots` slot centres spread over the whole side, shifted `phase` points along it."""
+def _anchors(points, spots, shift=0.0, reverse=False):
+    """`spots` anchors at even arc-length windows along the side, each snapped to the nearest
+    unused ONNX point; `shift` (fraction of a window) aims the next card off this one's windows.
+
+    Dividing the side by real distance, not by point index, is what stops a dense stretch of ONNX
+    points from soaking up the taps: each window is served by the points it actually covers, and
+    only when it covers none does the nearest free point win. A centre never leaves [0, total] and
+    only ever resolves to an existing point, so no coordinate is invented and nothing wraps onto
+    a corner."""
     n = len(points)
-    step = n / spots
-    idx = [int((i + 0.5) * step + phase) % n for i in range(spots)]
-    return [points[i] for i in sorted(idx, reverse=reverse)]
+    lengths = _arc_lengths(points)
+    total = lengths[-1]
+    if total <= 0:                       # every point on one spot: fall back to index spacing
+        return [points[int((i + 0.5) * n / spots) % n] for i in range(spots)]
+    width = total / spots
+    centres = sorted((((i + 0.5) + shift) * width for i in range(spots)), reverse=reverse)
+    free = list(range(n))
+    picked = []
+    for centre in centres:
+        inside = [k for k in free if abs(lengths[k] - centre) <= width / 2]
+        i = min(inside or free, key=lambda k: (abs(lengths[k] - centre), k))
+        free.remove(i)
+        picked.append(points[i])
+    return picked
 
 
 def _nearest(ring, target):
     """The ring point nearest `target` (heroes and the siege land here: straight at the core)."""
     return min(ring, key=lambda p: (p[0] - target[0]) ** 2 + (p[1] - target[1]) ** 2)
+
+
+def _troop_taps(name, count):
+    """Taps for one troop card: the count actually read, else DEFAULT_TAPS_PER_CARD.
+
+    0 means the reader could not read the card (the game hides empty cards), so it is treated as
+    unknown, never as empty. A read count is never trimmed down to MAX_TAPS_PER_CARD: that would
+    leave troops behind, so the constant only makes an implausible read loud."""
+    n = int(count or 0)
+    if n <= 0:
+        print(f'[ALLTROOPS] {name.split("_", 1)[1]}: troop count unreadable, '
+              f'using {DEFAULT_TAPS_PER_CARD}')
+        return DEFAULT_TAPS_PER_CARD
+    if n > MAX_TAPS_PER_CARD:
+        print(f'[ALLTROOPS] {name.split("_", 1)[1]}: {n} looks like an OCR misread, '
+              f'deploying that many anyway')
+    return n
 
 
 def _cards(tabs, snapshot, keep):
@@ -234,12 +280,7 @@ def _cards(tabs, snapshot, keep):
             continue
         if not keep(name):
             continue
-        n = int(snapshot.get(name, 0) or 0)
-        if n <= 0:                      # 0 or unreadable: never treated as "no troops"
-            print(f'[ALLTROOPS] {name.split("_", 1)[1]}: troop count unreadable, '
-                  f'using {DEFAULT_TAPS_PER_CARD}')
-            n = DEFAULT_TAPS_PER_CARD
-        out.append((name, pos, min(n, MAX_TAPS_PER_CARD)))
+        out.append((name, pos, _troop_taps(name, snapshot.get(name, 0))))
     return out
 
 
@@ -264,7 +305,7 @@ def _deploy_hidden_troops(vision, tabs, spread, log_prefix='ALLTROOPS'):
             for name, pos in fresh.items():
                 if not name.startswith(('troop_', 'event_', 'hero_')):
                     continue
-                n = min(int(counts.get(name, 0) or 0) or DEFAULT_TAPS_PER_CARD, MAX_TAPS_PER_CARD)
+                n = _troop_taps(name, counts.get(name, 0))
                 print(f'[{log_prefix}] {n}x {name.split("_", 1)[1]} from beyond the end of the bar')
                 drop(pos, n)
                 wait(0.4)
@@ -274,7 +315,7 @@ def _deploy_hidden_troops(vision, tabs, spread, log_prefix='ALLTROOPS'):
                 for x, y, n, kind in find_unknown_cards(vision, now, vision.grab()):
                     if kind != 'troop':
                         continue
-                    n = min(int(n) or 1, MAX_TAPS_PER_CARD)
+                    n = int(n) or 1
                     print(f'[{log_prefix}] {n}x card without a picture (x={x}) from beyond the end of the bar')
                     drop((int(x), int(y)), n)
                     wait(0.4)
