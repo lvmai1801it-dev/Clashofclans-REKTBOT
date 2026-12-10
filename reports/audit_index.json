@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T20:16:24",
+ "generated": "2026-12-10T21:27:21",
  "python": "3.12.10",
  "modules": [
   {
@@ -27,8 +27,16 @@
    "file": "source/adb.py",
    "imports": [
     {
-     "module": "utils.runtime_paths",
+     "module": "fixed_points",
      "line": 10
+    },
+    {
+     "module": "fixed_points",
+     "line": 11
+    },
+    {
+     "module": "utils.runtime_paths",
+     "line": 12
     }
    ],
    "config_keys": [
@@ -1205,173 +1213,6 @@
    ]
   },
   {
-   "name": "farming",
-   "file": "source/farming.py",
-   "imports": [
-    {
-     "module": "adb",
-     "line": 5
-    },
-    {
-     "module": "actions",
-     "line": 6
-    },
-    {
-     "module": "fixed_points",
-     "line": 9
-    },
-    {
-     "module": "debug_dump",
-     "line": 10
-    },
-    {
-     "module": "walls",
-     "line": 11
-    },
-    {
-     "module": "ui2_zoom",
-     "line": 12
-    },
-    {
-     "module": "attack",
-     "line": 13
-    },
-    {
-     "module": "attack.edragon",
-     "line": 13
-    },
-    {
-     "module": "attack",
-     "line": 14
-    },
-    {
-     "module": "attack.dragon",
-     "line": 14
-    },
-    {
-     "module": "attack",
-     "line": 15
-    },
-    {
-     "module": "attack.csv_script",
-     "line": 15
-    },
-    {
-     "module": "attack",
-     "line": 16
-    },
-    {
-     "module": "attack.alltroops",
-     "line": 16
-    },
-    {
-     "module": "war",
-     "line": 17
-    },
-    {
-     "module": "builder_base",
-     "line": 18
-    },
-    {
-     "module": "ranked",
-     "line": 19
-    },
-    {
-     "module": "scheduler",
-     "line": 20
-    },
-    {
-     "module": "battle_end",
-     "line": 21
-    },
-    {
-     "module": "collect",
-     "line": 22
-    },
-    {
-     "module": "upgrades",
-     "line": 23
-    },
-    {
-     "module": "capital",
-     "line": 24
-    },
-    {
-     "module": "donate",
-     "line": 25
-    },
-    {
-     "module": "rewards",
-     "line": 26
-    },
-    {
-     "module": "obstacles",
-     "line": 27
-    },
-    {
-     "module": "supertroop",
-     "line": 28
-    },
-    {
-     "module": "helperhut",
-     "line": 29
-    },
-    {
-     "module": "smart",
-     "line": 30
-    },
-    {
-     "module": "attack",
-     "line": 32
-    },
-    {
-     "module": "attack.scripted",
-     "line": 32
-    },
-    {
-     "module": "attack",
-     "line": 33
-    },
-    {
-     "module": "attack.lootmax",
-     "line": 33
-    },
-    {
-     "module": "fixed_points",
-     "line": 35
-    }
-   ],
-   "config_keys": [
-    "ATTACK_MIN_DARK",
-    "ATTACK_MIN_ELIXIR",
-    "ATTACK_MIN_GOLD",
-    "BB_ONLY",
-    "CLAN_GAMES",
-    "DONATE_ONLY",
-    "LOOTMAX_ARMY_SLOT",
-    "LOOTMAX_ENABLED",
-    "MULTI_VILLAGE_ENABLED",
-    "REQUEST_DONATIONS",
-    "SELECTED_ARMY_SLOT",
-    "SELECTED_ATTACK_STRATEGY",
-    "SWITCH_AFTER_ATTACK",
-    "SWITCH_ON_BUILDERS_BUSY",
-    "SWITCH_ON_LOOT_FULL",
-    "UPGRADE_WALLS",
-    "VILLAGE_SWITCH_MINUTES",
-    "XP_FARMING"
-   ],
-   "globals": [
-    "ATTACK_STRATEGY_MODULES",
-    "BATTLE_END_KEYS",
-    "CURRENT_ARMY_SLOT_INDEX",
-    "LOW_GOLD_RECHECK_SECONDS",
-    "MIN_HOME_GOLD_BEFORE_ATTACK",
-    "SEARCH_UNABLE_WAIT_SECONDS",
-    "_state_cloud"
-   ]
-  },
-  {
    "name": "fixed_points",
    "file": "source/fixed_points.py",
    "imports": [],
@@ -1516,6 +1357,10 @@
     "EVENTS_TITLE_REGION",
     "EVENTS_WINDOW_CLOSE_REGION",
     "EVENT_CHEST_CONTINUE_BUTTON",
+    "GAME_DPI",
+    "GAME_HEIGHT",
+    "GAME_SIZE",
+    "GAME_WIDTH",
     "HELPER_HUT_ASSIGN_REGION",
     "HELPER_HUT_BAR_REGION",
     "HELPER_HUT_CONFIRM_REGION",
@@ -1823,6 +1668,55 @@
    ]
   },
   {
+   "name": "home_core",
+   "file": "source/home_core.py",
+   "imports": [
+    {
+     "module": "fixed_points",
+     "line": 14
+    },
+    {
+     "module": "actions",
+     "line": 15
+    },
+    {
+     "module": "adb",
+     "line": 17
+    },
+    {
+     "module": "attack",
+     "line": 18
+    },
+    {
+     "module": "attack.alltroops",
+     "line": 18
+    },
+    {
+     "module": "ui2_zoom",
+     "line": 19
+    }
+   ],
+   "config_keys": [
+    "ATTACK_MIN_DARK",
+    "ATTACK_MIN_ELIXIR",
+    "ATTACK_MIN_GOLD",
+    "LOOTMAX_ENABLED",
+    "SELECTED_ATTACK_STRATEGY",
+    "XP_FARMING"
+   ],
+   "globals": [
+    "BATTLE_TIMEOUT",
+    "HIGH_LOOT",
+    "HOME_FRAMES",
+    "MAX_SKIPS",
+    "NEXT_WAIT",
+    "POLL",
+    "RETURN_HOME_TIMEOUT",
+    "SEARCH_TIMEOUT",
+    "UNABLE_WAIT"
+   ]
+  },
+  {
    "name": "main",
    "file": "source/main.py",
    "imports": [
@@ -1883,7 +1777,7 @@
      "line": 18
     },
     {
-     "module": "farming",
+     "module": "home_core",
      "line": 19
     },
     {
@@ -1921,7 +1815,6 @@
     "current_profile_index",
     "handoff_recoveries",
     "last_profile_switch",
-    "loot_full_confirmed_profiles",
     "pending_under_attack_check",
     "profile_handoff",
     "runtime_recovery_state"
@@ -2543,8 +2436,12 @@
    "file": "source/startup.py",
    "imports": [
     {
-     "module": "utils.runtime_paths",
+     "module": "fixed_points",
      "line": 11
+    },
+    {
+     "module": "utils.runtime_paths",
+     "line": 12
     }
    ],
    "config_keys": [],
@@ -3304,8 +3201,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 21,
-   "end_line": 26,
+   "line": 23,
+   "end_line": 28,
    "module": "adb",
    "qualname": "set_host",
    "kind": "function",
@@ -3320,8 +3217,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 29,
-   "end_line": 32,
+   "line": 31,
+   "end_line": 34,
    "module": "adb",
    "qualname": "set_port",
    "kind": "function",
@@ -3336,8 +3233,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 35,
-   "end_line": 38,
+   "line": 37,
+   "end_line": 40,
    "module": "adb",
    "qualname": "set_emulator",
    "kind": "function",
@@ -3352,8 +3249,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 46,
-   "end_line": 50,
+   "line": 48,
+   "end_line": 52,
    "module": "adb",
    "qualname": "_get_cached_adb_path",
    "kind": "function",
@@ -3366,8 +3263,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 53,
-   "end_line": 57,
+   "line": 55,
+   "end_line": 59,
    "module": "adb",
    "qualname": "_get_cached_target",
    "kind": "function",
@@ -3380,8 +3277,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 60,
-   "end_line": 64,
+   "line": 62,
+   "end_line": 66,
    "module": "adb",
    "qualname": "set_cached_target",
    "kind": "function",
@@ -3396,8 +3293,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 67,
-   "end_line": 72,
+   "line": 69,
+   "end_line": 74,
    "module": "adb",
    "qualname": "_require_adb_path",
    "kind": "function",
@@ -3410,8 +3307,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 75,
-   "end_line": 76,
+   "line": 77,
+   "end_line": 78,
    "module": "adb",
    "qualname": "get_target_addr",
    "kind": "function",
@@ -3424,8 +3321,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 79,
-   "end_line": 80,
+   "line": 81,
+   "end_line": 82,
    "module": "adb",
    "qualname": "get_bluestacks_addr",
    "kind": "function",
@@ -3438,8 +3335,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 88,
-   "end_line": 95,
+   "line": 90,
+   "end_line": 97,
    "module": "adb",
    "qualname": "get_connected_devices",
    "kind": "function",
@@ -3452,8 +3349,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 98,
-   "end_line": 110,
+   "line": 100,
+   "end_line": 112,
    "module": "adb",
    "qualname": "_device_matches_port",
    "kind": "function",
@@ -3469,8 +3366,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 113,
-   "end_line": 122,
+   "line": 115,
+   "end_line": 124,
    "module": "adb",
    "qualname": "_get_configured_connected_device",
    "kind": "function",
@@ -3485,8 +3382,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 128,
-   "end_line": 133,
+   "line": 130,
+   "end_line": 135,
    "module": "adb",
    "qualname": "_run_subprocess",
    "kind": "function",
@@ -3501,8 +3398,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 136,
-   "end_line": 143,
+   "line": 138,
+   "end_line": 145,
    "module": "adb",
    "qualname": "check_stop",
    "kind": "function",
@@ -3515,8 +3412,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 146,
-   "end_line": 154,
+   "line": 148,
+   "end_line": 156,
    "module": "adb",
    "qualname": "_input",
    "kind": "function",
@@ -3531,8 +3428,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 157,
-   "end_line": 165,
+   "line": 159,
+   "end_line": 167,
    "module": "adb",
    "qualname": "adb",
    "kind": "function",
@@ -3547,8 +3444,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 168,
-   "end_line": 177,
+   "line": 170,
+   "end_line": 179,
    "module": "adb",
    "qualname": "adb_target",
    "kind": "function",
@@ -3563,8 +3460,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 180,
-   "end_line": 205,
+   "line": 182,
+   "end_line": 207,
    "module": "adb",
    "qualname": "get_active_target",
    "kind": "function",
@@ -3577,8 +3474,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 208,
-   "end_line": 225,
+   "line": 210,
+   "end_line": 227,
    "module": "adb",
    "qualname": "connect_emulator",
    "kind": "function",
@@ -3591,8 +3488,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 228,
-   "end_line": 281,
+   "line": 230,
+   "end_line": 283,
    "module": "adb",
    "qualname": "wait_for_device",
    "kind": "function",
@@ -3607,8 +3504,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 284,
-   "end_line": 288,
+   "line": 286,
+   "end_line": 290,
    "module": "adb",
    "qualname": "_device_states_quiet",
    "kind": "function",
@@ -3621,8 +3518,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 291,
-   "end_line": 299,
+   "line": 293,
+   "end_line": 301,
    "module": "adb",
    "qualname": "is_app_running",
    "kind": "function",
@@ -3637,8 +3534,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 302,
-   "end_line": 311,
+   "line": 304,
+   "end_line": 313,
    "module": "adb",
    "qualname": "is_app_in_foreground",
    "kind": "function",
@@ -3653,8 +3550,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 314,
-   "end_line": 329,
+   "line": 316,
+   "end_line": 331,
    "module": "adb",
    "qualname": "app_display_id",
    "kind": "function",
@@ -3669,8 +3566,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 332,
-   "end_line": 334,
+   "line": 334,
+   "end_line": 336,
    "module": "adb",
    "qualname": "launch_app",
    "kind": "function",
@@ -3685,8 +3582,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 337,
-   "end_line": 339,
+   "line": 339,
+   "end_line": 341,
    "module": "adb",
    "qualname": "force_stop",
    "kind": "function",
@@ -3701,8 +3598,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 342,
-   "end_line": 359,
+   "line": 344,
+   "end_line": 361,
    "module": "adb",
    "qualname": "_capture",
    "kind": "function",
@@ -3719,8 +3616,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 362,
-   "end_line": 392,
+   "line": 364,
+   "end_line": 394,
    "module": "adb",
    "qualname": "screenshot",
    "kind": "function",
@@ -3733,8 +3630,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 395,
-   "end_line": 440,
+   "line": 397,
+   "end_line": 442,
    "module": "adb",
    "qualname": "recorded_frame",
    "kind": "function",
@@ -3749,8 +3646,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 443,
-   "end_line": 459,
+   "line": 445,
+   "end_line": 461,
    "module": "adb",
    "qualname": "_read_adb_device_states",
    "kind": "function",
@@ -3766,8 +3663,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 462,
-   "end_line": 472,
+   "line": 464,
+   "end_line": 474,
    "module": "adb",
    "qualname": "_resolve_ready_serial_for_target",
    "kind": "function",
@@ -3783,8 +3680,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 475,
-   "end_line": 476,
+   "line": 477,
+   "end_line": 478,
    "module": "adb",
    "qualname": "DeviceLostError",
    "kind": "class",
@@ -3799,8 +3696,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 482,
-   "end_line": 487,
+   "line": 484,
+   "end_line": 489,
    "module": "adb",
    "qualname": "_bot_running",
    "kind": "function",
@@ -3813,8 +3710,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 490,
-   "end_line": 498,
+   "line": 492,
+   "end_line": 500,
    "module": "adb",
    "qualname": "_emulator_gone",
    "kind": "function",
@@ -3827,8 +3724,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 501,
-   "end_line": 535,
+   "line": 503,
+   "end_line": 537,
    "module": "adb",
    "qualname": "_reconnect",
    "kind": "function",
@@ -3845,8 +3742,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 538,
-   "end_line": 575,
+   "line": 540,
+   "end_line": 577,
    "module": "adb",
    "qualname": "ensure_connected",
    "kind": "function",
@@ -3859,8 +3756,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 578,
-   "end_line": 583,
+   "line": 580,
+   "end_line": 585,
    "module": "adb",
    "qualname": "tap",
    "kind": "function",
@@ -3876,8 +3773,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 586,
-   "end_line": 589,
+   "line": 588,
+   "end_line": 591,
    "module": "adb",
    "qualname": "tap_raw",
    "kind": "function",
@@ -3893,8 +3790,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 592,
-   "end_line": 595,
+   "line": 594,
+   "end_line": 597,
    "module": "adb",
    "qualname": "back",
    "kind": "function",
@@ -3907,8 +3804,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 598,
-   "end_line": 599,
+   "line": 600,
+   "end_line": 601,
    "module": "adb",
    "qualname": "swipe",
    "kind": "function",
@@ -3927,8 +3824,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 602,
-   "end_line": 618,
+   "line": 604,
+   "end_line": 620,
    "module": "adb",
    "qualname": "tap_batch_small",
    "kind": "function",
@@ -3944,22 +3841,22 @@
   },
   {
    "file": "source/adb.py",
-   "line": 624,
-   "end_line": 638,
+   "line": 627,
+   "end_line": 643,
    "module": "adb",
    "qualname": "check_screen_size",
    "kind": "function",
    "args": [],
    "decorators": [],
    "complexity": 6,
-   "statements": 131,
-   "lines": 15,
-   "doc": "Warn when the emulator is not 1600x900 landscape: every tap position and template assumes it."
+   "statements": 158,
+   "lines": 17,
+   "doc": "Report (w, h) and say loudly when the emulator is not the native 860x732 landscape."
   },
   {
    "file": "source/adb.py",
-   "line": 645,
-   "end_line": 649,
+   "line": 651,
+   "end_line": 655,
    "module": "adb",
    "qualname": "display_endpoint",
    "kind": "function",
@@ -3975,8 +3872,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 652,
-   "end_line": 655,
+   "line": 658,
+   "end_line": 661,
    "module": "adb",
    "qualname": "configured_display",
    "kind": "function",
@@ -3992,8 +3889,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 658,
-   "end_line": 659,
+   "line": 664,
+   "end_line": 665,
    "module": "adb",
    "qualname": "DisplaySetupError",
    "kind": "class",
@@ -4008,8 +3905,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 662,
-   "end_line": 683,
+   "line": 668,
+   "end_line": 689,
    "module": "adb",
    "qualname": "_display_serial",
    "kind": "function",
@@ -4026,8 +3923,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 686,
-   "end_line": 759,
+   "line": 692,
+   "end_line": 765,
    "module": "adb",
    "qualname": "prepare_display",
    "kind": "function",
@@ -4045,8 +3942,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 762,
-   "end_line": 765,
+   "line": 768,
+   "end_line": 771,
    "module": "adb",
    "qualname": "screen_density",
    "kind": "function",
@@ -4059,8 +3956,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 768,
-   "end_line": 776,
+   "line": 774,
+   "end_line": 782,
    "module": "adb",
    "qualname": "ensure_ready",
    "kind": "function",
@@ -4075,8 +3972,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 779,
-   "end_line": 793,
+   "line": 785,
+   "end_line": 799,
    "module": "adb",
    "qualname": "save_treasure_screenshot",
    "kind": "function",
@@ -4089,8 +3986,8 @@
   },
   {
    "file": "source/adb.py",
-   "line": 796,
-   "end_line": 800,
+   "line": 802,
+   "end_line": 806,
    "module": "adb",
    "qualname": "debug_tap_overlay",
    "kind": "function",
@@ -8948,7 +8845,7 @@
   {
    "file": "source/crb/devices.py",
    "line": 83,
-   "end_line": 93,
+   "end_line": 92,
    "module": "crb.devices",
    "qualname": "display_picker",
    "kind": "function",
@@ -8957,14 +8854,14 @@
    ],
    "decorators": [],
    "complexity": 1,
-   "statements": 75,
-   "lines": 11,
+   "statements": 64,
+   "lines": 10,
    "doc": ""
   },
   {
    "file": "source/crb/devices.py",
-   "line": 96,
-   "end_line": 100,
+   "line": 95,
+   "end_line": 99,
    "module": "crb.devices",
    "qualname": "refresh_display_picker",
    "kind": "function",
@@ -8980,8 +8877,8 @@
   },
   {
    "file": "source/crb/devices.py",
-   "line": 103,
-   "end_line": 114,
+   "line": 102,
+   "end_line": 113,
    "module": "crb.devices",
    "qualname": "test_managed_display",
    "kind": "function",
@@ -14404,101 +14301,25 @@
    "doc": ""
   },
   {
-   "file": "source/farming.py",
-   "line": 60,
-   "end_line": 74,
-   "module": "farming",
-   "qualname": "_builders_free_confirmed",
+   "file": "source/fixed_points.py",
+   "line": 20,
+   "end_line": 22,
+   "module": "fixed_points",
+   "qualname": "is_native",
    "kind": "function",
    "args": [
-    "vision",
-    "tries",
-    "delay"
+    "size"
    ],
    "decorators": [],
-   "complexity": 4,
-   "statements": 55,
-   "lines": 15,
-   "doc": "Free builders, read until two consecutive reads agree. The HUD pill is redrawn right after a zoom-out or a profile switch, so a single read lands on an [...]"
-  },
-  {
-   "file": "source/farming.py",
-   "line": 77,
-   "end_line": 90,
-   "module": "farming",
-   "qualname": "_save_frame",
-   "kind": "function",
-   "args": [
-    "vision",
-    "tag"
-   ],
-   "decorators": [],
-   "complexity": 1,
-   "statements": 90,
-   "lines": 14,
-   "doc": ""
-  },
-  {
-   "file": "source/farming.py",
-   "line": 93,
-   "end_line": 107,
-   "module": "farming",
-   "qualname": "_battle_timeout_snapshot",
-   "kind": "function",
-   "args": [
-    "vision"
-   ],
-   "decorators": [],
-   "complexity": 4,
-   "statements": 134,
-   "lines": 15,
-   "doc": ""
-  },
-  {
-   "file": "source/farming.py",
-   "line": 110,
-   "end_line": 126,
-   "module": "farming",
-   "qualname": "_finish_deployment",
-   "kind": "function",
-   "args": [
-    "vision",
-    "strategy"
-   ],
-   "decorators": [],
-   "complexity": 7,
-   "statements": 113,
-   "lines": 17,
-   "doc": ""
-  },
-  {
-   "file": "source/farming.py",
-   "line": 129,
-   "end_line": 978,
-   "module": "farming",
-   "qualname": "run_farming",
-   "kind": "function",
-   "args": [
-    "adb",
-    "vision",
-    "stats",
-    "active_config",
-    "pause_if_needed",
-    "profile_manager",
-    "global_config",
-    "recovery",
-    "clan_games"
-   ],
-   "decorators": [],
-   "complexity": 225,
-   "statements": 4174,
-   "lines": 850,
-   "doc": ""
+   "complexity": 2,
+   "statements": 27,
+   "lines": 3,
+   "doc": "True when `size` is (w, h) or (h, w) of the native 860x732 screen."
   },
   {
    "file": "source/fixed_points.py",
-   "line": 10,
-   "end_line": 12,
+   "line": 25,
+   "end_line": 27,
    "module": "fixed_points",
    "qualname": "crop",
    "kind": "function",
@@ -14514,8 +14335,8 @@
   },
   {
    "file": "source/fixed_points.py",
-   "line": 343,
-   "end_line": 345,
+   "line": 358,
+   "end_line": 360,
    "module": "fixed_points",
    "qualname": "_ocr_box",
    "kind": "function",
@@ -14683,9 +14504,206 @@
    "doc": ""
   },
   {
+   "file": "source/home_core.py",
+   "line": 35,
+   "end_line": 37,
+   "module": "home_core",
+   "qualname": "_detached_notice",
+   "kind": "function",
+   "args": [],
+   "decorators": [],
+   "complexity": 1,
+   "statements": 5,
+   "lines": 3,
+   "doc": ""
+  },
+  {
+   "file": "source/home_core.py",
+   "line": 40,
+   "end_line": 45,
+   "module": "home_core",
+   "qualname": "_wait",
+   "kind": "function",
+   "args": [
+    "seconds",
+    "pause_if_needed"
+   ],
+   "decorators": [],
+   "complexity": 2,
+   "statements": 52,
+   "lines": 6,
+   "doc": "Sleep `seconds` in POLL slices so Stop and Pause are honoured during a wait."
+  },
+  {
+   "file": "source/home_core.py",
+   "line": 48,
+   "end_line": 54,
+   "module": "home_core",
+   "qualname": "_worth_attacking",
+   "kind": "function",
+   "args": [
+    "cfg",
+    "gold",
+    "elixir",
+    "dark"
+   ],
+   "decorators": [],
+   "complexity": 6,
+   "statements": 62,
+   "lines": 7,
+   "doc": "The loot filter the bot always had: any threshold, XP farming, or a very rich base."
+  },
+  {
+   "file": "source/home_core.py",
+   "line": 57,
+   "end_line": 72,
+   "module": "home_core",
+   "qualname": "_home",
+   "kind": "function",
+   "args": [
+    "adb",
+    "vision",
+    "pause_if_needed"
+   ],
+   "decorators": [],
+   "complexity": 4,
+   "statements": 85,
+   "lines": 16,
+   "doc": "HOME: confirm the village, closing login windows first. False = not recognised in time."
+  },
+  {
+   "file": "source/home_core.py",
+   "line": 75,
+   "end_line": 81,
+   "module": "home_core",
+   "qualname": "_prepare",
+   "kind": "function",
+   "args": [
+    "vision"
+   ],
+   "decorators": [],
+   "complexity": 4,
+   "statements": 90,
+   "lines": 7,
+   "doc": "PREPARE: the battle bar must hold troops; report the village loot for the session log."
+  },
+  {
+   "file": "source/home_core.py",
+   "line": 84,
+   "end_line": 122,
+   "module": "home_core",
+   "qualname": "_search",
+   "kind": "function",
+   "args": [
+    "adb",
+    "vision",
+    "cfg",
+    "pause_if_needed"
+   ],
+   "decorators": [],
+   "complexity": 8,
+   "statements": 275,
+   "lines": 39,
+   "doc": "SEARCH: open Battle, Next until an opponent passes the filter. 'ok' = in battle with an acceptable opponent, 'retry' = the game refused the search (waited [...]"
+  },
+  {
+   "file": "source/home_core.py",
+   "line": 125,
+   "end_line": 134,
+   "module": "home_core",
+   "qualname": "_attack",
+   "kind": "function",
+   "args": [
+    "adb",
+    "vision",
+    "cfg"
+   ],
+   "decorators": [],
+   "complexity": 2,
+   "statements": 50,
+   "lines": 10,
+   "doc": "ATTACK: zoom out so the whole base is on screen, then run the engine exactly once."
+  },
+  {
+   "file": "source/home_core.py",
+   "line": 137,
+   "end_line": 152,
+   "module": "home_core",
+   "qualname": "_claim_battle_reward",
+   "kind": "function",
+   "args": [
+    "adb",
+    "vision"
+   ],
+   "decorators": [],
+   "complexity": 6,
+   "statements": 103,
+   "lines": 16,
+   "doc": "The in-battle reward picker blocks the result screen until it is tapped."
+  },
+  {
+   "file": "source/home_core.py",
+   "line": 155,
+   "end_line": 178,
+   "module": "home_core",
+   "qualname": "_battle",
+   "kind": "function",
+   "args": [
+    "adb",
+    "vision",
+    "cfg",
+    "stats",
+    "pause_if_needed",
+    "strategy"
+   ],
+   "decorators": [],
+   "complexity": 5,
+   "statements": 181,
+   "lines": 24,
+   "doc": "BATTLE: wait for the result screen (BATTLE_TIMEOUT cap), then read the result once."
+  },
+  {
+   "file": "source/home_core.py",
+   "line": 181,
+   "end_line": 206,
+   "module": "home_core",
+   "qualname": "_return_home",
+   "kind": "function",
+   "args": [
+    "adb",
+    "vision",
+    "pause_if_needed"
+   ],
+   "decorators": [],
+   "complexity": 7,
+   "statements": 161,
+   "lines": 26,
+   "doc": "RETURN_HOME: leave the result screen, then require the village before the next cycle."
+  },
+  {
+   "file": "source/home_core.py",
+   "line": 209,
+   "end_line": 246,
+   "module": "home_core",
+   "qualname": "run",
+   "kind": "function",
+   "args": [
+    "adb",
+    "vision",
+    "cfg",
+    "stats",
+    "pause_if_needed"
+   ],
+   "decorators": [],
+   "complexity": 13,
+   "statements": 220,
+   "lines": 38,
+   "doc": "Run home-village cycles until Stop ('RECOVERY'/'END_CONDITION' hand back to main)."
+  },
+  {
    "file": "source/main.py",
-   "line": 60,
-   "end_line": 62,
+   "line": 59,
+   "end_line": 61,
    "module": "main",
    "qualname": "apply_config",
    "kind": "function",
@@ -14700,8 +14718,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 65,
-   "end_line": 70,
+   "line": 64,
+   "end_line": 69,
    "module": "main",
    "qualname": "_set_runtime_recovery_state",
    "kind": "function",
@@ -14717,8 +14735,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 73,
-   "end_line": 79,
+   "line": 72,
+   "end_line": 78,
    "module": "main",
    "qualname": "_get_runtime_recovery_profile",
    "kind": "function",
@@ -14731,8 +14749,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 82,
-   "end_line": 95,
+   "line": 81,
+   "end_line": 94,
    "module": "main",
    "qualname": "stop_error_popup_watchdog_for_cleanup",
    "kind": "function",
@@ -14745,8 +14763,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 98,
-   "end_line": 113,
+   "line": 97,
+   "end_line": 112,
    "module": "main",
    "qualname": "pause_if_needed",
    "kind": "function",
@@ -14759,8 +14777,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 116,
-   "end_line": 122,
+   "line": 115,
+   "end_line": 121,
    "module": "main",
    "qualname": "device_conflict_wait_seconds",
    "kind": "function",
@@ -14773,8 +14791,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 125,
-   "end_line": 128,
+   "line": 124,
+   "end_line": 127,
    "module": "main",
    "qualname": "_warn_missing_error_templates",
    "kind": "function",
@@ -14789,8 +14807,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 131,
-   "end_line": 141,
+   "line": 130,
+   "end_line": 140,
    "module": "main",
    "qualname": "wait_for_village_under_attack_to_clear",
    "kind": "function",
@@ -14807,25 +14825,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 144,
-   "end_line": 158,
-   "module": "main",
-   "qualname": "_handle_return_bonus",
-   "kind": "function",
-   "args": [
-    "vision",
-    "settle_frame"
-   ],
-   "decorators": [],
-   "complexity": 3,
-   "statements": 100,
-   "lines": 15,
-   "doc": ""
-  },
-  {
-   "file": "source/main.py",
-   "line": 161,
-   "end_line": 240,
+   "line": 143,
+   "end_line": 219,
    "module": "main",
    "qualname": "run_pre_home_village_checks",
    "kind": "function",
@@ -14835,15 +14836,15 @@
     "maintenance_wait_seconds"
    ],
    "decorators": [],
-   "complexity": 23,
-   "statements": 438,
-   "lines": 80,
+   "complexity": 21,
+   "statements": 398,
+   "lines": 77,
    "doc": ""
   },
   {
    "file": "source/main.py",
-   "line": 243,
-   "end_line": 277,
+   "line": 222,
+   "end_line": 256,
    "module": "main",
    "qualname": "_ensure_mode_screen",
    "kind": "function",
@@ -14859,8 +14860,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 280,
-   "end_line": 287,
+   "line": 259,
+   "end_line": 266,
    "module": "main",
    "qualname": "_set_profile_handoff",
    "kind": "function",
@@ -14876,8 +14877,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 290,
-   "end_line": 299,
+   "line": 269,
+   "end_line": 278,
    "module": "main",
    "qualname": "_home_handoff_blocked",
    "kind": "function",
@@ -14892,8 +14893,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 302,
-   "end_line": 324,
+   "line": 281,
+   "end_line": 303,
    "module": "main",
    "qualname": "_confirm_handoff",
    "kind": "function",
@@ -14910,8 +14911,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 327,
-   "end_line": 380,
+   "line": 306,
+   "end_line": 359,
    "module": "main",
    "qualname": "_confirm_profile_ready",
    "kind": "function",
@@ -14928,8 +14929,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 383,
-   "end_line": 446,
+   "line": 362,
+   "end_line": 425,
    "module": "main",
    "qualname": "check_and_switch_profile_if_needed",
    "kind": "function",
@@ -14950,8 +14951,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 449,
-   "end_line": 462,
+   "line": 428,
+   "end_line": 441,
    "module": "main",
    "qualname": "_disable_unmigrated_chores",
    "kind": "function",
@@ -14964,8 +14965,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 465,
-   "end_line": 478,
+   "line": 444,
+   "end_line": 457,
    "module": "main",
    "qualname": "_inactivity_dialog",
    "kind": "function",
@@ -14981,8 +14982,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 481,
-   "end_line": 634,
+   "line": 460,
+   "end_line": 613,
    "module": "main",
    "qualname": "_check_compact_display",
    "kind": "function",
@@ -14997,8 +14998,8 @@
   },
   {
    "file": "source/main.py",
-   "line": 637,
-   "end_line": 1271,
+   "line": 616,
+   "end_line": 1236,
    "module": "main",
    "qualname": "main",
    "kind": "function",
@@ -15006,9 +15007,9 @@
     "stats"
    ],
    "decorators": [],
-   "complexity": 121,
-   "statements": 2456,
-   "lines": 635,
+   "complexity": 118,
+   "statements": 2407,
+   "lines": 621,
    "doc": ""
   },
   {
@@ -18988,8 +18989,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 21,
-   "end_line": 32,
+   "line": 22,
+   "end_line": 33,
    "module": "startup",
    "qualname": "_run_subprocess",
    "kind": "function",
@@ -19004,8 +19005,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 35,
-   "end_line": 42,
+   "line": 36,
+   "end_line": 43,
    "module": "startup",
    "qualname": "_kill_adb_processes",
    "kind": "function",
@@ -19018,8 +19019,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 49,
-   "end_line": 54,
+   "line": 50,
+   "end_line": 55,
    "module": "startup",
    "qualname": "_require_adb_path",
    "kind": "function",
@@ -19032,8 +19033,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 136,
-   "end_line": 137,
+   "line": 137,
+   "end_line": 138,
    "module": "startup",
    "qualname": "_default_bot_config",
    "kind": "function",
@@ -19046,8 +19047,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 140,
-   "end_line": 162,
+   "line": 141,
+   "end_line": 163,
    "module": "startup",
    "qualname": "_load_bot_config",
    "kind": "function",
@@ -19060,8 +19061,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 165,
-   "end_line": 167,
+   "line": 166,
+   "end_line": 168,
    "module": "startup",
    "qualname": "_save_bot_config",
    "kind": "function",
@@ -19076,8 +19077,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 170,
-   "end_line": 174,
+   "line": 171,
+   "end_line": 175,
    "module": "startup",
    "qualname": "_is_emulator_config_applied",
    "kind": "function",
@@ -19092,8 +19093,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 177,
-   "end_line": 183,
+   "line": 178,
+   "end_line": 184,
    "module": "startup",
    "qualname": "_set_emulator_config_applied",
    "kind": "function",
@@ -19109,8 +19110,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 186,
-   "end_line": 190,
+   "line": 187,
+   "end_line": 191,
    "module": "startup",
    "qualname": "_normalize_emulator_key",
    "kind": "function",
@@ -19125,8 +19126,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 193,
-   "end_line": 194,
+   "line": 194,
+   "end_line": 195,
    "module": "startup",
    "qualname": "get_selected_emulator",
    "kind": "function",
@@ -19139,8 +19140,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 197,
-   "end_line": 200,
+   "line": 198,
+   "end_line": 201,
    "module": "startup",
    "qualname": "set_selected_emulator",
    "kind": "function",
@@ -19155,8 +19156,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 203,
-   "end_line": 205,
+   "line": 204,
+   "end_line": 206,
    "module": "startup",
    "qualname": "get_default_adb_port",
    "kind": "function",
@@ -19171,8 +19172,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 208,
-   "end_line": 209,
+   "line": 209,
+   "end_line": 210,
    "module": "startup",
    "qualname": "get_supported_emulators",
    "kind": "function",
@@ -19185,8 +19186,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 212,
-   "end_line": 214,
+   "line": 213,
+   "end_line": 215,
    "module": "startup",
    "qualname": "get_emulator_display_name",
    "kind": "function",
@@ -19201,8 +19202,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 217,
-   "end_line": 253,
+   "line": 218,
+   "end_line": 254,
    "module": "startup",
    "qualname": "_uninstall_dirs",
    "kind": "function",
@@ -19217,8 +19218,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 256,
-   "end_line": 264,
+   "line": 257,
+   "end_line": 265,
    "module": "startup",
    "qualname": "_find_in",
    "kind": "function",
@@ -19235,8 +19236,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 270,
-   "end_line": 289,
+   "line": 271,
+   "end_line": 290,
    "module": "startup",
    "qualname": "_resolve_emulator_executable",
    "kind": "function",
@@ -19251,8 +19252,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 292,
-   "end_line": 299,
+   "line": 293,
+   "end_line": 300,
    "module": "startup",
    "qualname": "is_emulator_running",
    "kind": "function",
@@ -19267,8 +19268,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 302,
-   "end_line": 312,
+   "line": 303,
+   "end_line": 313,
    "module": "startup",
    "qualname": "_launch_detached",
    "kind": "function",
@@ -19283,8 +19284,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 315,
-   "end_line": 323,
+   "line": 316,
+   "end_line": 324,
    "module": "startup",
    "qualname": "launch_emulator",
    "kind": "function",
@@ -19299,8 +19300,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 326,
-   "end_line": 350,
+   "line": 327,
+   "end_line": 351,
    "module": "startup",
    "qualname": "stop_emulator",
    "kind": "function",
@@ -19316,8 +19317,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 353,
-   "end_line": 363,
+   "line": 354,
+   "end_line": 364,
    "module": "startup",
    "qualname": "wait_for_emulator",
    "kind": "function",
@@ -19333,8 +19334,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 366,
-   "end_line": 376,
+   "line": 367,
+   "end_line": 377,
    "module": "startup",
    "qualname": "restart_emulator_for_recovery",
    "kind": "function",
@@ -19349,8 +19350,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 379,
-   "end_line": 381,
+   "line": 380,
+   "end_line": 382,
    "module": "startup",
    "qualname": "start_adb",
    "kind": "function",
@@ -19363,8 +19364,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 384,
-   "end_line": 386,
+   "line": 385,
+   "end_line": 387,
    "module": "startup",
    "qualname": "kill_adb_server",
    "kind": "function",
@@ -19377,36 +19378,36 @@
   },
   {
    "file": "source/startup.py",
-   "line": 389,
-   "end_line": 421,
+   "line": 390,
+   "end_line": 423,
    "module": "startup",
    "qualname": "enforce_ldplayer_config",
    "kind": "function",
    "args": [],
    "decorators": [],
    "complexity": 10,
-   "statements": 239,
-   "lines": 33,
+   "statements": 255,
+   "lines": 34,
    "doc": ""
   },
   {
    "file": "source/startup.py",
-   "line": 424,
-   "end_line": 467,
+   "line": 426,
+   "end_line": 471,
    "module": "startup",
    "qualname": "enforce_bluestacks_config",
    "kind": "function",
    "args": [],
    "decorators": [],
    "complexity": 6,
-   "statements": 128,
-   "lines": 44,
+   "statements": 160,
+   "lines": 46,
    "doc": ""
   },
   {
    "file": "source/startup.py",
-   "line": 470,
-   "end_line": 496,
+   "line": 474,
+   "end_line": 500,
    "module": "startup",
    "qualname": "ensure_emulator_config_ready",
    "kind": "function",
@@ -19422,8 +19423,8 @@
   },
   {
    "file": "source/startup.py",
-   "line": 499,
-   "end_line": 507,
+   "line": 503,
+   "end_line": 511,
    "module": "startup",
    "qualname": "enforce_emulator_config",
    "kind": "function",

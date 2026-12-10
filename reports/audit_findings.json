@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-10T20:16:24",
+ "generated": "2026-12-10T21:27:21",
  "counts": {
   "modules": 98,
-  "symbols": 1285,
+  "symbols": 1291,
   "cycles": 0,
   "upward": 0,
   "identical": 2,
@@ -86,10 +86,10 @@
    [
     0.967,
     "source/adb.py",
-    67,
+    69,
     "_require_adb_path",
     "source/startup.py",
-    49,
+    50,
     "_require_adb_path"
    ],
    [
@@ -131,10 +131,10 @@
    [
     0.938,
     "source/startup.py",
-    379,
+    380,
     "start_adb",
     "source/startup.py",
-    384,
+    385,
     "kill_adb_server"
    ],
    [
@@ -176,10 +176,10 @@
    [
     0.917,
     "source/startup.py",
-    203,
+    204,
     "get_default_adb_port",
     "source/startup.py",
-    212,
+    213,
     "get_emulator_display_name"
    ],
    [
@@ -328,13 +328,6 @@
    ]
   },
   {
-   "key": "BB_ONLY",
-   "readers": [
-    "farming",
-    "main"
-   ]
-  },
-  {
    "key": "CG_SELECTED_CHALLENGES",
    "readers": [
     "clangames",
@@ -391,7 +384,6 @@
    "readers": [
     "clangames",
     "crb.form_window",
-    "farming",
     "main",
     "scheduler",
     "smart.economy"
@@ -405,18 +397,11 @@
    ]
   },
   {
-   "key": "SELECTED_ARMY_SLOT",
-   "readers": [
-    "clangames",
-    "farming"
-   ]
-  },
-  {
    "key": "SELECTED_ATTACK_STRATEGY",
    "readers": [
     "clangames",
     "crb.form_window",
-    "farming",
+    "home_core",
     "ranked",
     "war"
    ]
@@ -429,25 +414,10 @@
    ]
   },
   {
-   "key": "SWITCH_ON_BUILDERS_BUSY",
-   "readers": [
-    "farming",
-    "test_switch_cases"
-   ]
-  },
-  {
    "key": "SWITCH_ON_LOOT_FULL",
    "readers": [
-    "farming",
     "smart.economy",
     "test_switch_cases"
-   ]
-  },
-  {
-   "key": "UPGRADE_WALLS",
-   "readers": [
-    "farming",
-    "smart.economy"
    ]
   },
   {
@@ -460,7 +430,6 @@
   {
    "key": "VILLAGE_SWITCH_MINUTES",
    "readers": [
-    "farming",
     "main",
     "test_switch_cases"
    ]
@@ -488,13 +457,6 @@
     "readers": [
      "crb.form_window",
      "upgrades"
-    ]
-   },
-   {
-    "key": "BB_ONLY",
-    "readers": [
-     "farming",
-     "main"
     ]
    },
    {
@@ -554,7 +516,6 @@
     "readers": [
      "clangames",
      "crb.form_window",
-     "farming",
      "main",
      "scheduler",
      "smart.economy"
@@ -568,18 +529,11 @@
     ]
    },
    {
-    "key": "SELECTED_ARMY_SLOT",
-    "readers": [
-     "clangames",
-     "farming"
-    ]
-   },
-   {
     "key": "SELECTED_ATTACK_STRATEGY",
     "readers": [
      "clangames",
      "crb.form_window",
-     "farming",
+     "home_core",
      "ranked",
      "war"
     ]
@@ -592,25 +546,10 @@
     ]
    },
    {
-    "key": "SWITCH_ON_BUILDERS_BUSY",
-    "readers": [
-     "farming",
-     "test_switch_cases"
-    ]
-   },
-   {
     "key": "SWITCH_ON_LOOT_FULL",
     "readers": [
-     "farming",
      "smart.economy",
      "test_switch_cases"
-    ]
-   },
-   {
-    "key": "UPGRADE_WALLS",
-    "readers": [
-     "farming",
-     "smart.economy"
     ]
    },
    {
@@ -623,13 +562,12 @@
    {
     "key": "VILLAGE_SWITCH_MINUTES",
     "readers": [
-     "farming",
      "main",
      "test_switch_cases"
     ]
    }
   ],
-  "total_reads": 148,
+  "total_reads": 136,
   "key_writers": [
    {
     "key": "AUTO_UPGRADE_TYPES",
@@ -820,7 +758,7 @@
    "details": [
     {
      "module": "main",
-     "line": 694,
+     "line": 673,
      "kind": "attr_assign"
     }
    ]
@@ -926,22 +864,22 @@
     },
     {
      "module": "main",
-     "line": 421,
+     "line": 400,
      "kind": "global_assign"
     },
     {
      "module": "main",
-     "line": 1040,
+     "line": 1020,
      "kind": "global_assign"
     },
     {
      "module": "main",
-     "line": 1097,
+     "line": 1076,
      "kind": "global_assign"
     },
     {
      "module": "main",
-     "line": 742,
+     "line": 721,
      "kind": "global_subscript_assign"
     }
    ]
@@ -960,31 +898,29 @@
    "suspected_writers": [],
    "readers": [
     "clangames",
-    "crb.form_window",
-    "farming"
+    "crb.form_window"
    ],
    "roles": {
     "main": "CONFIRMED_WRITER",
     "clangames": "READER",
     "crb.form_window": "READER",
-    "farming": "READER",
     "test_switch_cases": "CONFIRMED_WRITER"
    },
    "classification": "SHARED_MUTABLE_STATE",
    "details": [
     {
      "module": "main",
-     "line": 1047,
+     "line": 1027,
      "kind": "global_assign"
     },
     {
      "module": "main",
-     "line": 1080,
+     "line": 1059,
      "kind": "global_assign"
     },
     {
      "module": "main",
-     "line": 1083,
+     "line": 1062,
      "kind": "global_assign"
     },
     {
@@ -1006,24 +942,21 @@
     "test_switch_cases"
    ],
    "suspected_writers": [],
-   "readers": [
-    "farming"
-   ],
+   "readers": [],
    "roles": {
     "main": "CONFIRMED_WRITER",
-    "farming": "READER",
     "test_switch_cases": "CONFIRMED_WRITER"
    },
    "classification": "SHARED_MUTABLE_STATE",
    "details": [
     {
      "module": "main",
-     "line": 433,
+     "line": 412,
      "kind": "global_assign"
     },
     {
      "module": "main",
-     "line": 1102,
+     "line": 1081,
      "kind": "global_assign"
     },
     {
@@ -1035,47 +968,6 @@
      "module": "test_switch_cases",
      "line": 36,
      "kind": "attr_assign"
-    }
-   ]
-  },
-  {
-   "state": "main.loot_full_confirmed_profiles",
-   "owner": "main",
-   "writers": [
-    "farming",
-    "main"
-   ],
-   "confirmed_writers": [
-    "farming",
-    "main"
-   ],
-   "suspected_writers": [],
-   "readers": [],
-   "roles": {
-    "main": "CONFIRMED_WRITER",
-    "farming": "CONFIRMED_WRITER"
-   },
-   "classification": "SHARED_MUTABLE_STATE",
-   "details": [
-    {
-     "module": "farming",
-     "line": 485,
-     "kind": "method:clear"
-    },
-    {
-     "module": "farming",
-     "line": 473,
-     "kind": "method:add"
-    },
-    {
-     "module": "main",
-     "line": 1048,
-     "kind": "global_assign"
-    },
-    {
-     "module": "main",
-     "line": 1256,
-     "kind": "method:clear"
     }
    ]
   },
@@ -1125,32 +1017,30 @@
   {
    "id": "dune.long-function",
    "severity": "warn",
-   "count": 7,
+   "count": 6,
    "violations": [
     "source/autoit_ocr.py:140 AutoItOcr.read (159 dòng)",
     "source/clangames.py:267 ClanGames.run (137 dòng)",
     "source/clangames.py:977 ClanGames.apply_cg_edit_if_needed (129 dòng)",
-    "source/farming.py:129 run_farming (850 dòng)",
-    "source/main.py:481 _check_compact_display (154 dòng)",
-    "source/main.py:637 main (635 dòng)",
+    "source/main.py:460 _check_compact_display (154 dòng)",
+    "source/main.py:616 main (621 dòng)",
     "source/profiles/profile_manager.py:341 ProfileManager.calibrate_profiles (132 dòng)"
    ]
   },
   {
    "id": "dune.complexity",
    "severity": "warn",
-   "count": 18,
+   "count": 17,
    "violations": [
-    "source/adb.py:686 prepare_display (CC=32)",
+    "source/adb.py:692 prepare_display (CC=32)",
     "source/attack/lootmax.py:509 _deploy_spells_and_abilities (CC=47)",
     "source/autoit_ocr.py:140 AutoItOcr.read (CC=28)",
     "source/clangames.py:267 ClanGames.run (CC=36)",
     "source/clangames.py:977 ClanGames.apply_cg_edit_if_needed (CC=30)",
     "source/crb/upgrade_debug.py:75 _UpgradeScanThread.run (CC=38)",
     "source/crb/widgets.py:498 MultiCheckTree._open (CC=29)",
-    "source/farming.py:129 run_farming (CC=225)",
-    "source/main.py:481 _check_compact_display (CC=36)",
-    "source/main.py:637 main (CC=121)",
+    "source/main.py:460 _check_compact_display (CC=36)",
+    "source/main.py:616 main (CC=118)",
     "source/profiles/profile_manager.py:341 ProfileManager.calibrate_profiles (CC=33)",
     "source/updates/engine.py:869 _startup_hook (CC=26)",
     "source/upgrades.py:700 _run_tab (CC=44)",
@@ -1195,17 +1085,17 @@
    "count": 18,
    "violations": [
     "source/capital.py:63 _save <-> source/helperhut.py:43 _save (97%)",
-    "source/adb.py:67 _require_adb_path <-> source/startup.py:49 _require_adb_path (97%)",
+    "source/adb.py:69 _require_adb_path <-> source/startup.py:50 _require_adb_path (97%)",
     "source/crb/form_window.py:728 FormMainWindow._upg_sub_army <-> source/crb/form_window.py:741 FormMainWindow._upg_sub_equipment (95%)",
     "source/crb/form_window.py:728 FormMainWindow._upg_sub_army <-> source/crb/form_window.py:754 FormMainWindow._upg_sub_pet (95%)",
     "source/crb/form_window.py:741 FormMainWindow._upg_sub_equipment <-> source/crb/form_window.py:754 FormMainWindow._upg_sub_pet (95%)",
     "source/ocr_regions.py:534 read_attackbar_count <-> source/ocr_regions.py:560 read_attackbar_level (95%)",
-    "source/startup.py:379 start_adb <-> source/startup.py:384 kill_adb_server (94%)",
+    "source/startup.py:380 start_adb <-> source/startup.py:385 kill_adb_server (94%)",
     "source/vision.py:1103 Vision.read_builders <-> source/vision.py:1118 Vision.read_lab_builder (92%)",
     "source/crb/form_window.py:681 FormMainWindow._sync_type_cbs_from_cfg <-> source/crb/form_window.py:904 FormMainWindow._sync_cg_cbs_from_cfg (92%)",
     "source/attack/air_dragon.py:17 _build_dynamic_hero_lists <-> source/attack/alltroops.py:158 _hero_lists (92%)",
     "source/crb/widgets.py:268 MultiCheck.__init__ <-> source/crb/widgets.py:454 MultiCheckTree.__init__ (92%)",
-    "source/startup.py:203 get_default_adb_port <-> source/startup.py:212 get_emulator_display_name (92%)",
+    "source/startup.py:204 get_default_adb_port <-> source/startup.py:213 get_emulator_display_name (92%)",
     "source/crb/form_window.py:307 FormMainWindow._tab_attack <-> source/crb/form_window.py:1010 FormMainWindow._tab_smart (90%)",
     "source/vision.py:530 Vision.find_army_button <-> source/vision.py:547 Vision.find_army_dropdown (90%)",
     "source/profiles/profile_manager.py:327 ProfileManager.list_profiles <-> source/profiles/profile_manager.py:582 ProfileManager.get_enabled_profiles (89%)",
@@ -1217,13 +1107,13 @@
   {
    "id": "dune.lazy-import",
    "severity": "info",
-   "count": 180,
+   "count": 177,
    "violations": [
     "actions -> ui2_zoom (dòng 37)",
     "actions -> vision (dòng 179)",
-    "adb -> control (dòng 139)",
-    "adb -> control (dòng 484)",
-    "adb -> startup (dòng 494)",
+    "adb -> control (dòng 141)",
+    "adb -> control (dòng 486)",
+    "adb -> startup (dòng 496)",
     "attack.air_dragon -> smart (dòng 52)",
     "attack.alltroops -> attack.lootmax (dòng 314)",
     "attack.attacklogic -> attack (dòng 461)",
@@ -1258,8 +1148,8 @@
     "crb.app -> updates.client (dòng 62)",
     "crb.app -> crb.form_window (dòng 79)",
     "crb.devices -> crb.i18n (dòng 85)",
-    "crb.devices -> adb (dòng 104)",
-    "crb.devices -> crb.i18n (dòng 105)",
+    "crb.devices -> adb (dòng 103)",
+    "crb.devices -> crb.i18n (dòng 104)",
     "crb.form_window -> adb (dòng 80)",
     "crb.form_window -> fixed_points (dòng 81)",
     "crb.form_window -> utils.runtime_paths (dòng 82)",
@@ -1312,15 +1202,12 @@
     "crb.upgrade_debug -> vision (dòng 88)",
     "debug_dump -> defaults (dòng 45)",
     "donate -> control (dòng 319)",
-    "farming -> attack.attacklogic (dòng 114)",
-    "farming -> attack.attacklogic (dòng 122)",
-    "farming -> main (dòng 457)",
-    "main -> actions (dòng 175)",
-    "main -> new_ui_intro (dòng 185)",
-    "main -> builder_base (dòng 268)",
-    "main -> actions (dòng 990)",
-    "main -> scheduler (dòng 1034)",
-    "main -> profiles.shared_prefs (dòng 1052)",
+    "main -> actions (dòng 157)",
+    "main -> new_ui_intro (dòng 167)",
+    "main -> builder_base (dòng 247)",
+    "main -> actions (dòng 970)",
+    "main -> scheduler (dòng 1014)",
+    "main -> profiles.shared_prefs (dòng 1031)",
     "obstacles -> zoomnorm (dòng 59)",
     "profiles.profile_manager -> profiles.config_manager (dòng 467)",
     "profiles.profile_manager -> profiles.shared_prefs (dòng 496)",
@@ -1418,7 +1305,7 @@
   {
    "id": "dune.block-duplicate",
    "severity": "info",
-   "count": 426,
+   "count": 422,
    "violations": [
     "[EXACT_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:644-659 FormMainWindow._build_tree_cat_page, source/crb/form_window.py:867-882 FormMainWindow._build_cg_cat_page (13 stmts, 100 nodes, 100%)",
     "[EXACT_BLOCK/GUI_BOILERPLATE] source/crb/widgets.py:323-330 MultiCheck._open, source/crb/widgets.py:557-564 MultiCheckTree._open (8 stmts, 98 nodes, 100%)",
@@ -1428,9 +1315,8 @@
     "[INTRA_FUNCTION_CLONE/TRUE_CLONE] source/clangames.py:590-611 ClanGames._handle_cg_troops, source/clangames.py:622-643 ClanGames._handle_cg_troops (6 stmts, 208 nodes, 100%)",
     "[EXACT_BLOCK/TRUE_CLONE] source/clangames.py:436-441 ClanGames._busy, source/clangames.py:453-458 ClanGames._failed (6 stmts, 108 nodes, 100%)",
     "[EXACT_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:1416-1421 FormMainWindow._build_deck, source/crb/form_window.py:1771-1776 FormMainWindow._refresh_stats (6 stmts, 69 nodes, 100%)",
-    "[EXACT_BLOCK/TRUE_CLONE] source/farming.py:334-340 run_farming, source/main.py:1169-1175 main (6 stmts, 60 nodes, 100%)",
     "[EXACT_BLOCK/GUI_BOILERPLATE] source/crb/widgets.py:277-282 MultiCheck.__init__, source/crb/widgets.py:463-468 MultiCheckTree.__init__ (6 stmts, 58 nodes, 100%)",
-    "[RENAMED_BLOCK/NEEDS_REVIEW] source/main.py:419-424 check_and_switch_profile_if_needed, source/main.py:1095-1100 main (6 stmts, 45 nodes, 100%)",
+    "[RENAMED_BLOCK/NEEDS_REVIEW] source/main.py:398-403 check_and_switch_profile_if_needed, source/main.py:1074-1079 main (6 stmts, 45 nodes, 100%)",
     "[EXACT_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:567-572 FormMainWindow._tab_village, source/crb/form_window.py:597-602 FormMainWindow._village_sub_upgrades (6 stmts, 44 nodes, 100%)",
     "[INTRA_FUNCTION_CLONE/TRUE_CLONE] source/autoit_ocr.py:385-396 normalize_yellow_loot, source/autoit_ocr.py:399-409 normalize_yellow_loot (5 stmts, 114 nodes, 100%)",
     "[RENAMED_BLOCK/NEEDS_REVIEW] source/clangames.py:706-711 ClanGames._find_best_edit_match, source/error_popup_watcher.py:69-74 _match_center (5 stmts, 81 nodes, 100%)",
@@ -1440,10 +1326,9 @@
     "[EXACT_BLOCK/NEEDS_REVIEW] source/profiles/profile_manager.py:350-354 ProfileManager.calibrate_profiles, source/profiles/profile_manager.py:534-538 ProfileManager.switch_to_profile (5 stmts, 44 nodes, 100%)",
     "[EXACT_BLOCK/GUI_BOILERPLATE] source/crb/icons.py:59-63 pixmap, source/crb/icons.py:77-81 logo_pixmap, source/crb/icons.py:95-99 write_app_icons (5 stmts, 42 nodes, 100%)",
     "[EXACT_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:440-444 FormMainWindow._attack_sub_loot_filter, source/crb/form_window.py:476-480 FormMainWindow._attack_sub_strategy_tuning, source/crb/form_window.py:508-512 FormMainWindow._attack_sub_ranked_war, source/crb/form_window.py:581-585 FormMainWindow._village_sub_collect (+11) (5 stmts, 41 nodes, 100%)",
-    "[EXACT_BLOCK/NEEDS_REVIEW] source/farming.py:333-337 run_farming, source/main.py:1200-1204 main (5 stmts, 39 nodes, 100%)",
     "[INTRA_FUNCTION_CLONE/NEEDS_REVIEW] source/zoomnorm.py:220-221 normalize, source/zoomnorm.py:224-225 normalize (5 stmts, 38 nodes, 100%)",
     "[EXACT_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:308-312 FormMainWindow._tab_attack, source/crb/form_window.py:567-571 FormMainWindow._tab_village, source/crb/form_window.py:597-601 FormMainWindow._village_sub_upgrades, source/crb/form_window.py:814-818 FormMainWindow._tab_clan (+1) (5 stmts, 37 nodes, 100%)",
-    "[RENAMED_BLOCK/NEEDS_REVIEW] source/clangames.py:54-58 ClanGames.__init__, source/farming.py:694-698 run_farming, source/main.py:428-432 check_and_switch_profile_if_needed (5 stmts, 30 nodes, 100%)",
+    "[RENAMED_BLOCK/NEEDS_REVIEW] source/clangames.py:54-58 ClanGames.__init__, source/main.py:407-411 check_and_switch_profile_if_needed (5 stmts, 30 nodes, 100%)",
     "[EXACT_BLOCK/NEEDS_REVIEW] source/clangames.py:696-707 ClanGames._find_best_edit_match, source/clangames.py:737-748 ClanGames._match_edit_region_with_reason (4 stmts, 141 nodes, 100%)",
     "[EXACT_BLOCK/NEEDS_REVIEW] source/pixel_checks.py:45-48 check_pixel, source/pixel_checks.py:64-67 pixel_distance (4 stmts, 83 nodes, 100%)",
     "[EXACT_BLOCK/NEEDS_REVIEW] source/attack/air_dragon.py:21-24 _build_dynamic_hero_lists, source/attack/alltroops.py:160-163 _hero_lists (4 stmts, 77 nodes, 100%)",
@@ -1455,7 +1340,7 @@
     "[EXACT_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:716-719 FormMainWindow._on_type_changed, source/crb/form_window.py:924-927 FormMainWindow._sync_cg_cbs_from_cfg, source/crb/form_window.py:932-935 FormMainWindow._on_cg_changed (4 stmts, 43 nodes, 100%)",
     "[RENAMED_BLOCK/NEEDS_REVIEW] source/profiles/profile_manager.py:328-332 ProfileManager.list_profiles, source/profiles/profile_manager.py:583-587 ProfileManager.get_enabled_profiles (4 stmts, 36 nodes, 100%)",
     "[EXACT_BLOCK/GUI_BOILERPLATE] source/crb/widgets.py:102-105 Stepper.__init__, source/crb/widgets.py:194-197 Segmented.__init__ (4 stmts, 34 nodes, 100%)",
-    "[INTRA_FUNCTION_CLONE/NEEDS_REVIEW] source/main.py:1169-1172 main, source/main.py:1201-1204 main (4 stmts, 34 nodes, 100%)",
+    "[INTRA_FUNCTION_CLONE/NEEDS_REVIEW] source/main.py:1148-1151 main, source/main.py:1185-1188 main (4 stmts, 34 nodes, 100%)",
     "[INTRA_FUNCTION_CLONE/NEEDS_REVIEW] source/clangames.py:654-657 ClanGames._handle_cg_troops, source/clangames.py:662-665 ClanGames._handle_cg_troops (4 stmts, 32 nodes, 100%)",
     "[EXACT_BLOCK/NEEDS_REVIEW] source/attack/alltroops.py:354-357 _wave_tanks, source/attack/alltroops.py:373-376 _wave_army (4 stmts, 30 nodes, 100%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/clangames.py:440-444 ClanGames._busy, source/clangames.py:457-461 ClanGames._failed (4 stmts, 82 nodes, 98%)",
@@ -1467,7 +1352,7 @@
     "[NEAR_BLOCK/NEEDS_REVIEW] source/vision.py:376-380 Vision.match_any_template, source/vision.py:1580-1584 Vision.find_request_available (4 stmts, 55 nodes, 97%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/vision.py:657-661 Vision.is_battle_end, source/vision.py:1580-1584 Vision.find_request_available (4 stmts, 55 nodes, 97%)",
     "[NEAR_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:661-664 FormMainWindow._build_tree_cat_page, source/crb/form_window.py:884-887 FormMainWindow._build_cg_cat_page (4 stmts, 49 nodes, 97%)",
-    "[NEAR_BLOCK/NEEDS_REVIEW] source/adb.py:68-72 _require_adb_path, source/startup.py:50-54 _require_adb_path (4 stmts, 41 nodes, 97%)",
+    "[NEAR_BLOCK/NEEDS_REVIEW] source/adb.py:70-74 _require_adb_path, source/startup.py:51-55 _require_adb_path (4 stmts, 41 nodes, 97%)",
     "[NEAR_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:261-264 FormMainWindow._tab_log, source/crb/form_window.py:644-647 FormMainWindow._build_tree_cat_page (4 stmts, 31 nodes, 95%)",
     "[NEAR_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:261-264 FormMainWindow._tab_log, source/crb/form_window.py:867-870 FormMainWindow._build_cg_cat_page (4 stmts, 31 nodes, 95%)",
     "[NEAR_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:261-264 FormMainWindow._tab_log, source/crb/form_window.py:1824-1827 FormMainWindow._tab_debug (4 stmts, 31 nodes, 95%)",
@@ -1506,7 +1391,6 @@
     "[NEAR_BLOCK/NEEDS_REVIEW] source/upgrades.py:610-613 _try_card, source/upgrades.py:617-620 _try_card (4 stmts, 47 nodes, 92%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/upgrades.py:610-613 _try_card, source/upgrades.py:640-643 _try_card (4 stmts, 47 nodes, 92%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/upgrades.py:617-620 _try_card, source/upgrades.py:640-643 _try_card (4 stmts, 47 nodes, 92%)",
-    "[NEAR_BLOCK/NEEDS_REVIEW] source/clangames.py:924-931 ClanGames.reset_army_slot, source/farming.py:648-655 run_farming (4 stmts, 52 nodes, 91%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:458-460 FormMainWindow._attack_sub_loot_filter, source/crb/form_window.py:1065-1067 FormMainWindow._smart_sub_attacks (4 stmts, 52 nodes, 91%)",
     "[NEAR_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:261-264 FormMainWindow._tab_log, source/crb/form_window.py:969-972 FormMainWindow._tab_stats (4 stmts, 31 nodes, 91%)",
     "[NEAR_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:440-443 FormMainWindow._attack_sub_loot_filter, source/crb/form_window.py:969-972 FormMainWindow._tab_stats (4 stmts, 31 nodes, 91%)",
@@ -1755,7 +1639,6 @@
     "[NEAR_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:1011-1014 FormMainWindow._tab_smart, source/crb/form_window.py:1023-1026 FormMainWindow._smart_sub_auto (4 stmts, 31 nodes, 86%)",
     "[NEAR_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:1011-1014 FormMainWindow._tab_smart, source/crb/form_window.py:1057-1060 FormMainWindow._smart_sub_attacks (4 stmts, 31 nodes, 86%)",
     "[NEAR_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:1011-1014 FormMainWindow._tab_smart, source/crb/form_window.py:1080-1083 FormMainWindow._smart_sub_remote (4 stmts, 31 nodes, 86%)",
-    "[NEAR_BLOCK/DIFFERENT_RESPONSIBILITY] source/farming.py:337-341 run_farming, source/main.py:1171-1175 main (4 stmts, 34 nodes, 86%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:444-448 FormMainWindow._attack_sub_loot_filter, source/crb/form_window.py:480-484 FormMainWindow._attack_sub_strategy_tuning (4 stmts, 46 nodes, 86%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:480-484 FormMainWindow._attack_sub_strategy_tuning, source/crb/form_window.py:512-516 FormMainWindow._attack_sub_ranked_war (4 stmts, 46 nodes, 86%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:480-484 FormMainWindow._attack_sub_strategy_tuning, source/crb/form_window.py:585-589 FormMainWindow._village_sub_collect (4 stmts, 46 nodes, 86%)",
@@ -1851,7 +1734,7 @@
   {
    "id": "dune.state-ownership",
    "severity": "warn",
-   "count": 8,
+   "count": 7,
    "violations": [
     "adb.DEBUG_VISION (owner=adb, writers=main)",
     "attack.deploy_zone.ENABLED (owner=attack.deploy_zone, writers=crb.form_window)",
@@ -1859,7 +1742,6 @@
     "main.active_config (owner=main, writers=crb.form_window, main)",
     "main.active_profiles (owner=main, writers=main, test_switch_cases)",
     "main.last_profile_switch (owner=main, writers=main, test_switch_cases)",
-    "main.loot_full_confirmed_profiles (owner=main, writers=farming, main)",
     "main.profile_loot_status (owner=main, writers=ui.bot_worker)"
    ]
   }
@@ -1867,44 +1749,57 @@
  "baseline_evaluation": {
   "new": {
    "dune.block-duplicate": [
+    "[RENAMED_BLOCK/NEEDS_REVIEW] source/clangames.py:54-58 ClanGames.__init__, source/main.py:407-411 check_and_switch_profile_if_needed (5 stmts, 30 nodes, 100%)",
     "[EXACT_BLOCK/NEEDS_REVIEW] source/attack/alltroops.py:354-357 _wave_tanks, source/attack/alltroops.py:373-376 _wave_army (4 stmts, 30 nodes, 100%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:444-448 FormMainWindow._attack_sub_loot_filter, source/crb/form_window.py:480-484 FormMainWindow._attack_sub_strategy_tuning (4 stmts, 46 nodes, 86%)"
    ]
   },
   "worsened": {
-   "dune.long-function": [
-    "source/main.py:637 main (635 dòng) [lines 633 -> 635]"
-   ],
    "dune.large-file": [
     "source/crb/form_window.py (1947 dòng) [lines 1942 -> 1947]"
    ]
   },
   "improved": {
    "dune.long-function": [
-    "source/farming.py:129 run_farming (850 dòng) [lines 863 -> 850]"
+    "source/main.py:616 main (621 dòng) [lines 633 -> 621]"
    ],
    "dune.complexity": [
-    "source/farming.py:129 run_farming (CC=225) [CC 230 -> 225]"
+    "source/main.py:616 main (CC=118) [CC 121 -> 118]"
    ]
   },
   "resolved": {
+   "dune.long-function": [
+    "source/farming.py run_farming"
+   ],
+   "dune.complexity": [
+    "source/farming.py run_farming"
+   ],
+   "dune.lazy-import": [
+    "farming -> main",
+    "farming -> attack.attacklogic",
+    "farming -> attack.attacklogic"
+   ],
    "dune.block-duplicate": [
+    "EXACT_BLOCK:source/farming.py run_farming | source/main.py main",
+    "EXACT_BLOCK:source/farming.py run_farming | source/main.py main",
+    "RENAMED_BLOCK:source/clangames.py ClanGames.__init__ | source/farming.py run_farming | source/main.py check_and_switch_profile_if_needed",
+    "NEAR_BLOCK:source/clangames.py ClanGames.reset_army_slot | source/farming.py run_farming",
     "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_strategy_tuning | source/crb/form_window.py FormMainWindow._village_sub_helpers",
     "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_strategy_tuning | source/crb/form_window.py FormMainWindow._clan_sub_clan",
+    "NEAR_BLOCK:source/farming.py run_farming | source/main.py main",
     "NEAR_BLOCK:source/attack/alltroops.py run_attack | source/attack/alltroops.py run_attack"
    ],
    "dune.state-ownership": [
-    "control.BotControl.stop_requested"
+    "control.BotControl.stop_requested",
+    "main.loot_full_confirmed_profiles"
    ]
   },
   "warnings": {
-   "dune.long-function": [
-    "source/main.py:637 main (635 dòng) [lines 633 -> 635]"
-   ],
    "dune.large-file": [
     "source/crb/form_window.py (1947 dòng) [lines 1942 -> 1947]"
    ],
    "dune.block-duplicate": [
+    "[RENAMED_BLOCK/NEEDS_REVIEW] source/clangames.py:54-58 ClanGames.__init__, source/main.py:407-411 check_and_switch_profile_if_needed (5 stmts, 30 nodes, 100%)",
     "[EXACT_BLOCK/NEEDS_REVIEW] source/attack/alltroops.py:354-357 _wave_tanks, source/attack/alltroops.py:373-376 _wave_army (4 stmts, 30 nodes, 100%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:444-448 FormMainWindow._attack_sub_loot_filter, source/crb/form_window.py:480-484 FormMainWindow._attack_sub_strategy_tuning (4 stmts, 46 nodes, 86%)"
    ]

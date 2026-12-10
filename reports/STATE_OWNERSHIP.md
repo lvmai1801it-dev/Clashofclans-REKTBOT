@@ -10,9 +10,8 @@ Phân vai: `OWNER` (module định nghĩa), `READER` (chỉ đọc), `CONFIRMED_
 | attack.deploy_zone.ENABLED | attack.deploy_zone | crb.form_window | — | — | SHARED_MUTABLE_STATE |
 | control.BotControl.paused | control | control, ui.bot_worker | — | crb.form_window, main, smart.service | SHARED_MUTABLE_STATE |
 | main.active_config | main | crb.form_window, main | — | smart | SHARED_MUTABLE_STATE |
-| main.active_profiles | main | main, test_switch_cases | — | clangames, crb.form_window, farming | SHARED_MUTABLE_STATE |
-| main.last_profile_switch | main | main, test_switch_cases | — | farming | SHARED_MUTABLE_STATE |
-| main.loot_full_confirmed_profiles | main | farming, main | — | — | SHARED_MUTABLE_STATE |
+| main.active_profiles | main | main, test_switch_cases | — | clangames, crb.form_window | SHARED_MUTABLE_STATE |
+| main.last_profile_switch | main | main, test_switch_cases | — | — | SHARED_MUTABLE_STATE |
 | main.profile_loot_status | main | ui.bot_worker | — | — | SHARED_MUTABLE_STATE |
 
 ## 2. Trọng tâm kiểm tra (GUI / Worker / BotControl / ADB / Config)
@@ -25,7 +24,7 @@ Phân vai: `OWNER` (module định nghĩa), `READER` (chỉ đọc), `CONFIRMED_
 | adb.EMULATOR_HOST | adb | adb | — | OWNED_STATE |
 | adb.EMULATOR_NAME | adb | adb | — | OWNED_STATE |
 | adb.EXPECTED_DPI | adb | — | main | OWNED_STATE |
-| adb.EXPECTED_SIZE | adb | — | crb.form_window, main | OWNED_STATE |
+| adb.EXPECTED_SIZE | adb | — | main | OWNED_STATE |
 | adb._CACHED_ADB_PATH | adb | adb | — | OWNED_STATE |
 | adb._CACHED_TARGET | adb | adb | — | OWNED_STATE |
 | attack.deploy_zone.ENABLED | attack.deploy_zone | crb.form_window | — | SHARED_MUTABLE_STATE |
@@ -43,12 +42,11 @@ Phân vai: `OWNER` (module định nghĩa), `READER` (chỉ đọc), `CONFIRMED_
 | control.BotControl.worker | control | control | smart.events, smart.service | OWNED_STATE |
 | main.GLOBAL_VISION | main | main | crb.form_window | OWNED_STATE |
 | main.active_config | main | crb.form_window, main | smart | SHARED_MUTABLE_STATE |
-| main.loot_full_confirmed_profiles | main | farming, main | — | SHARED_MUTABLE_STATE |
 | main.profile_loot_status | main | ui.bot_worker | — | SHARED_MUTABLE_STATE |
 
 ## 3. Quyền sở hữu cấu hình & file JSON
 
-- Tổng lượt đọc config key: **148** (21 key có nhiều module đọc — **bình thường, không phải vi phạm**).
+- Tổng lượt đọc config key: **136** (17 key có nhiều module đọc — **bình thường, không phải vi phạm**).
 - Config key có nhiều module ghi: **4**.
 - File JSON/config có nhiều đường ghi: **5**.
 

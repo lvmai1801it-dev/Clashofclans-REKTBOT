@@ -1,8 +1,8 @@
 # Engineering Harness V1.0 — Báo cáo audit
 
-- Thời điểm chạy: 2026-12-10 20:16:24
+- Thời điểm chạy: 2026-12-10 21:27:21
 - Python: 3.12.10  |  Nền tảng: win32
-- Thư mục nguồn: `source/` (98 module, 1285 class/hàm, 256 import cấp module, 186 import trong hàm)
+- Thư mục nguồn: `source/` (98 module, 1291 class/hàm, 232 import cấp module, 183 import trong hàm)
 - Phạm vi chỉ mục: chỉ `source/`. `tools/` và `tests/` được đọc để kiểm tra hàm có được dùng hay không, nhưng không nằm trong chỉ mục.
 - Chế độ: **chỉ đọc**. Không sửa `source/`, không chạy game, không kết nối tài khoản.
 
@@ -12,9 +12,9 @@
 |---|---|
 | Module Python | 98 |
 | Class | 55 |
-| Hàm / method | 1230 |
-| Import nội bộ (cấp module) | 256 |
-| Import trong hàm (lazy) | 186 |
+| Hàm / method | 1236 |
+| Import nội bộ (cấp module) | 232 |
+| Import trong hàm (lazy) | 183 |
 | Vòng import | 0 |
 | Import ngược tầng | 0 |
 | Cặp logic trùng khít | 2 |
@@ -32,7 +32,7 @@ Quy ước: module chỉ được import cùng tầng hoặc tầng thấp hơn.
 | 0 | utils |
 | 1 | autoit_ocr, cg_tree_gen, control, debug_dump, defaults, digit_ocr, fixed_points, ocr_regions, pixel_checks, stats, storage_checks |
 | 2 | actions, adb, error_popup_watcher, scheduler, ui2_zoom, vision, zoomnorm |
-| 3 | attack, battle_end, builder_base, capital, clangames, collect, donate, farming, gen_tree, helperhut, new_ui_intro, obstacles, profiles, ranked, recovery, rewards, smart, startup, supertroop, updates, upgrades, walls, war |
+| 3 | attack, battle_end, builder_base, capital, clangames, collect, donate, gen_tree, helperhut, home_core, new_ui_intro, obstacles, profiles, ranked, recovery, rewards, smart, startup, supertroop, updates, upgrades, walls, war |
 | 4 | crb, main, test_switch_cases, ui |
 
 **Không có vòng import.**
@@ -45,39 +45,37 @@ Quy ước: module chỉ được import cùng tầng hoặc tầng thấp hơn.
 |---|---|---|---|
 | dune.import-cycle | error | 0 | 0 |
 | dune.upward-dependency | error | 0 | 0 |
-| dune.long-function | warn | 7 | 0 |
-| dune.complexity | warn | 18 | 0 |
+| dune.long-function | warn | 6 | 0 |
+| dune.complexity | warn | 17 | 0 |
 | dune.large-file | warn | 2 | 0 |
 | dune.exact-duplicate | warn | 2 | 0 |
 | dune.renamed-duplicate | warn | 3 | 0 |
 | dune.near-duplicate | warn | 18 | 0 |
-| dune.lazy-import | info | 180 | 0 |
+| dune.lazy-import | info | 177 | 0 |
 | dune.dead-code | warn | 7 | 0 |
-| dune.block-duplicate | info | 426 | 0 |
-| dune.state-ownership | warn | 8 | 0 |
+| dune.block-duplicate | info | 422 | 0 |
+| dune.state-ownership | warn | 7 | 0 |
 
 ### dune.long-function — Hàm dài hơn 120 dòng
 
 - source/autoit_ocr.py:140 AutoItOcr.read (159 dòng)
 - source/clangames.py:267 ClanGames.run (137 dòng)
 - source/clangames.py:977 ClanGames.apply_cg_edit_if_needed (129 dòng)
-- source/farming.py:129 run_farming (850 dòng)
-- source/main.py:481 _check_compact_display (154 dòng)
-- source/main.py:637 main (635 dòng)
+- source/main.py:460 _check_compact_display (154 dòng)
+- source/main.py:616 main (621 dòng)
 - source/profiles/profile_manager.py:341 ProfileManager.calibrate_profiles (132 dòng)
 
 ### dune.complexity — Độ phức tạp vòng (cyclomatic) > 25
 
-- source/adb.py:686 prepare_display (CC=32)
+- source/adb.py:692 prepare_display (CC=32)
 - source/attack/lootmax.py:509 _deploy_spells_and_abilities (CC=47)
 - source/autoit_ocr.py:140 AutoItOcr.read (CC=28)
 - source/clangames.py:267 ClanGames.run (CC=36)
 - source/clangames.py:977 ClanGames.apply_cg_edit_if_needed (CC=30)
 - source/crb/upgrade_debug.py:75 _UpgradeScanThread.run (CC=38)
 - source/crb/widgets.py:498 MultiCheckTree._open (CC=29)
-- source/farming.py:129 run_farming (CC=225)
-- source/main.py:481 _check_compact_display (CC=36)
-- source/main.py:637 main (CC=121)
+- source/main.py:460 _check_compact_display (CC=36)
+- source/main.py:616 main (CC=118)
 - source/profiles/profile_manager.py:341 ProfileManager.calibrate_profiles (CC=33)
 - source/updates/engine.py:869 _startup_hook (CC=26)
 - source/upgrades.py:700 _run_tab (CC=44)
@@ -106,17 +104,17 @@ Quy ước: module chỉ được import cùng tầng hoặc tầng thấp hơn.
 ### dune.near-duplicate — Cặp logic gần giống nhau (ứng viên, chưa hợp nhất)
 
 - source/capital.py:63 _save <-> source/helperhut.py:43 _save (97%)
-- source/adb.py:67 _require_adb_path <-> source/startup.py:49 _require_adb_path (97%)
+- source/adb.py:69 _require_adb_path <-> source/startup.py:50 _require_adb_path (97%)
 - source/crb/form_window.py:728 FormMainWindow._upg_sub_army <-> source/crb/form_window.py:741 FormMainWindow._upg_sub_equipment (95%)
 - source/crb/form_window.py:728 FormMainWindow._upg_sub_army <-> source/crb/form_window.py:754 FormMainWindow._upg_sub_pet (95%)
 - source/crb/form_window.py:741 FormMainWindow._upg_sub_equipment <-> source/crb/form_window.py:754 FormMainWindow._upg_sub_pet (95%)
 - source/ocr_regions.py:534 read_attackbar_count <-> source/ocr_regions.py:560 read_attackbar_level (95%)
-- source/startup.py:379 start_adb <-> source/startup.py:384 kill_adb_server (94%)
+- source/startup.py:380 start_adb <-> source/startup.py:385 kill_adb_server (94%)
 - source/vision.py:1103 Vision.read_builders <-> source/vision.py:1118 Vision.read_lab_builder (92%)
 - source/crb/form_window.py:681 FormMainWindow._sync_type_cbs_from_cfg <-> source/crb/form_window.py:904 FormMainWindow._sync_cg_cbs_from_cfg (92%)
 - source/attack/air_dragon.py:17 _build_dynamic_hero_lists <-> source/attack/alltroops.py:158 _hero_lists (92%)
 - source/crb/widgets.py:268 MultiCheck.__init__ <-> source/crb/widgets.py:454 MultiCheckTree.__init__ (92%)
-- source/startup.py:203 get_default_adb_port <-> source/startup.py:212 get_emulator_display_name (92%)
+- source/startup.py:204 get_default_adb_port <-> source/startup.py:213 get_emulator_display_name (92%)
 - source/crb/form_window.py:307 FormMainWindow._tab_attack <-> source/crb/form_window.py:1010 FormMainWindow._tab_smart (90%)
 - source/vision.py:530 Vision.find_army_button <-> source/vision.py:547 Vision.find_army_dropdown (90%)
 - source/profiles/profile_manager.py:327 ProfileManager.list_profiles <-> source/profiles/profile_manager.py:582 ProfileManager.get_enabled_profiles (89%)
@@ -128,9 +126,9 @@ Quy ước: module chỉ được import cùng tầng hoặc tầng thấp hơn.
 
 - actions -> ui2_zoom (dòng 37)
 - actions -> vision (dòng 179)
-- adb -> control (dòng 139)
-- adb -> control (dòng 484)
-- adb -> startup (dòng 494)
+- adb -> control (dòng 141)
+- adb -> control (dòng 486)
+- adb -> startup (dòng 496)
 - attack.air_dragon -> smart (dòng 52)
 - attack.alltroops -> attack.lootmax (dòng 314)
 - attack.attacklogic -> attack (dòng 461)
@@ -156,7 +154,7 @@ Quy ước: module chỉ được import cùng tầng hoặc tầng thấp hơn.
 - capital -> ui2_zoom (dòng 107)
 - capital -> adb (dòng 171)
 - clangames -> main (dòng 849)
-- … và 150 mục nữa (đầy đủ trong `reports/audit_findings.json`).
+- … và 147 mục nữa (đầy đủ trong `reports/audit_findings.json`).
 
 ### dune.dead-code — Hàm cấp module không được tham chiếu
 
@@ -178,9 +176,8 @@ Quy ước: module chỉ được import cùng tầng hoặc tầng thấp hơn.
 - [INTRA_FUNCTION_CLONE/TRUE_CLONE] source/clangames.py:590-611 ClanGames._handle_cg_troops, source/clangames.py:622-643 ClanGames._handle_cg_troops (6 stmts, 208 nodes, 100%)
 - [EXACT_BLOCK/TRUE_CLONE] source/clangames.py:436-441 ClanGames._busy, source/clangames.py:453-458 ClanGames._failed (6 stmts, 108 nodes, 100%)
 - [EXACT_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:1416-1421 FormMainWindow._build_deck, source/crb/form_window.py:1771-1776 FormMainWindow._refresh_stats (6 stmts, 69 nodes, 100%)
-- [EXACT_BLOCK/TRUE_CLONE] source/farming.py:334-340 run_farming, source/main.py:1169-1175 main (6 stmts, 60 nodes, 100%)
 - [EXACT_BLOCK/GUI_BOILERPLATE] source/crb/widgets.py:277-282 MultiCheck.__init__, source/crb/widgets.py:463-468 MultiCheckTree.__init__ (6 stmts, 58 nodes, 100%)
-- [RENAMED_BLOCK/NEEDS_REVIEW] source/main.py:419-424 check_and_switch_profile_if_needed, source/main.py:1095-1100 main (6 stmts, 45 nodes, 100%)
+- [RENAMED_BLOCK/NEEDS_REVIEW] source/main.py:398-403 check_and_switch_profile_if_needed, source/main.py:1074-1079 main (6 stmts, 45 nodes, 100%)
 - [EXACT_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:567-572 FormMainWindow._tab_village, source/crb/form_window.py:597-602 FormMainWindow._village_sub_upgrades (6 stmts, 44 nodes, 100%)
 - [INTRA_FUNCTION_CLONE/TRUE_CLONE] source/autoit_ocr.py:385-396 normalize_yellow_loot, source/autoit_ocr.py:399-409 normalize_yellow_loot (5 stmts, 114 nodes, 100%)
 - [RENAMED_BLOCK/NEEDS_REVIEW] source/clangames.py:706-711 ClanGames._find_best_edit_match, source/error_popup_watcher.py:69-74 _match_center (5 stmts, 81 nodes, 100%)
@@ -190,10 +187,9 @@ Quy ước: module chỉ được import cùng tầng hoặc tầng thấp hơn.
 - [EXACT_BLOCK/NEEDS_REVIEW] source/profiles/profile_manager.py:350-354 ProfileManager.calibrate_profiles, source/profiles/profile_manager.py:534-538 ProfileManager.switch_to_profile (5 stmts, 44 nodes, 100%)
 - [EXACT_BLOCK/GUI_BOILERPLATE] source/crb/icons.py:59-63 pixmap, source/crb/icons.py:77-81 logo_pixmap, source/crb/icons.py:95-99 write_app_icons (5 stmts, 42 nodes, 100%)
 - [EXACT_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:440-444 FormMainWindow._attack_sub_loot_filter, source/crb/form_window.py:476-480 FormMainWindow._attack_sub_strategy_tuning, source/crb/form_window.py:508-512 FormMainWindow._attack_sub_ranked_war, source/crb/form_window.py:581-585 FormMainWindow._village_sub_collect (+11) (5 stmts, 41 nodes, 100%)
-- [EXACT_BLOCK/NEEDS_REVIEW] source/farming.py:333-337 run_farming, source/main.py:1200-1204 main (5 stmts, 39 nodes, 100%)
 - [INTRA_FUNCTION_CLONE/NEEDS_REVIEW] source/zoomnorm.py:220-221 normalize, source/zoomnorm.py:224-225 normalize (5 stmts, 38 nodes, 100%)
 - [EXACT_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:308-312 FormMainWindow._tab_attack, source/crb/form_window.py:567-571 FormMainWindow._tab_village, source/crb/form_window.py:597-601 FormMainWindow._village_sub_upgrades, source/crb/form_window.py:814-818 FormMainWindow._tab_clan (+1) (5 stmts, 37 nodes, 100%)
-- [RENAMED_BLOCK/NEEDS_REVIEW] source/clangames.py:54-58 ClanGames.__init__, source/farming.py:694-698 run_farming, source/main.py:428-432 check_and_switch_profile_if_needed (5 stmts, 30 nodes, 100%)
+- [RENAMED_BLOCK/NEEDS_REVIEW] source/clangames.py:54-58 ClanGames.__init__, source/main.py:407-411 check_and_switch_profile_if_needed (5 stmts, 30 nodes, 100%)
 - [EXACT_BLOCK/NEEDS_REVIEW] source/clangames.py:696-707 ClanGames._find_best_edit_match, source/clangames.py:737-748 ClanGames._match_edit_region_with_reason (4 stmts, 141 nodes, 100%)
 - [EXACT_BLOCK/NEEDS_REVIEW] source/pixel_checks.py:45-48 check_pixel, source/pixel_checks.py:64-67 pixel_distance (4 stmts, 83 nodes, 100%)
 - [EXACT_BLOCK/NEEDS_REVIEW] source/attack/air_dragon.py:21-24 _build_dynamic_hero_lists, source/attack/alltroops.py:160-163 _hero_lists (4 stmts, 77 nodes, 100%)
@@ -205,7 +201,7 @@ Quy ước: module chỉ được import cùng tầng hoặc tầng thấp hơn.
 - [EXACT_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:716-719 FormMainWindow._on_type_changed, source/crb/form_window.py:924-927 FormMainWindow._sync_cg_cbs_from_cfg, source/crb/form_window.py:932-935 FormMainWindow._on_cg_changed (4 stmts, 43 nodes, 100%)
 - [RENAMED_BLOCK/NEEDS_REVIEW] source/profiles/profile_manager.py:328-332 ProfileManager.list_profiles, source/profiles/profile_manager.py:583-587 ProfileManager.get_enabled_profiles (4 stmts, 36 nodes, 100%)
 - [EXACT_BLOCK/GUI_BOILERPLATE] source/crb/widgets.py:102-105 Stepper.__init__, source/crb/widgets.py:194-197 Segmented.__init__ (4 stmts, 34 nodes, 100%)
-- [INTRA_FUNCTION_CLONE/NEEDS_REVIEW] source/main.py:1169-1172 main, source/main.py:1201-1204 main (4 stmts, 34 nodes, 100%)
+- [INTRA_FUNCTION_CLONE/NEEDS_REVIEW] source/main.py:1148-1151 main, source/main.py:1185-1188 main (4 stmts, 34 nodes, 100%)
 - [INTRA_FUNCTION_CLONE/NEEDS_REVIEW] source/clangames.py:654-657 ClanGames._handle_cg_troops, source/clangames.py:662-665 ClanGames._handle_cg_troops (4 stmts, 32 nodes, 100%)
 - [EXACT_BLOCK/NEEDS_REVIEW] source/attack/alltroops.py:354-357 _wave_tanks, source/attack/alltroops.py:373-376 _wave_army (4 stmts, 30 nodes, 100%)
 - [NEAR_BLOCK/NEEDS_REVIEW] source/clangames.py:440-444 ClanGames._busy, source/clangames.py:457-461 ClanGames._failed (4 stmts, 82 nodes, 98%)
@@ -217,7 +213,7 @@ Quy ước: module chỉ được import cùng tầng hoặc tầng thấp hơn.
 - [NEAR_BLOCK/NEEDS_REVIEW] source/vision.py:376-380 Vision.match_any_template, source/vision.py:1580-1584 Vision.find_request_available (4 stmts, 55 nodes, 97%)
 - [NEAR_BLOCK/NEEDS_REVIEW] source/vision.py:657-661 Vision.is_battle_end, source/vision.py:1580-1584 Vision.find_request_available (4 stmts, 55 nodes, 97%)
 - [NEAR_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:661-664 FormMainWindow._build_tree_cat_page, source/crb/form_window.py:884-887 FormMainWindow._build_cg_cat_page (4 stmts, 49 nodes, 97%)
-- [NEAR_BLOCK/NEEDS_REVIEW] source/adb.py:68-72 _require_adb_path, source/startup.py:50-54 _require_adb_path (4 stmts, 41 nodes, 97%)
+- [NEAR_BLOCK/NEEDS_REVIEW] source/adb.py:70-74 _require_adb_path, source/startup.py:51-55 _require_adb_path (4 stmts, 41 nodes, 97%)
 - [NEAR_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:261-264 FormMainWindow._tab_log, source/crb/form_window.py:644-647 FormMainWindow._build_tree_cat_page (4 stmts, 31 nodes, 95%)
 - [NEAR_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:261-264 FormMainWindow._tab_log, source/crb/form_window.py:867-870 FormMainWindow._build_cg_cat_page (4 stmts, 31 nodes, 95%)
 - [NEAR_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:261-264 FormMainWindow._tab_log, source/crb/form_window.py:1824-1827 FormMainWindow._tab_debug (4 stmts, 31 nodes, 95%)
@@ -230,7 +226,9 @@ Quy ước: module chỉ được import cùng tầng hoặc tầng thấp hơn.
 - [NEAR_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:611-614 FormMainWindow._upg_sub_building_hero, source/crb/form_window.py:755-758 FormMainWindow._upg_sub_pet (4 stmts, 31 nodes, 95%)
 - [NEAR_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:611-614 FormMainWindow._upg_sub_building_hero, source/crb/form_window.py:768-771 FormMainWindow._village_sub_builder (4 stmts, 31 nodes, 95%)
 - [NEAR_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:611-614 FormMainWindow._upg_sub_building_hero, source/crb/form_window.py:790-793 FormMainWindow._village_sub_helpers (4 stmts, 31 nodes, 95%)
-- … và 366 mục nữa (đầy đủ trong `reports/audit_findings.json`).
+- [NEAR_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:611-614 FormMainWindow._upg_sub_building_hero, source/crb/form_window.py:825-828 FormMainWindow._clan_sub_clan (4 stmts, 31 nodes, 95%)
+- [NEAR_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:611-614 FormMainWindow._upg_sub_building_hero, source/crb/form_window.py:940-943 FormMainWindow._clan_sub_schedule (4 stmts, 31 nodes, 95%)
+- … và 362 mục nữa (đầy đủ trong `reports/audit_findings.json`).
 
 ### dune.state-ownership — Trạng thái dùng chung bị ghi từ nhiều module hoặc ngoài module sở hữu
 
@@ -240,7 +238,6 @@ Quy ước: module chỉ được import cùng tầng hoặc tầng thấp hơn.
 - main.active_config (owner=main, writers=crb.form_window, main)
 - main.active_profiles (owner=main, writers=main, test_switch_cases)
 - main.last_profile_switch (owner=main, writers=main, test_switch_cases)
-- main.loot_full_confirmed_profiles (owner=main, writers=farming, main)
 - main.profile_loot_status (owner=main, writers=ui.bot_worker)
 
 ## 4. Ứng viên trùng lặp logic
@@ -273,17 +270,17 @@ Ngưỡng gần giống: **85%**. Chuẩn hoá giữ nguyên hằng số, toán 
 | Mức giống | A | B | Đề xuất |
 |---|---|---|---|
 | 97% | source/capital.py:63 `_save` | source/helperhut.py:43 `_save` | Xem xét hợp nhất |
-| 97% | source/adb.py:67 `_require_adb_path` | source/startup.py:49 `_require_adb_path` | Xem xét hợp nhất |
+| 97% | source/adb.py:69 `_require_adb_path` | source/startup.py:50 `_require_adb_path` | Xem xét hợp nhất |
 | 95% | source/crb/form_window.py:728 `FormMainWindow._upg_sub_army` | source/crb/form_window.py:741 `FormMainWindow._upg_sub_equipment` | Kiểm tra thủ công |
 | 95% | source/crb/form_window.py:728 `FormMainWindow._upg_sub_army` | source/crb/form_window.py:754 `FormMainWindow._upg_sub_pet` | Kiểm tra thủ công |
 | 95% | source/crb/form_window.py:741 `FormMainWindow._upg_sub_equipment` | source/crb/form_window.py:754 `FormMainWindow._upg_sub_pet` | Kiểm tra thủ công |
 | 95% | source/ocr_regions.py:534 `read_attackbar_count` | source/ocr_regions.py:560 `read_attackbar_level` | Kiểm tra thủ công |
-| 94% | source/startup.py:379 `start_adb` | source/startup.py:384 `kill_adb_server` | Kiểm tra thủ công |
+| 94% | source/startup.py:380 `start_adb` | source/startup.py:385 `kill_adb_server` | Kiểm tra thủ công |
 | 92% | source/vision.py:1103 `Vision.read_builders` | source/vision.py:1118 `Vision.read_lab_builder` | Kiểm tra thủ công |
 | 92% | source/crb/form_window.py:681 `FormMainWindow._sync_type_cbs_from_cfg` | source/crb/form_window.py:904 `FormMainWindow._sync_cg_cbs_from_cfg` | Kiểm tra thủ công |
 | 92% | source/attack/air_dragon.py:17 `_build_dynamic_hero_lists` | source/attack/alltroops.py:158 `_hero_lists` | Kiểm tra thủ công |
 | 92% | source/crb/widgets.py:268 `MultiCheck.__init__` | source/crb/widgets.py:454 `MultiCheckTree.__init__` | Kiểm tra thủ công |
-| 92% | source/startup.py:203 `get_default_adb_port` | source/startup.py:212 `get_emulator_display_name` | Kiểm tra thủ công |
+| 92% | source/startup.py:204 `get_default_adb_port` | source/startup.py:213 `get_emulator_display_name` | Kiểm tra thủ công |
 | 90% | source/crb/form_window.py:307 `FormMainWindow._tab_attack` | source/crb/form_window.py:1010 `FormMainWindow._tab_smart` | Kiểm tra thủ công |
 | 90% | source/vision.py:530 `Vision.find_army_button` | source/vision.py:547 `Vision.find_army_dropdown` | Kiểm tra thủ công |
 | 89% | source/profiles/profile_manager.py:327 `ProfileManager.list_profiles` | source/profiles/profile_manager.py:582 `ProfileManager.get_enabled_profiles` | Kiểm tra thủ công |
@@ -320,15 +317,14 @@ Ngưỡng gần giống: **85%**. Chuẩn hoá giữ nguyên hằng số, toán 
 
 ## 6. Quyền sở hữu trạng thái và cấu hình
 
-- Số lượt đọc config key: **148**.
-- Config key được đọc bởi nhiều module: **21**.
+- Số lượt đọc config key: **136**.
+- Config key được đọc bởi nhiều module: **17**.
 
 | Config key | Module đọc |
 |---|---|
 | APP_LAUNCH_DIR | attack.csv_script, ui2_zoom, utils.runtime_paths |
 | AUTO_UPGRADE_KEEP_BUILDERS | crb.upgrade_debug, upgrades |
 | AUTO_UPGRADE_TYPES | crb.form_window, upgrades |
-| BB_ONLY | farming, main |
 | CG_SELECTED_CHALLENGES | clangames, crb.form_window |
 | CG_TROOP_CHALLENGES | clangames, main |
 | CSV_ATTACK_SCRIPT | attack.csv_script, crb.form_window, war |
@@ -336,16 +332,13 @@ Ngưỡng gần giống: **85%**. Chuẩn hoá giữ nguyên hằng số, toán 
 | EMULATOR_IP | crb.form_window, crb.store, main |
 | EMULATOR_PORT | crb.form_window, crb.store, main |
 | EMULATOR_SELECTION | crb.form_window, crb.store |
-| MULTI_VILLAGE_ENABLED | clangames, crb.form_window, farming, main, scheduler, smart.economy |
+| MULTI_VILLAGE_ENABLED | clangames, crb.form_window, main, scheduler, smart.economy |
 | SCHED_BREAKS_ENABLED | crb.form_window, scheduler |
-| SELECTED_ARMY_SLOT | clangames, farming |
-| SELECTED_ATTACK_STRATEGY | clangames, crb.form_window, farming, ranked, war |
+| SELECTED_ATTACK_STRATEGY | clangames, crb.form_window, home_core, ranked, war |
 | START_PROFILE | main, profiles.profile_manager |
-| SWITCH_ON_BUILDERS_BUSY | farming, test_switch_cases |
-| SWITCH_ON_LOOT_FULL | farming, smart.economy, test_switch_cases |
-| UPGRADE_WALLS | farming, smart.economy |
+| SWITCH_ON_LOOT_FULL | smart.economy, test_switch_cases |
 | VILLAGE_COUNT | main, profiles.profile_manager |
-| VILLAGE_SWITCH_MINUTES | farming, main, test_switch_cases |
+| VILLAGE_SWITCH_MINUTES | main, test_switch_cases |
 
 ### 6.1 Trạng thái cấp module / class bị ghi từ nhiều module hoặc ngoài chủ sở hữu
 
@@ -355,9 +348,8 @@ Ngưỡng gần giống: **85%**. Chuẩn hoá giữ nguyên hằng số, toán 
 | attack.deploy_zone.ENABLED | attack.deploy_zone | crb.form_window |  |
 | control.BotControl.paused | control | control, ui.bot_worker | crb.form_window, main, smart.service |
 | main.active_config | main | crb.form_window, main | smart |
-| main.active_profiles | main | main, test_switch_cases | clangames, crb.form_window, farming |
-| main.last_profile_switch | main | main, test_switch_cases | farming |
-| main.loot_full_confirmed_profiles | main | farming, main |  |
+| main.active_profiles | main | main, test_switch_cases | clangames, crb.form_window |
+| main.last_profile_switch | main | main, test_switch_cases |  |
 | main.profile_loot_status | main | ui.bot_worker |  |
 
 Đây là các trạng thái dùng chung có nhiều nơi ghi hoặc bị ghi ngoài module sở hữu (chi tiết phân vai OWNER/READER/CONFIRMED_WRITER/SUSPECTED_WRITER và config JSON nằm trong `reports/STATE_OWNERSHIP.md`).
@@ -366,10 +358,9 @@ Ngưỡng gần giống: **85%**. Chuẩn hoá giữ nguyên hằng số, toán 
 
 | File: dòng | Hàm | Dòng | CC |
 |---|---|---|---|
-| source/farming.py:129 | run_farming | 850 | 225 |
-| source/main.py:637 | main | 635 | 121 |
+| source/main.py:616 | main | 621 | 118 |
 | source/autoit_ocr.py:140 | AutoItOcr.read | 159 | 28 |
-| source/main.py:481 | _check_compact_display | 154 | 36 |
+| source/main.py:460 | _check_compact_display | 154 | 36 |
 | source/clangames.py:267 | ClanGames.run | 137 | 36 |
 | source/profiles/profile_manager.py:341 | ProfileManager.calibrate_profiles | 132 | 33 |
 | source/clangames.py:977 | ClanGames.apply_cg_edit_if_needed | 129 | 30 |
@@ -386,6 +377,7 @@ Ngưỡng gần giống: **85%**. Chuẩn hoá giữ nguyên hằng số, toán 
 | source/crb/upgrade_debug.py:75 | _UpgradeScanThread.run | 90 | 38 |
 | source/attack/air_dragon.py:30 | run_air_attack | 89 | 13 |
 | source/profiles/profile_manager.py:493 | ProfileManager.switch_to_profile | 88 | 20 |
+| source/vision.py:236 | Vision._detect_tabs_for_scale | 85 | 31 |
 
 ## 8. Đề xuất xử lý (chưa thực hiện)
 
