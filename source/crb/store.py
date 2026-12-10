@@ -147,10 +147,11 @@ class SettingsStore:
         return resolve_writable_path('bot.config')
 
     def ui_prefs(self):
-        try:
-            data = json.loads(self._bot_config_path().read_text(encoding='utf-8'))
-        except Exception:
-            data = {}
+        with BOT_CONFIG_LOCK:                 # same lock as the writers: no torn read
+            try:
+                data = json.loads(self._bot_config_path().read_text(encoding='utf-8'))
+            except Exception:
+                data = {}
         prefs = data.get('crb_ui') if isinstance(data, dict) else None
         out = {'scheme': 'night', 'text_scale': 1.0, 'reduce_motion': False, 'window': None,
                'last_page': 'dashboard', 'lang': 'vi'}

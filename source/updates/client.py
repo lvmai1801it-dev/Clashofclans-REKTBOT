@@ -66,10 +66,11 @@ def _config_path():
 
 
 def load_prefs():
-    try:
-        data = json.loads(_config_path().read_text(encoding='utf-8'))
-    except (OSError, ValueError):
-        data = {}
+    with BOT_CONFIG_LOCK:                 # same lock as the writers: no torn read
+        try:
+            data = json.loads(_config_path().read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            data = {}
     prefs = dict(DEFAULT_PREFS)
     if isinstance(data, dict) and isinstance(data.get('updates'), dict):
         prefs.update(data['updates'])

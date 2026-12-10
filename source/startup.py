@@ -139,13 +139,14 @@ def _default_bot_config():
 
 def _load_bot_config():
     defaults = _default_bot_config()
-    if not BOT_CONFIG_PATH.exists():
-        return defaults
-    try:
-        data = json.loads(BOT_CONFIG_PATH.read_text(encoding='utf-8'))
-    except Exception:
-        print('[STARTUP] bot.config is invalid JSON; recreating defaults')
-        return defaults
+    with BOT_CONFIG_LOCK:                     # same lock as the writers: no torn read
+        if not BOT_CONFIG_PATH.exists():
+            return defaults
+        try:
+            data = json.loads(BOT_CONFIG_PATH.read_text(encoding='utf-8'))
+        except Exception:
+            print('[STARTUP] bot.config is invalid JSON; recreating defaults')
+            return defaults
     if not isinstance(data, dict):
         return defaults
     state = data.get('emulator_config_state')
