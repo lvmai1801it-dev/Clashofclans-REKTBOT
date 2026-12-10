@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T00:50:24",
+ "generated": "2026-12-10T10:02:35",
  "counts": {
   "modules": 98,
   "symbols": 1263,
@@ -882,12 +882,12 @@
    "details": [
     {
      "module": "ui.bot_worker",
-     "line": 183,
+     "line": 188,
      "kind": "attr_assign"
     },
     {
      "module": "ui.bot_worker",
-     "line": 190,
+     "line": 195,
      "kind": "attr_assign"
     }
    ]
@@ -916,7 +916,7 @@
    "details": [
     {
      "module": "ui.bot_worker",
-     "line": 124,
+     "line": 129,
      "kind": "attr_assign"
     }
    ]
@@ -1127,17 +1127,17 @@
    "details": [
     {
      "module": "ui.bot_worker",
-     "line": 97,
+     "line": 102,
      "kind": "attr_assign"
     },
     {
      "module": "ui.bot_worker",
-     "line": 130,
+     "line": 135,
      "kind": "attr_assign"
     },
     {
      "module": "ui.bot_worker",
-     "line": 198,
+     "line": 203,
      "kind": "attr_assign"
     }
    ]
@@ -1408,10 +1408,10 @@
     "smart.service -> adb (dòng 62)",
     "smart.service -> control (dòng 74)",
     "smart.service -> control (dòng 86)",
-    "ui.bot_worker -> smart (dòng 115)",
-    "ui.bot_worker -> smart.events (dòng 115)",
-    "ui.bot_worker -> adb (dòng 136)",
-    "ui.bot_worker -> startup (dòng 137)",
+    "ui.bot_worker -> smart (dòng 120)",
+    "ui.bot_worker -> smart.events (dòng 120)",
+    "ui.bot_worker -> adb (dòng 141)",
+    "ui.bot_worker -> startup (dòng 142)",
     "ui2_zoom -> zoomnorm (dòng 362)",
     "ui2_zoom -> zoomnorm (dòng 416)",
     "ui2_zoom -> zoomnorm (dòng 439)",

@@ -150,6 +150,28 @@ class StopPropagationTest(unittest.TestCase):
         ctl.reset_session()
         adb.check_stop()                              # clean session: no raise
 
+    def test_worker_run_honours_a_stop_that_landed_before_the_session(self):
+        # BUG FOUND by the Phase 5 runtime probe: Stop pressed in the milliseconds between
+        # QThread.start() and run()'s reset_session() was erased, so the bot ran a whole
+        # unwanted session and stop() ended in terminate(). run() must bail out instead.
+        import ui.bot_worker as bw
+        ctl = _fresh()
+        ctl.request_stop()                            # Stop clicked right after Start
+        finished = []
+
+        class FakeWorker:
+            run = bw.BotWorker.run                    # the real run() on a plain object
+            status = type('S', (), {'emit': staticmethod(lambda *_a: finished.append('status'))})()
+            stats = None
+            log_path = None
+
+        w = FakeWorker()
+        with patch.object(bw.main, 'stop_error_popup_watchdog_for_cleanup'), \
+             patch.object(bw.control.BotControl, 'stop_requested', True, create=True):
+            w.run()                                   # must return immediately, no session
+        self.assertEqual(finished, [])                # no 'Running' was emitted
+        self.assertTrue(ctl.stop_requested)           # the request was not erased
+
 
 if __name__ == '__main__':
     unittest.main()

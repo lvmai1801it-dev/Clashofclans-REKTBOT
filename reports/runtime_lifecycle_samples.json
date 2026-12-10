@@ -1,0 +1,1046 @@
+{
+ "scenarios": [
+  {
+   "scenario": "start_stop_immediate",
+   "threads_after": [
+    "MainThread"
+   ],
+   "extra_threads": [],
+   "tag": "start_stop_immediate",
+   "stop_latency_ms": 3491.6,
+   "finished": true,
+   "leaked_threads": []
+  },
+  {
+   "scenario": "stop_during_startup_1",
+   "threads_after": [
+    "MainThread"
+   ],
+   "extra_threads": [],
+   "tag": "stop_during_startup_1",
+   "stop_latency_ms": 426.1,
+   "finished": true,
+   "leaked_threads": []
+  },
+  {
+   "scenario": "stop_during_startup_2",
+   "threads_after": [
+    "MainThread"
+   ],
+   "extra_threads": [],
+   "tag": "stop_during_startup_2",
+   "stop_latency_ms": 377.6,
+   "finished": true,
+   "leaked_threads": []
+  },
+  {
+   "scenario": "stop_during_startup_3",
+   "threads_after": [
+    "MainThread"
+   ],
+   "extra_threads": [],
+   "tag": "stop_during_startup_3",
+   "stop_latency_ms": 375.3,
+   "finished": true,
+   "leaked_threads": []
+  },
+  {
+   "scenario": "start_pause_resume_stop",
+   "threads_after": [
+    "MainThread"
+   ],
+   "extra_threads": [],
+   "tag": "start_pause_resume_stop",
+   "stop_latency_ms": 117.5,
+   "finished": true,
+   "leaked_threads": []
+  },
+  {
+   "scenario": "start_stop_then_restart",
+   "threads_after": [
+    "MainThread"
+   ],
+   "extra_threads": [],
+   "tag": "first_of_restart",
+   "stop_latency_ms": 871.3,
+   "finished": true,
+   "leaked_threads": []
+  },
+  {
+   "scenario": "restart_second_session",
+   "threads_after": [
+    "MainThread"
+   ],
+   "extra_threads": [],
+   "tag": "restart_second_session",
+   "stop_latency_ms": 377.5,
+   "finished": true,
+   "leaked_threads": []
+  },
+  {
+   "scenario": "repeat_cycle_01",
+   "threads_after": [
+    "MainThread"
+   ],
+   "extra_threads": [],
+   "tag": "repeat_cycle_01",
+   "stop_latency_ms": 122.6,
+   "finished": true,
+   "leaked_threads": []
+  },
+  {
+   "scenario": "repeat_cycle_02",
+   "threads_after": [
+    "MainThread"
+   ],
+   "extra_threads": [],
+   "tag": "repeat_cycle_02",
+   "stop_latency_ms": 124.2,
+   "finished": true,
+   "leaked_threads": []
+  },
+  {
+   "scenario": "repeat_cycle_03",
+   "threads_after": [
+    "MainThread"
+   ],
+   "extra_threads": [],
+   "tag": "repeat_cycle_03",
+   "stop_latency_ms": 187.1,
+   "finished": true,
+   "leaked_threads": []
+  },
+  {
+   "scenario": "repeat_cycle_04",
+   "threads_after": [
+    "MainThread"
+   ],
+   "extra_threads": [],
+   "tag": "repeat_cycle_04",
+   "stop_latency_ms": 116.7,
+   "finished": true,
+   "leaked_threads": []
+  },
+  {
+   "scenario": "repeat_cycle_05",
+   "threads_after": [
+    "MainThread"
+   ],
+   "extra_threads": [],
+   "tag": "repeat_cycle_05",
+   "stop_latency_ms": 115.0,
+   "finished": true,
+   "leaked_threads": []
+  },
+  {
+   "scenario": "repeat_cycle_06",
+   "threads_after": [
+    "MainThread"
+   ],
+   "extra_threads": [],
+   "tag": "repeat_cycle_06",
+   "stop_latency_ms": 125.8,
+   "finished": true,
+   "leaked_threads": []
+  },
+  {
+   "scenario": "repeat_cycle_07",
+   "threads_after": [
+    "MainThread"
+   ],
+   "extra_threads": [],
+   "tag": "repeat_cycle_07",
+   "stop_latency_ms": 118.5,
+   "finished": true,
+   "leaked_threads": []
+  },
+  {
+   "scenario": "repeat_cycle_08",
+   "threads_after": [
+    "MainThread"
+   ],
+   "extra_threads": [],
+   "tag": "repeat_cycle_08",
+   "stop_latency_ms": 117.8,
+   "finished": true,
+   "leaked_threads": []
+  },
+  {
+   "scenario": "repeat_cycle_09",
+   "threads_after": [
+    "MainThread"
+   ],
+   "extra_threads": [],
+   "tag": "repeat_cycle_09",
+   "stop_latency_ms": 119.7,
+   "finished": true,
+   "leaked_threads": []
+  },
+  {
+   "scenario": "repeat_cycle_10",
+   "threads_after": [
+    "MainThread"
+   ],
+   "extra_threads": [],
+   "tag": "repeat_cycle_10",
+   "stop_latency_ms": 123.8,
+   "finished": true,
+   "leaked_threads": []
+  },
+  {
+   "scenario": "repeat_cycle_11",
+   "threads_after": [
+    "MainThread"
+   ],
+   "extra_threads": [],
+   "tag": "repeat_cycle_11",
+   "stop_latency_ms": 125.2,
+   "finished": true,
+   "leaked_threads": []
+  },
+  {
+   "scenario": "repeat_cycle_12",
+   "threads_after": [
+    "MainThread"
+   ],
+   "extra_threads": [],
+   "tag": "repeat_cycle_12",
+   "stop_latency_ms": 196.7,
+   "finished": true,
+   "leaked_threads": []
+  },
+  {
+   "scenario": "repeat_cycle_13",
+   "threads_after": [
+    "MainThread"
+   ],
+   "extra_threads": [],
+   "tag": "repeat_cycle_13",
+   "stop_latency_ms": 124.0,
+   "finished": true,
+   "leaked_threads": []
+  },
+  {
+   "scenario": "repeat_cycle_14",
+   "threads_after": [
+    "MainThread"
+   ],
+   "extra_threads": [],
+   "tag": "repeat_cycle_14",
+   "stop_latency_ms": 125.8,
+   "finished": true,
+   "leaked_threads": []
+  },
+  {
+   "scenario": "repeat_cycle_15",
+   "threads_after": [
+    "MainThread"
+   ],
+   "extra_threads": [],
+   "tag": "repeat_cycle_15",
+   "stop_latency_ms": 125.1,
+   "finished": true,
+   "leaked_threads": []
+  },
+  {
+   "scenario": "repeat_cycle_16",
+   "threads_after": [
+    "MainThread",
+    "form-stop"
+   ],
+   "extra_threads": [
+    "form-stop"
+   ],
+   "tag": "repeat_cycle_16",
+   "stop_latency_ms": 60.8,
+   "finished": true,
+   "leaked_threads": [
+    "form-stop"
+   ]
+  },
+  {
+   "scenario": "repeat_cycle_17",
+   "threads_after": [
+    "MainThread"
+   ],
+   "extra_threads": [],
+   "tag": "repeat_cycle_17",
+   "stop_latency_ms": 179.9,
+   "finished": true,
+   "leaked_threads": []
+  },
+  {
+   "scenario": "repeat_cycle_18",
+   "threads_after": [
+    "MainThread"
+   ],
+   "extra_threads": [],
+   "tag": "repeat_cycle_18",
+   "stop_latency_ms": 125.5,
+   "finished": true,
+   "leaked_threads": []
+  },
+  {
+   "scenario": "repeat_cycle_19",
+   "threads_after": [
+    "MainThread"
+   ],
+   "extra_threads": [],
+   "tag": "repeat_cycle_19",
+   "stop_latency_ms": 115.3,
+   "finished": true,
+   "leaked_threads": []
+  },
+  {
+   "scenario": "repeat_cycle_20",
+   "threads_after": [
+    "MainThread"
+   ],
+   "extra_threads": [],
+   "tag": "repeat_cycle_20",
+   "stop_latency_ms": 124.9,
+   "finished": true,
+   "leaked_threads": []
+  },
+  {
+   "scenario": "soak",
+   "threads_after": [
+    "MainThread"
+   ],
+   "extra_threads": [],
+   "cycles": 29,
+   "minutes": 10.0,
+   "note": "idle GUI soak, no worker (emulator-free profile)"
+  }
+ ],
+ "samples": [
+  {
+   "tag": "baseline",
+   "t": 1796871094.362,
+   "rss_mb": 107.4,
+   "threads_os": 15,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "after_start_stop_immediate",
+   "t": 1796871097.867,
+   "rss_mb": 113.7,
+   "threads_os": 16,
+   "threads_py": 1,
+   "cpu_total_s": 0.5
+  },
+  {
+   "tag": "after_stop_during_startup_1",
+   "t": 1796871101.634,
+   "rss_mb": 111.7,
+   "threads_os": 16,
+   "threads_py": 1,
+   "cpu_total_s": 0.406
+  },
+  {
+   "tag": "after_stop_during_startup_2",
+   "t": 1796871105.322,
+   "rss_mb": 112.0,
+   "threads_os": 16,
+   "threads_py": 1,
+   "cpu_total_s": 0.328
+  },
+  {
+   "tag": "after_stop_during_startup_3",
+   "t": 1796871109.007,
+   "rss_mb": 112.0,
+   "threads_os": 16,
+   "threads_py": 1,
+   "cpu_total_s": 0.359
+  },
+  {
+   "tag": "after_start_pause_resume_stop",
+   "t": 1796871110.649,
+   "rss_mb": 112.0,
+   "threads_os": 16,
+   "threads_py": 1,
+   "cpu_total_s": 0.312
+  },
+  {
+   "tag": "after_start_stop_then_restart",
+   "t": 1796871113.335,
+   "rss_mb": 112.3,
+   "threads_os": 16,
+   "threads_py": 1,
+   "cpu_total_s": 0.344
+  },
+  {
+   "tag": "after_restart_second_session",
+   "t": 1796871117.025,
+   "rss_mb": 112.3,
+   "threads_os": 16,
+   "threads_py": 1,
+   "cpu_total_s": 0.375
+  },
+  {
+   "tag": "after_repeat_cycle_01",
+   "t": 1796871117.663,
+   "rss_mb": 114.9,
+   "threads_os": 16,
+   "threads_py": 1,
+   "cpu_total_s": 0.297
+  },
+  {
+   "tag": "after_repeat_cycle_02",
+   "t": 1796871118.305,
+   "rss_mb": 112.3,
+   "threads_os": 16,
+   "threads_py": 1,
+   "cpu_total_s": 0.281
+  },
+  {
+   "tag": "after_repeat_cycle_03",
+   "t": 1796871119.008,
+   "rss_mb": 112.4,
+   "threads_os": 16,
+   "threads_py": 1,
+   "cpu_total_s": 0.359
+  },
+  {
+   "tag": "after_repeat_cycle_04",
+   "t": 1796871119.648,
+   "rss_mb": 112.5,
+   "threads_os": 16,
+   "threads_py": 1,
+   "cpu_total_s": 0.297
+  },
+  {
+   "tag": "after_repeat_cycle_05",
+   "t": 1796871120.287,
+   "rss_mb": 114.4,
+   "threads_os": 16,
+   "threads_py": 1,
+   "cpu_total_s": 0.297
+  },
+  {
+   "tag": "after_repeat_cycle_06",
+   "t": 1796871120.929,
+   "rss_mb": 113.8,
+   "threads_os": 16,
+   "threads_py": 1,
+   "cpu_total_s": 0.281
+  },
+  {
+   "tag": "after_repeat_cycle_07",
+   "t": 1796871121.572,
+   "rss_mb": 116.7,
+   "threads_os": 16,
+   "threads_py": 1,
+   "cpu_total_s": 0.281
+  },
+  {
+   "tag": "after_repeat_cycle_08",
+   "t": 1796871122.211,
+   "rss_mb": 113.8,
+   "threads_os": 17,
+   "threads_py": 1,
+   "cpu_total_s": 0.281
+  },
+  {
+   "tag": "after_repeat_cycle_09",
+   "t": 1796871122.852,
+   "rss_mb": 114.1,
+   "threads_os": 17,
+   "threads_py": 1,
+   "cpu_total_s": 0.281
+  },
+  {
+   "tag": "after_repeat_cycle_10",
+   "t": 1796871123.491,
+   "rss_mb": 114.0,
+   "threads_os": 17,
+   "threads_py": 1,
+   "cpu_total_s": 0.281
+  },
+  {
+   "tag": "after_repeat_cycle_11",
+   "t": 1796871124.134,
+   "rss_mb": 114.0,
+   "threads_os": 17,
+   "threads_py": 1,
+   "cpu_total_s": 0.297
+  },
+  {
+   "tag": "after_repeat_cycle_12",
+   "t": 1796871124.85,
+   "rss_mb": 114.2,
+   "threads_os": 17,
+   "threads_py": 1,
+   "cpu_total_s": 0.406
+  },
+  {
+   "tag": "after_repeat_cycle_13",
+   "t": 1796871125.509,
+   "rss_mb": 114.2,
+   "threads_os": 17,
+   "threads_py": 1,
+   "cpu_total_s": 0.297
+  },
+  {
+   "tag": "after_repeat_cycle_14",
+   "t": 1796871126.149,
+   "rss_mb": 116.9,
+   "threads_os": 17,
+   "threads_py": 1,
+   "cpu_total_s": 0.297
+  },
+  {
+   "tag": "after_repeat_cycle_15",
+   "t": 1796871126.79,
+   "rss_mb": 117.1,
+   "threads_os": 17,
+   "threads_py": 1,
+   "cpu_total_s": 0.297
+  },
+  {
+   "tag": "after_repeat_cycle_16",
+   "t": 1796871127.367,
+   "rss_mb": 117.2,
+   "threads_os": 18,
+   "threads_py": 2,
+   "cpu_total_s": 0.266
+  },
+  {
+   "tag": "after_repeat_cycle_17",
+   "t": 1796871128.073,
+   "rss_mb": 114.6,
+   "threads_os": 17,
+   "threads_py": 1,
+   "cpu_total_s": 0.391
+  },
+  {
+   "tag": "after_repeat_cycle_18",
+   "t": 1796871128.71,
+   "rss_mb": 117.3,
+   "threads_os": 17,
+   "threads_py": 1,
+   "cpu_total_s": 0.297
+  },
+  {
+   "tag": "after_repeat_cycle_19",
+   "t": 1796871129.352,
+   "rss_mb": 117.4,
+   "threads_os": 17,
+   "threads_py": 1,
+   "cpu_total_s": 0.281
+  },
+  {
+   "tag": "after_repeat_cycle_20",
+   "t": 1796871129.994,
+   "rss_mb": 117.4,
+   "threads_os": 17,
+   "threads_py": 1,
+   "cpu_total_s": 0.297
+  },
+  {
+   "tag": "soak_00",
+   "t": 1796871130.303,
+   "rss_mb": 117.8,
+   "threads_os": 17,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_01",
+   "t": 1796871150.304,
+   "rss_mb": 117.8,
+   "threads_os": 17,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_02",
+   "t": 1796871170.303,
+   "rss_mb": 114.7,
+   "threads_os": 10,
+   "threads_py": 1,
+   "cpu_total_s": 0.031
+  },
+  {
+   "tag": "soak_03",
+   "t": 1796871190.303,
+   "rss_mb": 115.3,
+   "threads_os": 10,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_04",
+   "t": 1796871210.304,
+   "rss_mb": 115.3,
+   "threads_os": 10,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_05",
+   "t": 1796871230.305,
+   "rss_mb": 115.3,
+   "threads_os": 8,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_06",
+   "t": 1796871250.306,
+   "rss_mb": 115.3,
+   "threads_os": 8,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_07",
+   "t": 1796871270.306,
+   "rss_mb": 115.3,
+   "threads_os": 8,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_08",
+   "t": 1796871290.306,
+   "rss_mb": 115.3,
+   "threads_os": 8,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_09",
+   "t": 1796871310.305,
+   "rss_mb": 115.3,
+   "threads_os": 8,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_10",
+   "t": 1796871330.307,
+   "rss_mb": 115.3,
+   "threads_os": 8,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_11",
+   "t": 1796871350.304,
+   "rss_mb": 115.3,
+   "threads_os": 8,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_12",
+   "t": 1796871370.305,
+   "rss_mb": 115.3,
+   "threads_os": 8,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_13",
+   "t": 1796871390.303,
+   "rss_mb": 115.3,
+   "threads_os": 8,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_14",
+   "t": 1796871410.304,
+   "rss_mb": 115.3,
+   "threads_os": 9,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_15",
+   "t": 1796871430.303,
+   "rss_mb": 115.3,
+   "threads_os": 9,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_16",
+   "t": 1796871450.304,
+   "rss_mb": 115.3,
+   "threads_os": 9,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_17",
+   "t": 1796871470.304,
+   "rss_mb": 115.3,
+   "threads_os": 9,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_18",
+   "t": 1796871490.305,
+   "rss_mb": 115.3,
+   "threads_os": 9,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_19",
+   "t": 1796871510.304,
+   "rss_mb": 115.3,
+   "threads_os": 8,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_20",
+   "t": 1796871530.303,
+   "rss_mb": 115.3,
+   "threads_os": 8,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_21",
+   "t": 1796871550.304,
+   "rss_mb": 115.3,
+   "threads_os": 8,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_22",
+   "t": 1796871570.303,
+   "rss_mb": 115.3,
+   "threads_os": 8,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_23",
+   "t": 1796871590.304,
+   "rss_mb": 115.3,
+   "threads_os": 8,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_24",
+   "t": 1796871610.306,
+   "rss_mb": 115.3,
+   "threads_os": 8,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_25",
+   "t": 1796871630.304,
+   "rss_mb": 115.3,
+   "threads_os": 8,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_26",
+   "t": 1796871650.303,
+   "rss_mb": 115.3,
+   "threads_os": 8,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_27",
+   "t": 1796871670.304,
+   "rss_mb": 115.3,
+   "threads_os": 8,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_28",
+   "t": 1796871690.305,
+   "rss_mb": 115.3,
+   "threads_os": 8,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  },
+  {
+   "tag": "soak_29",
+   "t": 1796871710.306,
+   "rss_mb": 115.3,
+   "threads_os": 10,
+   "threads_py": 1,
+   "cpu_total_s": 0.0
+  }
+ ],
+ "log_lines": [
+  "09:51:34  [LOG] Session log started: C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\logs\\log-2026-12-10_09-51.txt",
+  "09:51:34  [STARTUP]Launching bot + Starting ADB server",
+  "09:51:34  [STARTUP] +  0.0s adb ready (emulator=memu target=127.0.0.1:5556)",
+  "09:51:34  [860x732] collect paused until its coordinates/templates are migrated.",
+  "09:51:34  [860x732] helperhut paused until its coordinates/templates are migrated.",
+  "09:51:34  [860x732] supertroop paused until its coordinates/templates are migrated.",
+  "09:51:34  [860x732] obstacles paused until its coordinates/templates are migrated.",
+  "09:51:34  [860x732] rewards paused until its coordinates/templates are migrated.",
+  "09:51:34  [860x732] donate paused until its coordinates/templates are migrated.",
+  "09:51:34  [STARTUP] Display verified on 127.0.0.1:5556: 860x732, 160 DPI.",
+  "09:51:34  [STARTUP] +  0.0s display verified 860x732 dpi=160",
+  "09:51:34  [SHARED_PREFS] root check error: [WinError 2] The system cannot find the file specified",
+  "09:51:34  [VISION] AutoIt OCR ready: 122 models (C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\OcrSamples)",
+  "09:51:34  [STARTUP] +  0.3s vision ready (261 templates)",
+  "09:51:34  [860x732] Loaded 261 UI templates from templates_860x732.",
+  "09:51:37  [860x732] Home village not detected. Open the village and close any menus, then retry.",
+  "09:51:37  [860x732] Last frame saved to logs\\startup_unknown_2026-12-10_09-51-37.png",
+  "09:51:37  [STARTUP] Village not ready (not_home), stopping before the farm loop",
+  "09:51:37  [LOG] Session log ended",
+  "09:51:38  [LOG] Session log started: C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\logs\\log-2026-12-10_09-51.txt",
+  "09:51:38  [STARTUP]Launching bot + Starting ADB server",
+  "09:51:38  [STARTUP] +  0.0s adb ready (emulator=memu target=127.0.0.1:5556)",
+  "09:51:38  [STARTUP] Display verified on 127.0.0.1:5556: 860x732, 160 DPI.",
+  "09:51:38  [STARTUP] +  0.0s display verified 860x732 dpi=160",
+  "09:51:38  [VISION] AutoIt OCR ready: 122 models (C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\OcrSamples)",
+  "09:51:38  [STARTUP] +  0.3s vision ready (261 templates)",
+  "09:51:38  [860x732] Loaded 261 UI templates from templates_860x732.",
+  "09:51:41  [BOT] Stopped",
+  "09:51:41  [LOG] Session log started: C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\logs\\log-2026-12-10_09-51.txt",
+  "09:51:41  [STARTUP]Launching bot + Starting ADB server",
+  "09:51:41  [STARTUP] +  0.0s adb ready (emulator=memu target=127.0.0.1:5556)",
+  "09:51:41  [STARTUP] Display verified on 127.0.0.1:5556: 860x732, 160 DPI.",
+  "09:51:41  [STARTUP] +  0.0s display verified 860x732 dpi=160",
+  "09:51:42  [VISION] AutoIt OCR ready: 122 models (C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\OcrSamples)",
+  "09:51:42  [STARTUP] +  0.3s vision ready (261 templates)",
+  "09:51:42  [860x732] Loaded 261 UI templates from templates_860x732.",
+  "09:51:45  [BOT] Stopped",
+  "09:51:45  [LOG] Session log started: C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\logs\\log-2026-12-10_09-51.txt",
+  "09:51:45  [STARTUP]Launching bot + Starting ADB server",
+  "09:51:45  [STARTUP] +  0.0s adb ready (emulator=memu target=127.0.0.1:5556)",
+  "09:51:45  [STARTUP] Display verified on 127.0.0.1:5556: 860x732, 160 DPI.",
+  "09:51:45  [STARTUP] +  0.0s display verified 860x732 dpi=160",
+  "09:51:45  [VISION] AutoIt OCR ready: 122 models (C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\OcrSamples)",
+  "09:51:45  [STARTUP] +  0.3s vision ready (261 templates)",
+  "09:51:45  [860x732] Loaded 261 UI templates from templates_860x732.",
+  "09:51:48  [BOT] Stopped",
+  "09:51:49  [LOG] Session log started: C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\logs\\log-2026-12-10_09-51.txt",
+  "09:51:49  [STARTUP]Launching bot + Starting ADB server",
+  "09:51:49  [STARTUP] +  0.0s adb ready (emulator=memu target=127.0.0.1:5556)",
+  "09:51:49  [STARTUP] Display verified on 127.0.0.1:5556: 860x732, 160 DPI.",
+  "09:51:49  [STARTUP] +  0.0s display verified 860x732 dpi=160",
+  "09:51:49  [VISION] AutoIt OCR ready: 122 models (C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\OcrSamples)",
+  "09:51:49  [STARTUP] +  0.3s vision ready (261 templates)",
+  "09:51:49  [860x732] Loaded 261 UI templates from templates_860x732.",
+  "09:51:50  [BOT] Stopped",
+  "09:51:50  [LOG] Session log started: C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\logs\\log-2026-12-10_09-51.txt",
+  "09:51:50  [STARTUP]Launching bot + Starting ADB server",
+  "09:51:50  [STARTUP] +  0.0s adb ready (emulator=memu target=127.0.0.1:5556)",
+  "09:51:50  [STARTUP] Display verified on 127.0.0.1:5556: 860x732, 160 DPI.",
+  "09:51:50  [STARTUP] +  0.0s display verified 860x732 dpi=160",
+  "09:51:51  [VISION] AutoIt OCR ready: 122 models (C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\OcrSamples)",
+  "09:51:51  [STARTUP] +  0.3s vision ready (261 templates)",
+  "09:51:51  [860x732] Loaded 261 UI templates from templates_860x732.",
+  "09:51:53  [BOT] Stopped",
+  "09:51:53  [LOG] Session log started: C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\logs\\log-2026-12-10_09-51.txt",
+  "09:51:53  [STARTUP]Launching bot + Starting ADB server",
+  "09:51:53  [STARTUP] +  0.0s adb ready (emulator=memu target=127.0.0.1:5556)",
+  "09:51:53  [STARTUP] Display verified on 127.0.0.1:5556: 860x732, 160 DPI.",
+  "09:51:53  [STARTUP] +  0.0s display verified 860x732 dpi=160",
+  "09:51:53  [VISION] AutoIt OCR ready: 122 models (C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\OcrSamples)",
+  "09:51:53  [STARTUP] +  0.3s vision ready (261 templates)",
+  "09:51:53  [860x732] Loaded 261 UI templates from templates_860x732.",
+  "09:51:56  [BOT] Stopped",
+  "09:51:57  [LOG] Session log started: C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\logs\\log-2026-12-10_09-51.txt",
+  "09:51:57  [STARTUP]Launching bot + Starting ADB server",
+  "09:51:57  [STARTUP] +  0.0s adb ready (emulator=memu target=127.0.0.1:5556)",
+  "09:51:57  [STARTUP] Display verified on 127.0.0.1:5556: 860x732, 160 DPI.",
+  "09:51:57  [STARTUP] +  0.0s display verified 860x732 dpi=160",
+  "09:51:57  [VISION] AutoIt OCR ready: 122 models (C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\OcrSamples)",
+  "09:51:57  [STARTUP] +  0.3s vision ready (261 templates)",
+  "09:51:57  [860x732] Loaded 261 UI templates from templates_860x732.",
+  "09:51:57  [BOT] Stopped",
+  "09:51:57  [LOG] Session log started: C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\logs\\log-2026-12-10_09-51.txt",
+  "09:51:57  [STARTUP]Launching bot + Starting ADB server",
+  "09:51:57  [STARTUP] +  0.0s adb ready (emulator=memu target=127.0.0.1:5556)",
+  "09:51:58  [STARTUP] Display verified on 127.0.0.1:5556: 860x732, 160 DPI.",
+  "09:51:58  [STARTUP] +  0.0s display verified 860x732 dpi=160",
+  "09:51:58  [VISION] AutoIt OCR ready: 122 models (C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\OcrSamples)",
+  "09:51:58  [STARTUP] +  0.3s vision ready (261 templates)",
+  "09:51:58  [860x732] Loaded 261 UI templates from templates_860x732.",
+  "09:51:58  [BOT] Stopped",
+  "09:51:58  [LOG] Session log started: C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\logs\\log-2026-12-10_09-51.txt",
+  "09:51:58  [STARTUP]Launching bot + Starting ADB server",
+  "09:51:58  [STARTUP] +  0.0s adb ready (emulator=memu target=127.0.0.1:5556)",
+  "09:51:58  [STARTUP] Display verified on 127.0.0.1:5556: 860x732, 160 DPI.",
+  "09:51:58  [STARTUP] +  0.0s display verified 860x732 dpi=160",
+  "09:51:58  [VISION] AutoIt OCR ready: 122 models (C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\OcrSamples)",
+  "09:51:58  [STARTUP] +  0.4s vision ready (261 templates)",
+  "09:51:58  [860x732] Loaded 261 UI templates from templates_860x732.",
+  "09:51:58  [BOT] Stopped",
+  "09:51:59  [LOG] Session log started: C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\logs\\log-2026-12-10_09-51.txt",
+  "09:51:59  [STARTUP]Launching bot + Starting ADB server",
+  "09:51:59  [STARTUP] +  0.0s adb ready (emulator=memu target=127.0.0.1:5556)",
+  "09:51:59  [STARTUP] Display verified on 127.0.0.1:5556: 860x732, 160 DPI.",
+  "09:51:59  [STARTUP] +  0.0s display verified 860x732 dpi=160",
+  "09:51:59  [VISION] AutoIt OCR ready: 122 models (C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\OcrSamples)",
+  "09:51:59  [STARTUP] +  0.3s vision ready (261 templates)",
+  "09:51:59  [860x732] Loaded 261 UI templates from templates_860x732.",
+  "09:51:59  [BOT] Stopped",
+  "09:51:59  [LOG] Session log started: C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\logs\\log-2026-12-10_09-51.txt",
+  "09:51:59  [STARTUP]Launching bot + Starting ADB server",
+  "09:51:59  [STARTUP] +  0.0s adb ready (emulator=memu target=127.0.0.1:5556)",
+  "09:51:59  [STARTUP] Display verified on 127.0.0.1:5556: 860x732, 160 DPI.",
+  "09:51:59  [STARTUP] +  0.0s display verified 860x732 dpi=160",
+  "09:52:00  [VISION] AutoIt OCR ready: 122 models (C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\OcrSamples)",
+  "09:52:00  [STARTUP] +  0.3s vision ready (261 templates)",
+  "09:52:00  [860x732] Loaded 261 UI templates from templates_860x732.",
+  "09:52:00  [BOT] Stopped",
+  "09:52:00  [LOG] Session log started: C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\logs\\log-2026-12-10_09-52.txt",
+  "09:52:00  [STARTUP]Launching bot + Starting ADB server",
+  "09:52:00  [STARTUP] +  0.0s adb ready (emulator=memu target=127.0.0.1:5556)",
+  "09:52:00  [STARTUP] Display verified on 127.0.0.1:5556: 860x732, 160 DPI.",
+  "09:52:00  [STARTUP] +  0.0s display verified 860x732 dpi=160",
+  "09:52:00  [VISION] AutoIt OCR ready: 122 models (C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\OcrSamples)",
+  "09:52:00  [STARTUP] +  0.3s vision ready (261 templates)",
+  "09:52:00  [860x732] Loaded 261 UI templates from templates_860x732.",
+  "09:52:00  [BOT] Stopped",
+  "09:52:01  [LOG] Session log started: C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\logs\\log-2026-12-10_09-52.txt",
+  "09:52:01  [STARTUP]Launching bot + Starting ADB server",
+  "09:52:01  [STARTUP] +  0.0s adb ready (emulator=memu target=127.0.0.1:5556)",
+  "09:52:01  [STARTUP] Display verified on 127.0.0.1:5556: 860x732, 160 DPI.",
+  "09:52:01  [STARTUP] +  0.0s display verified 860x732 dpi=160",
+  "09:52:01  [VISION] AutoIt OCR ready: 122 models (C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\OcrSamples)",
+  "09:52:01  [STARTUP] +  0.3s vision ready (261 templates)",
+  "09:52:01  [860x732] Loaded 261 UI templates from templates_860x732.",
+  "09:52:01  [BOT] Stopped",
+  "09:52:01  [LOG] Session log started: C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\logs\\log-2026-12-10_09-52.txt",
+  "09:52:01  [STARTUP]Launching bot + Starting ADB server",
+  "09:52:01  [STARTUP] +  0.0s adb ready (emulator=memu target=127.0.0.1:5556)",
+  "09:52:01  [STARTUP] Display verified on 127.0.0.1:5556: 860x732, 160 DPI.",
+  "09:52:01  [STARTUP] +  0.0s display verified 860x732 dpi=160",
+  "09:52:01  [VISION] AutoIt OCR ready: 122 models (C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\OcrSamples)",
+  "09:52:02  [STARTUP] +  0.3s vision ready (261 templates)",
+  "09:52:02  [860x732] Loaded 261 UI templates from templates_860x732.",
+  "09:52:02  [BOT] Stopped",
+  "09:52:02  [LOG] Session log started: C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\logs\\log-2026-12-10_09-52.txt",
+  "09:52:02  [STARTUP]Launching bot + Starting ADB server",
+  "09:52:02  [STARTUP] +  0.0s adb ready (emulator=memu target=127.0.0.1:5556)",
+  "09:52:02  [STARTUP] Display verified on 127.0.0.1:5556: 860x732, 160 DPI.",
+  "09:52:02  [STARTUP] +  0.0s display verified 860x732 dpi=160",
+  "09:52:02  [VISION] AutoIt OCR ready: 122 models (C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\OcrSamples)",
+  "09:52:02  [STARTUP] +  0.3s vision ready (261 templates)",
+  "09:52:02  [860x732] Loaded 261 UI templates from templates_860x732.",
+  "09:52:02  [BOT] Stopped",
+  "09:52:03  [LOG] Session log started: C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\logs\\log-2026-12-10_09-52.txt",
+  "09:52:03  [STARTUP]Launching bot + Starting ADB server",
+  "09:52:03  [STARTUP] +  0.0s adb ready (emulator=memu target=127.0.0.1:5556)",
+  "09:52:03  [STARTUP] Display verified on 127.0.0.1:5556: 860x732, 160 DPI.",
+  "09:52:03  [STARTUP] +  0.0s display verified 860x732 dpi=160",
+  "09:52:03  [VISION] AutoIt OCR ready: 122 models (C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\OcrSamples)",
+  "09:52:03  [STARTUP] +  0.3s vision ready (261 templates)",
+  "09:52:03  [860x732] Loaded 261 UI templates from templates_860x732.",
+  "09:52:03  [BOT] Stopped",
+  "09:52:03  [LOG] Session log started: C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\logs\\log-2026-12-10_09-52.txt",
+  "09:52:03  [STARTUP]Launching bot + Starting ADB server",
+  "09:52:03  [STARTUP] +  0.0s adb ready (emulator=memu target=127.0.0.1:5556)",
+  "09:52:03  [STARTUP] Display verified on 127.0.0.1:5556: 860x732, 160 DPI.",
+  "09:52:03  [STARTUP] +  0.0s display verified 860x732 dpi=160",
+  "09:52:03  [VISION] AutoIt OCR ready: 122 models (C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\OcrSamples)",
+  "09:52:04  [STARTUP] +  0.3s vision ready (261 templates)",
+  "09:52:04  [860x732] Loaded 261 UI templates from templates_860x732.",
+  "09:52:04  [BOT] Stopped",
+  "09:52:04  [LOG] Session log started: C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\logs\\log-2026-12-10_09-52.txt",
+  "09:52:04  [STARTUP]Launching bot + Starting ADB server",
+  "09:52:04  [STARTUP] +  0.0s adb ready (emulator=memu target=127.0.0.1:5556)",
+  "09:52:04  [STARTUP] Display verified on 127.0.0.1:5556: 860x732, 160 DPI.",
+  "09:52:04  [STARTUP] +  0.0s display verified 860x732 dpi=160",
+  "09:52:04  [VISION] AutoIt OCR ready: 122 models (C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\OcrSamples)",
+  "09:52:04  [STARTUP] +  0.4s vision ready (261 templates)",
+  "09:52:04  [860x732] Loaded 261 UI templates from templates_860x732.",
+  "09:52:04  [BOT] Stopped",
+  "09:52:05  [LOG] Session log started: C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\logs\\log-2026-12-10_09-52.txt",
+  "09:52:05  [STARTUP]Launching bot + Starting ADB server",
+  "09:52:05  [STARTUP] +  0.0s adb ready (emulator=memu target=127.0.0.1:5556)",
+  "09:52:05  [STARTUP] Display verified on 127.0.0.1:5556: 860x732, 160 DPI.",
+  "09:52:05  [STARTUP] +  0.0s display verified 860x732 dpi=160",
+  "09:52:05  [VISION] AutoIt OCR ready: 122 models (C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\OcrSamples)",
+  "09:52:05  [STARTUP] +  0.2s vision ready (261 templates)",
+  "09:52:05  [860x732] Loaded 261 UI templates from templates_860x732.",
+  "09:52:05  [BOT] Stopped",
+  "09:52:05  [LOG] Session log started: C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\logs\\log-2026-12-10_09-52.txt",
+  "09:52:05  [STARTUP]Launching bot + Starting ADB server",
+  "09:52:05  [STARTUP] +  0.0s adb ready (emulator=memu target=127.0.0.1:5556)",
+  "09:52:05  [STARTUP] Display verified on 127.0.0.1:5556: 860x732, 160 DPI.",
+  "09:52:05  [STARTUP] +  0.0s display verified 860x732 dpi=160",
+  "09:52:05  [VISION] AutoIt OCR ready: 122 models (C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\OcrSamples)",
+  "09:52:06  [STARTUP] +  0.3s vision ready (261 templates)",
+  "09:52:06  [860x732] Loaded 261 UI templates from templates_860x732.",
+  "09:52:06  [BOT] Stopped",
+  "09:52:06  [LOG] Session log started: C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\logs\\log-2026-12-10_09-52.txt",
+  "09:52:06  [STARTUP]Launching bot + Starting ADB server",
+  "09:52:06  [STARTUP] +  0.0s adb ready (emulator=memu target=127.0.0.1:5556)",
+  "09:52:06  [STARTUP] Display verified on 127.0.0.1:5556: 860x732, 160 DPI.",
+  "09:52:06  [STARTUP] +  0.0s display verified 860x732 dpi=160",
+  "09:52:06  [VISION] AutoIt OCR ready: 122 models (C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\OcrSamples)",
+  "09:52:06  [STARTUP] +  0.3s vision ready (261 templates)",
+  "09:52:06  [860x732] Loaded 261 UI templates from templates_860x732.",
+  "09:52:06  [BOT] Stopped",
+  "09:52:07  [LOG] Session log started: C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\logs\\log-2026-12-10_09-52.txt",
+  "09:52:07  [STARTUP]Launching bot + Starting ADB server",
+  "09:52:07  [STARTUP] +  0.0s adb ready (emulator=memu target=127.0.0.1:5556)",
+  "09:52:07  [STARTUP] Display verified on 127.0.0.1:5556: 860x732, 160 DPI.",
+  "09:52:07  [STARTUP] +  0.0s display verified 860x732 dpi=160",
+  "09:52:07  [VISION] AutoIt OCR ready: 122 models (C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\OcrSamples)",
+  "09:52:07  [STARTUP] +  0.2s vision ready (261 templates)",
+  "09:52:07  [860x732] Loaded 261 UI templates from templates_860x732.",
+  "09:52:07  [BOT] Stopped",
+  "09:52:07  [LOG] Session log started: C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\logs\\log-2026-12-10_09-52.txt",
+  "09:52:07  [STARTUP]Launching bot + Starting ADB server",
+  "09:52:07  [STARTUP] +  0.0s adb ready (emulator=memu target=127.0.0.1:5556)",
+  "09:52:07  [STARTUP] Display verified on 127.0.0.1:5556: 860x732, 160 DPI.",
+  "09:52:07  [STARTUP] +  0.0s display verified 860x732 dpi=160",
+  "09:52:07  [VISION] AutoIt OCR ready: 122 models (C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\OcrSamples)",
+  "09:52:08  [STARTUP] +  0.3s vision ready (261 templates)",
+  "09:52:08  [860x732] Loaded 261 UI templates from templates_860x732.",
+  "09:52:08  [BOT] Stopped",
+  "09:52:08  [LOG] Session log started: C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\logs\\log-2026-12-10_09-52.txt",
+  "09:52:08  [STARTUP]Launching bot + Starting ADB server",
+  "09:52:08  [STARTUP] +  0.0s adb ready (emulator=memu target=127.0.0.1:5556)",
+  "09:52:08  [STARTUP] Display verified on 127.0.0.1:5556: 860x732, 160 DPI.",
+  "09:52:08  [STARTUP] +  0.0s display verified 860x732 dpi=160",
+  "09:52:08  [VISION] AutoIt OCR ready: 122 models (C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\OcrSamples)",
+  "09:52:08  [STARTUP] +  0.3s vision ready (261 templates)",
+  "09:52:08  [860x732] Loaded 261 UI templates from templates_860x732.",
+  "09:52:08  [BOT] Stopped",
+  "09:52:09  [LOG] Session log started: C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\logs\\log-2026-12-10_09-52.txt",
+  "09:52:09  [STARTUP]Launching bot + Starting ADB server",
+  "09:52:09  [STARTUP] +  0.0s adb ready (emulator=memu target=127.0.0.1:5556)",
+  "09:52:09  [STARTUP] Display verified on 127.0.0.1:5556: 860x732, 160 DPI.",
+  "09:52:09  [STARTUP] +  0.0s display verified 860x732 dpi=160",
+  "09:52:09  [VISION] AutoIt OCR ready: 122 models (C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\OcrSamples)",
+  "09:52:09  [STARTUP] +  0.3s vision ready (261 templates)",
+  "09:52:09  [860x732] Loaded 261 UI templates from templates_860x732.",
+  "09:52:09  [BOT] Stopped",
+  "09:52:09  [LOG] Session log started: C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\logs\\log-2026-12-10_09-52.txt",
+  "09:52:09  [STARTUP]Launching bot + Starting ADB server",
+  "09:52:09  [STARTUP] +  0.0s adb ready (emulator=memu target=127.0.0.1:5556)",
+  "09:52:09  [STARTUP] Display verified on 127.0.0.1:5556: 860x732, 160 DPI.",
+  "09:52:09  [STARTUP] +  0.0s display verified 860x732 dpi=160",
+  "09:52:09  [VISION] AutoIt OCR ready: 122 models (C:\\Users\\PC\\AppData\\Local\\Temp\\crb_rt_6yywjyfs\\runtime\\OcrSamples)",
+  "09:52:09  [STARTUP] +  0.3s vision ready (261 templates)",
+  "09:52:09  [860x732] Loaded 261 UI templates from templates_860x732.",
+  "09:52:09  [BOT] Stopped"
+ ],
+ "tracebacks": [],
+ "meta": {
+  "finished_at": "2026-12-10 10:01:50",
+  "thread_names_final": [
+   "MainThread"
+  ],
+  "rss_mb_final": 115.3
+ },
+ "paused_flag": false
+}

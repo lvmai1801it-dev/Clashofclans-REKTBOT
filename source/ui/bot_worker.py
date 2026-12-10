@@ -93,6 +93,11 @@ class BotWorker(QThread):
             print(f'[LOG] Pruned {removed} old log file(s) (retention: {days} days)')
 
     def run(A):
+        # FIX: a Stop pressed in the milliseconds between start() and this reset used to be
+        # erased by reset_session(), so the bot ran a whole unwanted session and stop() ended
+        # in terminate(). Honour a stop that arrived before the session began.
+        if control.BotControl.stop_requested:
+            return
         control.BotControl.reset_session()
         main.profile_loot_status = {}
         A.status.emit('Running')

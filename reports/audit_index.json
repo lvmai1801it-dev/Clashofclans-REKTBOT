@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T00:50:24",
+ "generated": "2026-12-10T10:02:35",
  "python": "3.12.10",
  "modules": [
   {
@@ -19658,7 +19658,7 @@
   {
    "file": "source/ui/bot_worker.py",
    "line": 59,
-   "end_line": 221,
+   "end_line": 226,
    "module": "ui.bot_worker",
    "qualname": "BotWorker",
    "kind": "class",
@@ -19668,7 +19668,7 @@
    "decorators": [],
    "complexity": 1,
    "statements": 0,
-   "lines": 163,
+   "lines": 168,
    "doc": ""
   },
   {
@@ -19707,7 +19707,7 @@
   {
    "file": "source/ui/bot_worker.py",
    "line": 95,
-   "end_line": 131,
+   "end_line": 136,
    "module": "ui.bot_worker",
    "qualname": "BotWorker.run",
    "kind": "function",
@@ -19715,15 +19715,15 @@
     "A"
    ],
    "decorators": [],
-   "complexity": 6,
-   "statements": 247,
-   "lines": 37,
+   "complexity": 7,
+   "statements": 255,
+   "lines": 42,
    "doc": ""
   },
   {
    "file": "source/ui/bot_worker.py",
-   "line": 133,
-   "end_line": 180,
+   "line": 138,
+   "end_line": 185,
    "module": "ui.bot_worker",
    "qualname": "BotWorker._run_main_with_device_recovery",
    "kind": "function",
@@ -19738,8 +19738,8 @@
   },
   {
    "file": "source/ui/bot_worker.py",
-   "line": 182,
-   "end_line": 187,
+   "line": 187,
+   "end_line": 192,
    "module": "ui.bot_worker",
    "qualname": "BotWorker.pause",
    "kind": "function",
@@ -19754,8 +19754,8 @@
   },
   {
    "file": "source/ui/bot_worker.py",
-   "line": 189,
-   "end_line": 194,
+   "line": 194,
+   "end_line": 199,
    "module": "ui.bot_worker",
    "qualname": "BotWorker.resume",
    "kind": "function",
@@ -19770,8 +19770,8 @@
   },
   {
    "file": "source/ui/bot_worker.py",
-   "line": 196,
-   "end_line": 221,
+   "line": 201,
+   "end_line": 226,
    "module": "ui.bot_worker",
    "qualname": "BotWorker.stop",
    "kind": "function",
