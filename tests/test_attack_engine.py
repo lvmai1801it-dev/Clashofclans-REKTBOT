@@ -116,14 +116,92 @@ SIDES = {
 RING = sum(SIDES.values(), [])
 
 
-class AllTroopsGroupingTest(unittest.TestCase):
-    def test_spread_uses_multiple_exact_points_in_side_order(self):
-        points = SIDES['NW']
-        self.assertEqual(alltroops._spread(points, 10), points[:1] * 4 + points[1:2] * 3 + points[2:] * 3)
-        self.assertEqual(alltroops._spread(points, 1), [points[1]])
-        self.assertEqual(alltroops._spread([], 10), [])
+SIDE_24 = [(60 + i * 30, 500) for i in range(24)]               # ordered along one side
 
-    def test_select_side_filters_axes_duplicates_unsafe_and_singletons(self):
+
+class AllTroopsDistributionTest(unittest.TestCase):
+    """ATTACK ENGINE V1.2: even distribution along the one selected side.
+
+    The old `_anchors` always started and ended on the first and last point of the side, so every
+    card dumped its troops on the same two corners. These lock the slot-centre distribution that
+    replaced it (the previous test locked the corner behaviour itself)."""
+
+    def test_one_troop_lands_on_the_middle_of_the_side(self):
+        self.assertEqual(alltroops._spread(SIDE_24, 1), [SIDE_24[12]])
+        self.assertEqual(alltroops._spread(SIDES['NW'], 1), [SIDES['NW'][1]])
+
+    def test_small_stacks_never_start_or_end_on_the_two_corners(self):
+        for count in (2, 3, 6, 10):
+            with self.subTest(count=count):
+                pts = alltroops._spread(SIDE_24, count)
+                self.assertEqual(len(pts), count)
+                self.assertNotIn(SIDE_24[0], pts)
+                self.assertNotIn(SIDE_24[-1], pts)
+
+    def test_points_are_spread_over_the_whole_side(self):
+        for count, expected in ((6, 6), (10, 10), (24, 24)):
+            with self.subTest(count=count):
+                idx = sorted({SIDE_24.index(p) for p in alltroops._spread(SIDE_24, count)})
+                self.assertEqual(len(idx), expected)
+                gaps = [b - a for a, b in zip(idx, idx[1:])]
+                if len(gaps) > 1:                    # even spacing: no gap more than one step off
+                    self.assertLessEqual(max(gaps) - min(gaps), 1)
+                self.assertLess(idx[0], len(SIDE_24) // 4)
+                self.assertGreater(idx[-1], len(SIDE_24) * 3 // 4)
+
+    def test_more_troops_than_points_uses_every_point_evenly(self):
+        for count in (24, 60):
+            with self.subTest(count=count):
+                pts = alltroops._spread(SIDE_24, count)
+                self.assertEqual(len(pts), count)                     # nothing lost
+                per_point = {p: pts.count(p) for p in set(pts)}
+                self.assertEqual(set(per_point), set(SIDE_24))        # every point used
+                self.assertLessEqual(max(per_point.values()) - min(per_point.values()), 1)
+
+    def test_spread_only_returns_points_from_the_given_side(self):
+        for count in (1, 6, 24, 60):
+            with self.subTest(count=count):
+                self.assertTrue(set(alltroops._spread(SIDE_24, count)) <= set(SIDE_24))
+        self.assertEqual(alltroops._spread([], 10), [])
+        self.assertEqual(alltroops._spread(SIDE_24, 0), [])
+
+    def test_uneven_spacing_and_a_hole_in_the_middle_still_spread(self):
+        # Real ONNX rings are denser in some stretches and can miss a whole stretch (a building).
+        side = [(60 + i, 300) for i in range(8)] + [(400 + i * 60, 300) for i in range(8)]
+        pts = alltroops._spread(side, 6)
+        self.assertEqual(len(set(pts)), 6)
+        self.assertLessEqual(max(side.index(p) for p in pts) - min(side.index(p) for p in pts), 15)
+        self.assertTrue(any(p in side[:8] for p in pts) and any(p in side[8:] for p in pts))
+
+    def test_a_side_with_few_points_still_deploys_on_them(self):
+        few = SIDES['NW'][:2]
+        self.assertEqual(set(alltroops._spread(few, 5)), set(few))
+
+    def test_lane_cursor_makes_the_next_card_fill_the_gaps(self):
+        lane = [0.0]
+        first = alltroops._spread(SIDE_24, 6, lane)
+        second = alltroops._spread(SIDE_24, 6, lane)
+        self.assertEqual(len(set(first)), 6)
+        self.assertEqual(len(set(second)), 6)
+        self.assertGreater(len(set(first) | set(second)), 6)           # not the same anchors again
+
+    def test_reverse_deploys_the_other_way_round_the_same_points(self):
+        forward = alltroops._spread(SIDE_24, 6)
+        backward = alltroops._spread(SIDE_24, 6, None, True)
+        self.assertEqual(set(forward), set(backward))
+        self.assertEqual(backward, list(reversed(forward)))
+
+    def test_select_side_dedupes_points_along_the_side(self):
+        side, points = alltroops._select_side([*RING, *SIDES['SE'], SIDES['SE'][0]],
+                                              CENTER, _frame().shape, None)
+        self.assertEqual(len(points), len(set(points)))
+        self.assertTrue(set(points) <= set(RING))
+
+    def test_no_side_with_one_point_is_ever_selected(self):
+        self.assertEqual(alltroops._select_side([SIDES['NW'][0]], CENTER, _frame().shape, None),
+                         (None, []))
+
+    def test_select_side_filters_axes_unsafe_and_singletons(self):
         mask = np.zeros(SHAPE, bool)
         invalid = SIDES['NE'][0]
         mask[invalid[1], invalid[0]] = True
@@ -136,6 +214,16 @@ class AllTroopsGroupingTest(unittest.TestCase):
         for x, y in RING:
             self.assertEqual(tuple(image[y, x]), (0, 255, 0) if (x, y) in points else (110, 110, 110))
         self.assertEqual(tuple(image[CENTER[1], CENTER[0]]), (255, 0, 255))
+
+    def test_waves_overlay_draws_the_points_that_were_really_tapped(self):
+        used = {SIDE_24[2]: 3, SIDE_24[12]: 1}
+        image = alltroops._draw_waves_debug(_frame(), SIDE_24, SIDE_24, CENTER,
+                                            [('wave1 (4)', 'wave1', list(used))],
+                                            used=used, side='NW')
+        for point in used:
+            self.assertEqual(tuple(image[point[1], point[0] - 9]), (255, 0, 0))   # blue ring
+        for point in (SIDE_24[0], SIDE_24[-1]):                                  # never tapped
+            self.assertEqual(tuple(image[point[1], point[0]]), (0, 255, 0))
 
 
 class _Vision:
