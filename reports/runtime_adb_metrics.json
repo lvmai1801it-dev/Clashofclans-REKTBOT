@@ -1,11 +1,11 @@
 {
- "generated": "2026-12-10 10:53:21",
+ "generated": "2026-12-10 17:35:56",
  "mode": "read-only",
  "port": "21523",
  "devices": [
   "127.0.0.1:21523"
  ],
- "device_discovery_ms": 51.39,
+ "device_discovery_ms": 86.84,
  "selected_target": "127.0.0.1:21523",
  "active_target": "127.0.0.1:21523",
  "target_matches_selection": true,
@@ -44,34 +44,34 @@
  "cache_miss": {
   "n": 5,
   "samples_ms": [
-   51.23,
-   0.01,
+   61.52,
+   0.0,
    0.0,
    0.0,
    0.0
   ],
   "median_ms": 0.0,
-  "p95_ms": 51.23,
+  "p95_ms": 61.52,
   "min_ms": 0.0,
-  "max_ms": 51.23,
-  "spread_pct": 512300.0
+  "max_ms": 61.52,
+  "spread_pct": 615200.0
  },
  "cache_hit_faster_than_miss_x": 0.0,
  "screenshot": {
   "n": 6,
   "samples_ms": [
-   605.4,
-   615.19,
-   572.15,
-   578.24,
-   705.2,
-   599.81
+   1262.73,
+   1199.36,
+   1169.28,
+   1414.99,
+   1443.18,
+   1245.06
   ],
-  "median_ms": 602.61,
-  "p95_ms": 705.2,
-  "min_ms": 572.15,
-  "max_ms": 705.2,
-  "spread_pct": 23.3
+  "median_ms": 1253.89,
+  "p95_ms": 1443.18,
+  "min_ms": 1169.28,
+  "max_ms": 1443.18,
+  "spread_pct": 23.4
  },
  "frame_shape": [
   732,
@@ -81,71 +81,71 @@
  "vision_is_home_village": {
   "n": 10,
   "samples_ms": [
-   4.87,
-   3.72,
-   3.93,
-   4.57,
-   5.58,
-   3.95,
-   4.08,
-   4.93,
-   4.49,
-   3.82
+   4.78,
+   4.8,
+   5.06,
+   7.09,
+   5.73,
+   5.88,
+   6.99,
+   6.54,
+   8.49,
+   7.81
   ],
-  "median_ms": 4.29,
-  "p95_ms": 5.58,
-  "min_ms": 3.72,
-  "max_ms": 5.58,
-  "spread_pct": 50.0
+  "median_ms": 6.21,
+  "p95_ms": 8.49,
+  "min_ms": 4.78,
+  "max_ms": 8.49,
+  "spread_pct": 77.6
  },
  "vision_read_loot_ocr": {
   "n": 5,
   "samples_ms": [
-   9.58,
-   10.87,
-   11.07,
-   8.34,
-   12.72
+   16.87,
+   14.13,
+   18.33,
+   15.61,
+   17.32
   ],
-  "median_ms": 10.87,
-  "p95_ms": 12.72,
-  "min_ms": 8.34,
-  "max_ms": 12.72,
-  "spread_pct": 52.5
+  "median_ms": 16.87,
+  "p95_ms": 18.33,
+  "min_ms": 14.13,
+  "max_ms": 18.33,
+  "spread_pct": 29.7
  },
  "template_match_single": {
   "n": 10,
   "samples_ms": [
-   19.15,
-   22.58,
-   24.26,
-   26.49,
-   18.56,
-   18.92,
-   19.13,
-   20.7,
-   20.91,
-   19.25
+   24.91,
+   25.25,
+   28.12,
+   24.94,
+   31.15,
+   35.78,
+   32.98,
+   28.88,
+   24.71,
+   34.85
   ],
-  "median_ms": 19.98,
-  "p95_ms": 26.49,
-  "min_ms": 18.56,
-  "max_ms": 26.49,
-  "spread_pct": 42.7
+  "median_ms": 28.5,
+  "p95_ms": 35.78,
+  "min_ms": 24.71,
+  "max_ms": 35.78,
+  "spread_pct": 44.8
  },
  "loot_read_once": {
-  "gold": 738523,
-  "elixir": 1139819,
-  "dark": 141444,
+  "gold": 15016083,
+  "elixir": 16029623,
+  "dark": 310000,
   "note": "OCR of the live HUD (read-only, no action taken)"
  },
  "process": {
-  "rss_mb": 44.6,
+  "rss_mb": 45.0,
   "threads_py": 1,
   "threads_os": 19,
   "cpu_times_s": [
-   0.953,
-   0.469,
+   1.281,
+   0.781,
    0.0,
    0.0
   ]

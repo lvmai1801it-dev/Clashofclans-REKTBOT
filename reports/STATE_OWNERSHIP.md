@@ -9,7 +9,6 @@ Phân vai: `OWNER` (module định nghĩa), `READER` (chỉ đọc), `CONFIRMED_
 | adb.DEBUG_VISION | adb | main | — | — | SHARED_MUTABLE_STATE |
 | attack.deploy_zone.ENABLED | attack.deploy_zone | crb.form_window | — | — | SHARED_MUTABLE_STATE |
 | control.BotControl.paused | control | control, ui.bot_worker | — | crb.form_window, main, smart.service | SHARED_MUTABLE_STATE |
-| control.BotControl.stop_requested | control | control, ui.bot_worker | — | adb | SHARED_MUTABLE_STATE |
 | main.active_config | main | crb.form_window, main | — | smart | SHARED_MUTABLE_STATE |
 | main.active_profiles | main | main, test_switch_cases | — | clangames, crb.form_window, farming | SHARED_MUTABLE_STATE |
 | main.last_profile_switch | main | main, test_switch_cases | — | farming | SHARED_MUTABLE_STATE |
@@ -39,9 +38,9 @@ Phân vai: `OWNER` (module định nghĩa), `READER` (chỉ đọc), `CONFIRMED_
 | control.BotControl.hold_until | control | control | main, recovery, smart.service | OWNED_STATE |
 | control.BotControl.paused | control | control, ui.bot_worker | crb.form_window, main, smart.service | SHARED_MUTABLE_STATE |
 | control.BotControl.running | control | control | adb, donate, main, recovery, scheduler, ui.bot_worker | OWNED_STATE |
-| control.BotControl.stop_requested | control | control, ui.bot_worker | adb | SHARED_MUTABLE_STATE |
+| control.BotControl.stop_requested | control | control | adb, crb.form_window, ui.bot_worker | OWNED_STATE |
 | control.BotControl.worker | control | control | smart.events, smart.service | OWNED_STATE |
-| main.GLOBAL_VISION | main | main | crb.form_window, ui.bot_worker | OWNED_STATE |
+| main.GLOBAL_VISION | main | main | crb.form_window | OWNED_STATE |
 | main.active_config | main | crb.form_window, main | smart | SHARED_MUTABLE_STATE |
 | main.loot_full_confirmed_profiles | main | farming, main | — | SHARED_MUTABLE_STATE |
 | main.profile_loot_status | main | ui.bot_worker | — | SHARED_MUTABLE_STATE |
