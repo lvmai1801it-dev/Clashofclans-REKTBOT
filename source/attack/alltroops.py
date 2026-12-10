@@ -18,7 +18,7 @@ import time
 import cv2
 import numpy as np
 
-from adb import swipe
+from emulator.adb import swipe
 from attack import deploy_zone
 from attack.attacklogic import (BASE_CENTRE, BAR_SCROLL_BACK, BAR_SCROLL_LEFT, bar_is_full,
                                 deploy_heroes, deploy_siege_if_present, deploy_troop,

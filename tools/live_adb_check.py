@@ -44,7 +44,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument('--samples', type=int, default=12)
     args = parser.parse_args(argv)
 
-    import adb
+    from emulator import adb
     import psutil
     from vision import vision as vision_mod
     results = {'generated': time.strftime('%Y-%m-%d %H:%M:%S'),

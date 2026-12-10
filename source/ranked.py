@@ -15,8 +15,8 @@ import time
 import cv2
 import numpy as np
 
-from adb import tap
-from ui2_zoom import zoom_out
+from emulator.adb import tap
+from emulator.ui2_zoom import zoom_out
 from core import fixed_points as fp
 from actions import click_point
 from utils import wait_until as _wait

@@ -12,7 +12,7 @@ from pathlib import Path
 import cv2
 
 from core import fixed_points as fp
-from adb import adb_target, tap
+from emulator.adb import adb_target, tap
 from utils.runtime_paths import resolve_writable_path
 
 PACKAGE = 'com.supercell.clashofclans'

@@ -18,7 +18,7 @@ class _CaptureThread(QThread):
     failed = Signal(str)
 
     def run(self):
-        import adb
+        from emulator import adb
         from core.control import BotStopped
 
         try:

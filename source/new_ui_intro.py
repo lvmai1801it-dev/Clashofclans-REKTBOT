@@ -1,7 +1,7 @@
 # new_ui_intro.py -- reconstructed from Pyarmor-decrypted CPython 3.10 bytecode
 # (decrypted/new_ui_intro.dis.txt). Local names were obfuscated and are renamed.
 import time
-import adb
+from emulator import adb
 from core import fixed_points as fp
 _NEW_UI_INTRO_STEPS = fp.NEW_UI_INTRO_STEPS
 

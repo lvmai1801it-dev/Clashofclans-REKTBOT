@@ -32,7 +32,7 @@ from PySide6.QtWidgets import (
     QDoubleSpinBox,
 )
 
-import adb
+from emulator import adb
 from crb.devices import screenshot_image
 from vision.digit_ocr import DigitOCR
 from utils.runtime_paths import app_root

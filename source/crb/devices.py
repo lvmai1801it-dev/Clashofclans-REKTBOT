@@ -100,7 +100,7 @@ def refresh_display_picker(picker, store):
 
 
 def test_managed_display(endpoint, mode):
-    import adb
+    from emulator import adb
     from crb.i18n import t
 
     try:

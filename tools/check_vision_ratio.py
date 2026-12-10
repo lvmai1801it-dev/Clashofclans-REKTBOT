@@ -7,7 +7,7 @@ import cv2
 
 from core import control
 control.BotControl.running = True
-import adb
+from emulator import adb
 from vision import vision as vision_mod
 adb.set_host('127.0.0.1')
 adb.set_port(21523)

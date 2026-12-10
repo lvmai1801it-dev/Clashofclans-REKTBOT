@@ -10,7 +10,7 @@ sys.path.insert(0, r'F:\ForkCOC\Clashofclans-REKTBOT\source')
 from core import control
 control.BotControl.running = True
 
-import adb
+from emulator import adb
 import actions
 from core import fixed_points as fp
 from vision import vision as vision_mod

@@ -12,10 +12,10 @@ from core import control
 control.BotControl.running = True
 control.BotControl.paused = False
 
-import adb
+from emulator import adb
 import actions
 from core import fixed_points as fp
-import ui2_zoom
+from emulator import ui2_zoom
 from vision import vision as vision_mod
 report = []
 

@@ -14,9 +14,9 @@ import time
 from core import fixed_points as fp
 from actions import (click_point, dismiss_home_popups, dismiss_home_star_bonus,
                      resolve_chest_reward_sequence, tap_return_home)
-from adb import save_treasure_screenshot, tap
+from emulator.adb import save_treasure_screenshot, tap
 from attack import alltroops
-from ui2_zoom import zoom_out
+from emulator.ui2_zoom import zoom_out
 
 HOME, PREPARE, SEARCH, ATTACK, BATTLE, RETURN_HOME = (
     'HOME', 'PREPARE', 'SEARCH', 'ATTACK', 'BATTLE', 'RETURN_HOME')

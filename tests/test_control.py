@@ -48,7 +48,7 @@ class SessionTransitionTest(unittest.TestCase):
         self.assertTrue(ctl.stop_requested)
         self.assertFalse(ctl.running)
         self.assertTrue(ctl.hold_until == 0.0)    # session-scoped state still resets
-        import adb
+        from emulator import adb
         with self.assertRaises(BotStopped):
             adb.check_stop()                      # the next ADB call must still unwind
 
@@ -161,7 +161,7 @@ class WorkerRegistrationTest(unittest.TestCase):
 class StopPropagationTest(unittest.TestCase):
     def test_stop_requested_flag_is_what_adb_raises_on(self):
         # adb.check_stop raises BotStopped when stop_requested is set; keep that contract here.
-        import adb
+        from emulator import adb
         ctl = _fresh()
         self.assertFalse(ctl.stop_requested)
         ctl.request_stop()
@@ -231,7 +231,7 @@ class WorkerLifecycleTest(unittest.TestCase):
         def fake_main(stats):
             seen.append('entered')
             self.ctl.request_stop()                   # Stop arrives during startup
-            import adb
+            from emulator import adb
             adb.check_stop()                          # the next ADB call: must raise
             seen.append('unreachable')
 

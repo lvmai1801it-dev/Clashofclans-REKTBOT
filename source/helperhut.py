@@ -15,9 +15,9 @@ import time
 import cv2
 import numpy as np
 
-from adb import tap
+from emulator.adb import tap
 from utils import feature_due
-from ui2_zoom import zoom_out_home
+from emulator.ui2_zoom import zoom_out_home
 
 from core import fixed_points as fp
 from core.fixed_points import (

@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from tests import test_control as _  # adds source to sys.path
-import adb
+from emulator import adb
 from core import control
 import main
 
@@ -82,7 +82,7 @@ class LifecycleRegression(unittest.TestCase):
     def test_stop_during_recovery_prevents_reentry(self):
         worker = self.worker()
         with patch.object(main, 'main', side_effect=adb.DeviceLostError('test')) as run, \
-             patch('startup.restart_emulator_for_recovery', side_effect=lambda _: self.ctl.request_stop()), \
+             patch('emulator.startup.restart_emulator_for_recovery', side_effect=lambda _: self.ctl.request_stop()), \
              patch('ui.bot_worker.time.sleep') as sleep:
             worker.run()
         run.assert_called_once()

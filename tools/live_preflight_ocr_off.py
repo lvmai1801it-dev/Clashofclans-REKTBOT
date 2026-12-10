@@ -10,7 +10,7 @@ sys.path.insert(0, r'F:\ForkCOC\Clashofclans-REKTBOT\source')
 from core import control
 control.BotControl.running = True
 
-import adb
+from emulator import adb
 import main as bot
 from vision import vision as vision_mod
 adb.set_host('127.0.0.1')

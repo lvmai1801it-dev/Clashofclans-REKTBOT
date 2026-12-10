@@ -51,7 +51,7 @@ def bench(fn, repeats, warmup=10):
 
 def main() -> int:
     import crb.store as store
-    import startup
+    from emulator import startup
     import updates.client as client
     from utils.runtime_paths import BOT_CONFIG_LOCK
 

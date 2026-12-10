@@ -22,8 +22,8 @@ Module chỉ được import cùng tầng hoặc tầng thấp hơn:
 |---|---|
 | 0 | `utils` |
 | 1 | `core` (`fixed_points`, `defaults`, `control`, `stats`, `debug_dump`), `vision` (glyph/OCR regions, pixel + storage checks), `cg_tree_gen` |
-| 2 | `adb`, `vision.vision`, `actions`, `zoomnorm`, `ui2_zoom`, `vision.error_popup_watcher`, `core.scheduler` |
-| 3 | `home_core`, `walls`, `upgrades`, `builder_base`, `capital`, `clangames`, `collect`, `donate`, `helperhut`, `obstacles`, `ranked`, `rewards`, `supertroop`, `war`, `battle_end`, `new_ui_intro`, `startup`, `attack`, `smart`, `profiles`, `updates`, `gen_tree`, `core.recovery` |
+| 2 | `emulator` (`adb`, `zoomnorm`, `ui2_zoom`), `vision.vision`, `actions`, `vision.error_popup_watcher`, `core.scheduler` |
+| 3 | `emulator.startup`, `home_core`, `walls`, `upgrades`, `builder_base`, `capital`, `clangames`, `collect`, `donate`, `helperhut`, `obstacles`, `ranked`, `rewards`, `supertroop`, `war`, `battle_end`, `new_ui_intro`, `attack`, `smart`, `profiles`, `updates`, `gen_tree`, `core.recovery` |
 | 4 | `main`, `ui`, `crb`, `test_switch_cases` |
 
 Quy tắc:

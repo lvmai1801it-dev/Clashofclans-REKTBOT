@@ -12,8 +12,8 @@ import copy
 import time
 
 from core import fixed_points as fp
-from adb import tap
-from ui2_zoom import zoom_out
+from emulator.adb import tap
+from emulator.ui2_zoom import zoom_out
 
 from core.fixed_points import (
     WAR_ICON_REGION,

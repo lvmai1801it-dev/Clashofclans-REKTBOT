@@ -13,7 +13,7 @@ import time
 import cv2
 import numpy as np
 
-from adb import back, tap
+from emulator.adb import back, tap
 
 MAX_STEPS = 5
 STRICT, LOOSE = 0.9, 0.75    # word match needed for a one-word / a two-word button
@@ -69,7 +69,7 @@ def find_close_x(screen):
 
 def rescue(cfg, vision, adb=None):
     """True when the bot is back on the home village and no restart is needed."""
-    import adb as adb_module
+    from emulator import adb as adb_module
     if not adb_module.is_app_in_foreground(PACKAGE):
         return False                                   # game closed or crashed: the restart handles it
     moved = False

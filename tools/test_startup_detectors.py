@@ -9,7 +9,7 @@ sys.path.insert(0, r'F:\ForkCOC\Clashofclans-REKTBOT\source')
 import numpy as np
 
 from vision import vision as vision_mod
-import ui2_zoom
+from emulator import ui2_zoom
 
 PASS, FAIL = [], []
 
@@ -93,7 +93,7 @@ original = ui2_zoom.zoom_out
 ui2_zoom.zoom_out = fake_zoom_out
 
 # Gesture delivered, accept -> confirmed True when a scale within tolerance is measured.
-import zoomnorm
+from emulator import zoomnorm
 orig_measure = zoomnorm.measure_scale
 zoomnorm.measure_scale = lambda v, screen=None: (0.92, 0.92, (400, 400))
 sent, confirmed = ui2_zoom.zoom_out_verified(ZoomVision(True))

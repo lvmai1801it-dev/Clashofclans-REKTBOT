@@ -9,7 +9,7 @@ import os
 import contextlib
 import importlib.util
 from pathlib import Path
-import adb
+from emulator import adb
 
 # RECON: these three were stored with STORE_GLOBAL at module level (module-scope `global` decl).
 _EXTERNAL_UI2_DIR = None
@@ -359,7 +359,7 @@ def zoom_out_multi(offset_px=400, steps=20, debug=False):
 
 def zoom_out(debug=False):
     try:
-        import zoomnorm
+        from emulator import zoomnorm
         zoomnorm.reset_world_scale()     # a plain zoom-out is not a normalised home view
     except Exception:
         pass
@@ -413,7 +413,7 @@ def zoom_out_verified(vision, debug=False):
     if not sent:
         return False, False
     try:
-        import zoomnorm
+        from emulator import zoomnorm
         scale, score, _pos = zoomnorm.measure_scale(vision)
     except Exception as exc:
         print(f'[ZOOM] verify failed: {exc.__class__.__name__}: {exc}')
@@ -436,11 +436,11 @@ def zoom_out_home(vision, debug=False):
         # The 860 templates were cut from the fully zoomed-out 860 view, so 1.0 already is the
         # reference scale. zoomnorm's Town Hall templates are tiny 18x20 crops and report a
         # bogus 0.46x, which made the bot pinch back IN after the zoom-out.
-        import zoomnorm
+        from emulator import zoomnorm
         zoomnorm.reset_world_scale()
         return ok
     try:
-        import zoomnorm
+        from emulator import zoomnorm
         if zoomnorm.enabled() and vision is not None:
             zoomnorm.normalize(vision, zoom_out_full=lambda: zoom_out_multi(debug=debug),
                                spread=lambda px: _pinch(60, 60 + px, debug), label='home: ')

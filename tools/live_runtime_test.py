@@ -439,13 +439,13 @@ def main(argv: list[str]) -> int:
     print(f'[runtime-test] test root: {test_root}', file=sys.__stdout__, flush=True)
 
     sys.path.insert(0, str(ROOT / 'source'))
-    import adb                                # noqa: E402  (imported BEFORE the patch)
+    from emulator import adb                                # noqa: E402  (imported BEFORE the patch)
     virtual = VirtualEmulator(make_frame_png())
     adb._run_subprocess = virtual             # the one interception point of all adb calls
     adb._CACHED_ADB_PATH = 'virtual-emulator'
     adb._require_adb_path = lambda: 'virtual-emulator'
     # startup keeps its own _require_adb_path and _run_subprocess wrappers - patch them too.
-    import startup                            # noqa: E402
+    from emulator import startup                            # noqa: E402
     startup._require_adb_path = lambda: 'virtual-emulator'
     startup._run_subprocess = virtual
 

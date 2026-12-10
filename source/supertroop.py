@@ -12,8 +12,8 @@ import time
 
 import cv2
 
-from adb import swipe, tap
-from ui2_zoom import zoom_out_home
+from emulator.adb import swipe, tap
+from emulator.ui2_zoom import zoom_out_home
 
 from core import fixed_points as fp
 from core.fixed_points import (

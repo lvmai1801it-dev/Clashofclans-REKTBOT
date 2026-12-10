@@ -14,7 +14,7 @@ import time
 
 import cv2
 
-from adb import swipe, tap
+from emulator.adb import swipe, tap
 from utils import feature_due, wait_until as _wait
 
 from core import fixed_points as fp
@@ -104,7 +104,7 @@ def _find_airship(vision, looks=3):
 
 
 def go_to_capital(vision):
-    from ui2_zoom import zoom_out
+    from emulator.ui2_zoom import zoom_out
     zoom_out()
     time.sleep(0.5)
     seen = 0.0
@@ -168,7 +168,7 @@ def _deploy_all(vision=None):
     the game highlights, which is not the old line along the bottom. Now every live card is tapped,
     followed by a grid of spots from the middle of the map outwards: taps outside the highlighted
     area are ignored by the game, the others drop a squad each. Repeated while a card stays lit."""
-    from adb import tap_batch_small
+    from emulator.adb import tap_batch_small
     for round_no in range(DEPLOY_ROUNDS):
         live = _live_cards(vision.grab()) if vision is not None else list(range(len(CARD_XS)))
         if not live:

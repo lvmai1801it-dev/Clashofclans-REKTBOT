@@ -71,7 +71,7 @@ class _UpgradeScanThread(QThread):
         self.target = target
 
     def run(self):
-        import adb
+        from emulator import adb
         from core.control import BotStopped
 
         try:

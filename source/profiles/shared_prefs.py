@@ -70,7 +70,7 @@ class SharedPrefsManager:
 
     # ------------------------------------------------------------------ ADB execution
     def _run_adb(self, args: list[str], timeout: int = 60) -> subprocess.CompletedProcess:
-        import adb
+        from emulator import adb
         adb_bin = adb._require_adb_path()
         target = adb.get_active_target()
         cmd = [adb_bin, '-s', target] + args

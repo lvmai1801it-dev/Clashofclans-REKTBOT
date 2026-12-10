@@ -11,7 +11,7 @@ import random
 import time
 from datetime import datetime, timedelta
 
-import adb
+from emulator import adb
 from core.control import BotControl
 
 COC_PACKAGE = 'com.supercell.clashofclans'

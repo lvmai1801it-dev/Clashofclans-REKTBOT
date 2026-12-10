@@ -99,8 +99,8 @@ class SettingsStore:
 
     # ---------------------------------------------------------------- emulator (Q6, Q16)
     def apply_emulator(self):
-        import adb
-        import startup
+        from emulator import adb
+        from emulator import startup
         cfg = self.cm.load()
         key = str(cfg.get('EMULATOR_SELECTION') or 'bluestacks').strip().lower()
         if key not in startup.get_supported_emulators():
@@ -115,7 +115,7 @@ class SettingsStore:
         return key, ip, port
 
     def set_emulator(self, key, reset_port=True):
-        import startup
+        from emulator import startup
         cfg = self.cm.load()
         cfg['EMULATOR_SELECTION'] = key
         if reset_port:
@@ -124,7 +124,7 @@ class SettingsStore:
         return self.apply_emulator()
 
     def emulator_display(self, cfg=None):
-        import adb
+        from emulator import adb
         cfg = self.cm.load() if cfg is None else cfg
         endpoint = adb.display_endpoint(cfg.get('EMULATOR_IP'), cfg.get('EMULATOR_PORT'))
         return endpoint, adb.configured_display(cfg, endpoint)

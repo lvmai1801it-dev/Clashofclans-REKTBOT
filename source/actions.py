@@ -33,7 +33,7 @@ def close_home_menu(adb, vision=None):
 
 
 def close_home_menu_and_reset(adb, vision):
-    from ui2_zoom import zoom_out_home
+    from emulator.ui2_zoom import zoom_out_home
     close_home_menu(adb, vision)
     zoom_out_home(vision)
     time.sleep(0.3)

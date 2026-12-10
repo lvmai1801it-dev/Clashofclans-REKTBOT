@@ -17,9 +17,9 @@ import time
 
 import cv2
 
-from adb import swipe, tap
+from emulator.adb import swipe, tap
 from core import debug_dump
-from ui2_zoom import zoom_out
+from emulator.ui2_zoom import zoom_out
 from utils import feature_due, wait_until as _wait
 
 from core import fixed_points as fp

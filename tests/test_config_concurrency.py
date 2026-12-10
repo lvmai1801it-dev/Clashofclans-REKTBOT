@@ -30,7 +30,7 @@ class BotConfigFixture(unittest.TestCase):
 
     def setUp(self):
         import crb.store as store
-        import startup
+        from emulator import startup
         import updates.client as client
         from utils import runtime_paths
         self.store = store

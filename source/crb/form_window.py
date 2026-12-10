@@ -75,7 +75,7 @@ class DebugAttackThread(QThread):
         from datetime import datetime
         from pathlib import Path
         import cv2
-        import adb
+        from emulator import adb
         from core import fixed_points as fp
         from utils.runtime_paths import resolve_writable_path
 
@@ -104,7 +104,7 @@ class DebugAttackThread(QThread):
 
             self.log_signal.emit(f"[{datetime.now().strftime('%H:%M:%S')}] Đang Zoom out màn hình tấn công...")
             try:
-                import ui2_zoom
+                from emulator import ui2_zoom
                 ui2_zoom.zoom_out_multi(offset_px=500, steps=25)
                 time.sleep(0.3)
                 ui2_zoom.zoom_out_multi(offset_px=500, steps=25)
@@ -1266,7 +1266,7 @@ class FormMainWindow(QMainWindow):
             self.sp_status.setText(str(exc))
 
     def _emulator_combo(self, cfg):
-        import startup
+        from emulator import startup
         combo = QComboBox()
         for k in startup.get_supported_emulators():
             combo.addItem(t(startup.get_emulator_display_name(k)), k)
@@ -1289,8 +1289,8 @@ class FormMainWindow(QMainWindow):
         self.emu_result.setText(t('Looking for running emulators…'))
 
         def work():
-            import adb
-            import startup
+            from emulator import adb
+            from emulator import startup
             startup.start_adb()
             return devices.scan(adb._require_adb_path())
 
@@ -1330,8 +1330,8 @@ class FormMainWindow(QMainWindow):
         self.emu_result.setText(t('Testing… (this can take a few seconds)'))
 
         def work():
-            import adb
-            import startup
+            from emulator import adb
+            from emulator import startup
             startup.start_adb()
             if mode:
                 return devices.test_managed_display(endpoint, mode)
@@ -1638,7 +1638,7 @@ class FormMainWindow(QMainWindow):
 
     def _adb_screenshot(self):
         def work():
-            import adb
+            from emulator import adb
             img = adb.screenshot()
             if img is None:
                 return None
@@ -1805,7 +1805,7 @@ class FormMainWindow(QMainWindow):
 
     def _refresh_status_bar(self):
         try:
-            import startup
+            from emulator import startup
             from attack import deploy_zone
             cfg = self.store.cm.load()
             key = str(cfg.get('EMULATOR_SELECTION') or 'bluestacks').lower()

@@ -497,7 +497,7 @@ class RunAttackIntegrationTest(unittest.TestCase):
                 sample.assert_not_called()                        # fallback ring: never deployed
 
     def test_exact_batch_preserves_validated_points_and_default_still_jitters(self):
-        import adb
+        from emulator import adb
         with patch.object(adb, '_get_cached_adb_path', return_value='adb'), \
              patch.object(adb, '_get_cached_target', return_value='stub'), \
              patch.object(adb, '_run_subprocess') as run, \

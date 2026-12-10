@@ -48,11 +48,12 @@ SKIP_DIRS = {'__pycache__', '.git', '.venv', 'build', 'dist'}
 LAYERS = {
     0: {'utils'},
     1: {'core', 'vision', 'cg_tree_gen'},
-    2: {'adb', 'vision.vision', 'actions', 'zoomnorm', 'ui2_zoom', 'vision.error_popup_watcher',
+    2: {'emulator', 'emulator.adb', 'emulator.zoomnorm', 'emulator.ui2_zoom',
+        'vision.vision', 'actions', 'vision.error_popup_watcher',
         'core.scheduler'},
     3: {'walls', 'upgrades', 'builder_base', 'capital', 'clangames', 'collect',
         'donate', 'helperhut', 'obstacles', 'ranked', 'rewards', 'supertroop', 'war',
-        'battle_end', 'new_ui_intro', 'startup', 'attack', 'smart', 'profiles',
+        'battle_end', 'new_ui_intro', 'emulator.startup', 'attack', 'smart', 'profiles',
         'updates', 'gen_tree', 'home_core', 'core.recovery'},
     4: {'main', 'ui', 'crb', 'test_switch_cases'},
 }

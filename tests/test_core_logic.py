@@ -116,7 +116,7 @@ class BotConfigConcurrencyTest(unittest.TestCase):
     def setUp(self):
         import crb.store as store
         import updates.client as client
-        import startup
+        from emulator import startup
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.path = Path(self.tmp.name) / 'bot.config'
@@ -138,7 +138,7 @@ class BotConfigConcurrencyTest(unittest.TestCase):
         from utils.runtime_paths import BOT_CONFIG_LOCK
         import crb.store as store
         import updates.client as client
-        import startup
+        from emulator import startup
         self.assertIs(store.BOT_CONFIG_LOCK, BOT_CONFIG_LOCK)
         self.assertIs(client.BOT_CONFIG_LOCK, BOT_CONFIG_LOCK)
         self.assertIs(startup.BOT_CONFIG_LOCK, BOT_CONFIG_LOCK)

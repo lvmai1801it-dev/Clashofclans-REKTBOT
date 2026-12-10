@@ -12,7 +12,7 @@ import time
 import cv2
 import numpy as np
 
-from adb import tap
+from emulator.adb import tap
 
 from core.fixed_points import (
     DAMAGE_REGION,

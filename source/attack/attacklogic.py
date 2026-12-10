@@ -34,7 +34,7 @@ def closest_point_on_line_with_margin(point, line, margin):
 import time
 import random
 import math
-from adb import tap, tap_raw, tap_batch_small
+from emulator.adb import tap, tap_raw, tap_batch_small
 from attack.geometry import THREE_SIDES
 
 RAGE_SPACING_SIDE = 140
@@ -563,7 +563,7 @@ def deploy_hidden_cards(vision, tabs, th_pos, point_for=None, log_prefix='ATTACK
     Town Hall, or the middle of the map). Troop, event and hero cards, and cards without a picture that
     still show a count (seen 21 Nov: the Clan Castle troops), are dropped on `troop_point` (default: the
     side nearest the Town Hall). Returns the number of taps that played something."""
-    from adb import swipe
+    from emulator.adb import swipe
     if not bar_is_full(vision, tabs):
         return 0
     target = th_pos or BASE_CENTRE

@@ -12,7 +12,7 @@ import time
 
 import cv2
 
-from adb import tap
+from emulator.adb import tap
 from utils import feature_due
 
 from core.fixed_points import (
@@ -56,7 +56,7 @@ def find_obstacles(screen):
     for x1, y1, x2, y2 in HUD:
         search[y1:y2, x1:x2] = 0
     found = []
-    import zoomnorm                       # scenery that zooms out less than the reference
+    from emulator import zoomnorm                       # scenery that zooms out less than the reference
     for name, tpl in _templates().items():
         res, tpl = zoomnorm.match_world(search, tpl, MATCH_THRESHOLD)
         h, w = tpl.shape[:2]

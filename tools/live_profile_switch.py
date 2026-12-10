@@ -16,7 +16,7 @@ sys.path.insert(0, r'F:\ForkCOC\Clashofclans-REKTBOT\source')
 from core import control
 control.BotControl.running = True
 
-import adb
+from emulator import adb
 import cv2
 import time
 import main as bot

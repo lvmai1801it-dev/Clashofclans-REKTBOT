@@ -16,7 +16,7 @@ import cv2
 import numpy as np
 
 from pathlib import Path
-from adb import swipe, tap
+from emulator.adb import swipe, tap
 from smart import planner
 from core import debug_dump
 from utils.runtime_paths import resolve_resource_path, resolve_writable_path

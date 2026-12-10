@@ -59,7 +59,7 @@ def screenshot_png():
     """PNG bytes of the emulator screen, or None."""
     try:
         import cv2
-        import adb
+        from emulator import adb
         frame = adb.screenshot()
         if frame is None:
             return None

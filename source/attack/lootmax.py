@@ -20,7 +20,7 @@ import math
 import random
 import time
 
-from adb import tap, tap_raw
+from emulator.adb import tap, tap_raw
 from attack.attacklogic import find_siege_tab, read_battle_snapshot, set_attack_runtime_settings
 from attack.geometry import FOUR_SIDES
 

@@ -21,7 +21,7 @@ import time
 import cv2
 import numpy as np
 
-from adb import tap, tap_raw
+from emulator.adb import tap, tap_raw
 from attack.attacklogic import read_battle_snapshot, retap_heroes, set_attack_runtime_settings, wait_before_retap
 from attack import redline
 from attack import deploy_zone

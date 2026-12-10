@@ -1,8 +1,8 @@
 # Reconstructed from Pyarmor-decrypted bytecode (profiles.profile_manager, Python 3.10).
 import os, cv2, pytesseract, re
 from core import fixed_points as fp
-import adb
-from adb import tap
+from emulator import adb
+from emulator.adb import tap
 import time, json, math
 from core import control
 from pathlib import Path

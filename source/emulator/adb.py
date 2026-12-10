@@ -493,7 +493,7 @@ def _emulator_gone():
     """True when the selected emulator's window process has exited (crashed / closed): waiting for
     adb is pointless then. Unknown for "Other" (no process names), so False."""
     try:
-        import startup
+        from emulator import startup
         key = startup._normalize_emulator_key(EMULATOR_NAME)
         return bool(startup.EMULATOR_CONFIGS[key]['process_names']) and not startup.is_emulator_running(key)
     except Exception:

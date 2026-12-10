@@ -13,7 +13,7 @@ import time
 import cv2
 import numpy as np
 
-from adb import swipe, tap
+from emulator.adb import swipe, tap
 
 from core import fixed_points as fp
 from core.fixed_points import (

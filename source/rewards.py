@@ -6,7 +6,7 @@
 # so only the generic Claim button on the Events list is used (templates/collect/events_*.png).
 import time
 
-from adb import tap
+from emulator.adb import tap
 from utils import feature_due
 
 from core import fixed_points as fp

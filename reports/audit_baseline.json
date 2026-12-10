@@ -78,8 +78,8 @@
   ],
   "dune.complexity": [
    {
-    "id": "source/adb.py prepare_display",
-    "file": "source/adb.py",
+    "id": "source/emulator/adb.py prepare_display",
+    "file": "source/emulator/adb.py",
     "symbol": "prepare_display",
     "kind": "complexity",
     "metrics": {
@@ -248,8 +248,8 @@
     "count": 1
    },
    {
-    "id": "source/zoomnorm.py normalize",
-    "file": "source/zoomnorm.py",
+    "id": "source/emulator/zoomnorm.py normalize",
+    "file": "source/emulator/zoomnorm.py",
     "symbol": "normalize",
     "kind": "complexity",
     "metrics": {
@@ -346,8 +346,8 @@
     "count": 1
    },
    {
-    "id": "source/adb.py _require_adb_path <-> source/startup.py _require_adb_path",
-    "file": "source/adb.py",
+    "id": "source/emulator/adb.py _require_adb_path <-> source/emulator/startup.py _require_adb_path",
+    "file": "source/emulator/adb.py",
     "symbol": "_require_adb_path <-> _require_adb_path",
     "kind": "near-duplicate",
     "metrics": {
@@ -396,8 +396,8 @@
     "count": 1
    },
    {
-    "id": "source/startup.py kill_adb_server <-> source/startup.py start_adb",
-    "file": "source/startup.py",
+    "id": "source/emulator/startup.py kill_adb_server <-> source/emulator/startup.py start_adb",
+    "file": "source/emulator/startup.py",
     "symbol": "start_adb <-> kill_adb_server",
     "kind": "near-duplicate",
     "metrics": {
@@ -446,8 +446,8 @@
     "count": 1
    },
    {
-    "id": "source/startup.py get_default_adb_port <-> source/startup.py get_emulator_display_name",
-    "file": "source/startup.py",
+    "id": "source/emulator/startup.py get_default_adb_port <-> source/emulator/startup.py get_emulator_display_name",
+    "file": "source/emulator/startup.py",
     "symbol": "get_default_adb_port <-> get_emulator_display_name",
     "kind": "near-duplicate",
     "metrics": {
@@ -535,7 +535,7 @@
    },
    {
     "id": "adb -> control",
-    "file": "source/adb.py",
+    "file": "source/emulator/adb.py",
     "symbol": "control",
     "kind": "lazy-import",
     "metrics": {},
@@ -543,7 +543,7 @@
    },
    {
     "id": "adb -> startup",
-    "file": "source/adb.py",
+    "file": "source/emulator/adb.py",
     "symbol": "startup",
     "kind": "lazy-import",
     "metrics": {},
@@ -1455,7 +1455,7 @@
    },
    {
     "id": "ui2_zoom -> zoomnorm",
-    "file": "source/ui2_zoom.py",
+    "file": "source/emulator/ui2_zoom.py",
     "symbol": "zoomnorm",
     "kind": "lazy-import",
     "metrics": {},
@@ -1836,8 +1836,8 @@
     "count": 1
    },
    {
-    "id": "INTRA_FUNCTION_CLONE:source/zoomnorm.py normalize | source/zoomnorm.py normalize",
-    "file": "source/zoomnorm.py",
+    "id": "INTRA_FUNCTION_CLONE:source/emulator/zoomnorm.py normalize | source/emulator/zoomnorm.py normalize",
+    "file": "source/emulator/zoomnorm.py",
     "symbol": "normalize",
     "kind": "block-duplicate",
     "metrics": {
@@ -2124,8 +2124,8 @@
     "count": 2
    },
    {
-    "id": "NEAR_BLOCK:source/adb.py _require_adb_path | source/startup.py _require_adb_path",
-    "file": "source/adb.py",
+    "id": "NEAR_BLOCK:source/emulator/adb.py _require_adb_path | source/emulator/startup.py _require_adb_path",
+    "file": "source/emulator/adb.py",
     "symbol": "_require_adb_path",
     "kind": "block-duplicate",
     "metrics": {
@@ -5102,9 +5102,9 @@
   ],
   "dune.state-ownership": [
    {
-    "id": "adb.DEBUG_VISION",
-    "file": "source/adb.py",
-    "symbol": "adb.DEBUG_VISION",
+    "id": "emulator.adb.DEBUG_VISION",
+    "file": "source/emulator/adb.py",
+    "symbol": "emulator.adb.DEBUG_VISION",
     "kind": "state-ownership",
     "metrics": {
      "writers": 1,

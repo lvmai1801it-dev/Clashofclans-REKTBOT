@@ -69,14 +69,22 @@ class DuneTest(unittest.TestCase):
         self.assertEqual(audit.layer_of('vision.vision'), 2)
         self.assertEqual(audit.layer_of('vision.error_popup_watcher'), 2)
 
+    def test_emulator_package_keeps_the_tiers_of_its_modules(self):
+        # M2: emulator package = tier 2 (its lightest members); startup stays tier 3.
+        self.assertEqual(audit.layer_of('emulator'), 2)
+        self.assertEqual(audit.layer_of('emulator.adb'), 2)
+        self.assertEqual(audit.layer_of('emulator.zoomnorm'), 2)
+        self.assertEqual(audit.layer_of('emulator.ui2_zoom'), 2)
+        self.assertEqual(audit.layer_of('emulator.startup'), 3)
+
     def test_shared_vision_state_is_documented_not_multiply_written(self):
         # Phase 4 ownership contract: BotControl.running / hold_until / worker are written ONLY
         # through the BotControl API (control.py), so they must never appear as shared again.
         # The set below is the remaining shared mutable state accepted by review
         # (reports/STATE_OWNERSHIP_PLAN.md); any NEW shared state fails immediately.
         known_shared_states = {
-            'adb.DEBUG_VISION',
-            'adb._CACHED_TARGET',
+            'emulator.adb.DEBUG_VISION',
+            'emulator.adb._CACHED_TARGET',
             'attack.deploy_zone.ENABLED',
             'core.control.BotControl.paused',
             'core.control.BotControl.stop_requested',

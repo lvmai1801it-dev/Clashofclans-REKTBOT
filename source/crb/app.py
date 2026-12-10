@@ -50,7 +50,7 @@ def cleanup_children():
     """End helper processes the bot started (adb readers, popup watcher) but never the emulator."""
     try:
         import psutil
-        import startup
+        from emulator import startup
         keep = {n.lower() for cfg in startup.EMULATOR_CONFIGS.values() for n in cfg['process_names']}
 
         def is_emulator(p):

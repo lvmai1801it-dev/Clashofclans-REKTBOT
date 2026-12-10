@@ -1,7 +1,7 @@
 # Reconstructed from Pyarmor-protected bytecode (main.dis.txt, Python 3.10).
 # Local variable names are reconstructed; globals/attributes/strings are original.
-from startup import get_selected_emulator, start_adb, ensure_emulator_config_ready
-import adb
+from emulator.startup import get_selected_emulator, start_adb, ensure_emulator_config_ready
+from emulator import adb
 import time
 import threading
 from vision.vision import Vision
@@ -11,7 +11,7 @@ from profiles.config_manager import ConfigManager
 from clangames import ClanGames
 from core import control
 from core.control import BotControl
-from adb import tap, swipe, save_treasure_screenshot
+from emulator.adb import tap, swipe, save_treasure_screenshot
 import actions
 from actions import resolve_chest_reward_sequence
 from core import fixed_points as fp

@@ -156,8 +156,8 @@ class BotWorker(QThread):
     def _run_main_with_device_recovery(A):
         # FIX: a lost emulator connection ended the session. Now the emulator is restarted (when the
         # bot knows how to launch it) and main() starts over, at most 3 times per 30 minutes.
-        import adb
-        import startup
+        from emulator import adb
+        from emulator import startup
         recoveries = []
         crashes = []
         while control.BotControl.running:

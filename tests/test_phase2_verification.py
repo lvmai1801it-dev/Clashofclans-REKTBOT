@@ -16,9 +16,9 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'source'))
 
-import adb             # noqa: E402
+from emulator import adb             # noqa: E402
 from core import control  # noqa: E402
-import startup         # noqa: E402
+from emulator import startup         # noqa: E402
 import utils           # noqa: E402
 from vision import vision  # noqa: E402
 import walls           # noqa: E402

@@ -11,7 +11,7 @@
 import time
 import re
 import cv2
-import adb
+from emulator import adb
 import numpy as np
 import os
 from pathlib import Path

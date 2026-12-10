@@ -6,7 +6,7 @@ import time
 import cv2
 import re
 from core import fixed_points as fp
-from adb import swipe, tap
+from emulator.adb import swipe, tap
 from actions import click_point
 import os
 from pathlib import Path

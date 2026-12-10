@@ -11,7 +11,7 @@ import time
 
 import cv2
 
-from adb import tap
+from emulator.adb import tap
 from utils import feature_due
 
 from core import fixed_points as fp
@@ -55,7 +55,7 @@ def _find_all(vision, screen, key, threshold=BUBBLE_THRESHOLD):
     search = screen.copy()
     for x1, y1, x2, y2 in HUD:
         search[y1:y2, x1:x2] = 0
-    import zoomnorm                       # scenery that zooms out less than the reference
+    from emulator import zoomnorm                       # scenery that zooms out less than the reference
     res, tpl = zoomnorm.match_world(search, tpl, threshold)
     h, w = tpl.shape[:2]
     hits = []

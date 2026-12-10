@@ -14,7 +14,7 @@ control.BotControl.running = True
 control.BotControl.paused = False
 control.BotControl.stop_requested = False
 
-import adb
+from emulator import adb
 
 
 def press_stop_after(seconds):
