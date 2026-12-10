@@ -152,7 +152,7 @@ def cmd_build(argv):
     model_path.parent.mkdir(parents=True, exist_ok=True)
     model_path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
 
-    from autoit_ocr import AutoItOcr
+    from vision.autoit_ocr import AutoItOcr
     profile = AutoItOcr(model_path.parent).profile(model_path.stem)
     count = len(profile) if profile else 0
     print(f'ghi {len(manifest)} biến thể -> {model_path} (nạp lại: {count})')
@@ -170,7 +170,7 @@ def cmd_verify(argv):
         luma = _luma(crop)
         crop = np.where(_text_mask(luma, crop, luma_thr)[:, :, None], crop, 0).astype(np.uint8)
 
-    from autoit_ocr import AutoItOcr
+    from vision.autoit_ocr import AutoItOcr
     got = AutoItOcr(model_path.parent).read(crop, model_path.stem)
     ok = got.replace(' ', '').lower() == expected.replace(' ', '').lower()
     print(f'mong đợi: {expected!r}\nđọc được: {got!r}  -> {"OK" if ok else "SAI"}')

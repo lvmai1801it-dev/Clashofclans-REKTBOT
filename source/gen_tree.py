@@ -1,6 +1,6 @@
 import sys
 sys.path.insert(0, r'f:\ForkCOC\Clashofclans-REKTBOT\source')
-from vision import Vision
+from vision.vision import Vision
 from clangames import ClanGames
 
 v = Vision()

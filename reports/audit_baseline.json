@@ -6,8 +6,8 @@
   "dune.upward-dependency": [],
   "dune.long-function": [
    {
-    "id": "source/autoit_ocr.py AutoItOcr.read",
-    "file": "source/autoit_ocr.py",
+    "id": "source/vision/autoit_ocr.py AutoItOcr.read",
+    "file": "source/vision/autoit_ocr.py",
     "symbol": "AutoItOcr.read",
     "kind": "long-function",
     "metrics": {
@@ -98,8 +98,8 @@
     "count": 1
    },
    {
-    "id": "source/autoit_ocr.py AutoItOcr.read",
-    "file": "source/autoit_ocr.py",
+    "id": "source/vision/autoit_ocr.py AutoItOcr.read",
+    "file": "source/vision/autoit_ocr.py",
     "symbol": "AutoItOcr.read",
     "kind": "complexity",
     "metrics": {
@@ -208,8 +208,8 @@
     "count": 1
    },
    {
-    "id": "source/vision.py Vision.__init__",
-    "file": "source/vision.py",
+    "id": "source/vision/vision.py Vision.__init__",
+    "file": "source/vision/vision.py",
     "symbol": "Vision.__init__",
     "kind": "complexity",
     "metrics": {
@@ -218,8 +218,8 @@
     "count": 1
    },
    {
-    "id": "source/vision.py Vision._detect_tabs_for_scale",
-    "file": "source/vision.py",
+    "id": "source/vision/vision.py Vision._detect_tabs_for_scale",
+    "file": "source/vision/vision.py",
     "symbol": "Vision._detect_tabs_for_scale",
     "kind": "complexity",
     "metrics": {
@@ -228,8 +228,8 @@
     "count": 1
    },
    {
-    "id": "source/vision.py Vision.detect_loot",
-    "file": "source/vision.py",
+    "id": "source/vision/vision.py Vision.detect_loot",
+    "file": "source/vision/vision.py",
     "symbol": "Vision.detect_loot",
     "kind": "complexity",
     "metrics": {
@@ -238,8 +238,8 @@
     "count": 1
    },
    {
-    "id": "source/vision.py Vision.read_builders_free",
-    "file": "source/vision.py",
+    "id": "source/vision/vision.py Vision.read_builders_free",
+    "file": "source/vision/vision.py",
     "symbol": "Vision.read_builders_free",
     "kind": "complexity",
     "metrics": {
@@ -270,8 +270,8 @@
     "count": 1
    },
    {
-    "id": "source/vision.py",
-    "file": "source/vision.py",
+    "id": "source/vision/vision.py",
+    "file": "source/vision/vision.py",
     "symbol": "",
     "kind": "large-file",
     "metrics": {
@@ -314,8 +314,8 @@
     "count": 1
    },
    {
-    "id": "source/vision.py Vision.grab | source/vision.py Vision.grab_full",
-    "file": "source/vision.py",
+    "id": "source/vision/vision.py Vision.grab | source/vision/vision.py Vision.grab_full",
+    "file": "source/vision/vision.py",
     "symbol": "Vision.grab",
     "kind": "renamed-duplicate",
     "metrics": {
@@ -386,8 +386,8 @@
     "count": 1
    },
    {
-    "id": "source/ocr_regions.py read_attackbar_count <-> source/ocr_regions.py read_attackbar_level",
-    "file": "source/ocr_regions.py",
+    "id": "source/vision/ocr_regions.py read_attackbar_count <-> source/vision/ocr_regions.py read_attackbar_level",
+    "file": "source/vision/ocr_regions.py",
     "symbol": "read_attackbar_count <-> read_attackbar_level",
     "kind": "near-duplicate",
     "metrics": {
@@ -406,8 +406,8 @@
     "count": 1
    },
    {
-    "id": "source/vision.py Vision.read_builders <-> source/vision.py Vision.read_lab_builder",
-    "file": "source/vision.py",
+    "id": "source/vision/vision.py Vision.read_builders <-> source/vision/vision.py Vision.read_lab_builder",
+    "file": "source/vision/vision.py",
     "symbol": "Vision.read_builders <-> Vision.read_lab_builder",
     "kind": "near-duplicate",
     "metrics": {
@@ -466,8 +466,8 @@
     "count": 1
    },
    {
-    "id": "source/vision.py Vision.find_army_button <-> source/vision.py Vision.find_army_dropdown",
-    "file": "source/vision.py",
+    "id": "source/vision/vision.py Vision.find_army_button <-> source/vision/vision.py Vision.find_army_dropdown",
+    "file": "source/vision/vision.py",
     "symbol": "Vision.find_army_button <-> Vision.find_army_dropdown",
     "kind": "near-duplicate",
     "metrics": {
@@ -496,8 +496,8 @@
     "count": 1
    },
    {
-    "id": "source/error_popup_watcher.py _imread_unicode_safe <-> source/vision.py Vision._imread_unicode_safe",
-    "file": "source/error_popup_watcher.py",
+    "id": "source/vision/error_popup_watcher.py _imread_unicode_safe <-> source/vision/vision.py Vision._imread_unicode_safe",
+    "file": "source/vision/error_popup_watcher.py",
     "symbol": "_imread_unicode_safe <-> Vision._imread_unicode_safe",
     "kind": "near-duplicate",
     "metrics": {
@@ -647,7 +647,7 @@
    },
    {
     "id": "autoit_ocr -> utils.runtime_paths",
-    "file": "source/autoit_ocr.py",
+    "file": "source/vision/autoit_ocr.py",
     "symbol": "utils.runtime_paths",
     "kind": "lazy-import",
     "metrics": {},
@@ -1487,7 +1487,7 @@
    },
    {
     "id": "vision -> autoit_ocr",
-    "file": "source/vision.py",
+    "file": "source/vision/vision.py",
     "symbol": "autoit_ocr",
     "kind": "lazy-import",
     "metrics": {},
@@ -1495,7 +1495,7 @@
    },
    {
     "id": "vision -> ocr_regions",
-    "file": "source/vision.py",
+    "file": "source/vision/vision.py",
     "symbol": "ocr_regions",
     "kind": "lazy-import",
     "metrics": {},
@@ -1503,7 +1503,7 @@
    },
    {
     "id": "vision -> storage_checks",
-    "file": "source/vision.py",
+    "file": "source/vision/vision.py",
     "symbol": "storage_checks",
     "kind": "lazy-import",
     "metrics": {},
@@ -1511,7 +1511,7 @@
    },
    {
     "id": "vision -> builder_base",
-    "file": "source/vision.py",
+    "file": "source/vision/vision.py",
     "symbol": "builder_base",
     "kind": "lazy-import",
     "metrics": {},
@@ -1566,8 +1566,8 @@
     "count": 1
    },
    {
-    "id": "source/ocr_regions.py read_attackbar",
-    "file": "source/ocr_regions.py",
+    "id": "source/vision/ocr_regions.py read_attackbar",
+    "file": "source/vision/ocr_regions.py",
     "symbol": "read_attackbar",
     "kind": "dead-code",
     "metrics": {
@@ -1576,8 +1576,8 @@
     "count": 1
    },
    {
-    "id": "source/pixel_checks.py pixel_distance",
-    "file": "source/pixel_checks.py",
+    "id": "source/vision/pixel_checks.py pixel_distance",
+    "file": "source/vision/pixel_checks.py",
     "symbol": "pixel_distance",
     "kind": "dead-code",
     "metrics": {
@@ -1586,8 +1586,8 @@
     "count": 1
    },
    {
-    "id": "source/pixel_checks.py check_all",
-    "file": "source/pixel_checks.py",
+    "id": "source/vision/pixel_checks.py check_all",
+    "file": "source/vision/pixel_checks.py",
     "symbol": "check_all",
     "kind": "dead-code",
     "metrics": {
@@ -1596,8 +1596,8 @@
     "count": 1
    },
    {
-    "id": "source/storage_checks.py is_loot_full_now",
-    "file": "source/storage_checks.py",
+    "id": "source/vision/storage_checks.py is_loot_full_now",
+    "file": "source/vision/storage_checks.py",
     "symbol": "is_loot_full_now",
     "kind": "dead-code",
     "metrics": {
@@ -1632,8 +1632,8 @@
     "count": 1
    },
    {
-    "id": "RENAMED_BLOCK:source/vision.py Vision.match_template_region | source/vision.py Vision.match_template_region_multiscale",
-    "file": "source/vision.py",
+    "id": "RENAMED_BLOCK:source/vision/vision.py Vision.match_template_region | source/vision/vision.py Vision.match_template_region_multiscale",
+    "file": "source/vision/vision.py",
     "symbol": "Vision.match_template_region",
     "kind": "block-duplicate",
     "metrics": {
@@ -1752,8 +1752,8 @@
     "count": 1
    },
    {
-    "id": "INTRA_FUNCTION_CLONE:source/autoit_ocr.py normalize_yellow_loot | source/autoit_ocr.py normalize_yellow_loot",
-    "file": "source/autoit_ocr.py",
+    "id": "INTRA_FUNCTION_CLONE:source/vision/autoit_ocr.py normalize_yellow_loot | source/vision/autoit_ocr.py normalize_yellow_loot",
+    "file": "source/vision/autoit_ocr.py",
     "symbol": "normalize_yellow_loot",
     "kind": "block-duplicate",
     "metrics": {
@@ -1764,7 +1764,7 @@
     "count": 1
    },
    {
-    "id": "RENAMED_BLOCK:source/clangames.py ClanGames._find_best_edit_match | source/error_popup_watcher.py _match_center",
+    "id": "RENAMED_BLOCK:source/clangames.py ClanGames._find_best_edit_match | source/vision/error_popup_watcher.py _match_center",
     "file": "source/clangames.py",
     "symbol": "ClanGames._find_best_edit_match",
     "kind": "block-duplicate",
@@ -1776,7 +1776,7 @@
     "count": 1
    },
    {
-    "id": "RENAMED_BLOCK:source/clangames.py ClanGames._failed | source/vision.py Vision.is_cost_red",
+    "id": "RENAMED_BLOCK:source/clangames.py ClanGames._failed | source/vision/vision.py Vision.is_cost_red",
     "file": "source/clangames.py",
     "symbol": "ClanGames._failed",
     "kind": "block-duplicate",
@@ -1884,8 +1884,8 @@
     "count": 1
    },
    {
-    "id": "EXACT_BLOCK:source/pixel_checks.py check_pixel | source/pixel_checks.py pixel_distance",
-    "file": "source/pixel_checks.py",
+    "id": "EXACT_BLOCK:source/vision/pixel_checks.py check_pixel | source/vision/pixel_checks.py pixel_distance",
+    "file": "source/vision/pixel_checks.py",
     "symbol": "check_pixel",
     "kind": "block-duplicate",
     "metrics": {
@@ -1908,8 +1908,8 @@
     "count": 1
    },
    {
-    "id": "RENAMED_BLOCK:source/ocr_regions.py read_attackbar_count | source/ocr_regions.py read_attackbar_level",
-    "file": "source/ocr_regions.py",
+    "id": "RENAMED_BLOCK:source/vision/ocr_regions.py read_attackbar_count | source/vision/ocr_regions.py read_attackbar_level",
+    "file": "source/vision/ocr_regions.py",
     "symbol": "read_attackbar_count",
     "kind": "block-duplicate",
     "metrics": {
@@ -1944,8 +1944,8 @@
     "count": 1
    },
    {
-    "id": "RENAMED_BLOCK:source/vision.py Vision.match_template_region | source/vision.py Vision.match_clangames",
-    "file": "source/vision.py",
+    "id": "RENAMED_BLOCK:source/vision/vision.py Vision.match_template_region | source/vision/vision.py Vision.match_clangames",
+    "file": "source/vision/vision.py",
     "symbol": "Vision.match_template_region",
     "kind": "block-duplicate",
     "metrics": {
@@ -2052,8 +2052,8 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/ocr_regions.py read_attackbar_count | source/ocr_regions.py read_attackbar_level",
-    "file": "source/ocr_regions.py",
+    "id": "NEAR_BLOCK:source/vision/ocr_regions.py read_attackbar_count | source/vision/ocr_regions.py read_attackbar_level",
+    "file": "source/vision/ocr_regions.py",
     "symbol": "read_attackbar_count",
     "kind": "block-duplicate",
     "metrics": {
@@ -2064,8 +2064,8 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/pixel_checks.py check_pixel | source/pixel_checks.py pixel_distance",
-    "file": "source/pixel_checks.py",
+    "id": "NEAR_BLOCK:source/vision/pixel_checks.py check_pixel | source/vision/pixel_checks.py pixel_distance",
+    "file": "source/vision/pixel_checks.py",
     "symbol": "check_pixel",
     "kind": "block-duplicate",
     "metrics": {
@@ -2076,8 +2076,8 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/vision.py Vision.find_army_button | source/vision.py Vision.find_army_dropdown",
-    "file": "source/vision.py",
+    "id": "NEAR_BLOCK:source/vision/vision.py Vision.find_army_button | source/vision/vision.py Vision.find_army_dropdown",
+    "file": "source/vision/vision.py",
     "symbol": "Vision.find_army_button",
     "kind": "block-duplicate",
     "metrics": {
@@ -2088,8 +2088,8 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/vision.py Vision.match_any_template | source/vision.py Vision.find_request_available",
-    "file": "source/vision.py",
+    "id": "NEAR_BLOCK:source/vision/vision.py Vision.match_any_template | source/vision/vision.py Vision.find_request_available",
+    "file": "source/vision/vision.py",
     "symbol": "Vision.match_any_template",
     "kind": "block-duplicate",
     "metrics": {
@@ -2100,8 +2100,8 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/vision.py Vision.is_battle_end | source/vision.py Vision.find_request_available",
-    "file": "source/vision.py",
+    "id": "NEAR_BLOCK:source/vision/vision.py Vision.is_battle_end | source/vision/vision.py Vision.find_request_available",
+    "file": "source/vision/vision.py",
     "symbol": "Vision.is_battle_end",
     "kind": "block-duplicate",
     "metrics": {
@@ -2376,8 +2376,8 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/vision.py Vision.find_army_bars | source/vision.py Vision.find_army_button",
-    "file": "source/vision.py",
+    "id": "NEAR_BLOCK:source/vision/vision.py Vision.find_army_bars | source/vision/vision.py Vision.find_army_button",
+    "file": "source/vision/vision.py",
     "symbol": "Vision.find_army_bars",
     "kind": "block-duplicate",
     "metrics": {
@@ -2496,8 +2496,8 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/vision.py Vision.match_any_template | source/vision.py Vision.is_battle_end",
-    "file": "source/vision.py",
+    "id": "NEAR_BLOCK:source/vision/vision.py Vision.match_any_template | source/vision/vision.py Vision.is_battle_end",
+    "file": "source/vision/vision.py",
     "symbol": "Vision.match_any_template",
     "kind": "block-duplicate",
     "metrics": {
@@ -2508,7 +2508,7 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/clangames.py ClanGames._handle_cg_troops | source/vision.py Vision.find_request_available",
+    "id": "NEAR_BLOCK:source/clangames.py ClanGames._handle_cg_troops | source/vision/vision.py Vision.find_request_available",
     "file": "source/clangames.py",
     "symbol": "ClanGames._handle_cg_troops",
     "kind": "block-duplicate",
@@ -2748,7 +2748,7 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/profiles/profile_manager.py ProfileManager._find_profile_boxes | source/vision.py Vision.match_two_templates",
+    "id": "NEAR_BLOCK:source/profiles/profile_manager.py ProfileManager._find_profile_boxes | source/vision/vision.py Vision.match_two_templates",
     "file": "source/profiles/profile_manager.py",
     "symbol": "ProfileManager._find_profile_boxes",
     "kind": "block-duplicate",
@@ -2760,7 +2760,7 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/profiles/profile_manager.py ProfileManager._find_profile_boxes | source/vision.py Vision.find_all_templates",
+    "id": "NEAR_BLOCK:source/profiles/profile_manager.py ProfileManager._find_profile_boxes | source/vision/vision.py Vision.find_all_templates",
     "file": "source/profiles/profile_manager.py",
     "symbol": "ProfileManager._find_profile_boxes",
     "kind": "block-duplicate",
@@ -3792,8 +3792,8 @@
     "count": 3
    },
    {
-    "id": "NEAR_BLOCK:source/ocr_regions.py read_troop_quantity | source/ocr_regions.py read_attackbar_count",
-    "file": "source/ocr_regions.py",
+    "id": "NEAR_BLOCK:source/vision/ocr_regions.py read_troop_quantity | source/vision/ocr_regions.py read_attackbar_count",
+    "file": "source/vision/ocr_regions.py",
     "symbol": "read_troop_quantity",
     "kind": "block-duplicate",
     "metrics": {
@@ -3804,8 +3804,8 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/ocr_regions.py read_troop_quantity | source/ocr_regions.py read_attackbar_level",
-    "file": "source/ocr_regions.py",
+    "id": "NEAR_BLOCK:source/vision/ocr_regions.py read_troop_quantity | source/vision/ocr_regions.py read_attackbar_level",
+    "file": "source/vision/ocr_regions.py",
     "symbol": "read_troop_quantity",
     "kind": "block-duplicate",
     "metrics": {

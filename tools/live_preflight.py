@@ -16,8 +16,7 @@ import adb
 import actions
 from core import fixed_points as fp
 import ui2_zoom
-import vision as vision_mod
-
+from vision import vision as vision_mod
 report = []
 
 

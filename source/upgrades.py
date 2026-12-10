@@ -477,7 +477,7 @@ def _gem_window_open(screen):
     Ported from MyBot's isGemOpen: one red pixel left of the window's red X, or the red line
     under it. Coordinates come from pixel_checks (MID_OFFSET_Y is 0 on 860x732).
     """
-    import pixel_checks
+    from vision.vision import pixel_checks
     return (pixel_checks.check_pixel(screen, 'is_gem_window1')
             or (pixel_checks.check_pixel(screen, 'is_gem_window2')
                 and pixel_checks.check_pixel(screen, 'is_gem_window3')

@@ -15,8 +15,7 @@ control.BotControl.running = True
 import adb
 import cv2
 import builder_base
-import vision as vision_mod
-
+from vision import vision as vision_mod
 adb.set_host('127.0.0.1')
 adb.set_port(21523)
 adb._CACHED_TARGET = '127.0.0.1:21523'

@@ -436,7 +436,8 @@ def default_samples_dir() -> Path | None:
 
     here = Path(__file__).resolve().parent
     candidates = [
-        here.parent / "runtime" / "OcrSamples",   # source/../runtime/OcrSamples
+        here.parent.parent / "runtime" / "OcrSamples",   # repo/runtime/OcrSamples (source/vision/)
+        here.parent / "runtime" / "OcrSamples",          # historical layout (source/)
         here / "OcrSamples",
         here.parent / "OcrSamples",
     ]

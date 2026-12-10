@@ -34,7 +34,7 @@ from PySide6.QtWidgets import (
 
 import adb
 from crb.devices import screenshot_image
-from digit_ocr import DigitOCR
+from vision.digit_ocr import DigitOCR
 from utils.runtime_paths import app_root
 
 

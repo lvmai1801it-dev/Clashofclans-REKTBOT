@@ -60,6 +60,15 @@ class DuneTest(unittest.TestCase):
         self.assertEqual(audit.layer_of('core.scheduler'), 2)
         self.assertEqual(audit.layer_of('core.recovery'), 3)
 
+    def test_vision_package_keeps_the_tiers_of_its_modules(self):
+        # The package itself is the lightest member; the two screen readers stay at tier 2.
+        self.assertEqual(audit.layer_of('vision'), 1)
+        self.assertEqual(audit.layer_of('vision.ocr_regions'), 1)
+        self.assertEqual(audit.layer_of('vision.pixel_checks'), 1)
+        self.assertEqual(audit.layer_of('vision.autoit_ocr'), 1)
+        self.assertEqual(audit.layer_of('vision.vision'), 2)
+        self.assertEqual(audit.layer_of('vision.error_popup_watcher'), 2)
+
     def test_shared_vision_state_is_documented_not_multiply_written(self):
         # Phase 4 ownership contract: BotControl.running / hold_until / worker are written ONLY
         # through the BotControl API (control.py), so they must never appear as shared again.

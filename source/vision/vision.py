@@ -19,7 +19,7 @@ from core import fixed_points as fp
 from core import defaults
 from utils.runtime_paths import resolve_resource_path, app_root, bundle_root
 from core.fixed_points import crop
-from digit_ocr import DigitOCR
+from vision.digit_ocr import DigitOCR
 
 from core.fixed_points import (
     HOME_MARKERS,
@@ -177,7 +177,7 @@ class Vision:
             # OCR AutoIt: glyph thưa + so luma tuyệt đối. Độc lập với DigitOCR,
             # dùng được cho mọi vùng HUD (vàng/elixir/kim cương/thời gian).
             try:
-                from autoit_ocr import AutoItOcr, default_samples_dir
+                from vision.autoit_ocr import AutoItOcr, default_samples_dir
                 samples = default_samples_dir()
                 if samples is not None:
                     A._autoit_ocr = AutoItOcr(samples)
@@ -842,7 +842,7 @@ class Vision:
         if screen is None:
             screen = I.grab()
 
-        import ocr_regions as _orr
+        from vision import ocr_regions as _orr
         gold = I._read_autoit_counter(screen, _orr.HOME_GOLD, _orr.HOME_MODEL, loot=True)
         elixir = I._read_autoit_counter(screen, _orr.HOME_ELIXIR, _orr.HOME_MODEL, loot=True)
         dark = I._read_autoit_counter(screen, _orr.HOME_DARK, _orr.HOME_MODEL, loot=True)
@@ -949,7 +949,7 @@ class Vision:
             # OCR AutoIt, dùng đúng profile riêng của MyBot cho từng tài nguyên
             # (GetResources.au3:33/35/43). Toạ độ lấy từ ocr_regions.
             # read_loot() tự bake khi gặp loot vàng sự kiện.
-            import ocr_regions as _orr
+            from vision import ocr_regions as _orr
             gold = F._read_autoit_counter(screen, _orr.ENEMY_GOLD, _orr.ENEMY_MODELS['gold'], loot=True)
             elixir = F._read_autoit_counter(screen, _orr.ENEMY_ELIXIR, _orr.ENEMY_MODELS['elixir'], loot=True)
             dark = F._read_autoit_counter(screen, _orr.ENEMY_DARK, _orr.ENEMY_MODELS['dark'], loot=True)
@@ -1084,7 +1084,7 @@ class Vision:
         if img is None:
             return False
         try:
-            import storage_checks
+            from vision import storage_checks
             return storage_checks.is_on_builder_base(img)
         except Exception:
             return False
@@ -1110,7 +1110,7 @@ class Vision:
         if img is None:
             return None
         try:
-            import ocr_regions as _orr
+            from vision import ocr_regions as _orr
             return _orr.read_builders(A._autoit_ocr, img, builder_base=builder_base)
         except Exception:
             return None
@@ -1121,7 +1121,7 @@ class Vision:
         if img is None:
             return None
         try:
-            import ocr_regions as _orr
+            from vision import ocr_regions as _orr
             return _orr.read_lab_builder(A._autoit_ocr, img, raw_count=raw_count)
         except Exception:
             return None
@@ -1132,7 +1132,7 @@ class Vision:
         if img is None:
             return None
         try:
-            import ocr_regions as _orr
+            from vision import ocr_regions as _orr
             return _orr.read_troop_quantity(A._autoit_ocr, img, x, y, spell=spell)
         except Exception:
             return None
@@ -1143,7 +1143,7 @@ class Vision:
         if img is None:
             return None
         try:
-            import ocr_regions as _orr
+            from vision import ocr_regions as _orr
             return _orr.read_capacity(A._autoit_ocr, img, box, kind=kind)
         except Exception:
             return None
@@ -1166,7 +1166,7 @@ class Vision:
         state = getattr(A, '_storage_state', None)
         if state is None:
             try:
-                import storage_checks
+                from vision import storage_checks
                 state = storage_checks.StorageState()
                 resume = getattr(A, '_loot_resume_thresholds', None)
                 if resume:

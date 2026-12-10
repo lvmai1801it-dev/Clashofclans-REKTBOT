@@ -46,8 +46,7 @@ def main(argv: list[str]) -> int:
 
     import adb
     import psutil
-    import vision as vision_mod
-
+    from vision import vision as vision_mod
     results = {'generated': time.strftime('%Y-%m-%d %H:%M:%S'),
                'mode': 'read-only', 'port': args.port}
 

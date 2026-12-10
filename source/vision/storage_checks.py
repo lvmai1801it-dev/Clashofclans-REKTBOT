@@ -27,7 +27,7 @@ Logic "sticky" (dính) của AutoIt:
 
 from __future__ import annotations
 
-import pixel_checks as pc
+from vision import pixel_checks as pc
 
 # Tên entry trong pixel_checks.PIXEL_CHECKS
 _LIGHT_DARK = {

@@ -175,7 +175,7 @@ def find_streak_reward_chest(vision, screen):
 def village_buttons_hidden(vision, screen):
     """True when no home-village button is on screen at all, lit or dimmed: a full-screen scene, not a
     window over the village (a window leaves the dimmed buttons visible round it)."""
-    from vision import HOME_MARKERS
+    from vision.vision import HOME_MARKERS
     return not any(vision.match_template(screen, key, 0.7, region=region) for key, region in HOME_MARKERS)
 
 

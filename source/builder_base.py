@@ -361,8 +361,8 @@ def read_report(vision, screen=None):
     neu khong phai man lang phu.
     """
     import cv2
-    import ocr_regions as orr
-    import storage_checks as sc
+    from vision.vision import ocr_regions as orr
+    from vision.vision import storage_checks as sc
 
     img = screen if screen is not None else vision.grab()
     if img is None:

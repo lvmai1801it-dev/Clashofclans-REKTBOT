@@ -20,7 +20,7 @@ import adb
 import cv2
 import time
 import main as bot
-import vision as vision_mod
+from vision import vision as vision_mod
 from profiles.profile_manager import ProfileManager
 from profiles.config_manager import ConfigManager
 

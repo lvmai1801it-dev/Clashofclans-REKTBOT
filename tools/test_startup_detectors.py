@@ -8,7 +8,7 @@ sys.path.insert(0, r'F:\ForkCOC\Clashofclans-REKTBOT\source')
 
 import numpy as np
 
-import vision as vision_mod
+from vision import vision as vision_mod
 import ui2_zoom
 
 PASS, FAIL = [], []

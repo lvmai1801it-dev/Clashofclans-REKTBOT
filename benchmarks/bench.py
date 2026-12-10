@@ -37,7 +37,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 
 import audit                          # noqa: E402
 from profiles import config_manager   # noqa: E402
-import vision as vision_mod           # noqa: E402
+from vision import vision as vision_mod  # noqa: E402
 
 REPORTS = ROOT / 'reports'
 BASELINE_FILE = REPORTS / 'benchmark_baseline.json'

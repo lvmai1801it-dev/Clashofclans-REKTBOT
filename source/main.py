@@ -4,7 +4,7 @@ from startup import get_selected_emulator, start_adb, ensure_emulator_config_rea
 import adb
 import time
 import threading
-from vision import Vision
+from vision.vision import Vision
 from core.stats import Stats
 from profiles.profile_manager import ProfileManager
 from profiles.config_manager import ConfigManager
@@ -15,7 +15,7 @@ from adb import tap, swipe, save_treasure_screenshot
 import actions
 from actions import resolve_chest_reward_sequence
 from core import fixed_points as fp
-from error_popup_watcher import ErrorPopupWatcher
+from vision.error_popup_watcher import ErrorPopupWatcher
 import home_core
 from core import recovery
 import new_ui_intro

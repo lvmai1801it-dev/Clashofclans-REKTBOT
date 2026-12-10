@@ -47,9 +47,9 @@ SKIP_DIRS = {'__pycache__', '.git', '.venv', 'build', 'dist'}
 # key (`layer_of()` checks both), so moving a module into a package never relaxes its contract.
 LAYERS = {
     0: {'utils'},
-    1: {'core', 'autoit_ocr', 'digit_ocr',
-        'ocr_regions', 'pixel_checks', 'storage_checks', 'cg_tree_gen'},
-    2: {'adb', 'vision', 'actions', 'zoomnorm', 'ui2_zoom', 'error_popup_watcher', 'core.scheduler'},
+    1: {'core', 'vision', 'cg_tree_gen'},
+    2: {'adb', 'vision.vision', 'actions', 'zoomnorm', 'ui2_zoom', 'vision.error_popup_watcher',
+        'core.scheduler'},
     3: {'walls', 'upgrades', 'builder_base', 'capital', 'clangames', 'collect',
         'donate', 'helperhut', 'obstacles', 'ranked', 'rewards', 'supertroop', 'war',
         'battle_end', 'new_ui_intro', 'startup', 'attack', 'smart', 'profiles',
@@ -1031,7 +1031,7 @@ VERIFIED_BLOCK_NOTES: dict[tuple, tuple[str, str]] = {
         'TRUE_CLONE',
         'Đã xác minh thủ công: vòng lặp tap+HSV 20 lần bị lặp nguyên khối giữa lượt đầu và lượt thử lại.',
     ),
-    ('INTRA_FUNCTION_CLONE', 'source/autoit_ocr.py', 'normalize_yellow_loot', 100): (
+    ('INTRA_FUNCTION_CLONE', 'source/vision/autoit_ocr.py', 'normalize_yellow_loot', 100): (
         'TRUE_CLONE',
         'Đã xác minh thủ công: điều kiện lọc pixel vàng lặp nguyên khối trên cửa sổ và toàn ảnh.',
     ),

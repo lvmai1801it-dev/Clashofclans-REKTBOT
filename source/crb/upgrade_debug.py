@@ -83,7 +83,7 @@ class _UpgradeScanThread(QThread):
                 self.status.emit(t('The selected building template is unavailable.'))
                 return
             if not self.path:
-                from vision import Vision
+                from vision.vision import Vision
 
                 vision = Vision()
             allowed = upgrades._allowed_types(self.cfg) if self.stop_early and not self.target else None

@@ -11,7 +11,7 @@ control.BotControl.running = True
 
 import adb
 import actions
-import vision as vision_mod
+from vision import vision as vision_mod
 from profiles.config_manager import ConfigManager
 
 adb.set_host('127.0.0.1')
