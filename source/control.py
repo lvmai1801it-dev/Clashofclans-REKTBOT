@@ -27,10 +27,15 @@ class BotControl:
     # ---- ownership API: module ngoài gửi yêu cầu điều khiển qua đây thay vì gán trực tiếp ----
     @classmethod
     def reset_session(A):
-        """Start a fresh session: running, not paused, no pending stop, no hold."""
+        """Start a fresh session: running, not paused, no hold.
+
+        stop_requested is deliberately NOT cleared here: it is a latch. A Stop that lands
+        between the caller's guard and this reset (run() and main.main() both reset) must
+        survive until the next ADB call unwinds the bot. The single clearer is
+        BotWorker.run()'s finally, which owns the session-end transition.
+        """
         A.running = True
         A.paused = False
-        A.stop_requested = False
         A.hold_until = 0.0
 
     @classmethod

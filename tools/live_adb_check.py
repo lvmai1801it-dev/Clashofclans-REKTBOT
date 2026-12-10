@@ -4,8 +4,8 @@
 Read-only by construction: devices, wm size/density, screencap, and pure-Vision analysis of
 the captured frame. No taps, no settings changes, no server restarts, no game actions.
 
-  .venv\Scripts\python.exe -u tools\live_adb_check.py [--port 21523] [--samples 12]
-Writes  reports\runtime_adb_metrics.json  and prints a summary.
+  .venv/Scripts/python.exe -u tools/live_adb_check.py [--port 21523] [--samples 12]
+Writes  reports/runtime_adb_metrics.json  and prints a summary.
 """
 from __future__ import annotations
 
@@ -58,6 +58,14 @@ def main(argv: list[str]) -> int:
     t0 = time.perf_counter()
     devices = adb.get_connected_devices()
     results['devices'] = devices
+    if not devices:
+        # No emulator reachable: NOT_RUN, not a failure (the user's emulator may be off).
+        results['verdict'] = 'NOT_RUN'
+        results['note'] = 'No ADB device reachable at the selected port; nothing was touched.'
+        OUT.write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding='utf-8')
+        print('[adb-check] NOT_RUN: no ADB device reachable; nothing was touched.')
+        print(f'[adb-check] report -> {OUT.relative_to(ROOT)}')
+        return 0
     results['device_discovery_ms'] = round((time.perf_counter() - t0) * 1000, 2)
     results['selected_target'] = adb.get_target_addr()
 

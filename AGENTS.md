@@ -11,7 +11,8 @@ PySide6. Điều khiển tuần tự, một tiến trình. Python 3.12.
   Tính năng phụ: `source/smart/`.
 - Cấu hình: `source/defaults.py` (giá trị mặc định) + `runtime/profiles/` (của người dùng,
   **không commit**, không xoá).
-- Không chạy game/emulator và không kết nối tài khoản thật khi kiểm thử.
+- Không chạy game/emulator và không kết nối tài khoản thật khi kiểm thử **thuần unit**.
+  Kiểm thử runtime được ủy quyền: xem mục 6b.
 
 ## 2. Dune — kiến trúc
 
@@ -35,6 +36,13 @@ Quy tắc:
   `control.BotControl` (`reset_session` / `end_session` / `request_stop` / `set_hold` /
   `clear_hold` / `attach_worker`), không gán trực tiếp `running` / `hold_until` / `worker`.
   `adb` tự quản cache serial qua `adb.set_cached_target()`.
+- **Stop latch (Phase 4.1):** `stop_requested` là chốt chặn — được set bởi `request_stop()`,
+  sống sót qua mọi `reset_session()` (run(), main.main(), recovery re-entry), và chỉ được
+  xóa đúng một nơi: `finally` của `BotWorker.run()`. Không thêm chỗ nào xóa nó; regression
+  test khóa ở `tests/test_control.py`.
+- **bot.config ownership (Phase 4.1):** ba writer RMW toàn file (crb.store / startup /
+  updates.client) đều phải giữ `BOT_CONFIG_LOCK` (từ `utils.runtime_paths`) quanh
+  đọc-sửa-ghi; không đọc file trực tiếp ngoài khoá.
 - Trạng thái dùng chung phải có **một chủ sở hữu** rõ ràng. Không ghi vào biến toàn cục của
   module khác (trừ trường hợp đã có, xem baseline). `tests/test_architecture.py` khóa đúng 9
   trạng thái shared được chấp nhận — trạng thái hoặc writer mới làm test FAIL.
@@ -112,10 +120,36 @@ min/max, spread, OpenCV thread count, git revision). Chạy `--only` ghi ra `ben
 không ghi đè báo cáo full. Dao động >40% trả về `INCONCLUSIVE` thay vì kết luận đạt/chậm.
 **Không tuyên bố nhanh hơn khi chưa đo lại trên cùng máy.**
 
+Verdict rule (Phase 4.1): không có baseline tương thích → `NO_BASELINE`, không bao giờ PASS
+trơn. Có baseline và đạt tiêu chí → `PASS`; regression đủ bằng chứng → `REGRESSION`;
+dữ liệu nhiễu → `INCONCLUSIVE`. Chỉ `--save-baseline` mới ghi baseline (chạy full, không `--only`).
+
+## 6b. Runtime testing (được ủy quyền, có kiểm soát)
+
+`validate_runtime.bat` chạy hai tầng, phân biệt rõ trong output và JSON:
+
+1. **GUI thật + Worker thật + ADB stub** (`tools/live_runtime_test.py`): emulator ảo thay
+   `adb._run_subprocess`, cấu hình sống ở thư mục tạm qua `APP_LAUNCH_DIR` — không chạm
+   emulator/game/profile thật. Kết quả được phán xét bằng dữ liệu JSON
+   (`tools/check_runtime_report.py`), không đọc log tay.
+2. **ADB thật chỉ đọc** (`tools/live_adb_check.py`): `devices`, `wm size/density`,
+   `screencap`, phân tích Vision/OCR trên khung chụp. Không tap, không đổi settings,
+   không restart server. Không có thiết bị → `NOT_RUN`, không phải FAIL.
+
+Quy tắc:
+
+- Không ghi PASS cho test chưa thực hiện; hạng mục không chạy phải ghi `NOT_RUN` + lý do.
+- Exit code `0xC0000005` khi teardown được báo riêng (WARNING), không tính là PASS im lặng:
+  báo cáo ghi xong không chứng minh process thoát sạch.
+- Vòng farm thật trên tài khoản thật cần ủy quyền riêng; mặc định **không** chạy.
+- Soak dài (10 phút) chỉ chạy khi được yêu cầu; mặc định validate runtime dùng chu kỳ ngắn.
+
 ## 7. Không được làm
 
 - Sửa `source/` chỉ để làm audit vui lòng; audit phản ánh code, không ngược lại.
 - Tự động hợp nhất code trùng lặp: chỉ báo ứng viên.
 - Xoá `runtime/profiles/`, `runtime/logs/`, `.crb/`.
-- Push/merge tự động.
+- Force push, merge tự động, sửa lịch sử Git. Commit/push **có điều kiện** được phép theo
+  ủy quyền của người dùng trong từng phase: chỉ khi mọi Quality Gate đạt, chỉ stage file
+  thuộc phạm vi phase, không stage thay đổi của người dùng/agent khác đang dang dở.
 - Đổi Python khỏi 3.12 hoặc thay PySide6.

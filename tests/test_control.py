@@ -1,9 +1,11 @@
-"""Regression tests for the BotControl ownership API (Phase 4, Batch 1).
+"""Regression tests for the BotControl lifecycle (Phase 4 API + Phase 4.1 latch fix).
 
-Locks the state transitions without Qt, ADB or the emulator. Uses a mock clock so hold
-expiration is tested instantly.
+Locks the state transitions without Qt, ADB or the emulator. The stop request is a LATCH:
+it is set by request_stop(), survives every session reset, and is cleared exactly once - in
+BotWorker.run()'s finally, the single place that knows a session has ended.
 """
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -16,7 +18,9 @@ from control import BotControl, BotStopped   # noqa: E402
 
 
 def _fresh():
-    """A clean control state before each scenario, like a bot that was just started."""
+    """A clean control state. Tests clear the latch directly: in production only
+    BotWorker.run()'s finally (the single session-end owner) is allowed to clear it."""
+    BotControl.stop_requested = False
     BotControl.reset_session()
     return BotControl
 
@@ -25,11 +29,26 @@ class SessionTransitionTest(unittest.TestCase):
     def test_start_after_stop_is_a_clean_session(self):
         ctl = _fresh()
         ctl.request_stop()
+        # A normal (non-race) stop unwinds through run()'s finally, which clears the latch:
+        ctl.stop_requested = False
         ctl.reset_session()
         self.assertTrue(ctl.running)
         self.assertFalse(ctl.paused)
         self.assertFalse(ctl.stop_requested)
         self.assertEqual(ctl.hold_until, 0.0)
+
+    def test_reset_session_never_erases_a_pending_stop(self):
+        # THE LATCH: main.main() and recovery re-entry both call reset_session(); a Stop that
+        # lands in between must survive every one of them until it is consumed.
+        ctl = _fresh()
+        ctl.request_stop()
+        ctl.reset_session()                       # run()'s reset, main()'s reset, recovery...
+        ctl.reset_session()
+        self.assertTrue(ctl.stop_requested)
+        self.assertTrue(ctl.hold_until == 0.0)    # session-scoped state still resets
+        import adb
+        with self.assertRaises(BotStopped):
+            adb.check_stop()                      # the next ADB call must still unwind
 
     def test_end_session_is_graceful_and_keeps_stop_clean(self):
         ctl = _fresh()
@@ -76,7 +95,7 @@ class SessionTransitionTest(unittest.TestCase):
         for _ in range(3):
             ctl.reset_session()
         self.assertTrue(ctl.running)
-        self.assertFalse(ctl.stop_requested)
+        self.assertTrue(ctl.stop_requested)          # the latch survives repeated resets
 
 
 class HoldTest(unittest.TestCase):
@@ -115,7 +134,7 @@ class HoldTest(unittest.TestCase):
 
 class WorkerRegistrationTest(unittest.TestCase):
     def setUp(self):
-        BotControl.reset_session()
+        _fresh()
         self.addCleanup(BotControl.attach_worker, None)
 
     def test_attach_worker_makes_emit_config_reach_the_worker(self):
@@ -147,30 +166,101 @@ class StopPropagationTest(unittest.TestCase):
         self.assertTrue(ctl.stop_requested)
         with self.assertRaises(BotStopped):
             adb.check_stop()
-        ctl.reset_session()
+        ctl.stop_requested = False                    # run()'s finally clears the latch
         adb.check_stop()                              # clean session: no raise
 
-    def test_worker_run_honours_a_stop_that_landed_before_the_session(self):
-        # BUG FOUND by the Phase 5 runtime probe: Stop pressed in the milliseconds between
-        # QThread.start() and run()'s reset_session() was erased, so the bot ran a whole
-        # unwanted session and stop() ended in terminate(). run() must bail out instead.
+
+class WorkerLifecycleTest(unittest.TestCase):
+    """run()-level deterministic tests: the real BotWorker.run() on a plain object, with the
+    log folder redirected to a temp dir and main.main() replaced by scripted behaviour."""
+
+    def setUp(self):
         import ui.bot_worker as bw
+        self.bw = bw
         ctl = _fresh()
-        ctl.request_stop()                            # Stop clicked right after Start
-        finished = []
+        self.ctl = ctl
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        def _writable(rel):
+            p = Path(self.tmp.name) / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            return p
+        ctx = patch.object(bw, 'resolve_writable_path', _writable)
+        ctx.start()
+        self.addCleanup(ctx.stop)
+        ctx = patch.object(bw.main, 'stop_error_popup_watchdog_for_cleanup')
+        ctx.start()
+        self.addCleanup(ctx.stop)
+        self.status = []
+
+        def _record(signal_name):
+            self.status.append(signal_name)
 
         class FakeWorker:
             run = bw.BotWorker.run                    # the real run() on a plain object
-            status = type('S', (), {'emit': staticmethod(lambda *_a: finished.append('status'))})()
             stats = None
             log_path = None
+            ui_stdout = None
+            ui_stderr = None
+            _prune_old_logs = lambda _self, keep_days=7: None
+            _run_main_with_device_recovery = lambda _self: self.bw.main.main(None)
+            status = type('S', (), {'emit': staticmethod(_record)})()
 
-        w = FakeWorker()
-        with patch.object(bw.main, 'stop_error_popup_watchdog_for_cleanup'), \
-             patch.object(bw.control.BotControl, 'stop_requested', True, create=True):
-            w.run()                                   # must return immediately, no session
-        self.assertEqual(finished, [])                # no 'Running' was emitted
-        self.assertTrue(ctl.stop_requested)           # the request was not erased
+        self.worker = FakeWorker()
+
+    def _capture_status(self):
+        self.status.clear()
+
+    def test_early_return_still_runs_the_session_cleanup(self):
+        # Deterministic replay of the Phase 5 bug: a stop that landed before the session must
+        # be CONSUMED (cleared) by run()'s finally, not left latched for the next Start.
+        self._capture_status()
+        self.ctl.request_stop()
+        self.worker.run()
+        self.assertFalse(self.ctl.stop_requested)     # consumed, not leaked into Start #2
+        self.assertEqual(self.status, ['Stopped'])    # GUI still gets the Stopped transition
+
+    def test_stop_during_startup_survives_the_second_session_reset(self):
+        # main.main() calls reset_session() again at entry. A Stop landing after run()'s own
+        # reset but before that second reset must still unwind the bot at the next ADB call.
+        self._capture_status()
+        seen = []
+
+        def fake_main(stats):
+            seen.append('entered')
+            self.ctl.request_stop()                   # Stop arrives during startup
+            import adb
+            adb.check_stop()                          # the next ADB call: must raise
+            seen.append('unreachable')
+
+        with patch.object(self.bw.main, 'main', fake_main):
+            self.worker.run()
+        self.assertEqual(seen, ['entered'])           # unwound exactly at the ADB call
+        self.assertFalse(self.ctl.stop_requested)     # finally consumed the latch
+        self.assertEqual(self.status, ['Running', 'Stopped'])
+
+    def test_five_consecutive_start_stop_cycles_are_clean(self):
+        self._capture_status()
+        for cycle in range(5):
+            self.ctl.request_stop()
+            self.worker.run()                         # stop landed before the session
+            self.assertFalse(self.ctl.stop_requested, f'cycle {cycle} leaked the latch')
+        self.assertEqual(self.status, ['Stopped'] * 5)
+
+    def test_a_session_that_runs_and_gets_stopped_midway_cleans_up(self):
+        self._capture_status()
+
+        def fake_main(stats):
+            self.ctl.request_stop()                   # user presses Stop mid-session
+            raise BotStopped()
+
+        with patch.object(self.bw.main, 'main', fake_main):
+            self.worker.run()
+        self.assertEqual(self.ctl.stop_requested, False)
+        self.assertEqual(self.status, ['Running', 'Stopped'])
+        # Session-scoped state must not leak into the next session:
+        self.ctl.reset_session()
+        self.assertTrue(self.ctl.running)
 
 
 if __name__ == '__main__':

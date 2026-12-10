@@ -11,10 +11,10 @@ session after the bounded relaunch loop - without one real adb call.
 User data protection: APP_LAUNCH_DIR points at a scratch folder, so profiles, bot.config and
 logs are read/written THERE, never in runtime/.
 
-  .venv\Scripts\python.exe tools\live_runtime_test.py --scenario all
-  .venv\Scripts\python.exe tools\live_runtime_test.py --scenario soak --soak-minutes 12
+  .venv/Scripts/python.exe tools/live_runtime_test.py --scenario all
+  .venv/Scripts/python.exe tools/live_runtime_test.py --scenario soak --soak-minutes 12
 Scenarios: startup | lifecycle | soak | all
-Writes  <test-root>\runtime_validation.json  and prints a summary before quitting.
+Writes  <test-root>/runtime_validation.json  and prints a summary before quitting.
 """
 from __future__ import annotations
 
@@ -343,11 +343,16 @@ class Harness:
 
 
     def _after_stop(self, scenario, res, then):
-        leaks = [n for n in self._thread_names() if n not in self._base_threads
-                 and not n.startswith('QtMainThread')]
-        self._record(scenario, **res, leaked_threads=leaks)
-        self.sample(f'after_{scenario}')
-        self._wait(300, then)
+        # Settle: the 'form-stop' helper thread lives a few ms past the worker's finish
+        # (its stop() tail emits the status and restores stdout). Record only once the
+        # transient helpers are gone, so a still-winding-down thread is not called a leak.
+        def settled():
+            leaks = [n for n in self._thread_names() if n not in self._base_threads
+                     and not n.startswith('QtMainThread')]
+            self._record(scenario, **res, leaked_threads=leaks)
+            self.sample(f'after_{scenario}')
+            self._wait(100, then)
+        self._poll(50, lambda: 'form-stop' not in self._thread_names(), settled, 5000)
 
     def sc_soak(self):
         minutes = self.options.soak_minutes
@@ -372,9 +377,19 @@ class Harness:
             'thread_names_final': self._thread_names(),
             'rss_mb_final': round(self.proc.memory_info().rss / 1e6, 1),
         }
-        out = Path(os.environ['APP_LAUNCH_DIR']) / 'runtime_validation.json'
+        report = getattr(self.options, 'report', '') or \
+            str(Path(os.environ['APP_LAUNCH_DIR']) / 'runtime_validation.json')
+        out = Path(report)
+        out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(self.results, ensure_ascii=False, indent=1), encoding='utf-8')
         print(f'[runtime-test] report -> {out}', file=sys.__stdout__, flush=True)
+        # Settle before quitting: a live worker thread at teardown was seen to crash the
+        # process with 0xC0000005 after the report was already written (Phase 5). The batch
+        # treats that exit code separately; this settle removes the common cause.
+        self._poll(100, lambda: not self.window.worker.isRunning(), self._quit, 10000)
+
+    def _quit(self):
+        self.app.processEvents()
         self.app.quit()
 
 
@@ -384,6 +399,7 @@ def main(argv: list[str]) -> int:
                         help='startup | lifecycle | soak | all (comma separated)')
     parser.add_argument('--soak-minutes', type=float, default=10.0)
     parser.add_argument('--test-root', default='')
+    parser.add_argument('--report', default='', help='where to write the JSON report')
     parser.add_argument('--keep-root', action='store_true')
     parser.add_argument('--visible', action='store_true')
     args = parser.parse_args(argv)

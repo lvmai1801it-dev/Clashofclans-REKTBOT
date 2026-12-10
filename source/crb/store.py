@@ -8,7 +8,7 @@
 import json
 
 from profiles.config_manager import ConfigManager
-from utils.runtime_paths import resolve_writable_path
+from utils.runtime_paths import BOT_CONFIG_LOCK, resolve_writable_path
 
 from crb import schema
 
@@ -159,14 +159,15 @@ class SettingsStore:
         return out
 
     def save_ui_prefs(self, **changes):
-        path = self._bot_config_path()
-        try:
-            data = json.loads(path.read_text(encoding='utf-8'))
-            if not isinstance(data, dict):
+        with BOT_CONFIG_LOCK:
+            path = self._bot_config_path()
+            try:
+                data = json.loads(path.read_text(encoding='utf-8'))
+                if not isinstance(data, dict):
+                    data = {}
+            except Exception:
                 data = {}
-        except Exception:
-            data = {}
-        prefs = data.get('crb_ui') if isinstance(data.get('crb_ui'), dict) else {}
-        prefs.update(changes)
-        data['crb_ui'] = prefs                # other keys (emulator_config_state, ...) are kept
-        path.write_text(json.dumps(data, indent=2), encoding='utf-8')
+            prefs = data.get('crb_ui') if isinstance(data.get('crb_ui'), dict) else {}
+            prefs.update(changes)
+            data['crb_ui'] = prefs                # other keys (emulator_config_state, ...) are kept
+            path.write_text(json.dumps(data, indent=2), encoding='utf-8')

@@ -22,6 +22,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from updates import engine
+from utils.runtime_paths import BOT_CONFIG_LOCK
 
 ROOT = Path(__file__).resolve().parents[2]
 LATEST_JSON = f'https://github.com/{engine.REPO}/releases/latest/download/latest.json'
@@ -76,19 +77,20 @@ def load_prefs():
 
 
 def save_prefs(**changes):
-    path = _config_path()
-    try:
-        data = json.loads(path.read_text(encoding='utf-8'))
-        if not isinstance(data, dict):
+    with BOT_CONFIG_LOCK:
+        path = _config_path()
+        try:
+            data = json.loads(path.read_text(encoding='utf-8'))
+            if not isinstance(data, dict):
+                data = {}
+        except (OSError, ValueError):
             data = {}
-    except (OSError, ValueError):
-        data = {}
-    prefs = data.get('updates') if isinstance(data.get('updates'), dict) else {}
-    prefs.update(changes)
-    data['updates'] = prefs
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2), encoding='utf-8')
-    return prefs
+        prefs = data.get('updates') if isinstance(data.get('updates'), dict) else {}
+        prefs.update(changes)
+        data['updates'] = prefs
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data, indent=2), encoding='utf-8')
+        return prefs
 
 
 # ------------------------------------------------------------------ network

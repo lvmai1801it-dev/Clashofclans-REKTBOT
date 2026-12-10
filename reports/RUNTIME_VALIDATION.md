@@ -3,6 +3,13 @@
 Ngày: 2026-12-10. Nhánh: `lvmai/custom-ui-fixes`. Revision: `7d52cdc` (Phase 4) + fix stop-race
 của Phase 5. Trạng thái tổng thể: **PASS** (các hạng mục đã chạy); 2 hạng mục NOT_RUN có lý do.
 
+> **Cập nhật Phase 4.1**: independent review xác nhận fix stop-race Phase 5 mới xử lý một phần.
+> Nguyên nhân gốc (latch) đã được sửa hoàn chỉnh trong Phase 4.1 — xem
+> `reports/VERIFICATION_PHASE_4_1.md` mục 2: `stop_requested` là latch sống sót qua mọi
+> `reset_session()`, chỉ được xóa trong `finally` của `BotWorker.run()`; 4 deterministic test
+> trước-fix FAIL → sau-fix PASS. `validate_runtime.bat` (mới) tự động hóa các kiểm thử runtime
+> này; số liệu lifecycle dưới đây vẫn đúng cho harness chạy trước latch-fix.
+
 ## 1. Môi trường thực tế đã phát hiện (Task A)
 
 | Thành phần | Giá trị đo được |
@@ -141,7 +148,10 @@ môi trường; phần logic reconnect đã được phủ bởi unit test (inva
 
 ## 9. Confirmed bugs
 
-1. **Stop-race ở `BotWorker.run()`** — ĐÃ SỬA trong Phase 5 (mục 4). 2 dòng, có regression test.
+1. **Stop-race ở `BotWorker.run()`** — ĐÃ SỬA trong Phase 5 (guard đầu hàm), sau đó independent
+   review xác nhận chưa trọn vẹn; **nguyên nhân gốc đã sửa trong Phase 4.1** bằng latch: chỉ
+   `finally` của `run()` xóa `stop_requested`; 4 deterministic test trước-fix FAIL → sau-fix
+   PASS (`tests/test_control.py`), chi tiết ở `reports/VERIFICATION_PHASE_4_1.md` mục 2.
 
 ## 10. Remaining risks
 

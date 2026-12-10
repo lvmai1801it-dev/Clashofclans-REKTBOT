@@ -9,6 +9,7 @@ import json
 import sys
 from pathlib import Path
 from utils.runtime_paths import (
+    BOT_CONFIG_LOCK,
     resolve_writable_path,
     adb_candidates as _adb_candidates,
     resolve_adb_path as _resolve_adb_path,
@@ -161,7 +162,8 @@ def _load_bot_config():
 
 
 def _save_bot_config(data):
-    BOT_CONFIG_PATH.write_text(json.dumps(data, indent=2), encoding='utf-8')
+    with BOT_CONFIG_LOCK:
+        BOT_CONFIG_PATH.write_text(json.dumps(data, indent=2), encoding='utf-8')
 
 
 def _is_emulator_config_applied(emulator_key):
@@ -172,11 +174,12 @@ def _is_emulator_config_applied(emulator_key):
 
 
 def _set_emulator_config_applied(emulator_key, is_applied):
-    key = _normalize_emulator_key(emulator_key)
-    data = _load_bot_config()
-    state = data.setdefault('emulator_config_state', {})
-    state[key] = bool(is_applied)
-    _save_bot_config(data)
+    with BOT_CONFIG_LOCK:
+        key = _normalize_emulator_key(emulator_key)
+        data = _load_bot_config()
+        state = data.setdefault('emulator_config_state', {})
+        state[key] = bool(is_applied)
+        _save_bot_config(data)
 
 
 def _normalize_emulator_key(emulator_key):

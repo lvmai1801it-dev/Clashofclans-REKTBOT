@@ -108,6 +108,78 @@ class ConfigManagerTest(unittest.TestCase):
         self.assertIsNone(cfg['CSV_ATTACK_SCRIPT'])
 
 
+class BotConfigConcurrencyTest(unittest.TestCase):
+    """bot.config has three whole-file read-modify-writers (crb.store 'crb_ui',
+    updates.client 'updates', startup 'emulator_config_state'). Without ONE shared lock,
+    an interleaved read-modify-write silently loses the other writer's section."""
+
+    def setUp(self):
+        import crb.store as store
+        import updates.client as client
+        import startup
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.path = Path(self.tmp.name) / 'bot.config'
+        for module, attr in ((store, 'resolve_writable_path'),):
+            ctx = patch.object(module, attr, lambda rel: self.path)
+            ctx.start()
+            self.addCleanup(ctx.stop)
+        # updates.client resolves the path inside its functions; patch the shared module.
+        from utils import runtime_paths
+        ctx = patch.object(runtime_paths, 'resolve_writable_path', lambda rel: self.path)
+        ctx.start()
+        self.addCleanup(ctx.stop)
+        ctx = patch.object(startup, 'BOT_CONFIG_PATH', self.path)
+        ctx.start()
+        self.addCleanup(ctx.stop)
+
+    def test_all_three_writers_share_one_lock(self):
+        # The ownership contract: one lock object guards every read-modify-write of the file.
+        from utils.runtime_paths import BOT_CONFIG_LOCK
+        import crb.store as store
+        import updates.client as client
+        import startup
+        self.assertIs(store.BOT_CONFIG_LOCK, BOT_CONFIG_LOCK)
+        self.assertIs(client.BOT_CONFIG_LOCK, BOT_CONFIG_LOCK)
+        self.assertIs(startup.BOT_CONFIG_LOCK, BOT_CONFIG_LOCK)
+
+    def test_concurrent_section_saves_keep_every_section(self):
+        import threading
+        import crb.store as store
+        import updates.client as client
+        self.path.write_text(json.dumps({'updates': {'check': True},
+                                         'crb_ui': {'scheme': 'night'}}), encoding='utf-8')
+        errors = []
+
+        def ui_writer():
+            try:
+                for i in range(25):
+                    store.SettingsStore.save_ui_prefs(store.SettingsStore(),
+                                                      scheme=f'day{i}', text_scale=1.0)
+            except Exception as exc:      # pragma: no cover
+                errors.append(repr(exc))
+
+        def update_writer():
+            try:
+                for i in range(25):
+                    client.save_prefs(check=bool(i % 2), last_check=float(i))
+            except Exception as exc:      # pragma: no cover
+                errors.append(repr(exc))
+
+        threads = [threading.Thread(target=ui_writer),
+                   threading.Thread(target=update_writer)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join(30)
+        self.assertEqual(errors, [])
+        final = json.loads(self.path.read_text(encoding='utf-8'))
+        self.assertIn('crb_ui', final)
+        self.assertIn('updates', final)
+        self.assertTrue(final['crb_ui'].get('scheme', '').startswith('day'))
+        self.assertIn('check', final['updates'])
+
+
 class WallThresholdTest(unittest.TestCase):
     def test_defaults_when_nothing_is_set(self):
         start, stop = walls._fill_limits({})

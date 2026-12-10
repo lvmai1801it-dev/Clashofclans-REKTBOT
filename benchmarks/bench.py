@@ -215,8 +215,9 @@ def evaluate_verdict(name: str, data: dict | None, baseline_entry: dict | None) 
         return {'verdict': 'INCONCLUSIVE', 'review_signal': False, 'delta_pct': None,
                 'reason': f'Dao động môi trường lớn (spread={spread:.1f}%, n={data["repeats"]}); không đủ bằng chứng kết luận.'}
     if not baseline_entry or not baseline_entry.get('median_ms'):
-        return {'verdict': 'PASS', 'review_signal': False, 'delta_pct': None,
-                'reason': 'Chưa có baseline hiệu năng để đối chiếu; số đo ổn định.'}
+        return {'verdict': 'NO_BASELINE', 'review_signal': False, 'delta_pct': None,
+                'reason': 'Chưa có baseline hiệu năng tương thích để đối chiếu; '
+                          'không kết luận nhanh/chậm (lưu baseline bằng --save-baseline).'}
     base_med = float(baseline_entry['median_ms'])
     curr_med = float(data['median_ms'])
     delta_pct = ((curr_med - base_med) / base_med * 100.0) if base_med > 0 else 0.0

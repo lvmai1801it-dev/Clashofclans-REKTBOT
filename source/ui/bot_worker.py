@@ -93,23 +93,24 @@ class BotWorker(QThread):
             print(f'[LOG] Pruned {removed} old log file(s) (retention: {days} days)')
 
     def run(A):
-        # FIX: a Stop pressed in the milliseconds between start() and this reset used to be
-        # erased by reset_session(), so the bot ran a whole unwanted session and stop() ended
-        # in terminate(). Honour a stop that arrived before the session began.
-        if control.BotControl.stop_requested:
-            return
-        control.BotControl.reset_session()
-        main.profile_loot_status = {}
-        A.status.emit('Running')
-        A.stats = Stats()
-        A._prune_old_logs(keep_days=7)
-        stamp = datetime.now().strftime('%Y-%m-%d_%H-%M')
-        log_file = resolve_writable_path(f'logs/log-{stamp}.txt')
-        A.log_path = str(log_file)
         out = A.ui_stdout or BASE_STDOUT
         err = A.ui_stderr or BASE_STDERR
         fh = None
         try:
+            # FIX: a Stop pressed in the milliseconds between start() and the session reset
+            # used to be erased, so the bot ran a whole unwanted session and stop() ended in
+            # terminate(). stop_requested is a latch now (only this finally clears it), and
+            # the guard runs inside the try so even this early return cleans the session up.
+            if control.BotControl.stop_requested:
+                return
+            control.BotControl.reset_session()
+            main.profile_loot_status = {}
+            A.status.emit('Running')
+            A.stats = Stats()
+            A._prune_old_logs(keep_days=7)
+            stamp = datetime.now().strftime('%Y-%m-%d_%H-%M')
+            log_file = resolve_writable_path(f'logs/log-{stamp}.txt')
+            A.log_path = str(log_file)
             sys.stdout = out
             sys.stderr = err
             fh = open(A.log_path, 'a', encoding='utf-8', buffering=1)
@@ -126,7 +127,7 @@ class BotWorker(QThread):
         except control.BotStopped:
             print('[BOT] Stopped')
         finally:
-            control.BotControl.stop_requested = False
+            control.BotControl.stop_requested = False    # the one place the latch is consumed
             main.stop_error_popup_watchdog_for_cleanup()
             sys.stdout = out
             sys.stderr = err

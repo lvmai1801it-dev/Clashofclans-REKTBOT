@@ -1,6 +1,11 @@
 # Reconstructed from Pyarmor-decrypted bytecode (utils.runtime_paths, Python 3.10).
 from pathlib import Path
-import shutil, sys, os
+import shutil, sys, os, threading
+
+# bot.config is read-modify-written as a whole file by three modules (crb.store 'crb_ui',
+# startup 'emulator_config_state', updates.client 'updates'). One shared lock keeps their
+# interleaved read-modify-write from losing the other writer's section.
+BOT_CONFIG_LOCK = threading.RLock()
 
 
 def is_frozen():

@@ -44,6 +44,12 @@ class BenchmarkValidationAndVerdictTest(unittest.TestCase):
         too_few = {'repeats': 2, 'median_ms': 10.0, 'max_ms': 10.2, 'spread_pct': 2.0}
         self.assertEqual(bench.evaluate_verdict('x', too_few, {'median_ms': 10.0})['verdict'], 'INCONCLUSIVE')
 
+        # No compatible baseline: the honest verdict is NO_BASELINE, never a bare PASS.
+        # (The repeats/spread gate still runs first — that is INCONCLUSIVE.)
+        no_base = {'repeats': 30, 'median_ms': 10.0, 'max_ms': 10.5, 'spread_pct': 3.0}
+        self.assertEqual(bench.evaluate_verdict('x', no_base, {})['verdict'], 'NO_BASELINE')
+        self.assertEqual(bench.evaluate_verdict('x', no_base, None)['verdict'], 'NO_BASELINE')
+
         base = {'median_ms': 10.0, 'max_ms': 11.0, 'spread_pct': 8.0}
         slight = {'repeats': 30, 'median_ms': 10.7, 'max_ms': 11.1, 'spread_pct': 8.0}
         v_slight = bench.evaluate_verdict('x', slight, base)
