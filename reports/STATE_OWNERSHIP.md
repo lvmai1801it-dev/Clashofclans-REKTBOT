@@ -32,6 +32,7 @@ Phân vai: `OWNER` (module định nghĩa), `READER` (chỉ đọc), `CONFIRMED_
 | attack.deploy_zone._last_cls | attack.deploy_zone | attack.deploy_zone | — | OWNED_STATE |
 | attack.deploy_zone._last_error | attack.deploy_zone | attack.deploy_zone | attack.csv_script | OWNED_STATE |
 | attack.deploy_zone._last_mask | attack.deploy_zone | attack.deploy_zone | — | OWNED_STATE |
+| attack.deploy_zone._last_stats | attack.deploy_zone | attack.deploy_zone | — | OWNED_STATE |
 | attack.deploy_zone._session | attack.deploy_zone | attack.deploy_zone | — | OWNED_STATE |
 | attack.deploy_zone._session_path | attack.deploy_zone | attack.deploy_zone | — | OWNED_STATE |
 | control.BotControl.enter_pressed | control | control | — | OWNED_STATE |
@@ -47,7 +48,7 @@ Phân vai: `OWNER` (module định nghĩa), `READER` (chỉ đọc), `CONFIRMED_
 
 ## 3. Quyền sở hữu cấu hình & file JSON
 
-- Tổng lượt đọc config key: **147** (21 key có nhiều module đọc — **bình thường, không phải vi phạm**).
+- Tổng lượt đọc config key: **148** (21 key có nhiều module đọc — **bình thường, không phải vi phạm**).
 - Config key có nhiều module ghi: **4**.
 - File JSON/config có nhiều đường ghi: **5**.
 

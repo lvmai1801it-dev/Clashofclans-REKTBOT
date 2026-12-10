@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T17:29:46",
+ "generated": "2026-12-10T20:16:24",
  "python": "3.12.10",
  "modules": [
   {
@@ -101,7 +101,9 @@
      "line": 27
     }
    ],
-   "config_keys": [],
+   "config_keys": [
+    "ATTACK_DIRECTIONS"
+   ],
    "globals": [
     "DEBUG_DIR_NAME",
     "DEBUG_KEEP",
@@ -110,7 +112,6 @@
     "HERO_RETAP_SECONDS",
     "MAX_TAPS_PER_CARD",
     "TANK_TABS",
-    "TROOPS_PER_SPOT",
     "WALL_TABS",
     "_DEBUG_COLORS"
    ]
@@ -268,6 +269,7 @@
     "_last_cls",
     "_last_error",
     "_last_mask",
+    "_last_stats",
     "_session",
     "_session_path"
    ]
@@ -813,6 +815,7 @@
    "config_keys": [],
    "globals": [
     "ARMY_SLOT_CHOICES",
+    "ATTACK_DIRECTIONS_CHOICES",
     "BACKEND_ONLY_KEYS",
     "BB_VISITS",
     "CSV_ON",
@@ -1060,6 +1063,7 @@
    "globals": [
     "AIR_TROOP_WIDTH",
     "AIR_TROOP_WIDTH_ENABLED",
+    "ATTACK_DIRECTIONS",
     "ATTACK_MIN_DARK",
     "ATTACK_MIN_ELIXIR",
     "ATTACK_MIN_GOLD",
@@ -3929,11 +3933,12 @@
    "qualname": "tap_batch_small",
    "kind": "function",
    "args": [
-    "coords"
+    "coords",
+    "exact"
    ],
    "decorators": [],
-   "complexity": 4,
-   "statements": 128,
+   "complexity": 6,
+   "statements": 138,
    "lines": 17,
    "doc": ""
   },
@@ -4136,8 +4141,8 @@
   },
   {
    "file": "source/attack/alltroops.py",
-   "line": 50,
-   "end_line": 64,
+   "line": 49,
+   "end_line": 63,
    "module": "attack.alltroops",
    "qualname": "_debug_dir",
    "kind": "function",
@@ -4150,8 +4155,8 @@
   },
   {
    "file": "source/attack/alltroops.py",
-   "line": 67,
-   "end_line": 74,
+   "line": 66,
+   "end_line": 73,
    "module": "attack.alltroops",
    "qualname": "_save_debug",
    "kind": "function",
@@ -4168,8 +4173,8 @@
   },
   {
    "file": "source/attack/alltroops.py",
-   "line": 77,
-   "end_line": 78,
+   "line": 76,
+   "end_line": 77,
    "module": "attack.alltroops",
    "qualname": "_put",
    "kind": "function",
@@ -4188,8 +4193,8 @@
   },
   {
    "file": "source/attack/alltroops.py",
-   "line": 81,
-   "end_line": 93,
+   "line": 80,
+   "end_line": 94,
    "module": "attack.alltroops",
    "qualname": "_draw_zone_debug",
    "kind": "function",
@@ -4197,19 +4202,21 @@
     "frame",
     "mask",
     "ring",
-    "th_pos",
-    "note"
+    "center",
+    "note",
+    "side",
+    "points"
    ],
    "decorators": [],
-   "complexity": 3,
-   "statements": 155,
-   "lines": 13,
-   "doc": "Forbidden zone + drop ring + TH, for human eyes."
+   "complexity": 5,
+   "statements": 179,
+   "lines": 15,
+   "doc": ""
   },
   {
    "file": "source/attack/alltroops.py",
-   "line": 96,
-   "end_line": 105,
+   "line": 97,
+   "end_line": 106,
    "module": "attack.alltroops",
    "qualname": "_draw_classes_debug",
    "kind": "function",
@@ -4225,28 +4232,31 @@
   },
   {
    "file": "source/attack/alltroops.py",
-   "line": 108,
-   "end_line": 125,
+   "line": 109,
+   "end_line": 144,
    "module": "attack.alltroops",
    "qualname": "_draw_waves_debug",
    "kind": "function",
    "args": [
     "frame",
     "ring",
-    "th_pos",
+    "sides",
+    "center",
     "wave_points",
-    "siege_point"
+    "siege_point",
+    "used",
+    "headers"
    ],
    "decorators": [],
-   "complexity": 5,
-   "statements": 221,
-   "lines": 18,
-   "doc": "The plan: what was tapped where. wave_points = [(label, color_key, [(x, y), ...]), ...]"
+   "complexity": 12,
+   "statements": 498,
+   "lines": 36,
+   "doc": "Grey = the whole ONNX ring, green = the selected sides, blue = points actually tapped (numbered in tap order, `xN` = taps on that point), colours = the [...]"
   },
   {
    "file": "source/attack/alltroops.py",
-   "line": 140,
-   "end_line": 147,
+   "line": 158,
+   "end_line": 165,
    "module": "attack.alltroops",
    "qualname": "_hero_lists",
    "kind": "function",
@@ -4261,26 +4271,135 @@
   },
   {
    "file": "source/attack/alltroops.py",
-   "line": 150,
-   "end_line": 173,
+   "line": 168,
+   "end_line": 178,
+   "module": "attack.alltroops",
+   "qualname": "_sides",
+   "kind": "function",
+   "args": [
+    "ring",
+    "center",
+    "shape",
+    "mask"
+   ],
+   "decorators": [],
+   "complexity": 8,
+   "statements": 157,
+   "lines": 11,
+   "doc": "{side: points ordered along that side} for every ring side with >= 2 valid points."
+  },
+  {
+   "file": "source/attack/alltroops.py",
+   "line": 181,
+   "end_line": 184,
+   "module": "attack.alltroops",
+   "qualname": "_select_sides",
+   "kind": "function",
+   "args": [
+    "ring",
+    "center",
+    "shape",
+    "mask",
+    "count"
+   ],
+   "decorators": [],
+   "complexity": 1,
+   "statements": 44,
+   "lines": 4,
+   "doc": "Up to `count` distinct random sides: [(name, points), ...] ordered along each side."
+  },
+  {
+   "file": "source/attack/alltroops.py",
+   "line": 187,
+   "end_line": 190,
+   "module": "attack.alltroops",
+   "qualname": "_split",
+   "kind": "function",
+   "args": [
+    "count",
+    "sides",
+    "offset"
+   ],
+   "decorators": [],
+   "complexity": 2,
+   "statements": 57,
+   "lines": 4,
+   "doc": "`count` troops over the `sides` list, at most one apart, extras rotating from `offset`."
+  },
+  {
+   "file": "source/attack/alltroops.py",
+   "line": 193,
+   "end_line": 198,
+   "module": "attack.alltroops",
+   "qualname": "_directions",
+   "kind": "function",
+   "args": [
+    "config"
+   ],
+   "decorators": [],
+   "complexity": 3,
+   "statements": 34,
+   "lines": 6,
+   "doc": "ATTACK_DIRECTIONS clamped to 1..4; a config without the key means 1 (single side)."
+  },
+  {
+   "file": "source/attack/alltroops.py",
+   "line": 201,
+   "end_line": 206,
+   "module": "attack.alltroops",
+   "qualname": "_arc_lengths",
+   "kind": "function",
+   "args": [
+    "points"
+   ],
+   "decorators": [],
+   "complexity": 2,
+   "statements": 69,
+   "lines": 6,
+   "doc": "Cumulative distance along the ordered side points: [0, d1, d1+d2, ...]."
+  },
+  {
+   "file": "source/attack/alltroops.py",
+   "line": 209,
+   "end_line": 224,
    "module": "attack.alltroops",
    "qualname": "_spread",
    "kind": "function",
    "args": [
-    "ring",
+    "points",
     "count",
-    "zone_mask"
+    "lane",
+    "reverse"
    ],
    "decorators": [],
-   "complexity": 10,
-   "statements": 268,
-   "lines": 24,
-   "doc": "Tap coordinates for `count` troops, spread in EVEN GROUPS around the ring. The count is split evenly over ceil(count / TROOPS_PER_SPOT) spots (93 goblins [...]"
+   "complexity": 8,
+   "statements": 108,
+   "lines": 16,
+   "doc": "`count` taps spread by TRUE arc length along the side, continuing the battle's `lane`. Anchors sit at the centre of equal-length windows, so one troop [...]"
   },
   {
    "file": "source/attack/alltroops.py",
-   "line": 176,
-   "end_line": 178,
+   "line": 227,
+   "end_line": 250,
+   "module": "attack.alltroops",
+   "qualname": "_anchors",
+   "kind": "function",
+   "args": [
+    "points",
+    "spots",
+    "shift",
+    "reverse"
+   ],
+   "decorators": [],
+   "complexity": 7,
+   "statements": 212,
+   "lines": 24,
+   "doc": "`spots` anchors at even arc-length windows along the side, each snapped to the nearest unused ONNX point; `shift` (fraction of a window) aims the next [...]"
+  },
+  {
+   "file": "source/attack/alltroops.py",
+   "line": 253,
+   "end_line": 255,
    "module": "attack.alltroops",
    "qualname": "_nearest",
    "kind": "function",
@@ -4296,8 +4415,25 @@
   },
   {
    "file": "source/attack/alltroops.py",
-   "line": 181,
-   "end_line": 193,
+   "line": 258,
+   "end_line": 272,
+   "module": "attack.alltroops",
+   "qualname": "_troop_taps",
+   "kind": "function",
+   "args": [
+    "name",
+    "count"
+   ],
+   "decorators": [],
+   "complexity": 4,
+   "statements": 75,
+   "lines": 15,
+   "doc": "Taps for one troop card: the count actually read, else DEFAULT_TAPS_PER_CARD. 0 means the reader could not read the card (the game hides empty cards), so [...]"
+  },
+  {
+   "file": "source/attack/alltroops.py",
+   "line": 275,
+   "end_line": 284,
    "module": "attack.alltroops",
    "qualname": "_cards",
    "kind": "function",
@@ -4307,35 +4443,94 @@
     "keep"
    ],
    "decorators": [],
-   "complexity": 7,
-   "statements": 96,
-   "lines": 13,
+   "complexity": 5,
+   "statements": 74,
+   "lines": 10,
    "doc": "[(name, pos, taps)] for troop/event cards the `keep(name)` filter accepts."
   },
   {
    "file": "source/attack/alltroops.py",
-   "line": 196,
-   "end_line": 231,
+   "line": 287,
+   "end_line": 338,
    "module": "attack.alltroops",
    "qualname": "_deploy_hidden_troops",
    "kind": "function",
    "args": [
     "vision",
     "tabs",
-    "ring",
-    "zone_mask",
+    "spread",
     "log_prefix"
    ],
    "decorators": [],
-   "complexity": 14,
-   "statements": 329,
-   "lines": 36,
-   "doc": "Cards beyond the battle bar's right edge: troops and events only, never spells."
+   "complexity": 16,
+   "statements": 386,
+   "lines": 52,
+   "doc": "Troops/events only (never spells): cards beyond the bar's right edge, then any visible card still showing a count - every card goes through the battle's [...]"
   },
   {
    "file": "source/attack/alltroops.py",
-   "line": 234,
-   "end_line": 320,
+   "line": 341,
+   "end_line": 361,
+   "module": "attack.alltroops",
+   "qualname": "_wave_tanks",
+   "kind": "function",
+   "args": [
+    "v",
+    "tabs",
+    "snapshot",
+    "points",
+    "th_pos",
+    "spread",
+    "record"
+   ],
+   "decorators": [],
+   "complexity": 5,
+   "statements": 168,
+   "lines": 21,
+   "doc": "Wave 1: the siege machine speared at the core, then tanks and wall breakers. Returns taps."
+  },
+  {
+   "file": "source/attack/alltroops.py",
+   "line": 364,
+   "end_line": 380,
+   "module": "attack.alltroops",
+   "qualname": "_wave_army",
+   "kind": "function",
+   "args": [
+    "tabs",
+    "snapshot",
+    "spread",
+    "record"
+   ],
+   "decorators": [],
+   "complexity": 8,
+   "statements": 174,
+   "lines": 17,
+   "doc": "Wave 2: healers first, then every other troop and event card. Returns its taps."
+  },
+  {
+   "file": "source/attack/alltroops.py",
+   "line": 383,
+   "end_line": 398,
+   "module": "attack.alltroops",
+   "qualname": "_wave_heroes",
+   "kind": "function",
+   "args": [
+    "tabs",
+    "points",
+    "th_pos",
+    "record"
+   ],
+   "decorators": [],
+   "complexity": 5,
+   "statements": 178,
+   "lines": 16,
+   "doc": "Wave 3: heroes on the two selected-side spots nearest the core, then their abilities."
+  },
+  {
+   "file": "source/attack/alltroops.py",
+   "line": 401,
+   "end_line": 477,
    "module": "attack.alltroops",
    "qualname": "run_attack",
    "kind": "function",
@@ -4345,9 +4540,9 @@
     "active_config"
    ],
    "decorators": [],
-   "complexity": 20,
-   "statements": 810,
-   "lines": 87,
+   "complexity": 18,
+   "statements": 683,
+   "lines": 77,
    "doc": ""
   },
   {
@@ -4549,11 +4744,12 @@
    "kind": "function",
    "args": [
     "tab_pos",
-    "coords"
+    "coords",
+    "exact"
    ],
    "decorators": [],
-   "complexity": 1,
-   "statements": 19,
+   "complexity": 2,
+   "statements": 28,
    "lines": 4,
    "doc": ""
   },
@@ -4673,11 +4869,12 @@
    "args": [
     "tabs",
     "drop_point",
-    "vision"
+    "vision",
+    "exact"
    ],
    "decorators": [],
-   "complexity": 3,
-   "statements": 71,
+   "complexity": 4,
+   "statements": 76,
    "lines": 13,
    "doc": ""
   },
@@ -5437,8 +5634,8 @@
   },
   {
    "file": "source/attack/deploy_zone.py",
-   "line": 48,
-   "end_line": 52,
+   "line": 49,
+   "end_line": 53,
    "module": "attack.deploy_zone",
    "qualname": "model_path",
    "kind": "function",
@@ -5451,8 +5648,8 @@
   },
   {
    "file": "source/attack/deploy_zone.py",
-   "line": 55,
-   "end_line": 64,
+   "line": 56,
+   "end_line": 65,
    "module": "attack.deploy_zone",
    "qualname": "onnx_ready",
    "kind": "function",
@@ -5465,8 +5662,8 @@
   },
   {
    "file": "source/attack/deploy_zone.py",
-   "line": 67,
-   "end_line": 83,
+   "line": 68,
+   "end_line": 84,
    "module": "attack.deploy_zone",
    "qualname": "_get_session",
    "kind": "function",
@@ -5479,8 +5676,8 @@
   },
   {
    "file": "source/attack/deploy_zone.py",
-   "line": 86,
-   "end_line": 88,
+   "line": 87,
+   "end_line": 89,
    "module": "attack.deploy_zone",
    "qualname": "last_mask",
    "kind": "function",
@@ -5493,8 +5690,8 @@
   },
   {
    "file": "source/attack/deploy_zone.py",
-   "line": 91,
-   "end_line": 93,
+   "line": 92,
+   "end_line": 94,
    "module": "attack.deploy_zone",
    "qualname": "last_classes",
    "kind": "function",
@@ -5507,8 +5704,22 @@
   },
   {
    "file": "source/attack/deploy_zone.py",
-   "line": 96,
-   "end_line": 120,
+   "line": 97,
+   "end_line": 99,
+   "module": "attack.deploy_zone",
+   "qualname": "last_stats",
+   "kind": "function",
+   "args": [],
+   "decorators": [],
+   "complexity": 1,
+   "statements": 8,
+   "lines": 3,
+   "doc": "Counts and actual source of the last deploy_ring() (for logs and debug images)."
+  },
+  {
+   "file": "source/attack/deploy_zone.py",
+   "line": 102,
+   "end_line": 127,
    "module": "attack.deploy_zone",
    "qualname": "predict",
    "kind": "function",
@@ -5517,14 +5728,14 @@
    ],
    "decorators": [],
    "complexity": 7,
-   "statements": 375,
-   "lines": 25,
+   "statements": 379,
+   "lines": 26,
    "doc": "(H, W) uint8 class map (0 deployable / 1 no-deploy / 2 interface) at frame size, or None."
   },
   {
    "file": "source/attack/deploy_zone.py",
-   "line": 123,
-   "end_line": 131,
+   "line": 130,
+   "end_line": 138,
    "module": "attack.deploy_zone",
    "qualname": "_ui_mask",
    "kind": "function",
@@ -5539,8 +5750,8 @@
   },
   {
    "file": "source/attack/deploy_zone.py",
-   "line": 134,
-   "end_line": 144,
+   "line": 141,
+   "end_line": 151,
    "module": "attack.deploy_zone",
    "qualname": "forbidden_mask",
    "kind": "function",
@@ -5555,8 +5766,59 @@
   },
   {
    "file": "source/attack/deploy_zone.py",
-   "line": 147,
-   "end_line": 172,
+   "line": 154,
+   "end_line": 155,
+   "module": "attack.deploy_zone",
+   "qualname": "_dedupe",
+   "kind": "function",
+   "args": [
+    "points"
+   ],
+   "decorators": [],
+   "complexity": 2,
+   "statements": 37,
+   "lines": 2,
+   "doc": ""
+  },
+  {
+   "file": "source/attack/deploy_zone.py",
+   "line": 158,
+   "end_line": 168,
+   "module": "attack.deploy_zone",
+   "qualname": "is_safe_point",
+   "kind": "function",
+   "args": [
+    "point",
+    "shape",
+    "mask"
+   ],
+   "decorators": [],
+   "complexity": 7,
+   "statements": 162,
+   "lines": 11,
+   "doc": "Bounds + margin, and outside `mask` - or the static UI rectangles when mask is None, so fallback (no ONNX) taps are still validated without allocating a [...]"
+  },
+  {
+   "file": "source/attack/deploy_zone.py",
+   "line": 171,
+   "end_line": 183,
+   "module": "attack.deploy_zone",
+   "qualname": "_mask_center",
+   "kind": "function",
+   "args": [
+    "cls",
+    "shape"
+   ],
+   "decorators": [],
+   "complexity": 4,
+   "statements": 146,
+   "lines": 13,
+   "doc": "Geometric base centre: centroid of the largest class-1 area, UI excluded."
+  },
+  {
+   "file": "source/attack/deploy_zone.py",
+   "line": 186,
+   "end_line": 238,
    "module": "attack.deploy_zone",
    "qualname": "deploy_ring",
    "kind": "function",
@@ -5566,15 +5828,15 @@
     "source_log"
    ],
    "decorators": [],
-   "complexity": 10,
-   "statements": 194,
-   "lines": 26,
+   "complexity": 24,
+   "statements": 502,
+   "lines": 53,
    "doc": "[(x, y), ...] drop points just outside the forbidden zone, ordered around the base. ONNX model first; without it the red-line border; without that the [...]"
   },
   {
    "file": "source/attack/deploy_zone.py",
-   "line": 175,
-   "end_line": 210,
+   "line": 241,
+   "end_line": 276,
    "module": "attack.deploy_zone",
    "qualname": "_onnx_ring",
    "kind": "function",
@@ -5591,8 +5853,8 @@
   },
   {
    "file": "source/attack/deploy_zone.py",
-   "line": 213,
-   "end_line": 236,
+   "line": 279,
+   "end_line": 302,
    "module": "attack.deploy_zone",
    "qualname": "_redline_ring",
    "kind": "function",
@@ -5608,8 +5870,8 @@
   },
   {
    "file": "source/attack/deploy_zone.py",
-   "line": 239,
-   "end_line": 247,
+   "line": 305,
+   "end_line": 313,
    "module": "attack.deploy_zone",
    "qualname": "_edge_ring",
    "kind": "function",
@@ -9170,7 +9432,7 @@
    ],
    "decorators": [],
    "complexity": 1,
-   "statements": 366,
+   "statements": 392,
    "lines": 31,
    "doc": "Attack strategy + deploy fine tuning."
   },
@@ -10512,8 +10774,8 @@
   },
   {
    "file": "source/crb/settings_catalog.py",
-   "line": 151,
-   "end_line": 158,
+   "line": 159,
+   "end_line": 166,
    "module": "crb.settings_catalog",
    "qualname": "_s",
    "kind": "function",
@@ -14195,7 +14457,24 @@
   {
    "file": "source/farming.py",
    "line": 110,
-   "end_line": 972,
+   "end_line": 126,
+   "module": "farming",
+   "qualname": "_finish_deployment",
+   "kind": "function",
+   "args": [
+    "vision",
+    "strategy"
+   ],
+   "decorators": [],
+   "complexity": 7,
+   "statements": 113,
+   "lines": 17,
+   "doc": ""
+  },
+  {
+   "file": "source/farming.py",
+   "line": 129,
+   "end_line": 978,
    "module": "farming",
    "qualname": "run_farming",
    "kind": "function",
@@ -14211,9 +14490,9 @@
     "clan_games"
    ],
    "decorators": [],
-   "complexity": 230,
-   "statements": 4272,
-   "lines": 863,
+   "complexity": 225,
+   "statements": 4174,
+   "lines": 850,
    "doc": ""
   },
   {

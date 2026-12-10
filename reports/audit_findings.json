@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-10T17:29:46",
+ "generated": "2026-12-10T20:16:24",
  "counts": {
   "modules": 98,
-  "symbols": 1270,
+  "symbols": 1285,
   "cycles": 0,
   "upward": 0,
   "identical": 2,
@@ -161,7 +161,7 @@
     17,
     "_build_dynamic_hero_lists",
     "source/attack/alltroops.py",
-    140,
+    158,
     "_hero_lists"
    ],
    [
@@ -241,7 +241,7 @@
  "unused_imports": [
   {
    "file": "source/attack/deploy_zone.py",
-   "line": 61,
+   "line": 62,
    "name": "onnxruntime"
   },
   {
@@ -629,7 +629,7 @@
     ]
    }
   ],
-  "total_reads": 147,
+  "total_reads": 148,
   "key_writers": [
    {
     "key": "AUTO_UPGRADE_TYPES",
@@ -1059,12 +1059,12 @@
    "details": [
     {
      "module": "farming",
-     "line": 466,
+     "line": 485,
      "kind": "method:clear"
     },
     {
      "module": "farming",
-     "line": 454,
+     "line": 473,
      "kind": "method:add"
     },
     {
@@ -1130,7 +1130,7 @@
     "source/autoit_ocr.py:140 AutoItOcr.read (159 dòng)",
     "source/clangames.py:267 ClanGames.run (137 dòng)",
     "source/clangames.py:977 ClanGames.apply_cg_edit_if_needed (129 dòng)",
-    "source/farming.py:110 run_farming (863 dòng)",
+    "source/farming.py:129 run_farming (850 dòng)",
     "source/main.py:481 _check_compact_display (154 dòng)",
     "source/main.py:637 main (635 dòng)",
     "source/profiles/profile_manager.py:341 ProfileManager.calibrate_profiles (132 dòng)"
@@ -1148,7 +1148,7 @@
     "source/clangames.py:977 ClanGames.apply_cg_edit_if_needed (CC=30)",
     "source/crb/upgrade_debug.py:75 _UpgradeScanThread.run (CC=38)",
     "source/crb/widgets.py:498 MultiCheckTree._open (CC=29)",
-    "source/farming.py:110 run_farming (CC=230)",
+    "source/farming.py:129 run_farming (CC=225)",
     "source/main.py:481 _check_compact_display (CC=36)",
     "source/main.py:637 main (CC=121)",
     "source/profiles/profile_manager.py:341 ProfileManager.calibrate_profiles (CC=33)",
@@ -1203,7 +1203,7 @@
     "source/startup.py:379 start_adb <-> source/startup.py:384 kill_adb_server (94%)",
     "source/vision.py:1103 Vision.read_builders <-> source/vision.py:1118 Vision.read_lab_builder (92%)",
     "source/crb/form_window.py:681 FormMainWindow._sync_type_cbs_from_cfg <-> source/crb/form_window.py:904 FormMainWindow._sync_cg_cbs_from_cfg (92%)",
-    "source/attack/air_dragon.py:17 _build_dynamic_hero_lists <-> source/attack/alltroops.py:140 _hero_lists (92%)",
+    "source/attack/air_dragon.py:17 _build_dynamic_hero_lists <-> source/attack/alltroops.py:158 _hero_lists (92%)",
     "source/crb/widgets.py:268 MultiCheck.__init__ <-> source/crb/widgets.py:454 MultiCheckTree.__init__ (92%)",
     "source/startup.py:203 get_default_adb_port <-> source/startup.py:212 get_emulator_display_name (92%)",
     "source/crb/form_window.py:307 FormMainWindow._tab_attack <-> source/crb/form_window.py:1010 FormMainWindow._tab_smart (90%)",
@@ -1225,7 +1225,7 @@
     "adb -> control (dòng 484)",
     "adb -> startup (dòng 494)",
     "attack.air_dragon -> smart (dòng 52)",
-    "attack.alltroops -> attack.lootmax (dòng 215)",
+    "attack.alltroops -> attack.lootmax (dòng 314)",
     "attack.attacklogic -> attack (dòng 461)",
     "attack.attacklogic -> attack.redline (dòng 461)",
     "attack.attacklogic -> attack.geometry (dòng 462)",
@@ -1312,9 +1312,9 @@
     "crb.upgrade_debug -> vision (dòng 88)",
     "debug_dump -> defaults (dòng 45)",
     "donate -> control (dòng 319)",
-    "farming -> main (dòng 438)",
-    "farming -> attack.attacklogic (dòng 833)",
-    "farming -> attack.attacklogic (dòng 841)",
+    "farming -> attack.attacklogic (dòng 114)",
+    "farming -> attack.attacklogic (dòng 122)",
+    "farming -> main (dòng 457)",
     "main -> actions (dòng 175)",
     "main -> new_ui_intro (dòng 185)",
     "main -> builder_base (dòng 268)",
@@ -1418,7 +1418,7 @@
   {
    "id": "dune.block-duplicate",
    "severity": "info",
-   "count": 427,
+   "count": 426,
    "violations": [
     "[EXACT_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:644-659 FormMainWindow._build_tree_cat_page, source/crb/form_window.py:867-882 FormMainWindow._build_cg_cat_page (13 stmts, 100 nodes, 100%)",
     "[EXACT_BLOCK/GUI_BOILERPLATE] source/crb/widgets.py:323-330 MultiCheck._open, source/crb/widgets.py:557-564 MultiCheckTree._open (8 stmts, 98 nodes, 100%)",
@@ -1428,7 +1428,7 @@
     "[INTRA_FUNCTION_CLONE/TRUE_CLONE] source/clangames.py:590-611 ClanGames._handle_cg_troops, source/clangames.py:622-643 ClanGames._handle_cg_troops (6 stmts, 208 nodes, 100%)",
     "[EXACT_BLOCK/TRUE_CLONE] source/clangames.py:436-441 ClanGames._busy, source/clangames.py:453-458 ClanGames._failed (6 stmts, 108 nodes, 100%)",
     "[EXACT_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:1416-1421 FormMainWindow._build_deck, source/crb/form_window.py:1771-1776 FormMainWindow._refresh_stats (6 stmts, 69 nodes, 100%)",
-    "[EXACT_BLOCK/TRUE_CLONE] source/farming.py:315-321 run_farming, source/main.py:1169-1175 main (6 stmts, 60 nodes, 100%)",
+    "[EXACT_BLOCK/TRUE_CLONE] source/farming.py:334-340 run_farming, source/main.py:1169-1175 main (6 stmts, 60 nodes, 100%)",
     "[EXACT_BLOCK/GUI_BOILERPLATE] source/crb/widgets.py:277-282 MultiCheck.__init__, source/crb/widgets.py:463-468 MultiCheckTree.__init__ (6 stmts, 58 nodes, 100%)",
     "[RENAMED_BLOCK/NEEDS_REVIEW] source/main.py:419-424 check_and_switch_profile_if_needed, source/main.py:1095-1100 main (6 stmts, 45 nodes, 100%)",
     "[EXACT_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:567-572 FormMainWindow._tab_village, source/crb/form_window.py:597-602 FormMainWindow._village_sub_upgrades (6 stmts, 44 nodes, 100%)",
@@ -1440,13 +1440,13 @@
     "[EXACT_BLOCK/NEEDS_REVIEW] source/profiles/profile_manager.py:350-354 ProfileManager.calibrate_profiles, source/profiles/profile_manager.py:534-538 ProfileManager.switch_to_profile (5 stmts, 44 nodes, 100%)",
     "[EXACT_BLOCK/GUI_BOILERPLATE] source/crb/icons.py:59-63 pixmap, source/crb/icons.py:77-81 logo_pixmap, source/crb/icons.py:95-99 write_app_icons (5 stmts, 42 nodes, 100%)",
     "[EXACT_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:440-444 FormMainWindow._attack_sub_loot_filter, source/crb/form_window.py:476-480 FormMainWindow._attack_sub_strategy_tuning, source/crb/form_window.py:508-512 FormMainWindow._attack_sub_ranked_war, source/crb/form_window.py:581-585 FormMainWindow._village_sub_collect (+11) (5 stmts, 41 nodes, 100%)",
-    "[EXACT_BLOCK/NEEDS_REVIEW] source/farming.py:314-318 run_farming, source/main.py:1200-1204 main (5 stmts, 39 nodes, 100%)",
+    "[EXACT_BLOCK/NEEDS_REVIEW] source/farming.py:333-337 run_farming, source/main.py:1200-1204 main (5 stmts, 39 nodes, 100%)",
     "[INTRA_FUNCTION_CLONE/NEEDS_REVIEW] source/zoomnorm.py:220-221 normalize, source/zoomnorm.py:224-225 normalize (5 stmts, 38 nodes, 100%)",
     "[EXACT_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:308-312 FormMainWindow._tab_attack, source/crb/form_window.py:567-571 FormMainWindow._tab_village, source/crb/form_window.py:597-601 FormMainWindow._village_sub_upgrades, source/crb/form_window.py:814-818 FormMainWindow._tab_clan (+1) (5 stmts, 37 nodes, 100%)",
-    "[RENAMED_BLOCK/NEEDS_REVIEW] source/clangames.py:54-58 ClanGames.__init__, source/farming.py:675-679 run_farming, source/main.py:428-432 check_and_switch_profile_if_needed (5 stmts, 30 nodes, 100%)",
+    "[RENAMED_BLOCK/NEEDS_REVIEW] source/clangames.py:54-58 ClanGames.__init__, source/farming.py:694-698 run_farming, source/main.py:428-432 check_and_switch_profile_if_needed (5 stmts, 30 nodes, 100%)",
     "[EXACT_BLOCK/NEEDS_REVIEW] source/clangames.py:696-707 ClanGames._find_best_edit_match, source/clangames.py:737-748 ClanGames._match_edit_region_with_reason (4 stmts, 141 nodes, 100%)",
     "[EXACT_BLOCK/NEEDS_REVIEW] source/pixel_checks.py:45-48 check_pixel, source/pixel_checks.py:64-67 pixel_distance (4 stmts, 83 nodes, 100%)",
-    "[EXACT_BLOCK/NEEDS_REVIEW] source/attack/air_dragon.py:21-24 _build_dynamic_hero_lists, source/attack/alltroops.py:142-145 _hero_lists (4 stmts, 77 nodes, 100%)",
+    "[EXACT_BLOCK/NEEDS_REVIEW] source/attack/air_dragon.py:21-24 _build_dynamic_hero_lists, source/attack/alltroops.py:160-163 _hero_lists (4 stmts, 77 nodes, 100%)",
     "[RENAMED_BLOCK/NEEDS_REVIEW] source/ocr_regions.py:545-549 read_attackbar_count, source/ocr_regions.py:570-574 read_attackbar_level (4 stmts, 64 nodes, 100%)",
     "[RENAMED_BLOCK/NEEDS_REVIEW] source/ranked.py:168-175 run_match, source/war.py:112-119 run (4 stmts, 54 nodes, 100%)",
     "[EXACT_BLOCK/NEEDS_REVIEW] source/smart/events.py:70-78 load, source/smart/learn.py:41-49 history (4 stmts, 50 nodes, 100%)",
@@ -1457,6 +1457,7 @@
     "[EXACT_BLOCK/GUI_BOILERPLATE] source/crb/widgets.py:102-105 Stepper.__init__, source/crb/widgets.py:194-197 Segmented.__init__ (4 stmts, 34 nodes, 100%)",
     "[INTRA_FUNCTION_CLONE/NEEDS_REVIEW] source/main.py:1169-1172 main, source/main.py:1201-1204 main (4 stmts, 34 nodes, 100%)",
     "[INTRA_FUNCTION_CLONE/NEEDS_REVIEW] source/clangames.py:654-657 ClanGames._handle_cg_troops, source/clangames.py:662-665 ClanGames._handle_cg_troops (4 stmts, 32 nodes, 100%)",
+    "[EXACT_BLOCK/NEEDS_REVIEW] source/attack/alltroops.py:354-357 _wave_tanks, source/attack/alltroops.py:373-376 _wave_army (4 stmts, 30 nodes, 100%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/clangames.py:440-444 ClanGames._busy, source/clangames.py:457-461 ClanGames._failed (4 stmts, 82 nodes, 98%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/collect.py:63-67 _find_all, source/obstacles.py:64-68 find_obstacles (4 stmts, 114 nodes, 97%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/capital.py:64-67 _save, source/helperhut.py:44-47 _save (4 stmts, 50 nodes, 97%)",
@@ -1505,7 +1506,7 @@
     "[NEAR_BLOCK/NEEDS_REVIEW] source/upgrades.py:610-613 _try_card, source/upgrades.py:617-620 _try_card (4 stmts, 47 nodes, 92%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/upgrades.py:610-613 _try_card, source/upgrades.py:640-643 _try_card (4 stmts, 47 nodes, 92%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/upgrades.py:617-620 _try_card, source/upgrades.py:640-643 _try_card (4 stmts, 47 nodes, 92%)",
-    "[NEAR_BLOCK/NEEDS_REVIEW] source/clangames.py:924-931 ClanGames.reset_army_slot, source/farming.py:629-636 run_farming (4 stmts, 52 nodes, 91%)",
+    "[NEAR_BLOCK/NEEDS_REVIEW] source/clangames.py:924-931 ClanGames.reset_army_slot, source/farming.py:648-655 run_farming (4 stmts, 52 nodes, 91%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:458-460 FormMainWindow._attack_sub_loot_filter, source/crb/form_window.py:1065-1067 FormMainWindow._smart_sub_attacks (4 stmts, 52 nodes, 91%)",
     "[NEAR_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:261-264 FormMainWindow._tab_log, source/crb/form_window.py:969-972 FormMainWindow._tab_stats (4 stmts, 31 nodes, 91%)",
     "[NEAR_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:440-443 FormMainWindow._attack_sub_loot_filter, source/crb/form_window.py:969-972 FormMainWindow._tab_stats (4 stmts, 31 nodes, 91%)",
@@ -1620,9 +1621,6 @@
     "[NEAR_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:266-269 FormMainWindow._tab_log, source/crb/form_window.py:969-972 FormMainWindow._tab_stats (4 stmts, 31 nodes, 89%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/clangames.py:386-391 ClanGames.run, source/clangames.py:420-425 ClanGames._trash_active_challenge (4 stmts, 42 nodes, 89%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:460-464 FormMainWindow._attack_sub_loot_filter, source/crb/form_window.py:778-782 FormMainWindow._village_sub_builder (4 stmts, 41 nodes, 89%)",
-    "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:495-497 FormMainWindow._attack_sub_strategy_tuning, source/crb/form_window.py:802-804 FormMainWindow._village_sub_helpers (4 stmts, 41 nodes, 89%)",
-    "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:495-497 FormMainWindow._attack_sub_strategy_tuning, source/crb/form_window.py:842-844 FormMainWindow._clan_sub_clan (4 stmts, 41 nodes, 89%)",
-    "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:495-497 FormMainWindow._attack_sub_strategy_tuning, source/crb/form_window.py:1160-1162 FormMainWindow._tab_system (4 stmts, 41 nodes, 89%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:802-804 FormMainWindow._village_sub_helpers, source/crb/form_window.py:842-844 FormMainWindow._clan_sub_clan (4 stmts, 41 nodes, 89%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:802-804 FormMainWindow._village_sub_helpers, source/crb/form_window.py:1160-1162 FormMainWindow._tab_system (4 stmts, 41 nodes, 89%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:842-844 FormMainWindow._clan_sub_clan, source/crb/form_window.py:1160-1162 FormMainWindow._tab_system (4 stmts, 41 nodes, 89%)",
@@ -1639,10 +1637,11 @@
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:458-460 FormMainWindow._attack_sub_loot_filter, source/crb/form_window.py:948-950 FormMainWindow._clan_sub_schedule (4 stmts, 52 nodes, 88%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:458-460 FormMainWindow._attack_sub_loot_filter, source/crb/form_window.py:955-957 FormMainWindow._clan_sub_schedule (4 stmts, 52 nodes, 88%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:458-460 FormMainWindow._attack_sub_loot_filter, source/crb/form_window.py:1069-1071 FormMainWindow._smart_sub_attacks (4 stmts, 52 nodes, 88%)",
+    "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:465-466 FormMainWindow._attack_sub_loot_filter, source/crb/form_window.py:497-498 FormMainWindow._attack_sub_strategy_tuning (4 stmts, 52 nodes, 88%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:465-466 FormMainWindow._attack_sub_loot_filter, source/crb/form_window.py:1038-1039 FormMainWindow._smart_sub_auto (4 stmts, 52 nodes, 88%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:465-466 FormMainWindow._attack_sub_loot_filter, source/crb/form_window.py:1197-1198 FormMainWindow._tab_system (4 stmts, 52 nodes, 88%)",
-    "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:498-499 FormMainWindow._attack_sub_strategy_tuning, source/crb/form_window.py:1040-1041 FormMainWindow._smart_sub_auto (4 stmts, 52 nodes, 88%)",
-    "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:498-499 FormMainWindow._attack_sub_strategy_tuning, source/crb/form_window.py:1165-1166 FormMainWindow._tab_system (4 stmts, 52 nodes, 88%)",
+    "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:497-498 FormMainWindow._attack_sub_strategy_tuning, source/crb/form_window.py:1038-1039 FormMainWindow._smart_sub_auto (4 stmts, 52 nodes, 88%)",
+    "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:497-498 FormMainWindow._attack_sub_strategy_tuning, source/crb/form_window.py:1197-1198 FormMainWindow._tab_system (4 stmts, 52 nodes, 88%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:516-518 FormMainWindow._attack_sub_ranked_war, source/crb/form_window.py:1103-1105 FormMainWindow._smart_sub_remote (4 stmts, 52 nodes, 88%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:589-591 FormMainWindow._village_sub_collect, source/crb/form_window.py:1067-1069 FormMainWindow._smart_sub_attacks (4 stmts, 52 nodes, 88%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:589-591 FormMainWindow._village_sub_collect, source/crb/form_window.py:1090-1092 FormMainWindow._smart_sub_remote (4 stmts, 52 nodes, 88%)",
@@ -1756,7 +1755,7 @@
     "[NEAR_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:1011-1014 FormMainWindow._tab_smart, source/crb/form_window.py:1023-1026 FormMainWindow._smart_sub_auto (4 stmts, 31 nodes, 86%)",
     "[NEAR_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:1011-1014 FormMainWindow._tab_smart, source/crb/form_window.py:1057-1060 FormMainWindow._smart_sub_attacks (4 stmts, 31 nodes, 86%)",
     "[NEAR_BLOCK/GUI_BOILERPLATE] source/crb/form_window.py:1011-1014 FormMainWindow._tab_smart, source/crb/form_window.py:1080-1083 FormMainWindow._smart_sub_remote (4 stmts, 31 nodes, 86%)",
-    "[NEAR_BLOCK/DIFFERENT_RESPONSIBILITY] source/farming.py:318-322 run_farming, source/main.py:1171-1175 main (4 stmts, 34 nodes, 86%)",
+    "[NEAR_BLOCK/DIFFERENT_RESPONSIBILITY] source/farming.py:337-341 run_farming, source/main.py:1171-1175 main (4 stmts, 34 nodes, 86%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:444-448 FormMainWindow._attack_sub_loot_filter, source/crb/form_window.py:480-484 FormMainWindow._attack_sub_strategy_tuning (4 stmts, 46 nodes, 86%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:480-484 FormMainWindow._attack_sub_strategy_tuning, source/crb/form_window.py:512-516 FormMainWindow._attack_sub_ranked_war (4 stmts, 46 nodes, 86%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:480-484 FormMainWindow._attack_sub_strategy_tuning, source/crb/form_window.py:585-589 FormMainWindow._village_sub_collect (4 stmts, 46 nodes, 86%)",
@@ -1771,7 +1770,6 @@
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:480-484 FormMainWindow._attack_sub_strategy_tuning, source/crb/form_window.py:1027-1031 FormMainWindow._smart_sub_auto (4 stmts, 46 nodes, 86%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:480-484 FormMainWindow._attack_sub_strategy_tuning, source/crb/form_window.py:1061-1065 FormMainWindow._smart_sub_attacks (4 stmts, 46 nodes, 86%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:480-484 FormMainWindow._attack_sub_strategy_tuning, source/crb/form_window.py:1084-1088 FormMainWindow._smart_sub_remote (4 stmts, 46 nodes, 86%)",
-    "[NEAR_BLOCK/NEEDS_REVIEW] source/attack/alltroops.py:268-271 run_attack, source/attack/alltroops.py:283-286 run_attack (4 stmts, 43 nodes, 86%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/profiles/config_manager.py:58-67 ConfigManager._ensure_global_defaults, source/profiles/config_manager.py:71-80 ConfigManager._ensure_profile_defaults (4 stmts, 65 nodes, 85%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/builder_base.py:144-149 _match_multiscale, source/capital.py:84-89 _find_airship (4 stmts, 51 nodes, 85%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:448-450 FormMainWindow._attack_sub_loot_filter, source/crb/form_window.py:458-460 FormMainWindow._attack_sub_loot_filter (4 stmts, 52 nodes, 85%)",
@@ -1789,8 +1787,9 @@
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:465-466 FormMainWindow._attack_sub_loot_filter, source/crb/form_window.py:1199-1200 FormMainWindow._tab_system (4 stmts, 52 nodes, 85%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:484-486 FormMainWindow._attack_sub_strategy_tuning, source/crb/form_window.py:523-525 FormMainWindow._attack_sub_ranked_war (4 stmts, 52 nodes, 85%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:484-486 FormMainWindow._attack_sub_strategy_tuning, source/crb/form_window.py:1049-1051 FormMainWindow._smart_sub_auto (4 stmts, 52 nodes, 85%)",
-    "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:498-499 FormMainWindow._attack_sub_strategy_tuning, source/crb/form_window.py:845-846 FormMainWindow._clan_sub_clan (4 stmts, 52 nodes, 85%)",
-    "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:498-499 FormMainWindow._attack_sub_strategy_tuning, source/crb/form_window.py:1199-1200 FormMainWindow._tab_system (4 stmts, 52 nodes, 85%)",
+    "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:497-498 FormMainWindow._attack_sub_strategy_tuning, source/crb/form_window.py:845-846 FormMainWindow._clan_sub_clan (4 stmts, 52 nodes, 85%)",
+    "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:497-498 FormMainWindow._attack_sub_strategy_tuning, source/crb/form_window.py:1163-1164 FormMainWindow._tab_system (4 stmts, 52 nodes, 85%)",
+    "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:497-498 FormMainWindow._attack_sub_strategy_tuning, source/crb/form_window.py:1199-1200 FormMainWindow._tab_system (4 stmts, 52 nodes, 85%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:516-518 FormMainWindow._attack_sub_ranked_war, source/crb/form_window.py:835-837 FormMainWindow._clan_sub_clan (4 stmts, 52 nodes, 85%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:516-518 FormMainWindow._attack_sub_ranked_war, source/crb/form_window.py:1049-1051 FormMainWindow._smart_sub_auto (4 stmts, 52 nodes, 85%)",
     "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:516-518 FormMainWindow._attack_sub_ranked_war, source/crb/form_window.py:1067-1069 FormMainWindow._smart_sub_attacks (4 stmts, 52 nodes, 85%)",
@@ -1866,7 +1865,12 @@
   }
  ],
  "baseline_evaluation": {
-  "new": {},
+  "new": {
+   "dune.block-duplicate": [
+    "[EXACT_BLOCK/NEEDS_REVIEW] source/attack/alltroops.py:354-357 _wave_tanks, source/attack/alltroops.py:373-376 _wave_army (4 stmts, 30 nodes, 100%)",
+    "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:444-448 FormMainWindow._attack_sub_loot_filter, source/crb/form_window.py:480-484 FormMainWindow._attack_sub_strategy_tuning (4 stmts, 46 nodes, 86%)"
+   ]
+  },
   "worsened": {
    "dune.long-function": [
     "source/main.py:637 main (635 dòng) [lines 633 -> 635]"
@@ -1875,8 +1879,20 @@
     "source/crb/form_window.py (1947 dòng) [lines 1942 -> 1947]"
    ]
   },
-  "improved": {},
+  "improved": {
+   "dune.long-function": [
+    "source/farming.py:129 run_farming (850 dòng) [lines 863 -> 850]"
+   ],
+   "dune.complexity": [
+    "source/farming.py:129 run_farming (CC=225) [CC 230 -> 225]"
+   ]
+  },
   "resolved": {
+   "dune.block-duplicate": [
+    "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_strategy_tuning | source/crb/form_window.py FormMainWindow._village_sub_helpers",
+    "NEAR_BLOCK:source/crb/form_window.py FormMainWindow._attack_sub_strategy_tuning | source/crb/form_window.py FormMainWindow._clan_sub_clan",
+    "NEAR_BLOCK:source/attack/alltroops.py run_attack | source/attack/alltroops.py run_attack"
+   ],
    "dune.state-ownership": [
     "control.BotControl.stop_requested"
    ]
@@ -1887,6 +1903,10 @@
    ],
    "dune.large-file": [
     "source/crb/form_window.py (1947 dòng) [lines 1942 -> 1947]"
+   ],
+   "dune.block-duplicate": [
+    "[EXACT_BLOCK/NEEDS_REVIEW] source/attack/alltroops.py:354-357 _wave_tanks, source/attack/alltroops.py:373-376 _wave_army (4 stmts, 30 nodes, 100%)",
+    "[NEAR_BLOCK/NEEDS_REVIEW] source/crb/form_window.py:444-448 FormMainWindow._attack_sub_loot_filter, source/crb/form_window.py:480-484 FormMainWindow._attack_sub_strategy_tuning (4 stmts, 46 nodes, 86%)"
    ]
   }
  },
