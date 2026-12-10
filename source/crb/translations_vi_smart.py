@@ -387,6 +387,11 @@ VI_SMART = {
     'Army': 'Quân',
     'CSV script': 'Script CSV',
     'ONNX red line': 'Ranh giới ONNX',
+    'Attack directions': 'Số hướng tấn công',
+    '1 Direction (Random)': '1 hướng (ngẫu nhiên)',
+    '2 Directions (Random)': '2 hướng (ngẫu nhiên)',
+    '3 Directions (Random)': '3 hướng (ngẫu nhiên)',
+    'All Directions': 'Tất cả hướng',
     'Drop troops along the deploy border from models/deploy_zone.onnx (off: the outer map '
     'edges are used).':
         'Thả quân theo ranh giới từ models/deploy_zone.onnx (tắt: dùng viền bản đồ bên ngoài).',

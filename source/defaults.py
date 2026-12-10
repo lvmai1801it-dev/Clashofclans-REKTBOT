@@ -29,6 +29,8 @@ HERO_TAP_DELAY_ENABLED = False
 HERO_TAP_DELAY_SECONDS = 1
 AIR_TROOP_WIDTH_ENABLED = False
 AIR_TROOP_WIDTH = 300
+# AllTroops: how many random sides of the ONNX deploy ring troops are dropped on (1..4).
+ATTACK_DIRECTIONS = 1
 TEMPLATES_DIR = 'templates_860x732'
 # Minutes to wait before reconnecting after 'Another device is connecting to this Village' (0 = at once)
 DEVICE_CONFLICT_WAIT_MINUTES = 2

@@ -119,6 +119,14 @@ WAR_STRATEGY_CHOICES = [  # MainWindow._WAR_STRATEGIES
 
 ARMY_SLOT_CHOICES = [(i, f'Slot {i + 1}') for i in range(8)] + [(8, 'Current Army')]
 
+# AllTroops only: how many random sides of the ONNX deploy ring troops are spread over.
+ATTACK_DIRECTIONS_CHOICES = [
+    (1, '1 Direction (Random)'),
+    (2, '2 Directions (Random)'),
+    (3, '3 Directions (Random)'),
+    (4, 'All Directions'),
+]
+
 EMULATOR_CHOICES = [  # (key, display name, default ADB port) -- startup.EMULATOR_CONFIGS order
     ('bluestacks', 'BlueStacks', '5556'),
     ('ldplayer', 'LDPlayer', '5555'),
@@ -220,6 +228,11 @@ SETTINGS = [
        'Drop-line width in screen pixels used for air troops.', depends_on='AIR_TROOP_WIDTH_ENABLED',
        min=50, max=500, step=50, widget='air_troop_width', saved_by='update_attack_army',
        notes='old spinbox max was 600 but loader and backend clamp to 500 (Q10)'),
+    _s('ATTACK_DIRECTIONS', 'Attack directions', 'choice', 1, P, 'Attack Army: Attack Army tab',
+       'AllTroops only: how many random sides of the deploy-zone ring are attacked. Troop counts are '
+       'split evenly over the chosen sides and spread along each side.',
+       choices=ATTACK_DIRECTIONS_CHOICES, widget='attack_directions', saved_by='update_attack_army',
+       notes='1..4; fewer valid sides than requested = use the valid ones and say so in the log'),
     _s('SELECTED_ATTACK_STRATEGY', 'Attack Strategy', 'choice', 'edragon', P, 'Attack Army: Attack Army tab',
        'Strategy used for multiplayer attacks (also the fallback for war/ranked).',
        choices=STRATEGY_CHOICES, widget='strategy', saved_by='update_attack_army',

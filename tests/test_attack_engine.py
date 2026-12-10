@@ -3,6 +3,7 @@
 No emulator, model or real battle: frames and masks are synthetic and every ONNX / red-line /
 edge source is mocked. These lock the behaviour added by ATTACK ENGINE V1.0.
 """
+import math
 import random
 import sys
 import unittest
@@ -25,6 +26,11 @@ def _frame():
 
 def _ring(count=30):
     return [(60 + i * 15, 300) for i in range(count)]
+
+
+def _angle(point, center):
+    """Position along a side: the angle around the base centre (what `_sides` sorts by)."""
+    return math.atan2(point[1] - center[1], point[0] - center[0])
 
 
 class DeployZoneValidationTest(unittest.TestCase):
@@ -191,22 +197,25 @@ class AllTroopsDistributionTest(unittest.TestCase):
         self.assertEqual(set(forward), set(backward))
         self.assertEqual(backward, list(reversed(forward)))
 
-    def test_select_side_dedupes_points_along_the_side(self):
-        side, points = alltroops._select_side([*RING, *SIDES['SE'], SIDES['SE'][0]],
-                                              CENTER, _frame().shape, None)
-        self.assertEqual(len(points), len(set(points)))
-        self.assertTrue(set(points) <= set(RING))
+    def test_select_sides_dedupes_points_along_the_side(self):
+        sides = alltroops._select_sides([*RING, *SIDES['SE'], SIDES['SE'][0]],
+                                        CENTER, _frame().shape, None, 4)
+        self.assertEqual(sorted(name for name, _pts in sides), sorted(SIDES))
+        for _name, points in sides:
+            self.assertEqual(len(points), len(set(points)))
+            self.assertTrue(set(points) <= set(RING))
 
     def test_no_side_with_one_point_is_ever_selected(self):
-        self.assertEqual(alltroops._select_side([SIDES['NW'][0]], CENTER, _frame().shape, None),
-                         (None, []))
+        self.assertEqual(alltroops._select_sides([SIDES['NW'][0]], CENTER, _frame().shape, None, 4),
+                         [])
 
-    def test_select_side_filters_axes_unsafe_and_singletons(self):
+    def test_select_sides_filters_axes_unsafe_and_singletons(self):
         mask = np.zeros(SHAPE, bool)
         invalid = SIDES['NE'][0]
         mask[invalid[1], invalid[0]] = True
         points = [invalid, (430, 200), (200, 366), (859, 731), SIDES['SE'][0], *SIDES['NW'], SIDES['NW'][0]]
-        self.assertEqual(alltroops._select_side(points, CENTER, _frame().shape, mask), ('NW', SIDES['NW']))
+        self.assertEqual(alltroops._select_sides(points, CENTER, _frame().shape, mask, 4),
+                         [('NW', SIDES['NW'])])
 
     def test_zone_overlay_marks_only_selected_side_green(self):
         points = SIDES['NW']
@@ -217,13 +226,65 @@ class AllTroopsDistributionTest(unittest.TestCase):
 
     def test_waves_overlay_draws_the_points_that_were_really_tapped(self):
         used = {SIDE_24[2]: 3, SIDE_24[12]: 1}
-        image = alltroops._draw_waves_debug(_frame(), SIDE_24, SIDE_24, CENTER,
-                                            [('wave1 (4)', 'wave1', list(used))],
-                                            used=used, side='NW')
-        for point in used:
-            self.assertEqual(tuple(image[point[1], point[0] - 9]), (255, 0, 0))   # blue ring
-        for point in (SIDE_24[0], SIDE_24[-1]):                                  # never tapped
+        image = alltroops._draw_waves_debug(_frame(), SIDE_24, [('SE', SIDE_24)], CENTER,
+                                            [('wave1 (3)', 'wave1', [SIDE_24[2]])],
+                                            used=used, headers=['directions 1/1'])
+        for point in used:                                    # blue ring just outside the dot
+            self.assertEqual(tuple(image[point[1], point[0] - 9]), (255, 0, 0))
+        for point in (SIDE_24[0], SIDE_24[-1]):               # valid but never tapped: green
             self.assertEqual(tuple(image[point[1], point[0]]), (0, 255, 0))
+
+
+class MultiSideTest(unittest.TestCase):
+    """ATTACK ENGINE V1.3: ATTACK_DIRECTIONS picks 1..4 sides; counts split evenly over them."""
+
+    def test_select_sides_returns_the_requested_number_of_distinct_sides(self):
+        for k in (1, 2, 3, 4):
+            with self.subTest(k=k):
+                sides = alltroops._select_sides(RING, CENTER, _frame().shape, None, k)
+                names = [name for name, _points in sides]
+                self.assertEqual(len(names), k)
+                self.assertEqual(len(set(names)), k)                       # never twice
+                self.assertTrue(set(names) <= set(SIDES))
+                for name, points in sides:
+                    self.assertEqual(points, sorted(points, key=lambda p: _angle(p, CENTER)))
+
+    def test_all_directions_uses_every_valid_side(self):
+        names = [name for name, _p in alltroops._select_sides(RING, CENTER, _frame().shape, None, 4)]
+        self.assertEqual(sorted(names), sorted(SIDES))
+
+    def test_fewer_valid_sides_than_requested_uses_the_valid_ones(self):
+        only_two = SIDES['NW'] + SIDES['SE']
+        sides = alltroops._select_sides(only_two, CENTER, _frame().shape, None, 4)
+        self.assertEqual(sorted(name for name, _p in sides), ['NW', 'SE'])
+
+    def test_no_valid_side_selects_nothing(self):
+        self.assertEqual(alltroops._select_sides([], CENTER, _frame().shape, None, 2), [])
+
+    def test_split_is_balanced_and_keeps_every_troop(self):
+        for count, sides, expected in ((60, 1, [60]), (60, 2, [30, 30]), (60, 3, [20, 20, 20]),
+                                       (60, 4, [15, 15, 15, 15]), (10, 3, [4, 3, 3]),
+                                       (2, 3, [1, 1, 0]), (0, 3, [0, 0, 0]), (1, 2, [1, 0]),
+                                       (48, 4, [12, 12, 12, 12]), (300, 4, [75, 75, 75, 75])):
+            with self.subTest(count=count, sides=sides):
+                got = alltroops._split(count, [None] * sides)
+                self.assertEqual(got, expected)
+                self.assertEqual(sum(got), count)                          # nothing lost, none invented
+                self.assertLessEqual(max(got) - min(got), 1)               # at most one apart
+
+    def test_split_rotates_which_side_gets_the_leftover_troop(self):
+        handed = [alltroops._split(10, [0, 0, 0], offset) for offset in range(3)]
+        self.assertEqual(handed, [[4, 3, 3], [3, 4, 3], [3, 3, 4]])
+        totals = [sum(counts) for counts in handed]
+        self.assertEqual(totals, [10, 10, 10])
+
+    def test_directions_clamps_and_defaults_from_old_configs(self):
+        self.assertEqual(alltroops._directions(None), 1)
+        self.assertEqual(alltroops._directions({}), 1)                    # config without the key
+        self.assertEqual(alltroops._directions({'ATTACK_DIRECTIONS': 4}), 4)
+        self.assertEqual(alltroops._directions({'ATTACK_DIRECTIONS': 9}), 4)
+        self.assertEqual(alltroops._directions({'ATTACK_DIRECTIONS': 0}), 1)
+        self.assertEqual(alltroops._directions({'ATTACK_DIRECTIONS': 'x'}), 1)
 
 
 class _Vision:
@@ -243,17 +304,19 @@ class _Vision:
 
 
 class RunAttackIntegrationTest(unittest.TestCase):
-    def _run(self, chosen, points=RING, valid_source=True):
+    def _run(self, chosen=('NW',), points=RING, valid_source=True, directions=1, snapshot=None):
+        """Run one battle with `random.sample` pinned to `chosen`; returns the patched callables."""
         vision = _Vision()
         hidden = {'troop_archer': (180, 800), 'event_yeti': (500, 800), 'spell_rage': (590, 800)}
-        snapshot = {'troop_giant': 4, 'troop_archer': 18, 'event_yeti': 4, 'spell_rage': 2}
+        counts = snapshot if snapshot is not None else {'troop_giant': 4, 'troop_archer': 18,
+                                                       'event_yeti': 4, 'spell_rage': 2}
         mask = np.zeros(SHAPE, bool)
         def ring(_frame, center, source_log):
             source_log.append('deploy_zone.onnx (12 points)' if valid_source else 'outer deploy edges')
             return points
         with patch.object(alltroops, 'set_attack_runtime_settings'), \
-             patch.object(alltroops, 'read_battle_snapshot', return_value=snapshot), \
-             patch.object(alltroops, '_save_debug'), \
+             patch.object(alltroops, 'read_battle_snapshot', return_value=counts), \
+             patch.object(alltroops, '_save_debug') as save, \
              patch.object(alltroops, 'bar_is_full', return_value=True), \
              patch.object(vision, 'detect_tabs', side_effect=[vision.TABS, hidden, vision.TABS, vision.TABS]), \
              patch.object(alltroops, 'deploy_siege_if_present') as siege, \
@@ -267,17 +330,19 @@ class RunAttackIntegrationTest(unittest.TestCase):
              patch.object(deploy_zone, 'last_mask', return_value=mask), \
              patch.object(deploy_zone, 'last_classes', return_value=None), \
              patch.object(deploy_zone, 'last_stats', return_value={'mask_center': CENTER}), \
-             patch.object(alltroops.random, 'choice', side_effect=lambda eligible: next(pair for pair in eligible if pair[0] == chosen)) as choice:
-            self.assertEqual(alltroops.run_attack(None, vision), 'alltroops')
+             patch.object(alltroops.random, 'sample',
+                          side_effect=lambda eligible, k: [p for p in eligible if p[0] in chosen][:k]) as sample:
+            self.assertEqual(alltroops.run_attack(None, vision, {'ATTACK_DIRECTIONS': directions}),
+                             'alltroops')
         generate.assert_called_once()
-        return choice, siege, troops, heroes
+        return sample, siege, troops, heroes, save
 
-    def test_each_battle_selects_once_and_all_waves_keep_that_side(self):
-        for side, points in SIDES.items():
-            with self.subTest(side=side):
-                choice, siege, troops, heroes = self._run(side)
-                choice.assert_called_once()
-                self.assertEqual({name for name, _ in choice.call_args.args[0]}, set(SIDES))
+    def test_each_battle_selects_sides_once_and_all_waves_keep_them(self):
+        for name, points in SIDES.items():
+            with self.subTest(side=name):
+                sample, siege, troops, heroes, _ = self._run((name,))
+                sample.assert_called_once()
+                self.assertEqual({n for n, _ in sample.call_args.args[0]}, set(SIDES))
                 siege.assert_called_once()
                 self.assertIn(siege.call_args.args[1], points)
                 self.assertTrue(siege.call_args.kwargs['exact'])
@@ -291,10 +356,46 @@ class RunAttackIntegrationTest(unittest.TestCase):
                     self.assertNotIn(call.args[0], ((590, 800), (560, 800)))
                     self.assertTrue(set(call.args[1]) <= set(points))
 
+    def test_two_directions_split_every_card_between_the_two_sides(self):
+        sample, _siege, troops, heroes, _save = self._run(('NW', 'SE'), directions=2)
+        self.assertEqual(sample.call_args.args[1], 2)
+        allowed = set(SIDES['NW']) | set(SIDES['SE'])
+        for call in troops.call_args_list:
+            self.assertTrue(set(call.args[1]) <= allowed)          # never a third side
+        for call in heroes.call_args_list:
+            self.assertIn(call.args[1], allowed)
+        giant = [call.args[1] for call in troops.call_args_list if call.args[0] == (100, 800)][0]
+        self.assertEqual(len(giant), 4)                            # the card's count, no more, no less
+        self.assertEqual(sum(p in SIDES['NW'] for p in giant), 2)  # 4 troops over 2 sides = 2 / 2
+        self.assertEqual(sum(p in SIDES['SE'] for p in giant), 2)
+
+    def test_requested_directions_capped_by_the_valid_sides(self):
+        sample = self._run(('NW',), points=SIDES['NW'] + SIDES['SE'], directions=4)[0]
+        self.assertEqual(sample.call_args.args[1], 2)                     # only two eligible sides
+        self.assertEqual({name for name, _p in sample.call_args.args[0]}, {'NW', 'SE'})
+
+    def test_unknown_troop_count_still_deploys_on_every_selected_side(self):
+        # OCR read nothing (0 / missing): the card is played with the fallback, never treated as empty.
+        _sample, _siege, troops, _heroes, _save = self._run(
+            ('NW', 'SW'), directions=2, snapshot={'troop_giant': 0, 'troop_archer': 6})
+        giant = [call.args[1] for call in troops.call_args_list if call.args[0] == (100, 800)][0]
+        self.assertEqual(len(giant), alltroops.DEFAULT_TAPS_PER_CARD)
+        self.assertEqual(sum(p in SIDES['NW'] for p in giant), 2)
+        self.assertEqual(sum(p in SIDES['SW'] for p in giant), 2)
+
+    def test_debug_overlay_is_written_with_the_battle_headers(self):
+        _sample, _siege, _troops, _heroes, save = self._run(('NW', 'NE'), directions=2)
+        self.assertEqual([call.args[2] for call in save.call_args_list], ['zone', 'classes', 'waves'])
+
     def test_no_valid_side_and_fallback_source_never_deploy(self):
         for points, valid_source in (([], True), ([SIDES['NW'][0]], True), (RING, False)):
-            for mock in self._run('NW', points, valid_source):
+            sample, siege, troops, heroes, _save = self._run(('NW',), points, valid_source)
+            for mock in (siege, troops, heroes):
                 mock.assert_not_called()
+            if valid_source:
+                self.assertEqual(sample.call_args.args[0], [])    # nothing eligible: no side chosen
+            else:
+                sample.assert_not_called()                        # fallback ring: never deployed
 
     def test_exact_batch_preserves_validated_points_and_default_still_jitters(self):
         import adb
