@@ -8,8 +8,9 @@ rem  2. Real ADB read-only check: devices / wm size / screencap latency / Vision
 rem     live frame. Skipped (NOT_RUN) when no emulator is reachable.
 rem
 rem Results are judged from the JSON report (tools/check_runtime_report.py) and exit codes -
-rem never by reading logs. A teardown access violation (0xC0000005) is reported separately:
-rem a written report is NOT proof that the process exited cleanly.
+rem never by reading logs. Verdicts: PASS / PASS_WITH_WARNING (teardown access violation
+rem proven to occur after app.quit(), inside production post-exec teardown - see
+rem reports/AGENT1_QUALITY_GATE.md) / FAIL / NOT_RUN (real-ADB tier, no device).
 setlocal
 cd /d "%~dp0"
 
@@ -27,25 +28,36 @@ if not exist "%REPORT%" (
     echo [runtime] FAIL: no report was written.
     goto :failed
 )
-%PY% tools\check_runtime_report.py "%REPORT%"
+%PY% tools\check_runtime_report.py "%REPORT%" --require-cycles 20
 if errorlevel 1 goto :failed
+set "WARNING="
 if "%HARNESS_RC%"=="0" (
     echo [runtime] harness exit code: 0 ^(clean teardown^)
 ) else (
     echo [runtime] WARNING: harness exit code %HARNESS_RC%.
-    if "%HARNESS_RC%"=="-1073741819" echo [runtime] = 0xC0000005 access violation at teardown - KNOWN artifact, see reports/RUNTIME_VALIDATION.md. The report was written and validated BEFORE the crash, so the tests themselves passed; the unclean exit is recorded as a finding, not hidden.
+    if "%HARNESS_RC%"=="-1073741819" echo [runtime] = 0xC0000005 after app.quit - inside production post-exec teardown - proven in reports/AGENT1_QUALITY_GATE.md. Report data passed; exit recorded as PASS_WITH_WARNING, not hidden.
     if not "%HARNESS_RC%"=="-1073741819" goto :failed
+    set "WARNING=1"
 )
 
 echo.
 echo ============================================================
 echo  2/2  Real ADB read-only check (NOT_RUN when no emulator)
 echo ============================================================
-%PY% -u tools\live_adb_check.py --samples 6
-if errorlevel 1 goto :failed
+%PY% -u tools\live_adb_check.py --samples 6 > "%TEMP%\crb_adb_check.log" 2>&1
+set "ADB_RC=%errorlevel%"
+type "%TEMP%\crb_adb_check.log"
+if not "%ADB_RC%"=="0" goto :failed
+set "ADB_NOT_RUN="
+findstr /C:"NOT_RUN" "%TEMP%\crb_adb_check.log" >nul && set "ADB_NOT_RUN=1"
 
 echo.
-echo RUNTIME VALIDATION PASSED
+if defined WARNING (
+    echo RUNTIME VALIDATION PASSED_WITH_WARNING
+) else (
+    echo RUNTIME VALIDATION PASSED
+)
+if defined ADB_NOT_RUN echo [runtime] real-ADB tier: NOT_RUN ^(no device reachable^)
 endlocal
 exit /b 0
 

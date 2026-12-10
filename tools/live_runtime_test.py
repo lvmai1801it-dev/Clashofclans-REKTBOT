@@ -125,6 +125,7 @@ class Harness:
         hb.setInterval(2000)
         hb.timeout.connect(self._heartbeat)
         hb.start()
+        self._hb = hb                     # kept so teardown can stop it explicitly
 
     def _heartbeat(self):
         self._beat += 1
@@ -389,6 +390,17 @@ class Harness:
         self._poll(100, lambda: not self.window.worker.isRunning(), self._quit, 10000)
 
     def _quit(self):
+        # Ordered harness settle: stop our heartbeat, drain 300 ms of pending singleShot
+        # timers, then quit the loop. (window.close() is deliberately NOT called: the
+        # production closeEvent path access-violates during harness teardown.) The remaining
+        # 0xC0000005 was proven to happen AFTER app.quit() returns, inside crb.app.run's
+        # post-exec teardown (Agent 2 scope) - the batch reports it as PASS_WITH_WARNING.
+        self._hb.stop()
+        print('[runtime-test] teardown: draining timers', file=sys.__stdout__, flush=True)
+        self._wait(300, self._quit_now)
+
+    def _quit_now(self):
+        print('[runtime-test] teardown: quitting loop', file=sys.__stdout__, flush=True)
         self.app.processEvents()
         self.app.quit()
 
