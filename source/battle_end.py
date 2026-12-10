@@ -14,7 +14,7 @@ import numpy as np
 
 from adb import tap
 
-from fixed_points import (
+from core.fixed_points import (
     DAMAGE_REGION,
     BATTLE_FINISH_STAR_REGION as STAR_REGION,
     BATTLE_FINISH_END_BUTTON_REGION as END_BUTTON_REGION,

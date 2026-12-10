@@ -14,7 +14,7 @@ from pathlib import Path
 
 from utils.runtime_paths import resolve_resource_path, resolve_writable_path
 
-from fixed_points import (
+from core.fixed_points import (
     SELF_HEAL_LABELS as LABELS,
 )
 

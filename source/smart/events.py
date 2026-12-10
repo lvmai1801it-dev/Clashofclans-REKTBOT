@@ -31,7 +31,7 @@ def _dir():
 def _log_lines():
     """Session-log lines written since the last event."""
     try:
-        from control import BotControl
+        from core.control import BotControl
         path = getattr(BotControl.worker, 'log_path', None)
         if not path or not os.path.exists(path):
             return []

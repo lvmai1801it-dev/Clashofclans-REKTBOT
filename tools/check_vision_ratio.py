@@ -5,7 +5,7 @@ sys.path.insert(0, r'F:\ForkCOC\Clashofclans-REKTBOT\source')
 
 import cv2
 
-import control
+from core import control
 control.BotControl.running = True
 import adb
 import vision as vision_mod

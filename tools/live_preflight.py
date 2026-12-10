@@ -8,13 +8,13 @@ import time
 
 sys.path.insert(0, r'F:\ForkCOC\Clashofclans-REKTBOT\source')
 
-import control
+from core import control
 control.BotControl.running = True
 control.BotControl.paused = False
 
 import adb
 import actions
-import fixed_points as fp
+from core import fixed_points as fp
 import ui2_zoom
 import vision as vision_mod
 

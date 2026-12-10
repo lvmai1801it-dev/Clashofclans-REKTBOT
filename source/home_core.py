@@ -11,7 +11,7 @@
 # engine runs; any other strategy is reported and stops the loop instead of switching silently.
 import time
 
-import fixed_points as fp
+from core import fixed_points as fp
 from actions import (click_point, dismiss_home_popups, dismiss_home_star_bonus,
                      resolve_chest_reward_sequence, tap_return_home)
 from adb import save_treasure_screenshot, tap

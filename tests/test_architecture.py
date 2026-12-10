@@ -52,6 +52,14 @@ class DuneTest(unittest.TestCase):
             audit.LAYER_OF.clear()
             audit.LAYER_OF.update(saved)
 
+    def test_core_package_keeps_the_tiers_of_its_modules(self):
+        # Migrated into source/core/, but each module keeps the Dune tier it had before.
+        self.assertEqual(audit.layer_of('core'), 1)
+        self.assertEqual(audit.layer_of('core.fixed_points'), 1)
+        self.assertEqual(audit.layer_of('core.control'), 1)
+        self.assertEqual(audit.layer_of('core.scheduler'), 2)
+        self.assertEqual(audit.layer_of('core.recovery'), 3)
+
     def test_shared_vision_state_is_documented_not_multiply_written(self):
         # Phase 4 ownership contract: BotControl.running / hold_until / worker are written ONLY
         # through the BotControl API (control.py), so they must never appear as shared again.
@@ -61,8 +69,8 @@ class DuneTest(unittest.TestCase):
             'adb.DEBUG_VISION',
             'adb._CACHED_TARGET',
             'attack.deploy_zone.ENABLED',
-            'control.BotControl.paused',
-            'control.BotControl.stop_requested',
+            'core.control.BotControl.paused',
+            'core.control.BotControl.stop_requested',
             'main.active_config',
             'main.active_profiles',
             'main.last_profile_switch',

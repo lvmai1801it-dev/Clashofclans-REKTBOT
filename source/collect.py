@@ -14,8 +14,8 @@ import cv2
 from adb import tap
 from utils import feature_due
 
-import fixed_points as fp
-from fixed_points import (
+from core import fixed_points as fp
+from core.fixed_points import (
     LEGACY_HOME_HUD_REGIONS as HUD,
     COLLECT_CART_LABEL_TO_CART_DY as CART_LABEL_TO_CART_DY,
     COLLECT_CART_WINDOW_REGION as CART_WINDOW_REGION,

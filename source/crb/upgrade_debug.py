@@ -13,9 +13,7 @@ import upgrades
 from crb.i18n import t
 from smart import planner
 
-import fixed_points as fp
-
-
+from core import fixed_points as fp
 def annotate_page(screen, templates, allowed=None, target=None, cfg=None):
     left, right = upgrades.LIST_X
     top, bottom = upgrades.LIST_Y
@@ -74,7 +72,7 @@ class _UpgradeScanThread(QThread):
 
     def run(self):
         import adb
-        from control import BotStopped
+        from core.control import BotStopped
 
         try:
             templates = upgrades._load_building_templates()

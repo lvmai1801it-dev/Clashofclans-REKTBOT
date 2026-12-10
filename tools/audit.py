@@ -43,15 +43,17 @@ BASELINE = REPORTS / 'audit_baseline.json'
 SKIP_DIRS = {'__pycache__', '.git', '.venv', 'build', 'dist'}
 
 # Dune: a module may import from its own layer or a lower one, never a higher one.
+# A package may hold modules of different tiers: an exact `pkg.module` key wins over the package
+# key (`layer_of()` checks both), so moving a module into a package never relaxes its contract.
 LAYERS = {
     0: {'utils'},
-    1: {'defaults', 'fixed_points', 'control', 'debug_dump', 'autoit_ocr', 'digit_ocr',
-        'ocr_regions', 'pixel_checks', 'storage_checks', 'stats', 'cg_tree_gen'},
-    2: {'adb', 'vision', 'actions', 'zoomnorm', 'ui2_zoom', 'scheduler', 'error_popup_watcher'},
-    3: {'home_core', 'walls', 'upgrades', 'builder_base', 'capital', 'clangames', 'collect',
+    1: {'core', 'autoit_ocr', 'digit_ocr',
+        'ocr_regions', 'pixel_checks', 'storage_checks', 'cg_tree_gen'},
+    2: {'adb', 'vision', 'actions', 'zoomnorm', 'ui2_zoom', 'error_popup_watcher', 'core.scheduler'},
+    3: {'walls', 'upgrades', 'builder_base', 'capital', 'clangames', 'collect',
         'donate', 'helperhut', 'obstacles', 'ranked', 'rewards', 'supertroop', 'war',
-        'battle_end', 'recovery', 'new_ui_intro', 'startup', 'attack', 'smart', 'profiles',
-        'updates', 'gen_tree'},
+        'battle_end', 'new_ui_intro', 'startup', 'attack', 'smart', 'profiles',
+        'updates', 'gen_tree', 'home_core', 'core.recovery'},
     4: {'main', 'ui', 'crb', 'test_switch_cases'},
 }
 LAYER_OF = {name: layer for layer, names in LAYERS.items() for name in names}

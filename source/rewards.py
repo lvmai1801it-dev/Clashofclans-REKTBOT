@@ -9,8 +9,8 @@ import time
 from adb import tap
 from utils import feature_due
 
-import fixed_points as fp
-from fixed_points import (
+from core import fixed_points as fp
+from core.fixed_points import (
     EVENTS_BUTTON,
     EVENTS_TITLE_REGION,
     EVENTS_CLOSE,

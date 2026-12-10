@@ -17,8 +17,8 @@ import cv2
 from adb import swipe, tap
 from utils import feature_due, wait_until as _wait
 
-import fixed_points as fp
-from fixed_points import (
+from core import fixed_points as fp
+from core.fixed_points import (
     CAPITAL_AIRSHIP_PANS as AIRSHIP_PANS,
     CAPITAL_TITLE_REGION as TITLE_REGION,
     CAPITAL_RAID_MAP_BUTTON as RAID_MAP_BUTTON,

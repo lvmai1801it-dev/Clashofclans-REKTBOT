@@ -15,7 +15,7 @@ import time
 import cv2
 import numpy as np
 
-from fixed_points import (
+from core.fixed_points import (
     ZOOM_SEARCH_BOX as SEARCH_BOX,
     ZOOM_TRAVEL_RANGE as TRAVEL_RANGE,
 )

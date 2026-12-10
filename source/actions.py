@@ -1,9 +1,8 @@
 # Reconstructed from Pyarmor-decrypted bytecode (actions, Python 3.10).
 import random
 import time
-import fixed_points as fp
-
-from fixed_points import (
+from core import fixed_points as fp
+from core.fixed_points import (
     RETURN_HOME_REGION,
     WINDOW_CLOSE_REGION,
     WELCOME_BACK_TITLE_REGION,

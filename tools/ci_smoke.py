@@ -16,6 +16,7 @@ os.chdir(os.path.join(target, 'runtime'))
 
 MODULES = ['adb', 'startup', 'vision', 'main', 'home_core', 'zoomnorm', 'ui2_zoom', 'builder_base', 'collect',
            'upgrades', 'ranked', 'war', 'attack.lootmax', 'attack.edragon', 'attack.dragon', 'attack.csv_script',
+           'core.fixed_points', 'core.control', 'core.stats', 'core.scheduler', 'core.recovery',
            'crb.theme', 'crb.form_window', 'crb.app', 'ui.bot_worker', 'profiles.profile_manager']
 for name in MODULES:
     importlib.import_module(name)

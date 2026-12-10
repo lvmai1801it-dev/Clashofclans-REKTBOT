@@ -1,15 +1,16 @@
 # Reconstructed from Pyarmor-decrypted bytecode (profiles.profile_manager, Python 3.10).
 import os, cv2, pytesseract, re
-import fixed_points as fp
+from core import fixed_points as fp
 import adb
 from adb import tap
-import time, json, math, control
+import time, json, math
+from core import control
 from pathlib import Path
 from profiles.config_manager import ConfigManager
 import numpy as np
 from utils.runtime_paths import resolve_writable_path, resolve_external_resource_path
 
-from fixed_points import (
+from core.fixed_points import (
     LOGIN_TAP_LABEL_REGION,
     LOGIN_TAP_POINT,
     LOGIN_CONTINUE_REGION,

@@ -19,7 +19,7 @@ class _CaptureThread(QThread):
 
     def run(self):
         import adb
-        from control import BotStopped
+        from core.control import BotStopped
 
         try:
             self.captured.emit(screenshot_image(adb.screenshot(), 'Could not encode the emulator screenshot'))

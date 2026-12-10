@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'source'))
 
 import adb          # noqa: E402
-import fixed_points as fp   # noqa: E402
+from core import fixed_points as fp  # noqa: E402
 
 # Constants still measured on the 1600x900 screen. Every entry is a migration task for the next
 # agents, not a licence: remove a name from here when its coordinates are re-cut for 860x732.

@@ -18,12 +18,12 @@ import time
 import cv2
 
 from adb import swipe, tap
-import debug_dump
+from core import debug_dump
 from ui2_zoom import zoom_out
 from utils import feature_due, wait_until as _wait
 
-import fixed_points as fp
-from fixed_points import (
+from core import fixed_points as fp
+from core.fixed_points import (
     BB_BATTLE_REGION,
     BB_BATTLE_BUTTON,
     BB_FIND_NOW_REGION,

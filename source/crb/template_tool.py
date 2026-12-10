@@ -9,7 +9,7 @@ real-time ROI (x1, y1, x2, y2) display + copy/paste, and Digit OCR Testing.
 from pathlib import Path
 import cv2
 import numpy as np
-import fixed_points as fp
+from core import fixed_points as fp
 from PySide6.QtCore import Qt, QPoint, QRect, QSize, Signal, QThread
 from PySide6.QtGui import QImage, QPixmap, QPainter, QPen, QColor, QWheelEvent
 from PySide6.QtWidgets import (
@@ -46,7 +46,7 @@ class CaptureThread(QThread):
     failed = Signal(str)
 
     def run(self):
-        from control import BotStopped
+        from core.control import BotStopped
 
         try:
             img = adb.screenshot()

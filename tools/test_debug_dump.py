@@ -14,9 +14,8 @@ sys.path.insert(0, r'F:\ForkCOC\Clashofclans-REKTBOT\source')
 
 import numpy as np
 
-import debug_dump
-import defaults
-
+from core import debug_dump
+from core import defaults
 PASS, FAIL = [], []
 
 

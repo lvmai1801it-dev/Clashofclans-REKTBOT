@@ -5,12 +5,12 @@
 import time
 import cv2
 import re
-import fixed_points as fp
+from core import fixed_points as fp
 from adb import swipe, tap
 from actions import click_point
 import os
 from pathlib import Path
-import defaults
+from core import defaults
 from utils.runtime_paths import resolve_writable_path
 
 CG_DEBUG = False

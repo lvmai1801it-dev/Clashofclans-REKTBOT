@@ -5,9 +5,9 @@ import os
 import sys
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 from PySide6.QtCore import QThread, Signal
-import control
+from core import control
 import main
-from stats import Stats
+from core.stats import Stats
 import time
 from datetime import datetime, timedelta
 import threading

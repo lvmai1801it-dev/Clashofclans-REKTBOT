@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'source'))
 
 import adb             # noqa: E402
-import control         # noqa: E402
+from core import control  # noqa: E402
 import startup         # noqa: E402
 import utils           # noqa: E402
 import vision          # noqa: E402

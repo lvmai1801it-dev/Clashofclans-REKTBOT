@@ -16,8 +16,8 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'source'))
 
-import debug_dump                      # noqa: E402
-import defaults                        # noqa: E402
+from core import debug_dump  # noqa: E402
+from core import defaults  # noqa: E402
 import walls                           # noqa: E402
 from profiles import config_manager    # noqa: E402
 

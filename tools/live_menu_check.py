@@ -7,12 +7,12 @@ import time
 
 sys.path.insert(0, r'F:\ForkCOC\Clashofclans-REKTBOT\source')
 
-import control
+from core import control
 control.BotControl.running = True
 
 import adb
 import actions
-import fixed_points as fp
+from core import fixed_points as fp
 import vision as vision_mod
 
 adb.set_host('127.0.0.1')

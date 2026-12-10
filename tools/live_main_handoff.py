@@ -14,7 +14,7 @@ import time
 
 sys.path.insert(0, r'F:\ForkCOC\Clashofclans-REKTBOT\source')
 
-import control
+from core import control
 import main as bot
 
 expect = None

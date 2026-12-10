@@ -14,8 +14,8 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'source'))
 
-import control                      # noqa: E402
-from control import BotControl, BotStopped   # noqa: E402
+from core import control  # noqa: E402
+from core.control import BotControl, BotStopped   # noqa: E402
 
 
 def _fresh():

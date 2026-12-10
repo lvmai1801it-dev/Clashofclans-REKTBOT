@@ -19,8 +19,8 @@ from adb import tap
 from utils import feature_due
 from ui2_zoom import zoom_out_home
 
-import fixed_points as fp
-from fixed_points import (
+from core import fixed_points as fp
+from core.fixed_points import (
     HELPER_HUT_WINDOW_CLOSE_REGION as WINDOW_CLOSE_REGION,
     HELPER_HUT_BAR_REGION as BAR_REGION,
     HELPER_HUT_ASSIGN_REGION as ASSIGN_REGION,

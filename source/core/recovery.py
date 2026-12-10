@@ -13,12 +13,12 @@ def run(adb, vision, pause_if_needed):
     dialog = vision.find_error_dialog()
     if dialog:
         _, button_pos = dialog
-        import fixed_points as fp
+        from core import fixed_points as fp
         if vision.match_template(vision.grab(), 'error_device', 0.8, region=fp.ERROR_POPUP_CHECK_REGION):
             # 'Another device is connecting to this Village': leave the village to that device for the
             # configured time (Schedule > Another device) before reconnecting.
             import main
-            from control import BotControl
+            from core.control import BotControl
             wait_seconds = main.device_conflict_wait_seconds()
             if wait_seconds > 0 and not BotControl.hold_until:
                 print(f'[ERROR] Another device is connecting to this village. '

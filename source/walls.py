@@ -5,9 +5,9 @@ import random
 import numpy as np
 import cv2
 from actions import click_point, click_point_raw, close_home_menu_and_reset, is_home_menu_open
-from defaults import WALL_START_FILL_PERCENT, WALL_STOP_FILL_PERCENT
-import debug_dump
-import fixed_points as fp
+from core.defaults import WALL_START_FILL_PERCENT, WALL_STOP_FILL_PERCENT
+from core import debug_dump
+from core import fixed_points as fp
 from utils.runtime_paths import resolve_writable_path
 
 

@@ -19,9 +19,7 @@ from pathlib import Path
 
 from utils.runtime_paths import resolve_writable_path
 
-import fixed_points as fp
-
-
+from core import fixed_points as fp
 SEARCH_COST = 1700            # gold per base shown (Find a Match / Next) at this Town Hall level
 RESOURCES = ('gold', 'elixir', 'dark')
 TOLERANCE = {'gold': 1500, 'elixir': 1500, 'dark': 60}

@@ -15,7 +15,7 @@ import cv2
 from adb import tap
 from utils import feature_due
 
-from fixed_points import (
+from core.fixed_points import (
     LEGACY_HOME_HUD_REGIONS as HUD,
     OBSTACLE_REMOVE_REGION as REMOVE_REGION,
     LEGACY_HOME_SAFE_CLOSE_POINT as SAFE_TAP,

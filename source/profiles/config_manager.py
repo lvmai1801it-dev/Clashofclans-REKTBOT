@@ -6,7 +6,7 @@ import sys
 if os.path.dirname(os.path.dirname(os.path.abspath(__file__))) not in sys.path:
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import defaults
+from core import defaults
 from utils.runtime_paths import resolve_writable_path
 
 # <app_root>/profiles  (global config: profiles/config.json; per-profile: profiles/<name>/config.json)

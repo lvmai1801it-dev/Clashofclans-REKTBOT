@@ -15,8 +15,8 @@ import numpy as np
 
 from adb import swipe, tap
 
-import fixed_points as fp
-from fixed_points import (
+from core import fixed_points as fp
+from core.fixed_points import (
     DONATE_CHAT_BUTTON as CHAT_BUTTON,
     DONATE_CHAT_PANEL as CHAT_PANEL,
     DONATE_CHAT_CLOSE as CHAT_CLOSE,
@@ -316,7 +316,7 @@ def _open_chat(vision):
 
 def run_only(adb, vision, cfg, stats=None, pause_if_needed=None):
     """One slice of donation-only mode. Returns 'RECOVERY' when the game needs restarting, else None."""
-    from control import BotControl
+    from core.control import BotControl
     wanted = _wanted(cfg)
     if not wanted and not _give_requested_on(cfg):
         if not _state['told_empty']:

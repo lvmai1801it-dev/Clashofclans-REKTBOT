@@ -5,19 +5,19 @@ import adb
 import time
 import threading
 from vision import Vision
-from stats import Stats
+from core.stats import Stats
 from profiles.profile_manager import ProfileManager
 from profiles.config_manager import ConfigManager
 from clangames import ClanGames
-import control
-from control import BotControl
+from core import control
+from core.control import BotControl
 from adb import tap, swipe, save_treasure_screenshot
 import actions
 from actions import resolve_chest_reward_sequence
-import fixed_points as fp
+from core import fixed_points as fp
 from error_popup_watcher import ErrorPopupWatcher
 import home_core
-import recovery
+from core import recovery
 import new_ui_intro
 
 # RECON: the module body uses STORE_GLOBAL for the names below, which implies a
@@ -1011,7 +1011,7 @@ def main(stats):
 
             print('[STARTUP]App ready')
             globals()['GLOBAL_STATS'] = stats
-            import scheduler
+            from core import scheduler
             scheduler.reset()
             profile_manager = ProfileManager(vision)
             config_manager = ConfigManager()

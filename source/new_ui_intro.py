@@ -2,8 +2,7 @@
 # (decrypted/new_ui_intro.dis.txt). Local names were obfuscated and are renamed.
 import time
 import adb
-import fixed_points as fp
-
+from core import fixed_points as fp
 _NEW_UI_INTRO_STEPS = fp.NEW_UI_INTRO_STEPS
 
 

@@ -27,7 +27,7 @@ from attack import redline
 from attack import deploy_zone
 from attack.geometry import FOUR_SIDES
 
-from fixed_points import (
+from core.fixed_points import (
     CSV_SIEGE_BAR_REGION as SIEGE_BAR_REGION,
     CSV_NO_DROP_ZONES as NO_DROP_ZONES,
 )

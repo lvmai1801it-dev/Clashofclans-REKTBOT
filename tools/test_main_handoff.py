@@ -24,7 +24,7 @@ def check(name, cond, detail=''):
 
 FRAME = np.zeros((732, 860, 3), np.uint8)
 
-import control
+from core import control
 import main as bot
 
 
@@ -255,7 +255,7 @@ def run_main_once(vision, pass_budget=4):
     bot.new_ui_intro = types.SimpleNamespace(run_new_ui_intro_if_present=lambda v: None)
     bot.wait_for_village_under_attack_to_clear = lambda *a, **k: None
 
-    import scheduler
+    from core import scheduler
     scheduler.reset = lambda: None
 
     import profiles.shared_prefs as sp_mod

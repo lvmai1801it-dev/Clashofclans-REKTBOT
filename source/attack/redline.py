@@ -14,7 +14,7 @@ import numpy as np
 
 from attack.geometry import FOUR_SIDES
 
-from fixed_points import (
+from core.fixed_points import (
     REDLINE_UI_REGIONS as UI_REGIONS,
 )
 

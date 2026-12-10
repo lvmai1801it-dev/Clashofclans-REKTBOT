@@ -23,9 +23,7 @@ from attack import redline
 from attack.geometry import FOUR_SIDES
 from utils.runtime_paths import resolve_resource_path
 
-import fixed_points as fp
-
-
+from core import fixed_points as fp
 IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], np.float32)   # normalization used by the SDK
 IMAGENET_STD = np.array([0.229, 0.224, 0.225], np.float32)
 MAX_EDGE = 1280                     # the model input is never upscaled

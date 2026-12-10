@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QFrame, QGridLayout, QGroup
                                QPushButton, QScrollArea, QSpinBox, QStatusBar, QTabWidget, QTextEdit,
                                QVBoxLayout, QWidget)
 
-import control
+from core import control
 from crb import devices, schema
 from utils.runtime_paths import resolve_writable_path
 
@@ -27,9 +27,7 @@ from crb.i18n import t
 from crb.log_sink import LogSink
 from crb.store import SettingsStore
 
-import fixed_points as fp
-
-
+from core import fixed_points as fp
 # classic MyBot look: light gray form, dark log box
 FORM_BG = '#F0F0F0'
 GROUP_BG = '#FAFAFA'
@@ -78,7 +76,7 @@ class DebugAttackThread(QThread):
         from pathlib import Path
         import cv2
         import adb
-        import fixed_points as fp
+        from core import fixed_points as fp
         from utils.runtime_paths import resolve_writable_path
 
         out_dir = Path(resolve_writable_path('logs/test_attack'))

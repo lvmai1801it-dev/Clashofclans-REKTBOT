@@ -6,7 +6,7 @@
 # for hero drops.
 
 
-from fixed_points import (
+from core.fixed_points import (
     HOME_MAP_CENTRE as BASE_CENTRE,
     ATTACK_HUD_BOXES as HUD_BOXES,
     ATTACK_BAR_SCROLL_LEFT as BAR_SCROLL_LEFT,

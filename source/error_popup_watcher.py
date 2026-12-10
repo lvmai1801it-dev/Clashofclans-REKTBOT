@@ -7,7 +7,7 @@ from pathlib import Path
 import time
 import cv2
 import numpy as np
-import defaults
+from core import defaults
 from utils.runtime_paths import resolve_resource_path
 
 # (popup template key, button template key, is_hard)

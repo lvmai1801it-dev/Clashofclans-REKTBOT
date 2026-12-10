@@ -15,8 +15,8 @@ import cv2
 from adb import swipe, tap
 from ui2_zoom import zoom_out_home
 
-import fixed_points as fp
-from fixed_points import (
+from core import fixed_points as fp
+from core.fixed_points import (
     SUPER_TROOP_WINDOW_BADGE_REGION as WINDOW_BADGE_REGION,
     SUPER_TROOP_CARD_TAP_DY as CARD_TAP_DY,
     SUPER_TROOP_SCROLL as SCROLL,

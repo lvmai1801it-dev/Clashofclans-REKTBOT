@@ -17,11 +17,11 @@ import numpy as np
 
 from adb import tap
 from ui2_zoom import zoom_out
-import fixed_points as fp
+from core import fixed_points as fp
 from actions import click_point
 from utils import wait_until as _wait
 
-from fixed_points import (
+from core.fixed_points import (
     RANKED_CARD_REGION,
     RANKED_TITLE_REGION,
     RANKED_SIGNUP_DIALOG_REGION as SIGNUP_DIALOG_REGION,

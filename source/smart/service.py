@@ -24,7 +24,7 @@ def cfg():
 
 def status():
     """Plain dict describing the bot right now."""
-    from control import BotControl
+    from core.control import BotControl
     out = {'running': bool(controller.is_running and controller.is_running()),
            'paused': bool(BotControl.paused), 'backing_off_seconds': 0}
     if BotControl.hold_until:
@@ -71,7 +71,7 @@ def screenshot_png():
 
 def log_tail(lines=60):
     try:
-        from control import BotControl
+        from core.control import BotControl
         path = getattr(BotControl.worker, 'log_path', None)
         if not path:
             return ''
@@ -83,7 +83,7 @@ def log_tail(lines=60):
 
 def back_off(minutes):
     """Leave the village alone for `minutes` (the bot keeps its place and carries on afterwards)."""
-    from control import BotControl
+    from core.control import BotControl
     minutes = max(0.0, min(float(minutes), 24 * 60))
     BotControl.set_hold(minutes * 60 if minutes else 0)
     return minutes

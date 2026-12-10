@@ -13,7 +13,7 @@ sys.path.insert(0, r'F:\ForkCOC\Clashofclans-REKTBOT\source')
 
 import numpy as np
 
-import control
+from core import control
 import main as bot
 
 log = []

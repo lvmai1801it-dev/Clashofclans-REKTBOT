@@ -6,7 +6,7 @@
 #                     upgrades (an upgrading hero cannot fight)
 import re
 
-from fixed_points import (
+from core.fixed_points import (
     PLANNER_WAR_BUTTON_REGION as WAR_BUTTON_REGION,
     PLANNER_WINDOW_TITLE_REGION as WINDOW_TITLE_REGION,
     PLANNER_COST_X as COST_X,

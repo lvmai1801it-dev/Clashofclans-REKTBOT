@@ -18,10 +18,10 @@ import numpy as np
 from pathlib import Path
 from adb import swipe, tap
 from smart import planner
-import debug_dump
+from core import debug_dump
 from utils.runtime_paths import resolve_resource_path, resolve_writable_path
 
-from fixed_points import (
+from core.fixed_points import (
     HOME_BUILD_BUTTON as BUILD_BUTTON,
     HOME_MENU_CLOSE as MENU_CLOSE,
     UPGRADE_TABS as TABS,

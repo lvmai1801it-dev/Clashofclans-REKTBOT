@@ -9,7 +9,7 @@ import time
 
 sys.path.insert(0, r'F:\ForkCOC\Clashofclans-REKTBOT\source')
 
-import control
+from core import control
 control.BotControl.running = True
 control.BotControl.paused = False
 control.BotControl.stop_requested = False

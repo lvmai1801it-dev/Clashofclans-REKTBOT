@@ -8,7 +8,7 @@ from unittest.mock import Mock, patch
 
 from tests import test_control as _  # adds source to sys.path
 import adb
-import control
+from core import control
 import main
 
 

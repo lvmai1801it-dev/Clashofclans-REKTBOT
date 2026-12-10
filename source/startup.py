@@ -8,7 +8,7 @@ import re
 import json
 import sys
 from pathlib import Path
-from fixed_points import GAME_DPI, GAME_HEIGHT, GAME_WIDTH
+from core.fixed_points import GAME_DPI, GAME_HEIGHT, GAME_WIDTH
 from utils.runtime_paths import (
     BOT_CONFIG_LOCK,
     resolve_writable_path,

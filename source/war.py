@@ -11,11 +11,11 @@
 import copy
 import time
 
-import fixed_points as fp
+from core import fixed_points as fp
 from adb import tap
 from ui2_zoom import zoom_out
 
-from fixed_points import (
+from core.fixed_points import (
     WAR_ICON_REGION,
     WAR_HEADER_REGION,
     WAR_ATTACKS_LEFT_REGION,

@@ -19,7 +19,7 @@ Da cong san vao tung toa do duoi day, nen dung truc tiep screen[y, x].
 
 from __future__ import annotations
 
-from fixed_points import PIXEL_CHECKS
+from core.fixed_points import PIXEL_CHECKS
 
 
 # (x, y, rgb, tolerance) â€” rgb la so nguyen 0xRRGGBB nhu AutoIt

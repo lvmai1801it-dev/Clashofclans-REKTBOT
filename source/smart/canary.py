@@ -11,7 +11,7 @@ from pathlib import Path
 
 import cv2
 
-import fixed_points as fp
+from core import fixed_points as fp
 from adb import adb_target, tap
 from utils.runtime_paths import resolve_writable_path
 

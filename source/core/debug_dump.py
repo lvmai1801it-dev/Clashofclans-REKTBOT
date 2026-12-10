@@ -4,7 +4,7 @@ Turn it on with the DEBUG_IMAGES setting (Settings > General) or the environment
 CRB_DEBUG_IMAGES=1. Images land in <writable>/logs/debug/<feature>/ so a feature's frames
 never mix with another's, and each run gets its own timestamped sub-folder.
 
-    from debug_dump import dump
+    from core.debug_dump import dump
     dump('walls', screen, 'selected wall', region=fp.WALL_ACTION_REGION)
 
 Everything is a no-op while the flag is off, so callers do not need their own guard.
@@ -42,7 +42,7 @@ def enabled():
     if os.environ.get('CRB_DEBUG_IMAGES', '').strip() in ('1', 'true', 'yes', 'on'):
         return True
     try:
-        import defaults
+        from core import defaults
         return bool(getattr(defaults, 'DEBUG_IMAGES', False))
     except Exception:
         return False

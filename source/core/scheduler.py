@@ -12,7 +12,7 @@ import time
 from datetime import datetime, timedelta
 
 import adb
-from control import BotControl
+from core.control import BotControl
 
 COC_PACKAGE = 'com.supercell.clashofclans'
 

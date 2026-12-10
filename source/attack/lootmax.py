@@ -24,7 +24,7 @@ from adb import tap, tap_raw
 from attack.attacklogic import find_siege_tab, read_battle_snapshot, set_attack_runtime_settings
 from attack.geometry import FOUR_SIDES
 
-from fixed_points import (
+from core.fixed_points import (
     LOOTMAX_FIELD as FIELD,
     HOME_MAP_CENTRE as MAP_CENTRE,
 )
@@ -156,7 +156,7 @@ def _count_label_runs(vision, frame, tab_y):
     """(left, right) pixel columns of every white count label in the troop bar."""
     import cv2
     import numpy as np
-    import fixed_points as fp
+    from core import fixed_points as fp
     small = getattr(vision, 'use_smallest_troop_bar_size', False)
     y_off = fp.TROOP_COUNT_Y_OFFSET_SMALL if small else fp.TROOP_COUNT_Y_OFFSET
     box_h = fp.TROOP_COUNT_BOX_HEIGHT_SMALL if small else fp.TROOP_COUNT_BOX_HEIGHT

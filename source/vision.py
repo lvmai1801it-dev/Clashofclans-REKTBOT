@@ -15,13 +15,13 @@ import adb
 import numpy as np
 import os
 from pathlib import Path
-import fixed_points as fp
-import defaults
+from core import fixed_points as fp
+from core import defaults
 from utils.runtime_paths import resolve_resource_path, app_root, bundle_root
-from fixed_points import crop
+from core.fixed_points import crop
 from digit_ocr import DigitOCR
 
-from fixed_points import (
+from core.fixed_points import (
     HOME_MARKERS,
 )
 

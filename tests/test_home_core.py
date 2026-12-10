@@ -15,8 +15,8 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'source'))
 
-import control        # noqa: E402
-import fixed_points as fp   # noqa: E402
+from core import control  # noqa: E402
+from core import fixed_points as fp  # noqa: E402
 import home_core      # noqa: E402
 
 DETACHED = ('walls', 'upgrades', 'collect', 'donate', 'helperhut', 'obstacles', 'rewards',

@@ -5124,9 +5124,9 @@
     "count": 1
    },
    {
-    "id": "control.BotControl.paused",
-    "file": "source/control.py",
-    "symbol": "control.BotControl.paused",
+    "id": "core.control.BotControl.paused",
+    "file": "source/core/control.py",
+    "symbol": "core.control.BotControl.paused",
     "kind": "state-ownership",
     "metrics": {
      "writers": 2,
@@ -5135,9 +5135,9 @@
     "count": 1
    },
    {
-    "id": "control.BotControl.stop_requested",
-    "file": "source/control.py",
-    "symbol": "control.BotControl.stop_requested",
+    "id": "core.control.BotControl.stop_requested",
+    "file": "source/core/control.py",
+    "symbol": "core.control.BotControl.stop_requested",
     "kind": "state-ownership",
     "metrics": {
      "writers": 2,

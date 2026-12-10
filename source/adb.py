@@ -7,8 +7,8 @@ import time
 import re
 import cv2
 import numpy as np
-from fixed_points import GAME_DPI, GAME_HEIGHT, GAME_SIZE, GAME_WIDTH
-from fixed_points import is_native as _is_native
+from core.fixed_points import GAME_DPI, GAME_HEIGHT, GAME_SIZE, GAME_WIDTH
+from core.fixed_points import is_native as _is_native
 from utils.runtime_paths import (
     resolve_writable_path,
     adb_candidates as _adb_candidates,
@@ -138,7 +138,7 @@ def _run_subprocess(cmd, **A):
 def check_stop():
     """Raise control.BotStopped once the user pressed Stop (see control.BotStopped)."""
     try:
-        import control
+        from core import control
     except Exception:
         return
     if control.BotControl.stop_requested:
@@ -483,7 +483,7 @@ RECONNECT_SECONDS = 150
 
 def _bot_running():
     try:
-        import control
+        from core import control
         return bool(control.BotControl.running)
     except Exception:
         return True

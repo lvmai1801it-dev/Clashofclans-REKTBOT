@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / 'source'))
 sys.path.insert(0, str(ROOT / 'tools'))
 
 import adb                          # noqa: E402
-import control                      # noqa: E402
+from core import control  # noqa: E402
 
 _ORIGINAL_TARGET = adb._CACHED_TARGET
 

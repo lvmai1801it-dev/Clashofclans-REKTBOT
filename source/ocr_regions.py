@@ -27,7 +27,7 @@ Offsets của AutoIt đã được cộng sẵn:
 
 from __future__ import annotations
 
-from fixed_points import (
+from core.fixed_points import (
     _ocr_box as _box,
     OCR_HOME_GOLD as HOME_GOLD,
     OCR_HOME_ELIXIR as HOME_ELIXIR,
