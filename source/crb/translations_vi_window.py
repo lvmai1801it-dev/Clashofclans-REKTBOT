@@ -8,9 +8,10 @@ VI_WINDOW = {
     'Maximum gold storage': 'Dung lượng tối đa kho vàng',
     'Maximum elixir storage': 'Dung lượng tối đa kho elixir',
     'Display mode': 'Chế độ màn hình',
-    'Use emulator settings (1600 × 900, 300 DPI)': 'Dùng thiết lập giả lập (1600 × 900, 300 DPI)',
+    'Use the emulator’s own 860 × 732, 160 DPI screen':
+        'Dùng màn hình 860 × 732, 160 DPI của giả lập',
     'Auto set 860 × 732, 160 DPI (calibration)': 'Tự đặt 860 × 732, 160 DPI (hiệu chuẩn)',
-    'Auto set 1600 × 900, 300 DPI': 'Tự đặt 1600 × 900, 300 DPI',
+    '✗ set the emulator to 860 × 732 (160 DPI).': '✗ hãy đặt giả lập thành 860 × 732 (160 DPI).',
     'Automatic modes apply when you press Start or Test connection.':
         'Chế độ tự động được áp dụng khi bấm Start hoặc kiểm tra kết nối.',
     '✓ {} · verified screenshot {} × {}, {} DPI.': '✓ {} · đã xác nhận ảnh chụp {} × {}, {} DPI.',

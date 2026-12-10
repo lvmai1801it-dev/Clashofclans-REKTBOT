@@ -962,8 +962,9 @@ def main(stats):
                         hint = (f'The emulator did not apply the configured {display_mode} '
                                 f'({expected_dpi} DPI) mode. Restart the emulator, then press Start again.')
                     else:
-                        hint = ('Set the emulator resolution to 1600x900 (DPI 300), or pick '
-                                '860x732 in the display mode setting, then press Start again.')
+                        hint = (f'Set the emulator resolution to {expected_size[0]}x{expected_size[1]} '
+                                f'({expected_dpi} DPI), or pick 860x732 in the display mode setting, '
+                                f'then press Start again.')
                     print(f'[STARTUP] The emulator screen is {fw}x{fh}, but {expected_size[0]}x'
                           f'{expected_size[1]} (landscape) is configured. {hint} Stopping the bot.')
                     return

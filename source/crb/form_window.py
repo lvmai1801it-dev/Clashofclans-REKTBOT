@@ -1344,8 +1344,8 @@ class FormMainWindow(QMainWindow):
             parts = []
             if size:
                 w, h = size
-                ok = (max(w, h), min(w, h)) == adb.EXPECTED_SIZE
-                parts.append(f'{w}x{h}:' + (t('✓ correct.') if ok else t('✗ set the emulator to 1600 x 900.')))
+                ok = fp.is_native((w, h))
+                parts.append(f'{w}x{h}:' + (t('✓ correct.') if ok else t('✗ set the emulator to 860 × 732 (160 DPI).')))
             parts.append(t('Clash of Clans: ') + (t('✓ installed') if installed else t('✗ not installed.')))
             return ' '.join(parts)
 

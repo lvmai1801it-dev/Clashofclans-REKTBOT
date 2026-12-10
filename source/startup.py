@@ -8,6 +8,7 @@ import re
 import json
 import sys
 from pathlib import Path
+from fixed_points import GAME_DPI, GAME_HEIGHT, GAME_WIDTH
 from utils.runtime_paths import (
     BOT_CONFIG_LOCK,
     resolve_writable_path,
@@ -387,7 +388,8 @@ def kill_adb_server():
 
 
 def enforce_ldplayer_config():
-    print('[STARTUP] Applying LDPlayer config (1600x900, 300 DPI, ADB debug enabled)')
+    print(f'[STARTUP] Applying LDPlayer config ({GAME_WIDTH}x{GAME_HEIGHT}, {GAME_DPI} DPI, '
+          f'ADB debug enabled)')
     had_errors = False
     roots = [Path('C:\\LDPlayer\\LDPlayer9'), Path('C:\\LDPlayer\\LDPlayer4.0'), Path('C:\\LDPlayer')]
     config_files = []
@@ -408,8 +410,8 @@ def enforce_ldplayer_config():
         try:
             data = json.loads(config_path.read_text(encoding='utf-8'))
             data['basicSettings.adbDebug'] = 1
-            data['advancedSettings.resolution'] = {'width': 1600, 'height': 900}
-            data['advancedSettings.resolutionDpi'] = 300
+            data['advancedSettings.resolution'] = {'width': GAME_WIDTH, 'height': GAME_HEIGHT}
+            data['advancedSettings.resolutionDpi'] = GAME_DPI
             config_path.write_text(json.dumps(data, indent=2), encoding='utf-8')
         except (json.JSONDecodeError, IOError, OSError) as exc:
             print(f'[STARTUP] Failed to update {config_path}: {exc}')
@@ -430,7 +432,8 @@ def enforce_bluestacks_config():
     # installed image is the main instance.
     m = re.search(r'^bst\.installed_images="([^",]+)', A, flags=re.MULTILINE)
     instance = f'bst.instance.{m.group(1)}' if m else INSTANCE
-    print(f'[STARTUP] Applying BlueStacks config to {instance} (1600x900, 300 DPI, ADB enabled)')
+    print(f'[STARTUP] Applying BlueStacks config to {instance} ({GAME_WIDTH}x{GAME_HEIGHT}, '
+          f'{GAME_DPI} DPI, ADB enabled)')
 
     def B(key, value):
         # Per-instance key: bst.instance.<image>.<key>="<value>"
@@ -454,14 +457,15 @@ def enforce_bluestacks_config():
             A += f'\n{line}'
 
     C('bst.enable_adb_access', '1')
-    B('dpi', '300')
-    B('fb_width', '1600')
-    B('fb_height', '900')
+    B('dpi', str(GAME_DPI))
+    B('fb_width', str(GAME_WIDTH))
+    B('fb_height', str(GAME_HEIGHT))
     B('adb_port', '5556')
     try:
         BLUESTACKS_CONF.write_text(A)
     except OSError as exc:            # e.g. no write access to ProgramData
-        print(f'[STARTUP] Could not write bluestacks.conf ({exc}); set 1600x900 in BlueStacks yourself')
+        print(f'[STARTUP] Could not write bluestacks.conf ({exc}); set {GAME_WIDTH}x{GAME_HEIGHT} '
+              f'in BlueStacks yourself')
         return False
     print('[STARTUP] BlueStacks config step finished')
     return True

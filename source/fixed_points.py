@@ -6,6 +6,21 @@
 #   (x1, y1, x2, y2)             -> region (crop(screen, box) => screen[y1:y2, x1:x2])
 #   (x1, y1, x2, y2, duration)   -> swipe (passed as adb.swipe(*SWIPE))
 
+# ---------------------------------------------------------------- native resolution contract
+# 860x732 (DPI 160) is the ONLY screen the core runtime is calibrated for: every template in
+# templates_860x732, every region below (unless marked legacy) and the ONNX deploy zone were
+# measured there. Nothing rescales coordinates, so a frame of another size must be refused with
+# a clear message instead of being used (see adb.check_screen_size / main's startup check).
+GAME_WIDTH = 860
+GAME_HEIGHT = 732
+GAME_DPI = 160
+GAME_SIZE = (GAME_WIDTH, GAME_HEIGHT)
+
+
+def is_native(size):
+    """True when `size` is (w, h) or (h, w) of the native 860x732 screen."""
+    return size is not None and tuple(size) in (GAME_SIZE, (GAME_HEIGHT, GAME_WIDTH))
+
 
 def crop(screen, box):
     x1, y1, x2, y2 = box
@@ -333,8 +348,8 @@ RETURN_BONUS_CLOSE_POINT = (1346, 129)
 PIGGY_BANK_CONTINUE_POINT = (800, 813)
 
 # OCR screen regions and offsets
-OCR_GAME_WIDTH = 860
-OCR_GAME_HEIGHT = 732
+OCR_GAME_WIDTH = GAME_WIDTH
+OCR_GAME_HEIGHT = GAME_HEIGHT
 OCR_DEFAULT_HEIGHT = 780
 OCR_BOTTOM_OFFSET_Y = OCR_DEFAULT_HEIGHT - 720          # = 60
 OCR_MID_OFFSET_Y = (OCR_DEFAULT_HEIGHT - 720) // 2      # = 30

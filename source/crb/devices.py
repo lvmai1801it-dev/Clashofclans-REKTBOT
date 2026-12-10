@@ -85,9 +85,8 @@ def display_picker(store):
     from crb.i18n import t
 
     picker = QComboBox()
-    picker.addItem(t('Use emulator settings (1600 × 900, 300 DPI)'), None)
+    picker.addItem(t('Use the emulator’s own 860 × 732, 160 DPI screen'), None)
     picker.addItem(t('Auto set 860 × 732, 160 DPI (calibration)'), '860x732')
-    picker.addItem(t('Auto set 1600 × 900, 300 DPI'), '1600x900')
     refresh_display_picker(picker, store)
     picker.currentIndexChanged.connect(lambda index: store.set_emulator_display(picker.itemData(index)))
     return picker

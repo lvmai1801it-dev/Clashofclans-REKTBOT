@@ -7,6 +7,8 @@ import time
 import re
 import cv2
 import numpy as np
+from fixed_points import GAME_DPI, GAME_HEIGHT, GAME_SIZE, GAME_WIDTH
+from fixed_points import is_native as _is_native
 from utils.runtime_paths import (
     resolve_writable_path,
     adb_candidates as _adb_candidates,
@@ -618,19 +620,22 @@ def tap_batch_small(coords, *, exact=False):
         print('[ADB] batched taps timed out')
 
 
-EXPECTED_SIZE = (1600, 900)
+EXPECTED_SIZE = GAME_SIZE                    # 860x732: the only calibrated screen (fixed_points)
+EXPECTED_DPI = GAME_DPI
 
 
 def check_screen_size():
-    """Warn when the emulator is not 1600x900 landscape: every tap position and template assumes it."""
+    """Report (w, h) and say loudly when the emulator is not the native 860x732 landscape."""
     out = adb_target(['shell', 'wm', 'size'])
     sizes = re.findall(r'(\d+)x(\d+)', out)
     if not sizes:
         return None
     w, h = (int(v) for v in sizes[-1])              # "Override size" wins over "Physical size"
-    if (max(w, h), min(w, h)) != EXPECTED_SIZE:
-        print(f'[ADB] WARNING: emulator screen is {w}x{h}; the bot needs 1600x900 (landscape). '
-              f'Set the emulator resolution to 1600x900, or taps will land in the wrong places.')
+    if not _is_native((w, h)):
+        print(f'[ADB] ERROR: emulator screen is {w}x{h}; the bot is calibrated for '
+              f'{EXPECTED_SIZE[0]}x{EXPECTED_SIZE[1]} at {EXPECTED_DPI} DPI only and does not scale '
+              f'coordinates. Set the emulator resolution to {EXPECTED_SIZE[0]}x{EXPECTED_SIZE[1]} '
+              f'({EXPECTED_DPI} DPI), or taps will land in the wrong places.')
     dpi = screen_density()
     if dpi and dpi != EXPECTED_DPI:
         print(f'[ADB] WARNING: emulator density is {dpi} DPI; the bot was built at {EXPECTED_DPI} DPI '
@@ -638,8 +643,9 @@ def check_screen_size():
     return w, h
 
 
-EXPECTED_DPI = 300
-DISPLAY_MODES = {'1600x900': (1600, 900, 300), '860x732': (860, 732, 160)}
+# One display mode: the native screen. A 1600x900 mode would configure a resolution the core
+# cannot read (fixed_points refuses it), so it is not offered.
+DISPLAY_MODES = {'860x732': (GAME_WIDTH, GAME_HEIGHT, GAME_DPI)}
 
 
 def display_endpoint(host, port):
