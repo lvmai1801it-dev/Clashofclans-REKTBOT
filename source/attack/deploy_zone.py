@@ -42,6 +42,8 @@ _session_path = None
 _last_error = ''
 _last_mask = None               # forbidden mask of the last deploy_ring() call (for wave point checks)
 _last_cls = None                # raw class map of the last predict() (for debug images)
+_last_origin = None             # ring origin actually used (TH or geometric base centre)
+_last_stats = {}                # raw / validated / rejected counts + source of the last ring
 ENABLED = {'on': True}          # the compact form's ONNX red-line toggle (off = fallback border)
 
 
@@ -93,6 +95,16 @@ def last_classes():
     return _last_cls
 
 
+def last_ring_origin():
+    """The origin the last deploy_ring() used: Town Hall or geometric base centre."""
+    return _last_origin
+
+
+def last_stats():
+    """Counts and actual source of the last deploy_ring() (for logs and debug images)."""
+    return dict(_last_stats)
+
+
 def predict(frame):
     """(H, W) uint8 class map (0 deployable / 1 no-deploy / 2 interface) at frame size, or None."""
     sess = _get_session()
@@ -114,6 +126,7 @@ def predict(frame):
         cls = out.argmax(axis=0)[:sh, :sw].astype(np.uint8)
         if (sw, sh) != (w, h):
             cls = cv2.resize(cls, (w, h), interpolation=cv2.INTER_NEAREST)
+        _last_error = ''
         return cls
     except Exception as exc:
         _last_error = f'{exc.__class__.__name__}: {exc}'
@@ -144,32 +157,101 @@ def forbidden_mask(frame):
     return no
 
 
+def _dedupe(points):
+    """Stable first-occurrence de-duplication of integer screen points."""
+    seen, out = set(), []
+    for p in points:
+        q = (int(round(p[0])), int(round(p[1])))
+        if q not in seen:
+            seen.add(q)
+            out.append(q)
+    return out
+
+
+def _valid_point(point, shape, mask, margin=OUT_MARGIN):
+    """Screen bounds + margin + forbidden mask; the mask already includes the UI regions."""
+    x, y = int(round(point[0])), int(round(point[1]))
+    h, w = shape[:2]
+    if not (margin <= x < w - margin and margin <= y < h - margin):
+        return False
+    return mask is None or not mask[y, x]
+
+
+def is_safe_point(point, shape, mask):
+    """Public check for jittered taps: inside the screen margin and outside the forbidden zone."""
+    return _valid_point(point, shape, mask)
+
+
+def _mask_center(cls, shape):
+    """Geometric base centre: centroid of the largest class-1 area, UI excluded."""
+    if cls is None:
+        return None
+    base = ((cls == 1) & ~_ui_mask(shape)).astype(np.uint8)
+    n, _labels, stats, centroids = cv2.connectedComponentsWithStats(base, connectivity=8)
+    if n <= 1:
+        return None
+    areas = stats[1:, cv2.CC_STAT_AREA]
+    i = int(areas.argmax()) + 1
+    if areas[i - 1] < shape[0] * shape[1] * 0.002:
+        return None
+    return (float(centroids[i][0]), float(centroids[i][1]))
+
+
 def deploy_ring(frame, center=None, source_log=None):
     """[(x, y), ...] drop points just outside the forbidden zone, ordered around the base.
 
-    ONNX model first; without it the red-line border; without that the outer edges. Never empty.
-    `source_log` (a list) gets a human-readable note about which source produced the points.
+    ONNX model first; without it the red-line border; without that the outer edges. The ONNX
+    ring uses the best of the requested origin (Town Hall) and the geometric centre of the
+    class-1 area, so an off-centre Town Hall cannot shrink coverage. All points are validated
+    after generation and de-duplicated. `source_log` gets the actual selected source only.
     The mask used is remembered for last_mask(), so callers can re-check jittered points."""
-    global _last_mask
-    h, w = frame.shape[:2]
-    cx, cy = center or (w // 2, h // 2)
+    global _last_mask, _last_cls, _last_origin, _last_stats
     mask = forbidden_mask(frame) if ENABLED['on'] else None
     _last_mask = mask
-    points = _onnx_ring(frame, (cx, cy), mask)
-    if source_log is not None:
+    if mask is None:
+        _last_cls = None                    # never leave a class map from the previous battle
+    avoid = mask if mask is not None else _ui_mask(frame.shape)
+    points, source, origin, raw, geo = [], 'no validated drop points', None, 0, None
+
+    if mask is not None:
+        centers = []
+        if center is not None:
+            centers.append((int(center[0]), int(center[1])))
+        geo = _mask_center(_last_cls, frame.shape)
+        if geo is not None and all(abs(geo[0] - c[0]) + abs(geo[1] - c[1]) > 2 for c in centers):
+            centers.append(geo)
+        for c in centers:
+            ring_c = _dedupe(_onnx_ring(frame, c, mask))
+            valid_c = [p for p in ring_c if _valid_point(p, frame.shape, mask)]
+            if len(valid_c) > len(points):
+                points, raw, origin = valid_c, len(ring_c), c
+        if len(points) >= MIN_RING_POINTS:
+            source = f'deploy_zone.onnx ({len(points)} points)'
+
+    if len(points) < MIN_RING_POINTS:
+        red = _dedupe(_redline_ring(frame))
+        raw = len(red)
+        points = [p for p in red if _valid_point(p, frame.shape, avoid)]
+        if len(points) >= MIN_RING_POINTS:
+            source = f'red line ({len(points)} points)'
+
+    if len(points) < MIN_RING_POINTS:
+        edge = _dedupe(_edge_ring())
+        raw = len(edge)
+        points = [p for p in edge if _valid_point(p, frame.shape, avoid)]
         if points:
-            source_log.append(f'deploy_zone.onnx ({len(points)} points)')
-        elif _last_error:
-            source_log.append(f'deploy_zone.onnx failed: {_last_error}')
-        else:
-            source_log.append('deploy_zone.onnx not usable')
-    if len(points) < MIN_RING_POINTS:
-        points = _redline_ring(frame, source_log)
-    if len(points) < MIN_RING_POINTS:
-        if source_log is not None:
-            source_log.append('outer deploy edges (fallback)')
-        points = _edge_ring()
-    return [(int(x), int(y)) for x, y in points]
+            source = f'outer deploy edges (fallback, {len(points)} points)'
+
+    if source_log is not None:
+        suffix = f' ({_last_error})' if _last_error and not points else ''
+        source_log.append(source + suffix)
+    _last_origin = origin
+    _last_stats = {
+        'raw': raw, 'validated': len(points), 'rejected': max(0, raw - len(points)),
+        'source': source + (f' ({_last_error})' if _last_error and not points else ''),
+        'origin': origin, 'mask_center': geo if mask is not None else None,
+    }
+    return points
 
 
 def _onnx_ring(frame, center, mask):
