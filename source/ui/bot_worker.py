@@ -60,6 +60,7 @@ class BotWorker(QThread):
     status = Signal(str)
     config_changed = Signal(dict)
     prompt_continue = Signal(str, str)
+    shutdown_finished = Signal()
 
     def __init__(A):
         super().__init__()
@@ -67,6 +68,19 @@ class BotWorker(QThread):
         A.log_path = None
         A.ui_stdout = sys.stdout
         A.ui_stderr = sys.stderr
+        A._start_stop_lock = threading.Lock()
+        A._accept_stop = False
+
+    def start(A, *args, **kwargs):
+        with A._start_stop_lock:
+            if not A.isRunning() and not control.BotControl.stop_requested:
+                A._accept_stop = True
+                super().start(*args, **kwargs)
+
+    def request_shutdown(A):
+        with A._start_stop_lock:
+            if A._accept_stop:
+                control.BotControl.request_stop()
 
     def _prune_old_logs(I, keep_days=7):
         days = keep_days
@@ -97,13 +111,8 @@ class BotWorker(QThread):
         err = A.ui_stderr or BASE_STDERR
         fh = None
         try:
-            # FIX: a Stop pressed in the milliseconds between start() and the session reset
-            # used to be erased, so the bot ran a whole unwanted session and stop() ended in
-            # terminate(). stop_requested is a latch now (only this finally clears it), and
-            # the guard runs inside the try so even this early return cleans the session up.
-            if control.BotControl.stop_requested:
+            if not control.BotControl.reset_session():
                 return
-            control.BotControl.reset_session()
             main.profile_loot_status = {}
             A.status.emit('Running')
             A.stats = Stats()
@@ -127,14 +136,22 @@ class BotWorker(QThread):
         except control.BotStopped:
             print('[BOT] Stopped')
         finally:
-            control.BotControl.stop_requested = False    # the one place the latch is consumed
-            main.stop_error_popup_watchdog_for_cleanup()
-            sys.stdout = out
-            sys.stderr = err
-            if fh:
-                fh.close()
-            main.profile_loot_status = {}
-            A.status.emit('Stopped')
+            try:
+                main.stop_error_popup_watchdog_for_cleanup()
+            finally:
+                sys.stdout, sys.stderr = out, err
+                try:
+                    if fh:
+                        fh.close()
+                finally:
+                    A._finish_session()
+
+    def _finish_session(A):
+        with A._start_stop_lock:
+            A._accept_stop = False
+            control.BotControl.finish_session()
+        main.profile_loot_status = {}
+        A.status.emit('Stopped')
 
     def _run_main_with_device_recovery(A):
         # FIX: a lost emulator connection ended the session. Now the emulator is restarted (when the
@@ -142,7 +159,8 @@ class BotWorker(QThread):
         import adb
         import startup
         recoveries = []
-        while True:
+        crashes = []
+        while control.BotControl.running:
             try:
                 main.main(A.stats)
                 return
@@ -161,8 +179,7 @@ class BotWorker(QThread):
                     print(f'[WATCHDOG] Restarted {startup.get_emulator_display_name(emulator)}, resuming the bot')
                 else:
                     print('[WATCHDOG] Waiting for the emulator to come back, resuming the bot')
-                time.sleep(5)
-                if not control.BotControl.running:
+                if control.BotControl.wait_for_stop(5):
                     return
             except Exception as exc:
                 # Any other error used to end the session silently in the GUI. Log the full
@@ -172,8 +189,7 @@ class BotWorker(QThread):
                     return
                 import traceback
                 now = time.time()
-                crashes = [t for t in getattr(A, '_crashes', []) if now - t < 1800] + [now]
-                A._crashes = crashes
+                crashes = [t for t in crashes if now - t < 1800] + [now]
                 print(f'[WATCHDOG] Unexpected error: {exc.__class__.__name__}: {exc}')
                 print(traceback.format_exc().rstrip())
                 if len(crashes) > 5:
@@ -181,8 +197,7 @@ class BotWorker(QThread):
                     raise
                 print('[WATCHDOG] Restarting the bot flow in 15 s')
                 main.stop_error_popup_watchdog_for_cleanup()
-                time.sleep(15)
-                if not control.BotControl.running:
+                if control.BotControl.wait_for_stop(15):
                     return
 
     def pause(A):
@@ -200,28 +215,20 @@ class BotWorker(QThread):
         A.status.emit('Running')
 
     def stop(A):
-        control.BotControl.request_stop()            # next screenshot/tap raises BotStopped
-        main.profile_loot_status = {}
-        main.stop_error_popup_watchdog_for_cleanup()
-        if A.stats and not A.stats._paused:
-            A.stats._paused = True
-            A.stats._pause_started = time.time()
-        # FIX: terminate() killed the main() thread mid-flight and left its helper threads (the
-        # error-popup watchdog, uiautomator2's adb reader) alive at interpreter exit -> "Windows
-        # fatal exception: access violation" when the window was closed. Let the loop stop on
-        # BotControl.running first; terminate only as a last resort.
-        # The bot now unwinds within a second or two (control.BotStopped). terminate() is only a last
-        # resort: killing a thread that holds the GIL or the log lock can hang the whole app (11 Nov).
         if A.isRunning():
-            A.wait(30000)
-        if A.isRunning():
-            print('[BOT] Bot thread did not stop in 30 s, forcing it')
-            A.terminate()
-            A.wait(2000)
-        vision = getattr(main, 'GLOBAL_VISION', None)
-        t = getattr(vision, '_error_popup_thread', None) if vision else None
-        if t is not None and t.is_alive():
-            t.join(timeout=2.0)
-        sys.stdout = A.ui_stdout or BASE_STDOUT
-        sys.stderr = A.ui_stderr or BASE_STDERR
-        A.status.emit('Stopped')
+            A.request_shutdown()
+            A.wait_for_shutdown()
+
+    def wait_for_shutdown(A):
+        """Wait off the GUI thread. Terminate only if cooperative cancellation timed out."""
+        try:
+            if not A.wait(30000) and A.isRunning():
+                if BASE_STDERR:
+                    BASE_STDERR.write('[BOT] Bot thread did not stop in 30 s, forcing it\n')
+                A.terminate()
+                if A.wait(2000):
+                    main.stop_error_popup_watchdog_for_cleanup()
+                    sys.stdout = A.ui_stdout or BASE_STDOUT
+                    sys.stderr = A.ui_stderr or BASE_STDERR
+        finally:
+            A.shutdown_finished.emit()

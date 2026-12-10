@@ -90,9 +90,13 @@ def stop_error_popup_watchdog_for_cleanup():
             watcher.stop()
         except Exception:
             pass
+    thread = getattr(vision, '_error_popup_thread', None)
+    if thread is not None and thread is not threading.current_thread() and thread.is_alive():
+        thread.join(timeout=2)
 
 
 def pause_if_needed():
+    adb.check_stop()
     vision = globals().get('GLOBAL_VISION')
     process_events = getattr(vision, 'process_error_popup_events', None) if vision else None
     if callable(process_events):
@@ -106,6 +110,7 @@ def pause_if_needed():
         if callable(process_events):
             process_events()
         time.sleep(0.5)
+    adb.check_stop()
 
 
 def device_conflict_wait_seconds():
@@ -634,8 +639,8 @@ def main(stats):
     global handoff_recoveries
     global current_profile_index, last_profile_switch
 
+    adb.check_stop()
     pending_under_attack_check = True
-    BotControl.reset_session()
     _set_runtime_recovery_state(profile='__global__', mode='startup')
     print('[STARTUP]Launching bot + Starting ADB server')
     startup_clock = time.monotonic()
@@ -649,6 +654,7 @@ def main(stats):
     display_target = adb.display_endpoint(emulator_config.get('EMULATOR_IP'), emulator_config.get('EMULATOR_PORT'))
     display_mode = adb.configured_display(emulator_config, display_target)
     ensure_emulator_config_ready(emulator, managed_display=bool(display_mode))
+    adb.check_stop()
     start_adb()
     step(f'adb ready (emulator={emulator} target={display_target})')
     _disable_unmigrated_chores()
@@ -684,6 +690,7 @@ def main(stats):
     else:
         adb.ensure_ready()
         vision = Vision()
+    adb.check_stop()
     adb.DEBUG_VISION = vision
     globals()['GLOBAL_VISION'] = vision
     _warn_missing_error_templates(vision)

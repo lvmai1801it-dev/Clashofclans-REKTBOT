@@ -183,6 +183,7 @@ class FormMainWindow(QMainWindow):
         control.BotControl.attach_worker(self.worker)
         self.worker.status.connect(self._on_status)
         self.worker.finished.connect(lambda: self._on_status('Stopped'))
+        self.worker.shutdown_finished.connect(self._on_shutdown_finished)
 
         central = QWidget()
         lay = QVBoxLayout(central)
@@ -1602,9 +1603,11 @@ class FormMainWindow(QMainWindow):
         self.store.set(key, on)
 
     def start_bot(self):
+        if self._stopping or control.BotControl.stop_requested:
+            return
         if not self.btn_test_emulator.isEnabled() and not self.worker.isRunning():
             return
-        if self._stopping or self.worker.isRunning():
+        if self.worker.isRunning():
             if self.paused:
                 self.toggle_pause()
             return
@@ -1614,7 +1617,7 @@ class FormMainWindow(QMainWindow):
         self._set_running(True)
 
     def toggle_pause(self):
-        if not self.worker.isRunning():
+        if self._stopping or not self.worker.isRunning():
             return
         if control.BotControl.paused:
             self.worker.resume()
@@ -1627,7 +1630,13 @@ class FormMainWindow(QMainWindow):
         self._stopping = True
         self.user_stop = True
         self.btn_stop.setEnabled(False)
-        threading.Thread(target=self.worker.stop, name='form-stop', daemon=True).start()
+        self.worker.request_shutdown()
+        self._set_status('Stopping')
+        threading.Thread(target=self.worker.wait_for_shutdown, name='form-stop', daemon=True).start()
+
+    def _on_shutdown_finished(self):
+        self._stopping = False
+        self._on_status('Stopped')
 
     def _adb_screenshot(self):
         def work():
@@ -1667,9 +1676,7 @@ class FormMainWindow(QMainWindow):
 
     def _set_running(self, on):
         self.running = on
-        if not on:
-            self.paused = False
-            self._stopping = False
+        self.paused = self.paused and on
         self.btn_start.setEnabled(not on)
         self.btn_resume.setEnabled(on)
         self.btn_stop.setEnabled(on)
@@ -1700,19 +1707,18 @@ class FormMainWindow(QMainWindow):
             f'color: {colors.get(state, "#8A94A6")}; font-weight: 700;')
 
     def _on_status(self, status):
-        if status == 'Running':
+        if self._stopping:
+            return
+        if status in ('Running', 'Paused'):
             if not self.running:
                 self._set_running(True)
-            self.paused = False
-            self._set_status('Running')
-            self.btn_resume.setText('▶ ' + t('Pause'))
-        elif status == 'Paused':
-            self.paused = True
-            self._set_status('Paused')
-            self.btn_resume.setText('▶ ' + t('Resume'))
-        elif status == 'Stopped':
-            if not self.worker.isRunning():
-                self._set_running(False)
+            self.paused = status == 'Paused'
+            self._set_status(status)
+            self.btn_resume.setText('▶ ' + t('Resume' if self.paused else 'Pause'))
+        elif status == 'Stopped' and not self.worker.isRunning():
+            self._set_running(False)
+            if getattr(self, '_close_pending', False):
+                self.close()
 
     def _on_log_line(self, line):
         self._log_lines.append(line)
@@ -1911,7 +1917,7 @@ class FormMainWindow(QMainWindow):
         max_b = self.debug_max_bases.value()
         self._debug_thread = DebugAttackThread(max_b)
         self._debug_thread.log_signal.connect(lambda msg: self.debug_log_view.append(msg))
-        self._debug_thread.finished_signal.connect(self._on_debug_attack_finished)
+        self._debug_thread.finished.connect(self._on_debug_attack_finished)
         self._debug_thread.start()
 
     def _stop_debug_attack(self):
@@ -1924,18 +1930,17 @@ class FormMainWindow(QMainWindow):
         self.btn_debug_start.setEnabled(True)
         self.btn_debug_stop.setEnabled(False)
         self.debug_max_bases.setEnabled(True)
+        if getattr(self, '_close_pending', False):
+            self.close()
 
     def closeEvent(self, event):
-        self.user_stop = True
-        if getattr(self, '_debug_thread', None) and self._debug_thread.isRunning():
-            self._debug_thread.stop()
-            self._debug_thread.wait(2000)
-        if self.worker.isRunning():
+        self.user_stop = self._close_pending = True
+        debug_running = self._debug_thread and self._debug_thread.isRunning()
+        if debug_running or self._stopping or self.worker.isRunning():
             event.ignore()
-            if not getattr(self, '_close_pending', False):
-                self._close_pending = True
-                self.worker.finished.connect(self.close)
-                self.stop_bot()
+            if debug_running:
+                self._debug_thread.stop()
+            self.stop_bot()
             return
         sys.stdout = sys.__stdout__
         sys.stderr = sys.__stderr__

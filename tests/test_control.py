@@ -7,6 +7,7 @@ BotWorker.run()'s finally, the single place that knows a session has ended.
 import sys
 import tempfile
 import unittest
+from threading import Lock
 from pathlib import Path
 from unittest.mock import patch
 
@@ -45,6 +46,7 @@ class SessionTransitionTest(unittest.TestCase):
         ctl.reset_session()                       # run()'s reset, main()'s reset, recovery...
         ctl.reset_session()
         self.assertTrue(ctl.stop_requested)
+        self.assertFalse(ctl.running)
         self.assertTrue(ctl.hold_until == 0.0)    # session-scoped state still resets
         import adb
         with self.assertRaises(BotStopped):
@@ -94,13 +96,13 @@ class SessionTransitionTest(unittest.TestCase):
         self.assertTrue(ctl.stop_requested)
         for _ in range(3):
             ctl.reset_session()
-        self.assertTrue(ctl.running)
+        self.assertFalse(ctl.running)
         self.assertTrue(ctl.stop_requested)          # the latch survives repeated resets
 
 
 class HoldTest(unittest.TestCase):
     def setUp(self):
-        BotControl.clear_hold()
+        _fresh()
         self.addCleanup(BotControl.clear_hold)
         self.now = [1000.0]
         ctx = patch.object(control.time, 'time', lambda: self.now[0])
@@ -198,6 +200,8 @@ class WorkerLifecycleTest(unittest.TestCase):
 
         class FakeWorker:
             run = bw.BotWorker.run                    # the real run() on a plain object
+            _finish_session = bw.BotWorker._finish_session
+            _start_stop_lock = Lock()
             stats = None
             log_path = None
             ui_stdout = None
@@ -220,9 +224,7 @@ class WorkerLifecycleTest(unittest.TestCase):
         self.assertFalse(self.ctl.stop_requested)     # consumed, not leaked into Start #2
         self.assertEqual(self.status, ['Stopped'])    # GUI still gets the Stopped transition
 
-    def test_stop_during_startup_survives_the_second_session_reset(self):
-        # main.main() calls reset_session() again at entry. A Stop landing after run()'s own
-        # reset but before that second reset must still unwind the bot at the next ADB call.
+    def test_stop_during_startup_unwinds(self):
         self._capture_status()
         seen = []
 

@@ -16,6 +16,7 @@ class BotControl:
     enter_pressed = False
     continue_event = threading.Event()
     worker = None  # set to the Qt BotWorker by ui.bot_worker
+    _session_changed = threading.Condition()
     # 'Another device is connecting' hold: the bot does nothing until this time (0 = no hold).
     hold_until = 0.0
 
@@ -27,16 +28,27 @@ class BotControl:
     # ---- ownership API: module ngoài gửi yêu cầu điều khiển qua đây thay vì gán trực tiếp ----
     @classmethod
     def reset_session(A):
-        """Start a fresh session: running, not paused, no hold.
+        """Start a fresh session only if Stop has not already been requested."""
+        with A._session_changed:
+            if A.stop_requested:
+                return False
+            A.paused = False
+            A.hold_until = 0.0
+            A.enter_pressed = False
+            A.continue_event.clear()
+            A.running = True
+            return True
 
-        stop_requested is deliberately NOT cleared here: it is a latch. A Stop that lands
-        between the caller's guard and this reset (run() and main.main() both reset) must
-        survive until the next ADB call unwinds the bot. The single clearer is
-        BotWorker.run()'s finally, which owns the session-end transition.
-        """
-        A.running = True
-        A.paused = False
-        A.hold_until = 0.0
+    @classmethod
+    def finish_session(A):
+        """Called only in BotWorker.run()'s finally, after the session has unwound."""
+        with A._session_changed:
+            A.end_session()
+            A.paused = False
+            A.hold_until = 0.0
+            A.enter_pressed = False
+            A.continue_event.clear()
+            A.stop_requested = False
 
     @classmethod
     def end_session(A):
@@ -46,10 +58,18 @@ class BotControl:
 
     @classmethod
     def request_stop(A):
-        """User Stop: the next ADB call raises control.BotStopped so the bot unwinds fast."""
-        A.running = False
-        A.paused = False
-        A.stop_requested = True
+        """Latch Stop and wake the prompts and recovery wait."""
+        with A._session_changed:
+            A.stop_requested = True
+            A.running = False
+            A.paused = False
+            A.continue_event.set()
+            A._session_changed.notify_all()
+
+    @classmethod
+    def wait_for_stop(A, timeout):
+        with A._session_changed:
+            return A._session_changed.wait_for(lambda: A.stop_requested, timeout)
 
     @classmethod
     def set_hold(A, seconds):
