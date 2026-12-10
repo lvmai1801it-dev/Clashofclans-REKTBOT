@@ -398,11 +398,16 @@ def _wave_heroes(tabs, points, th_pos, record):
     return pts
 
 
+NO_TROOPS = 'no_troops'
+
+
 def run_attack(adb, vision, active_config=None):
     v = vision
     set_attack_runtime_settings(active_config)
     print('=== ALLTROOPS ATTACK START ===')
-    tabs = v.detect_tabs()
+    tabs = v.detect_tabs() or {}
+    if not any(name.startswith(('troop_', 'event_')) for name in tabs):
+        return NO_TROOPS
     snapshot = read_battle_snapshot(v, tabs, prefixes=('troop_', 'event_'), log_prefix='ALLTROOPS')
     th_pos = v.get_townhall_pos() or BASE_CENTRE
 

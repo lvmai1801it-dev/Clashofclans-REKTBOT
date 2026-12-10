@@ -73,12 +73,9 @@ def _home(adb, vision, pause_if_needed):
 
 
 def _prepare(vision):
-    """PREPARE: the battle bar must hold troops; report the village loot for the session log."""
-    tabs = vision.detect_tabs() or {}
-    troops = {name: pos for name, pos in tabs.items() if name.startswith(('troop_', 'event_'))}
+    """PREPARE: report resource counters on the confirmed home village."""
     gold, elixir, dark = vision.read_loot() or (None, None, None)
-    print(f'[HOME_CORE] army_cards={len(troops)} home_loot={gold}/{elixir}/{dark}')
-    return troops
+    print(f'[HOME_CORE] home_loot={gold}/{elixir}/{dark}')
 
 
 def _search(adb, vision, cfg, pause_if_needed):
@@ -123,15 +120,20 @@ def _search(adb, vision, cfg, pause_if_needed):
 
 
 def _attack(adb, vision, cfg):
-    """ATTACK: zoom out so the whole base is on screen, then run the engine exactly once."""
+    """ATTACK: confirm the battle after zoom, then hand it to AllTroops."""
     try:
         zoom_out()
         time.sleep(0.8)
-        alltroops.run_attack(adb, vision, cfg)
-        return True
+        if not vision.is_in_battle():
+            print('[HOME_CORE] state=ATTACK expected=battle actual=unknown')
+            return 'RECOVERY'
+        if alltroops.run_attack(adb, vision, cfg) == alltroops.NO_TROOPS:
+            print('[HOME_CORE] state=ATTACK expected=troop cards actual=none; stopping safely')
+            return 'END_CONDITION'
+        return 'ok'
     except Exception as exc:                     # noqa: BLE001 - a crash must not kill the loop
         print(f'[HOME_CORE] state=ATTACK result=crashed {exc.__class__.__name__}: {exc}')
-        return False
+        return 'RECOVERY'
 
 
 def _claim_battle_reward(adb, vision):
@@ -223,9 +225,7 @@ def run(adb, vision, cfg, stats, pause_if_needed):
         if not _home(adb, vision, pause_if_needed):
             return 'RECOVERY'
         print('[HOME_CORE] state=PREPARE')
-        if not _prepare(vision):
-            print('[HOME_CORE] state=PREPARE expected=troop cards actual=none; stopping safely')
-            return 'END_CONDITION'
+        _prepare(vision)
         print('[HOME_CORE] state=SEARCH')
         found = _search(adb, vision, cfg, pause_if_needed)
         if found == 'retry':
@@ -233,8 +233,9 @@ def run(adb, vision, cfg, stats, pause_if_needed):
         if found != 'ok':
             return 'RECOVERY'
         print('[HOME_CORE] state=ATTACK')
-        if not _attack(adb, vision, cfg):
-            return 'RECOVERY'
+        outcome = _attack(adb, vision, cfg)
+        if outcome != 'ok':
+            return outcome
         print('[HOME_CORE] state=BATTLE')
         outcome = _battle(adb, vision, cfg, stats, pause_if_needed, strategy)
         if outcome != 'ok':

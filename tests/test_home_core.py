@@ -22,6 +22,7 @@ import home_core      # noqa: E402
 DETACHED = ('walls', 'upgrades', 'collect', 'donate', 'helperhut', 'obstacles', 'rewards',
             'supertroop', 'clangames', 'capital', 'ranked', 'war', 'smart', 'scheduler')
 RUN_TIMEOUT = 5.0
+_RUN_ALLTROOPS = home_core.alltroops.run_attack
 
 
 class _Stats:
@@ -43,6 +44,7 @@ class _World:
     def __init__(self):
         self.screen = 'home'                  # home|search|result|battle|nowhere|builder_base
         self.tabs = {'troop_archer': (180, 800)}
+        self.tab_reads = []
         self.loot_home = (3_000_000, 3_000_000, 0)
         self.opponents = [(1_000_000, 1_000_000, 0)]
         self.index = 0                        # opponent shown right now
@@ -80,6 +82,7 @@ class _World:
 
     def engine(self, _adb, _vision, _cfg):
         """The attack engine: deploy once, then the game shows the result screen."""
+        assert _vision.detect_tabs()
         self.attacks += 1
         self.screen = 'battle' if self.battle_never_ends else 'result'
 
@@ -121,7 +124,8 @@ class _Vision:
         return self.w.opponents[self.w.index]
 
     def detect_tabs(self):
-        return dict(self.w.tabs)
+        self.w.tab_reads.append(self.w.screen)
+        return dict(self.w.tabs) if self.w.screen in ('search', 'battle') else {}
 
     def read_loot(self, screen=None):
         return self.w.loot_home
@@ -215,6 +219,8 @@ class HomeCoreTest(unittest.TestCase):
         self.assertEqual(self.stats.total_attacks, 2)
         self.assertEqual(self.stats.gold_gained, 200_000)
         self.assertEqual(self.stats.stars, 2)
+        self.assertEqual(self.world.tab_reads, ['search', 'search'])
+        self.assertTrue(any('home_loot=3000000/3000000/0' in line for line in self.logs))
         states = [line.split('state=')[1].split()[0] for line in self.logs if 'state=' in line]
         self.assertEqual(states[:6], ['HOME', 'PREPARE', 'SEARCH', 'ATTACK', 'BATTLE', 'RETURN_HOME'])
         self.assertEqual(sum('cycle_finished' in line for line in self.logs), 2)
@@ -238,13 +244,29 @@ class HomeCoreTest(unittest.TestCase):
         self.assertEqual(self.world.attacks, 0)
         self.assertTrue(any('actual=builder_base' in line for line in self.logs))
 
-    def test_no_troop_cards_stops_safely_in_prepare(self):
-        self.world.tabs = {'hero_queen': (260, 800)}
-        self.assertEqual(self.run_core(), 'END_CONDITION')
+    def test_no_troop_cards_stops_safely_on_confirmed_battle_screen(self):
+        for tabs in ({}, {'hero_queen': (260, 680), 'spell_rage': (340, 680)}):
+            with self.subTest(tabs=tabs):
+                self.reset()
+                self.world.tabs = tabs
+                with patch.object(home_core.alltroops, 'run_attack', _RUN_ALLTROOPS), \
+                     patch.object(home_core.alltroops, 'read_battle_snapshot') as snapshot, \
+                     patch.object(home_core.alltroops, 'deploy_troop') as deploy:
+                    self.assertEqual(self.run_core(), 'END_CONDITION')
+                snapshot.assert_not_called()
+                deploy.assert_not_called()
+                self.assertEqual(self.world.tab_reads, ['search'])
+                self.assertEqual(self.world.taps, [fp.HOME_FIND_BATTLE_BUTTON, fp.HOME_CONFIRM_ATTACK_BUTTON])
+                self.assertEqual(self.stats.total_attacks, 0)
+                self.assertTrue(any('state=ATTACK expected=troop cards actual=none' in line
+                                    for line in self.logs))
+
+    def test_screen_lost_after_search_never_reads_battle_bar(self):
+        with patch.object(home_core, 'zoom_out', side_effect=lambda: setattr(self.world, 'screen', 'home')):
+            self.assertEqual(self.run_core(), 'RECOVERY')
+        self.assertEqual(self.world.tab_reads, [])
         self.assertEqual(self.world.attacks, 0)
-        self.assertEqual(self.world.taps, [])
-        self.assertTrue(any('state=PREPARE expected=troop cards actual=none' in line
-                            for line in self.logs))
+        self.assertIn(fp.HOME_CONFIRM_ATTACK_BUTTON, self.world.taps)
 
     def test_other_strategy_is_reported_and_stops_without_tapping(self):
         self.assertEqual(self.run_core({'SELECTED_ATTACK_STRATEGY': 'edragon'}), 'END_CONDITION')

@@ -515,8 +515,9 @@ class RunAttackIntegrationTest(unittest.TestCase):
         with patch('attack.attacklogic.sweep_leftover_troops') as sweep, \
                 patch('attack.attacklogic.deploy_hidden_cards') as hidden, \
                 patch.object(home_core, 'zoom_out'), \
+                patch.object(_Vision, 'is_in_battle', return_value=True, create=True), \
                 patch.object(home_core.alltroops, 'run_attack') as engine:
-            self.assertTrue(home_core._attack(None, _Vision(), {'SELECTED_ATTACK_STRATEGY': 'alltroops'}))
+            self.assertEqual(home_core._attack(None, _Vision(), {'SELECTED_ATTACK_STRATEGY': 'alltroops'}), 'ok')
             engine.assert_called_once()
             sweep.assert_not_called()
             hidden.assert_not_called()
