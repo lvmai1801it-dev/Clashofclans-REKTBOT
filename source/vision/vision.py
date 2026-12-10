@@ -16,7 +16,7 @@ import numpy as np
 import os
 from pathlib import Path
 from core import fixed_points as fp
-from core import defaults
+from core import debug_log, defaults
 from utils.runtime_paths import resolve_resource_path, app_root, bundle_root
 from core.fixed_points import crop
 from vision.digit_ocr import DigitOCR
@@ -853,7 +853,10 @@ class Vision:
             elixir = I._read_compact_home_counter(screen, fp.HOME_ELIXIR_REGION)
         if dark is None:
             dark = I._read_compact_home_counter(screen, fp.HOME_DARK_REGION)
-
+        debug_log.debuglog_img('ocr', 'read_loot', screen, 'home',
+                               marks=tuple(('ocr', box, f'{name}: {value}') for name, box, value in
+                                           (('gold', fp.HOME_GOLD_REGION, gold), ('elixir', fp.HOME_ELIXIR_REGION, elixir),
+                                            ('dark', fp.HOME_DARK_REGION, dark))))
         return gold, elixir, dark
 
     @staticmethod
@@ -1367,9 +1370,7 @@ class Vision:
         return stars
 
     def match_template(E, screen, template_key, threshold=0.85, region=None):
-        box = region
-        img = screen
-        key = template_key
+        box, img, key = region, screen, template_key
         tpl = E.templates.get(key)
         if not tpl:
             tpl = E.cc_request_templates.get(key)
@@ -1402,6 +1403,8 @@ class Vision:
             return None
         res = cv2.matchTemplate(roi_gray, tpl_gray, cv2.TM_CCOEFF_NORMED)
         _, max_val, _, max_loc = cv2.minMaxLoc(res)
+        if key in ('attack_button', 'return_home', 'end_battle', 'bb_home', 'bb_find_now'):
+            debug_log.template_image(img, key, box, offset, (tw, th), max_loc, max_val, threshold)
         if max_val < threshold:
             return None
         cx = max_loc[0] + tpl['w'] // 2 + offset[0]

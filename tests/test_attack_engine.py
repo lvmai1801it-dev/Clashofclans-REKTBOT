@@ -397,7 +397,7 @@ class RunAttackIntegrationTest(unittest.TestCase):
             return points
         with patch.object(alltroops, 'set_attack_runtime_settings'), \
              patch.object(alltroops, 'read_battle_snapshot', return_value=counts), \
-             patch.object(alltroops, '_save_debug') as save, \
+             patch.object(alltroops.debug_log, 'debuglog_img') as save, \
              patch.object(alltroops, 'bar_is_full', return_value=True), \
              patch.object(vision, 'detect_tabs', side_effect=[vision.TABS, hidden, vision.TABS, vision.TABS]), \
              patch.object(alltroops, 'deploy_siege_if_present') as siege, \
@@ -484,7 +484,7 @@ class RunAttackIntegrationTest(unittest.TestCase):
 
     def test_debug_overlay_is_written_with_the_battle_headers(self):
         _sample, _siege, _troops, _heroes, save = self._run(('NW', 'NE'), directions=2)
-        self.assertEqual([call.args[2] for call in save.call_args_list], ['zone', 'classes', 'waves'])
+        self.assertEqual([call.args[3] for call in save.call_args_list], ['zone', 'classes', 'waves'])
 
     def test_no_valid_side_and_fallback_source_never_deploy(self):
         for points, valid_source in (([], True), ([SIDES['NW'][0]], True), (RING, False)):

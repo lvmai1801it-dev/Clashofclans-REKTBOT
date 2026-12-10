@@ -18,7 +18,7 @@ import time
 import cv2
 
 from emulator.adb import swipe, tap
-from core import debug_dump
+from core import debug_log
 from emulator.ui2_zoom import zoom_out
 from utils import feature_due, wait_until as _wait
 
@@ -179,15 +179,15 @@ def _find_boat(vision, keys, pans=(), ui_zones=(), pre_pans=()):
             if pos:
                 if BB_DEBUG:
                     _log(f'{key} found at {pos} ({score:.2f})')
-                debug_dump.dump(debug_dump.BUILDER_BASE, screen, f'boat_{key}',
-                                caption=f'{key} at {pos} score {score:.2f}')
+                marks = [('tap', pos, key), ('confidence', None, f'{score:.2f} / 0.72')]
+                if pan:
+                    marks.append(('swipe', (pan[:2], pan[2:4]), 'camera pan'))
+                debug_log.debuglog_img('builder_base', '_find_boat', screen, 'found', marks=marks)
                 return pos
-    debug_dump.dump(debug_dump.BUILDER_BASE, screen, 'boat_not_found',
-                    caption='boat not found: ' + ','.join(keys))
-    os.makedirs('logs', exist_ok=True)
-    path = os.path.join('logs', f"bb_no_boat_{time.strftime('%Y-%m-%d_%H-%M-%S')}.png")
-    cv2.imwrite(path, screen)
-    _log(f'Boat not found, screen saved to {path}')
+    debug_log.debuglog_img('builder_base', '_find_boat', screen, 'not_found',
+                           marks=(('error', None, 'Boat not found'),))
+    debug_log.debuglog('builder_base', '_find_boat', 'not_found', reason='Boat not found')
+    _log('Boat not found')
     return None
 
 

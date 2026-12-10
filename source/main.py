@@ -9,7 +9,7 @@ from core.stats import Stats
 from profiles.profile_manager import ProfileManager
 from profiles.config_manager import ConfigManager
 from clangames import ClanGames
-from core import control
+from core import control, debug_log
 from core.control import BotControl
 from emulator.adb import tap, swipe, save_treasure_screenshot
 import actions
@@ -57,6 +57,7 @@ REQUIRED_ERROR_TEMPLATES = (
 
 
 def apply_config(cfg):
+    debug_log.configure(cfg)
     for key, value in cfg.items():
         globals()[key] = value
 
@@ -630,6 +631,8 @@ def main(stats):
     emulator = get_selected_emulator()
     adb.set_emulator(emulator)
     emulator_config = ConfigManager().load()
+    debug_log.configure(emulator_config)
+    debug_log.debuglog('startup', 'main', 'startup', expected='860x732 / 160 DPI')
     display_target = adb.display_endpoint(emulator_config.get('EMULATOR_IP'), emulator_config.get('EMULATOR_PORT'))
     display_mode = adb.configured_display(emulator_config, display_target)
     ensure_emulator_config_ready(emulator, managed_display=bool(display_mode))

@@ -3,16 +3,38 @@
 # Accessibility: every control takes keyboard focus (Tab), shows a focus ring, has an accessible
 # name/description (screen readers) and a tooltip; toggles work with Space/Enter; numbers have
 # visible -/+ buttons (no tiny spin arrows) and accept typing; hit targets are >= 36 px.
-from PySide6.QtCore import Property, QEasingCurve, QPropertyAnimation, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtCore import Property, QEasingCurve, QPropertyAnimation, QRectF, QSize, Qt, Signal, QUrl
+from PySide6.QtGui import QColor, QDesktopServices, QPainter, QPen
 from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFrame,
                                QHBoxLayout, QLabel, QLineEdit, QPushButton, QSizePolicy,
                                QVBoxLayout, QWidget)
 
 from crb import icons, theme
 from crb.i18n import t
+from core import debug_log
+from utils.runtime_paths import resolve_writable_path
 
 _REDUCE_MOTION = {'on': False}
+
+
+def debug_settings(form, layout):
+    grid = form._group(layout, 'Session diagnostics')
+    cfg = form.store.load()
+    labels = ('Enable diagnostics', 'Debug log', 'Save debug images', 'Function trace')
+    for row, (key, label) in enumerate(zip(('DEBUG_ENABLED', 'DEBUG_LOG', 'DEBUG_IMAGES', 'DEBUG_TRACE'), labels)):
+        form._add_row(grid, row, *form._ctl_check(key, label, cfg))
+    form._add_row(grid, 4, *form._ctl_text('DEBUG_FEATURES', 'Debug features', cfg))
+    form._add_row(grid, 5, *form._ctl_spin('DEBUG_MAX_IMAGES', 'Images per session', cfg))
+    button = QPushButton(t('Open debug folder'))
+    button.clicked.connect(_open_debug_folder)
+    grid.addWidget(button, 6, 0, 1, 2)
+
+
+def _open_debug_folder():
+    folder = debug_log.session_directory()
+    if folder is None or not folder.is_dir():
+        folder = resolve_writable_path('logs')
+    QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder)))
 
 
 def set_reduce_motion(on):

@@ -619,7 +619,6 @@ class FormMainWindow(QMainWindow):
         self._add_row(g, row, *self._ctl_check('UPGRADE_WALLS', 'Upgrade walls', cfg)); row += 1
         self._add_row(g, row, *self._ctl_spin('WALL_START_FILL_PERCENT', 'Start walls at storage %', cfg)); row += 1
         self._add_row(g, row, *self._ctl_spin('WALL_STOP_FILL_PERCENT', 'Stop walls at storage %', cfg)); row += 1
-        self._add_row(g, row, *self._ctl_check('DEBUG_IMAGES', 'Save debug images', cfg))
         self._deps.append(('UPGRADE_WALLS', ['WALL_START_FILL_PERCENT', 'WALL_STOP_FILL_PERCENT']))
 
         from upgrades import UPGRADE_TREE
@@ -1823,6 +1822,8 @@ class FormMainWindow(QMainWindow):
         lay = QVBoxLayout(page)
         lay.setContentsMargins(4, 4, 4, 4)
         lay.setSpacing(6)
+        from crb.widgets import debug_settings
+        debug_settings(self, lay)
 
         crop_box = QGroupBox(t('Upgrade templates'))
         crop_layout = QHBoxLayout(crop_box)

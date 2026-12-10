@@ -11,7 +11,6 @@
 # ATTACK_DIRECTIONS (1..4) picks how many; a card's troop count is split evenly over them and
 # spread along each side.
 import math
-import os
 import random
 import time
 
@@ -24,17 +23,7 @@ from attack.attacklogic import (BASE_CENTRE, BAR_SCROLL_BACK, BAR_SCROLL_LEFT, b
                                 deploy_heroes, deploy_siege_if_present, deploy_troop,
                                 read_battle_snapshot, retap_heroes, set_attack_runtime_settings,
                                 wait, wait_before_retap)
-from utils.runtime_paths import resolve_writable_path
-
-# ---------------------------------------------------------------- debug images (runtime/logs/alltroops_debug)
-# One folder for everything, auto-pruned to the newest DEBUG_KEEP images: delete the folder to
-# clean up. Three pictures per battle:
-#   ..._zone.png    the forbidden zone (red tint) + the selected sides (green) + grey unused points + base centre
-#   ..._classes.png the raw model prediction: red = no-deploy, blue = interface, plain = deployable
-#   ..._waves.png   the ring (grey), the selected sides (green) and what was actually tapped:
-#                   blue rings numbered in tap order (xN = taps there), coloured per wave
-DEBUG_DIR_NAME = 'logs/alltroops_debug'
-DEBUG_KEEP = 30
+from core import debug_log
 
 _DEBUG_COLORS = {
     'zone': (60, 60, 220),
@@ -44,33 +33,6 @@ _DEBUG_COLORS = {
     'wave3': (0, 255, 255),
     'th': (255, 0, 255),
 }
-
-
-def _debug_dir():
-    """The debug folder, created on demand and pruned to the newest DEBUG_KEEP images."""
-    path = resolve_writable_path(DEBUG_DIR_NAME)
-    try:
-        os.makedirs(path, exist_ok=True)
-        files = sorted((os.path.getmtime(os.path.join(path, f)), f)
-                       for f in os.listdir(path) if f.endswith('.png'))
-        for _mtime, f in files[:-DEBUG_KEEP]:
-            try:
-                os.remove(os.path.join(path, f))
-            except OSError:
-                pass
-    except OSError:
-        pass
-    return path
-
-
-def _save_debug(img, stamp, tag):
-    try:
-        path = os.path.join(_debug_dir(), f'alltroops_{stamp}_{tag}.png')
-        cv2.imwrite(path, img)
-        return path
-    except OSError as exc:
-        print(f'[ALLTROOPS] could not save a debug image: {exc}')
-        return None
 
 
 def _put(vis, text, x, y, color):
@@ -423,9 +385,10 @@ def run_attack(adb, vision, active_config=None):
              if note.startswith('deploy_zone.onnx') else [])
     side = '+'.join(name for name, _pts in sides) or None
     points = [p for _name, pts in sides for p in pts]
-    stamp = time.strftime('%Y%m%d_%H-%M-%S')
-    _save_debug(_draw_zone_debug(frame0, zone_mask, ring, center, note, side, points), stamp, 'zone')
-    _save_debug(_draw_classes_debug(frame0, deploy_zone.last_classes()), stamp, 'classes')
+    debug_log.debuglog_img('attack', 'alltroops', frame0, 'zone',
+                           render=lambda canvas: _draw_zone_debug(canvas, zone_mask, ring, center, note, side, points))
+    debug_log.debuglog_img('attack', 'alltroops', frame0, 'classes',
+                           render=lambda canvas: _draw_classes_debug(canvas, deploy_zone.last_classes()))
     print(f'[ALLTROOPS] {note} | directions requested={want} effective={len(sides)}'
           f' sides={side} total={len(ring)} points={len(points)}')
     if not points:
@@ -465,8 +428,9 @@ def run_attack(adb, vision, active_config=None):
     wave2_pts += hidden_pts
     record(hidden_pts)
     side_pts = {name: len(pts) for name, pts in sides}
-    _save_debug(_draw_waves_debug(
-        frame0, ring, sides, center,
+    debug_log.debuglog_img(
+        'attack', 'alltroops', frame0, 'waves', render=lambda canvas: _draw_waves_debug(
+        canvas, ring, sides, center,
         [(f'wave1 tanks ({len(wave1_pts)})', 'wave1', wave1_pts),
          (f'wave2 army ({len(wave2_pts)})', 'wave2', wave2_pts),
          (f'wave3 heroes ({len(wave3_pts)})', 'wave3', wave3_pts)],
@@ -474,7 +438,7 @@ def run_attack(adb, vision, active_config=None):
         headers=[f'directions {len(sides)}/{want} | sides {side or "none"} | ring {len(ring)}',
                  f'points/side {side_pts} | troops/side {per_side}',
                  f'planned taps {len(planned)} | taps sent {sum(used.values())} '
-                 f'| points tapped {len(used)}']), stamp, 'waves')
+                 f'| points tapped {len(used)}']))
     print(f'[ALLTROOPS] distribution: dirs={len(sides)}/{want} sides={side}'
           f' points/side={side_pts} troops/side={per_side}'
           f' taps={sum(used.values())} points_tapped={len(used)}')

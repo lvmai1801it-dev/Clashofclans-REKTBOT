@@ -34,9 +34,13 @@ ATTACK_DIRECTIONS = 1
 TEMPLATES_DIR = 'templates_860x732'
 # Minutes to wait before reconnecting after 'Another device is connecting to this Village' (0 = at once)
 DEVICE_CONFLICT_WAIT_MINUTES = 2
-# Write debug frames to logs/debug/<feature>/ while running. Off in normal use: a long session
-# would fill the disk. See source/debug_dump.py.
+# Optional per-session diagnostics (DEBUG_IMAGES also works with the legacy master flag off).
+DEBUG_ENABLED = False
+DEBUG_LOG = False
 DEBUG_IMAGES = False
+DEBUG_TRACE = False
+DEBUG_FEATURES = ''
+DEBUG_MAX_IMAGES = 200
 
 # ---- Smart page (source/smart/): every feature is off until switched on
 SMART_SELF_HEAL = False

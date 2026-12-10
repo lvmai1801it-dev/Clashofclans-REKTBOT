@@ -11,7 +11,7 @@
 # engine runs; any other strategy is reported and stops the loop instead of switching silently.
 import time
 
-from core import fixed_points as fp
+from core import debug_log, fixed_points as fp
 from actions import (click_point, dismiss_home_popups, dismiss_home_star_bonus,
                      resolve_chest_reward_sequence, tap_return_home)
 from emulator.adb import save_treasure_screenshot, tap
@@ -54,12 +54,15 @@ def _worth_attacking(cfg, gold, elixir, dark):
             and dark >= cfg.get('ATTACK_MIN_DARK', 0))
 
 
+@debug_log.debug_trace('home')
 def _home(adb, vision, pause_if_needed):
     """HOME: confirm the village, closing login windows first. False = not recognised in time."""
     for _ in range(HOME_FRAMES):
         pause_if_needed()
         frame = vision.grab()
         if vision.is_home_village(frame):
+            debug_log.debuglog_img('home', 'navigation', frame, 'confirmed',
+                                   marks=(('state', None, 'Expected: HOME | Actual: HOME'),))
             return True
         if vision.is_on_builder_base(frame):
             print('[HOME_CORE] state=HOME expected=home actual=builder_base '
@@ -78,6 +81,7 @@ def _prepare(vision):
     print(f'[HOME_CORE] home_loot={gold}/{elixir}/{dark}')
 
 
+@debug_log.debug_trace('home')
 def _search(adb, vision, cfg, pause_if_needed):
     """SEARCH: open Battle, Next until an opponent passes the filter.
 
@@ -119,6 +123,7 @@ def _search(adb, vision, cfg, pause_if_needed):
     return 'timeout'
 
 
+@debug_log.debug_trace('attack')
 def _attack(adb, vision, cfg):
     """ATTACK: confirm the battle after zoom, then hand it to AllTroops."""
     try:

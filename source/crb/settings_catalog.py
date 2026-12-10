@@ -172,11 +172,12 @@ BB_VISITS = {'any': ['BB_ATTACKS_ENABLED', 'BB_ONLY']}
 
 SETTINGS = [
     # ------------------------------------------------------------------ General page
-    _s('DEBUG_IMAGES', 'Save debug images', 'bool', False, P, 'General: Diagnostics',
-       'Writes a frame to logs/debug/<feature>/ whenever a feature makes a decision (walls, '
-       'upgrades, Builder Base, farming). Off in normal use: a long session would fill the disk.',
-       widget='debug_images', saved_by='update_general',
-       notes='also enabled by the CRB_DEBUG_IMAGES=1 environment variable'),
+    _s('DEBUG_ENABLED', 'Enable diagnostics', 'bool', False, P, 'Debug', 'Enable session log and trace options.'),
+    _s('DEBUG_LOG', 'Debug log', 'bool', False, P, 'Debug', 'Write diagnostic events to debug.log.'),
+    _s('DEBUG_IMAGES', 'Save debug images', 'bool', False, P, 'Debug', 'Save raw and optional annotated frames.'),
+    _s('DEBUG_TRACE', 'Function trace', 'bool', False, P, 'Debug', 'Trace selected workflow boundaries.'),
+    _s('DEBUG_FEATURES', 'Debug features', 'text', '', P, 'Debug', 'Comma separated feature or feature/function names.'),
+    _s('DEBUG_MAX_IMAGES', 'Images per session', 'int', 200, P, 'Debug', 'Raw and overlay both count.', min=0, max=2000),
     _s('UPGRADE_WALLS', 'Upgrade Walls', 'bool', False, P, 'General: Wall Upgrades',
        'Each home-village cycle spends spare gold/elixir upgrading walls (walls.upgrade_walls); skipped for 1 h once no wall is left to upgrade.',
        widget='upgrade_walls', saved_by='update_general'),

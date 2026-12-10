@@ -5,7 +5,7 @@ import os
 import sys
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 from PySide6.QtCore import QThread, Signal
-from core import control
+from core import control, debug_log
 import main
 from core.stats import Stats
 import time
@@ -87,6 +87,7 @@ class BotWorker(QThread):
         logs_dir = resolve_writable_path('logs')
         logs_dir.mkdir(parents=True, exist_ok=True)
         cutoff = (datetime.now() - timedelta(days=days - 1)).date()
+        debug_log.prune_sessions(logs_dir, cutoff)
         pattern = re.compile('^log-(\\d{4}-\\d{2}-\\d{2})_\\d{2}-\\d{2}\\.txt$')
         removed = 0
         for path in logs_dir.glob('log-*.txt'):
@@ -123,6 +124,7 @@ class BotWorker(QThread):
             sys.stdout = out
             sys.stderr = err
             fh = open(A.log_path, 'a', encoding='utf-8', buffering=1)
+            debug_log.begin_session(A.log_path)
             sys.stdout = TeeStream(out, fh)
             sys.stderr = TeeStream(err, fh)
             print(f'[LOG] Session log started: {A.log_path}')
@@ -144,6 +146,7 @@ class BotWorker(QThread):
                     if fh:
                         fh.close()
                 finally:
+                    debug_log.end_session()
                     A._finish_session()
 
     def _finish_session(A):
