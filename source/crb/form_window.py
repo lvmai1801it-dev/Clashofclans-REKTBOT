@@ -487,8 +487,8 @@ class FormMainWindow(QMainWindow):
         self._add_row(g1, row, *self._ctl_check('CSV_USE_REDLINE', 'Detected red line', cfg)); row += 1
         self._add_row(g1, row, *self._onnx_check(cfg)); row += 1
         self._add_row(g1, row, *self._ctl_combo('ATTACK_DIRECTIONS', 'Attack directions', cfg))
-        hint = QLabel(t('AllTroops: wave 1 tanks/wall breakers/siege -> wave 2 healer + army -> '
-                        'wave 3 heroes. No spells.'))
+        hint = QLabel(t('Native 860x732 home core: AllTroops only. Walls, upgrades, chores, clan war '
+                        'and multi-village are detached while they are rebuilt.'))
         hint.setStyleSheet('color: #6E77A3;'); hint.setWordWrap(True)
         lay.addWidget(hint)
 

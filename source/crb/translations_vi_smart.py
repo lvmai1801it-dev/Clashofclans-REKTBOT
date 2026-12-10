@@ -395,10 +395,10 @@ VI_SMART = {
     'Drop troops along the deploy border from models/deploy_zone.onnx (off: the outer map '
     'edges are used).':
         'Thả quân theo ranh giới từ models/deploy_zone.onnx (tắt: dùng viền bản đồ bên ngoài).',
-    'AllTroops: wave 1 tanks/wall breakers/siege -> wave 2 healer + army -> wave 3 heroes. '
-    'No spells.':
-        'Luồng Toàn quân: Đợt 1 tanker/phá tường/cỗ máy công thành → Đợt 2 Healer + quân → '
-        'Đợt 3 tướng (không dùng phép).',
+    'Native 860x732 home core: AllTroops only. Walls, upgrades, chores, clan war '
+    'and multi-village are detached while they are rebuilt.':
+        'Core Home Village 860x732: chỉ chạy Toàn quân (AllTroops). Tường, nâng cấp, việc phụ, '
+        'clan war và đa làng đang tạm tách để dựng lại.',
     'Min dark': 'Hắc ám tối thiểu',
     'Min gold': 'Vàng tối thiểu',
     'Min elixir': 'Tiên dược tối thiểu',

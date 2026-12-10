@@ -1,9 +1,9 @@
-"""Integration test: main() must not call farming.run_farming() when the account was never
+"""Integration test: main() must not call home_core.run() when the account was never
 confirmed, even though the Battle button is detected.
 
 main() itself runs for real (the whole startup + first loop passes). Everything below the
 boundary is a spy/stub: adb, Vision, ProfileManager, ConfigManager, the error-popup watcher,
-recovery, and farming.run_farming. The assertions are about CALLS, not source text.
+recovery, and home_core.run. The assertions are about CALLS, not source text.
 
 Run:  .venv\\Scripts\\python.exe -u tools/test_main_handoff.py
 """
@@ -234,7 +234,7 @@ class ClanGamesStub:
         return False
 
 
-calls = {'run_farming': 0, 'recovery': 0}
+calls = {'home_core_run': 0, 'recovery': 0}
 
 
 def run_main_once(vision, pass_budget=4):
@@ -268,12 +268,12 @@ def run_main_once(vision, pass_budget=4):
 
     bot.recovery = types.SimpleNamespace(run=recovery_stub)
 
-    def run_farming_spy(**kwargs):
-        calls['run_farming'] += 1
+    def home_core_spy(**kwargs):
+        calls['home_core_run'] += 1
         control.BotControl.running = False
         return 'STOP_BOT'
 
-    bot.farming.run_farming = run_farming_spy
+    bot.home_core.run = home_core_spy
 
     passes = {'n': 0}
     real_pause = bot.pause_if_needed
@@ -308,25 +308,25 @@ def main():
     print('=' * 78)
     print('A  no_counters after switch -> run_farming() must not be called')
     print('=' * 78)
-    calls['run_farming'] = 0
+    calls['home_core_run'] = 0
     calls['recovery'] = 0
     bot.profile_handoff = 'unconfirmed'
     bot.handoff_recoveries = 0
     run_main_once(VisionStub())
-    check('A1 farming.run_farming was never called', calls['run_farming'] == 0, str(calls))
+    check('A1 home_core.run was never called', calls['home_core_run'] == 0, str(calls))
     check('A2 the bot went to recovery instead', calls['recovery'] >= 1, str(calls))
 
     print()
     print('=' * 78)
     print('B  control: a confirmed account does reach run_farming()')
     print('=' * 78)
-    calls['run_farming'] = 0
+    calls['home_core_run'] = 0
     calls['recovery'] = 0
     bot.profile_handoff = 'unconfirmed'
     bot.handoff_recoveries = 0
     run_main_once(GoodVision(), pass_budget=8)
-    check('B1 a confirmed account does reach run_farming', calls['run_farming'] == 1,
-          f"{calls['run_farming']} call(s)")
+    check('B1 a confirmed account does reach run_farming', calls['home_core_run'] == 1,
+          f"{calls['home_core_run']} call(s)")
     check('B2 handoff state is ready at handoff', bot.profile_handoff == 'ready',
           bot.profile_handoff)
 

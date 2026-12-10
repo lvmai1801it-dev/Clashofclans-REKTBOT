@@ -30,14 +30,13 @@ def _setup_profiles(profiles=('alpha', 'beta')):
     """Install a clean two-profile session state and restore it after the test."""
     saved = {name: getattr(main_mod, name) for name in (
         'active_config', 'active_profiles', 'last_profile_switch', 'current_profile_index',
-        'loot_full_confirmed_profiles', 'pending_under_attack_check', 'profile_handoff',
+        'pending_under_attack_check', 'profile_handoff',
         'handoff_recoveries')}
     main_mod.active_config = {'MULTI_VILLAGE_ENABLED': True,
                               'VILLAGE_SWITCH_MINUTES': 30}
     main_mod.active_profiles = list(profiles)
     main_mod.last_profile_switch = time_mod.time() - 10      # fresh session
     main_mod.current_profile_index = 0
-    main_mod.loot_full_confirmed_profiles = set()
     main_mod.pending_under_attack_check = False
     main_mod.profile_handoff = 'ready'
     main_mod.handoff_recoveries = 0
@@ -89,20 +88,17 @@ class ProfileSwitchCooldownTest(unittest.TestCase):
         self.assertTrue(switched)
         self.assertEqual(calls, ['beta'])
         self.assertEqual(main_mod.current_profile_index, 1)   # advanced AFTER success
-        self.assertEqual(main_mod.loot_full_confirmed_profiles, set())
         confirm.assert_called_once()
         recovery_run.assert_not_called()
 
     def test_failed_switch_keeps_the_same_account_and_does_not_advance(self):
         # Regression lock (5 Dec bug): a failed switch must not grant a fresh play timer or
         # skip the current account; the index only moves after a successful switch.
-        main_mod.loot_full_confirmed_profiles.add('alpha')
         main_mod.pending_under_attack_check = False
         switched, calls, _confirm, recovery_run = self._switch(force=True, switch_result=False)
         self.assertTrue(switched)
         self.assertEqual(calls, ['beta'])                     # tried beta...
         self.assertEqual(main_mod.current_profile_index, 0)   # ...but stayed on alpha
-        self.assertEqual(main_mod.loot_full_confirmed_profiles, {'alpha'})
         self.assertTrue(main_mod.pending_under_attack_check)
         recovery_run.assert_called_once()
 
@@ -110,14 +106,6 @@ class ProfileSwitchCooldownTest(unittest.TestCase):
         main_mod.current_profile_index = 1
         _switched, calls, _confirm, _recovery = self._switch(force=True)
         self.assertEqual(calls, ['alpha'])
-
-    def test_loot_full_set_survives_a_profile_switch_on_purpose(self):
-        # The set is a cross-profile accumulator ("how many accounts are currently full").
-        # farming.py clears it the moment any checked profile is NOT full; the switch itself
-        # must not touch it or the full-loot STOP_BOT decision would lose its history.
-        main_mod.loot_full_confirmed_profiles.add('alpha')
-        _switched, _calls, _confirm, _recovery = self._switch(force=True)
-        self.assertEqual(main_mod.loot_full_confirmed_profiles, {'alpha'})
 
 
 class ProfileHandoffStateTest(unittest.TestCase):

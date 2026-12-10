@@ -508,17 +508,18 @@ class RunAttackIntegrationTest(unittest.TestCase):
             adb.tap_batch_small([(200, 270)])
             self.assertEqual(run.call_args.args[0][-1], 'input tap 202 272')
 
-    def test_farming_does_not_sweep_alltroops_but_keeps_other_strategies(self):
-        import farming
+    def test_home_core_runs_the_alltroops_engine_once_and_never_sweeps(self):
+        # farming._finish_deployment went away with the old loop: AllTroops cleans up its own
+        # deployment, and the native core must not add another sweep/hidden-card pass.
+        import home_core
         with patch('attack.attacklogic.sweep_leftover_troops') as sweep, \
-             patch('attack.attacklogic.deploy_hidden_cards') as hidden:
-            vision = _Vision()
-            farming._finish_deployment(vision, 'alltroops')
+                patch('attack.attacklogic.deploy_hidden_cards') as hidden, \
+                patch.object(home_core, 'zoom_out'), \
+                patch.object(home_core.alltroops, 'run_attack') as engine:
+            self.assertTrue(home_core._attack(None, _Vision(), {'SELECTED_ATTACK_STRATEGY': 'alltroops'}))
+            engine.assert_called_once()
             sweep.assert_not_called()
             hidden.assert_not_called()
-            farming._finish_deployment(vision, 'edragon')
-            sweep.assert_called_once_with(vision)
-            hidden.assert_called_once()
 
 
 if __name__ == '__main__':

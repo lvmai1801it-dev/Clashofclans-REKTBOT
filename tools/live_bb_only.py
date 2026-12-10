@@ -1,6 +1,6 @@
 """Live scenario C: start ON the Builder Base with BB_ONLY=True.
 
-The run is stopped at the farming boundary with a HARD spy: farming.run_farming is replaced by
+The run is stopped at the farming boundary with a HARD spy: home_core.run is replaced by
 a function that records the handoff arguments and returns immediately. It never executes the
 real farm loop, so no match is searched, no troop is deployed and no upgrade is touched.
 
@@ -29,17 +29,17 @@ def say(msg):
 calls = {'run_only': 0, 'go_home': 0, 'read_loot': 0}
 
 
-_real_run_farming = bot.farming.run_farming
+_real_home_core_run = bot.home_core.run
 _real_run_only = bb_mod.run_only
 _real_go_home = bb_mod.go_home
 
 
-def run_farming_spy(**kwargs):
+def home_core_spy(**kwargs):
     """Boundary stop: inspect the handoff, do not farm."""
     cfg = kwargs.get('active_config') or {}
     vision = kwargs.get('vision')
     frame = vision.grab() if vision is not None else None
-    say('[SPY] farming.run_farming reached (not executed)')
+    say('[SPY] home_core.run reached (not executed)')
     say(f'[SPY] BB_ONLY={cfg.get("BB_ONLY")!r} DONATE_ONLY={cfg.get("DONATE_ONLY")!r}')
     say(f'[SPY] handoff={bot.profile_handoff!r} profile={bot._get_runtime_recovery_profile()!r}')
     if frame is not None:
@@ -76,7 +76,7 @@ def go_home_spy(vision):
     return True
 
 
-bot.farming.run_farming = run_farming_spy
+bot.home_core.run = home_core_spy
 bb_mod.run_only = run_only_spy
 bb_mod.go_home = go_home_spy
 
@@ -102,7 +102,7 @@ def main():
         say(f'[main] raised {exc.__class__.__name__}: {exc}')
     finally:
         bot._check_compact_display = real_check
-        bot.farming.run_farming = _real_run_farming
+        bot.home_core.run = _real_home_core_run
         bb_mod.run_only = _real_run_only
         bb_mod.go_home = _real_go_home
         control.BotControl.running = True

@@ -1,10 +1,10 @@
 """Live scenario A: run the REAL main() up to the first farming handoff, then stop.
 
-A hard stop is installed at farming.run_farming so no battle is opened and no upgrade is
+A hard stop is installed at home_core.run so no battle is opened and no upgrade is
 confirmed. The wrapper is a spy on the real function boundary, not a replacement of main():
 
   * main() runs for real (ADB, Vision, profiles, preflight, handoff).
-  * farming.run_farming is replaced by a spy that logs the handoff arguments and returns
+  * home_core.run is replaced by a spy that logs the handoff arguments and returns
     STOP_BOT so the loop ends. Nothing inside it executes.
 
 Run:  .venv\\Scripts\\python.exe -u tools/live_main_handoff.py [--expect-profile NAME]
@@ -31,14 +31,14 @@ def say(msg):
 
 
 # --- spy on the handoff boundary: main() itself stays real -----------------------------
-real_run_farming = bot.farming.run_farming
+real_run_farming = bot.home_core.run
 
 
-def run_farming_spy(**kwargs):
+def home_core_spy(**kwargs):
     cfg = kwargs.get('active_config') or {}
     vision = kwargs.get('vision')
     frame = vision.grab() if vision is not None else None
-    say('[SPY] farming.run_farming reached')
+    say('[SPY] home_core.run reached')
     say(f'[SPY] BB_ONLY={cfg.get("BB_ONLY")!r} DONATE_ONLY={cfg.get("DONATE_ONLY")!r}')
     say(f'[SPY] handoff state = {bot.profile_handoff!r}')
     say(f'[SPY] profile = {bot._get_runtime_recovery_profile()!r}')
@@ -57,7 +57,7 @@ def run_farming_spy(**kwargs):
     return 'STOP_BOT'
 
 
-bot.farming.run_farming = run_farming_spy
+bot.home_core.run = home_core_spy
 
 
 def main():
@@ -73,7 +73,7 @@ def main():
     except Exception as exc:
         say(f'[main] raised {exc.__class__.__name__}: {exc}')
     finally:
-        bot.farming.run_farming = real_run_farming
+        bot.home_core.run = real_run_farming
         control.BotControl.running = True
     say(f'=== done in {time.time() - started:.1f}s ===')
     say(f'final handoff state = {bot.profile_handoff!r}')

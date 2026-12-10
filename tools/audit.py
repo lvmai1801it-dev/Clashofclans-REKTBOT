@@ -48,7 +48,7 @@ LAYERS = {
     1: {'defaults', 'fixed_points', 'control', 'debug_dump', 'autoit_ocr', 'digit_ocr',
         'ocr_regions', 'pixel_checks', 'storage_checks', 'stats', 'cg_tree_gen'},
     2: {'adb', 'vision', 'actions', 'zoomnorm', 'ui2_zoom', 'scheduler', 'error_popup_watcher'},
-    3: {'farming', 'walls', 'upgrades', 'builder_base', 'capital', 'clangames', 'collect',
+    3: {'home_core', 'walls', 'upgrades', 'builder_base', 'capital', 'clangames', 'collect',
         'donate', 'helperhut', 'obstacles', 'ranked', 'rewards', 'supertroop', 'war',
         'battle_end', 'recovery', 'new_ui_intro', 'startup', 'attack', 'smart', 'profiles',
         'updates', 'gen_tree'},
@@ -64,6 +64,19 @@ DEAD_CODE_EXEMPT_NAMES = {
     'main', 'run', 'run_bot', 'setup', 'configure', 'create_app', 'setupUi',
     'retranslateUi', 'eventFilter', 'paintEvent', 'resizeEvent', 'closeEvent',
     'sizeHint', 'minimumSizeHint', 'keyPressEvent', 'showEvent', 'hideEvent',
+}
+# Entry points of the features detached from the native Home Village core (Agent 2 rebuild):
+# their only caller was farming.run_farming, deleted with the old loop. The source stays so Agent 3
+# or a later phase can re-wire them without a rewrite - see reports/CORE_REBUILD_AGENT2.md.
+DETACHED_ENTRY_POINTS = {
+    ('source/attack/attacklogic.py', 'sweep_leftover_troops'),
+    ('source/attack/scripted.py', 'strategy_modules'),
+    ('source/builder_base.py', 'on_builder_base'),
+    ('source/ranked.py', 'handle_battle_menu'),
+    ('source/ranked.py', 'run_match'),
+    ('source/smart/__init__.py', 'on_search_loot'),
+    ('source/smart/__init__.py', 'on_home'),
+    ('source/smart/__init__.py', 'on_battle_end'),
 }
 
 BRANCH_NODES = (ast.If, ast.For, ast.AsyncFor, ast.While, ast.ExceptHandler,
@@ -1017,10 +1030,6 @@ VERIFIED_BLOCK_NOTES: dict[tuple, tuple[str, str]] = {
         'TRUE_CLONE',
         'Đã xác minh thủ công: điều kiện lọc pixel vàng lặp nguyên khối trên cửa sổ và toàn ảnh.',
     ),
-    ('EXACT_BLOCK', 'source/farming.py', 'run_farming', 'source/main.py', 'main', 55): (
-        'TRUE_CLONE',
-        'Đã xác minh thủ công: chuỗi swipe/tap thoát Builder Base về Home giống hệt nhau.',
-    ),
     ('EXACT_BLOCK', 'source/clangames.py', 'ClanGames._busy', 'source/clangames.py', 'ClanGames._failed', 100): (
         'TRUE_CLONE',
         'Đã xác minh thủ công: khối cắt ROI màu quanh CLAN_GAMES_COLOR_TEST trùng nhau.',
@@ -1636,6 +1645,8 @@ def dead_code(symbols: list[Symbol], modules: dict[str, ModuleInfo]) -> list[dic
         if sym.kind != 'function' or '.' in sym.qualname:
             continue
         if sym.qualname in DEAD_CODE_EXEMPT_NAMES:
+            continue
+        if (sym.file, sym.qualname) in DETACHED_ENTRY_POINTS:
             continue
         if sym.qualname.startswith('__') or sym.qualname.startswith('test_'):
             continue

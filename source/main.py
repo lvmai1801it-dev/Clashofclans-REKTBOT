@@ -16,14 +16,14 @@ import actions
 from actions import resolve_chest_reward_sequence
 import fixed_points as fp
 from error_popup_watcher import ErrorPopupWatcher
-import farming
+import home_core
 import recovery
 import new_ui_intro
 
 # RECON: the module body uses STORE_GLOBAL for the names below, which implies a
 # module-level `global` declaration in the original source.
 global active_config, active_profiles, last_profile_switch, current_profile_index
-global loot_full_confirmed_profiles, pending_under_attack_check
+global pending_under_attack_check
 
 PACKAGE = 'com.supercell.clashofclans'
 MAX_STARTUP_RELAUNCHES = 3         # then stop with a clear message (e.g. the game needs an update)
@@ -36,7 +36,6 @@ active_config = {}
 active_profiles = []
 last_profile_switch = None
 current_profile_index = 0
-loot_full_confirmed_profiles = set()
 pending_under_attack_check = True
 # Result of the last post-switch check of the account that is playing now.
 #   'ready'        - the current account's own HUD was read twice and agreed
@@ -141,23 +140,6 @@ def wait_for_village_under_attack_to_clear(vision, max_wait_seconds=180, poll_in
             return
 
 
-def _handle_return_bonus(vision, settle_frame=None):
-    if settle_frame is None:
-        settle_frame = vision.grab()
-    region = fp.RETURN_BONUS_REGION
-    claim = vision.match_template(settle_frame, 'claim_daily', 0.85, region=region)
-    if not claim:
-        return None
-    print('[MAIN]Return bonus detected, claiming daily reward')
-    tap(*fp.RETURN_BONUS_OPEN_POINT)
-    time.sleep(0.8)
-    tap(*fp.RETURN_BONUS_CLAIM_POINT)
-    time.sleep(0.6)
-    tap(*fp.RETURN_BONUS_CLOSE_POINT)
-    time.sleep(0.8)
-    return 'return_bonus'
-
-
 def run_pre_home_village_checks(vision, settle_frame=None, maintenance_wait_seconds=0):
     if settle_frame is None:
         settle_frame = vision.grab()
@@ -204,11 +186,12 @@ def run_pre_home_village_checks(vision, settle_frame=None, maintenance_wait_seco
     if vision.templates.get('piggy_bank'):
         piggy = vision.match_template(settle_frame, 'piggy_bank', 0.85)
     if piggy:
-        print('[MAIN]Piggy bank detected, tapping through')
-        for _ in range(4):
-            tap(*fp.PIGGY_BANK_CONTINUE_POINT)
-            time.sleep(0.4)
-        return 'piggy_bank'
+        # BLOCKED: PIGGY_BANK_CONTINUE_POINT was measured at (800, 813) on the old 1600x900
+        # screen - outside 860x732. No native screenshot exists, so no blind tap on a 0-gem
+        # purchase confirmation: report it and let the startup budget run out.
+        print('[MAIN]Piggy bank detected but the popup is BLOCKED '
+              '(needs a native 860x732 screenshot); not tapping')
+        return 'piggy_bank_blocked'
 
     card = None
     if vision.templates.get('card_screen'):
@@ -233,10 +216,6 @@ def run_pre_home_village_checks(vision, settle_frame=None, maintenance_wait_seco
         print('[TREASURE]Chest detected, opening')
         resolve_chest_reward_sequence(vision, tap, save_treasure_screenshot)
         return 'treasure_chest'
-
-    bonus = _handle_return_bonus(vision, settle_frame=settle_frame)
-    if bonus:
-        return bonus
     return None
 
 
@@ -635,7 +614,7 @@ def _check_compact_display(vision=None):
 
 
 def main(stats):
-    global pending_under_attack_check, active_config, active_profiles, loot_full_confirmed_profiles
+    global pending_under_attack_check, active_config, active_profiles
     global handoff_recoveries
     global current_profile_index, last_profile_switch
 
@@ -1046,7 +1025,6 @@ def main(stats):
             clan_games = ClanGames(vision, active_config)
             clan_games.active_config = active_config
             active_profiles = []
-            loot_full_confirmed_profiles = set()
 
             # ---- Multi-village (profile) setup ----
             if active_config.get('MULTI_VILLAGE_ENABLED', False):
@@ -1193,7 +1171,12 @@ def main(stats):
 
                 new_ui_intro.run_new_ui_intro_if_present(vision)
 
-                if check_and_switch_profile_if_needed(profile_manager, adb, vision, global_config, recovery, clan_games):
+                if active_config.get('MULTI_VILLAGE_ENABLED', False):
+                    # Detached from the native core (Agent 2): no switching between cycles.
+                    print('[MAIN]Multi-village switching is detached from the native core; '
+                          'staying on this account')
+                elif check_and_switch_profile_if_needed(profile_manager, adb, vision, global_config, recovery,
+                                                        clan_games):
                     continue
 
                 frame = vision.grab()
@@ -1230,40 +1213,21 @@ def main(stats):
                               f'{MAX_HANDOFF_RECOVERIES}, not starting home farming')
                         recovery.run(adb, vision, pause_if_needed)
                         continue
-                result = farming.run_farming(
+                result = home_core.run(
                     adb=adb,
                     vision=vision,
+                    cfg=active_config,
                     stats=stats,
-                    active_config=active_config,
                     pause_if_needed=pause_if_needed,
-                    profile_manager=profile_manager,
-                    global_config=global_config,
-                    recovery=recovery,
-                    clan_games=clan_games,
                 )
                 if result == 'RECOVERY':
                     recovery.run(adb, vision, pause_if_needed)
                     time.sleep(2)
                     continue
-                elif result == 'STOP_BOT':
-                    # Every account had full storages. Keep the bot alive: wait for the next
-                    # harvest cycle and start over instead of ending the session, so a 24/7
-                    # run resumes by itself once a storage drains (walls, upgrades, attacks).
-                    print('[BOT] All profiles have full loot, waiting 30 min before retrying')
-                    for _ in range(30 * 60):
-                        if not BotControl.running:
-                            break
-                        time.sleep(1)
-                    loot_full_confirmed_profiles.clear()
-                    continue
                 elif result == 'END_CONDITION':
                     print('[BOT] End condition reached, stopping the bot')
                     BotControl.end_session()
                     break
-                elif result == 'PROFILE_SWITCH':
-                    check_and_switch_profile_if_needed(profile_manager, adb, vision, global_config, recovery,
-                                                       clan_games, force=True)
-                    continue
             return stats
         except Exception as e:
             print(f'[WATCHDOG] Main loop error: {e.__class__.__name__}: {e}')

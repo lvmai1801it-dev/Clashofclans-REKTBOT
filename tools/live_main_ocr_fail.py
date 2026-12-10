@@ -2,7 +2,7 @@
 
 The failure is injected at exactly one place - Vision.read_loot - so everything else (ADB,
 capture, templates, profile switch, handoff, recovery) is the production path. The spy on
-farming.run_farming records whether the bot tried to start home farming.
+home_core.run records whether the bot tried to start home farming.
 
 Run:  .venv\\Scripts\\python.exe -u tools/live_main_ocr_fail.py
 """
@@ -24,16 +24,16 @@ def say(msg):
     print(msg, flush=True)
 
 
-real_run_farming = bot.farming.run_farming
+real_run_farming = bot.home_core.run
 
 
-def run_farming_spy(**kwargs):
-    say('[SPY] *** farming.run_farming WAS CALLED *** (this must not happen)')
+def home_core_spy(**kwargs):
+    say('[SPY] *** home_core.run WAS CALLED *** (this must not happen)')
     control.BotControl.running = False
     return 'STOP_BOT'
 
 
-bot.farming.run_farming = run_farming_spy
+bot.home_core.run = home_core_spy
 
 _real_vision_cls = bot.Vision
 _real_check = bot._check_compact_display
@@ -100,7 +100,7 @@ def main():
     except Exception as exc:
         say(f'[main] raised {exc.__class__.__name__}: {exc}')
     finally:
-        bot.farming.run_farming = real_run_farming
+        bot.home_core.run = real_run_farming
         bot.Vision = _real_vision_cls
         bot._check_compact_display = _real_check
         bot.recovery.run = real_recovery_run
