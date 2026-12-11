@@ -343,6 +343,45 @@ Chỉ cập nhật báo cáo này. Không sửa source, không tạo test/fixtur
 - **NOT_RUN:** worker thật Start/Pause/Resume/Stop, Close khi worker active, auto-restart thật, startup/handoff/watchdog trên game thật — không suy từ idle/ADB read-only. Không đổi gameplay, state machine hay thứ tự thao tác.
 - Commit: `refactor: simplify main orchestration and core logic` + commit hygiene riêng trên `lvmai/custom-ui-fixes` (xem mục 14).
 
+### M6.2: Vision, OCR và Template Matching
+
+- **Mốc:** HEAD preflight `477cea796515cbcb9bee69b874bac6d8c9e3dbd9` trên `lvmai/custom-ui-fixes`, nối tiếp M6.1 `787d9cd`. Working tree sạch lúc bắt đầu. M6.2 nằm trong commit `refactor: simplify vision and OCR processing`.
+- **Template HUD:** `is_home_village` và `village_covered` dùng lại ảnh ROI grayscale, mẫu grayscale và vị trí cực đại từ cùng một lần `TM_CCOEFF_NORMED`. Bỏ phép đổi màu và match thứ hai trong `_marker_lit`; vẫn giữ ngưỡng match và tỉ lệ sáng **0,80**, điều kiện hai dấu, tính riêng dấu tối và debug bounding box/score. Trên cả 8 RAW làng chính, mỗi lần gọi detector xét 4 dấu giảm từ **8 xuống 4** phép match và từ **8 xuống 4** chuyển BGR→GRAY cho ROI. Không thay đổi tọa độ, cách cắt ROI, offset hay kết quả API công khai.
+- **Template/OCR:** dùng chung vòng đọc PNG grayscale + threshold **180** của bộ số UI/battle và fallback battle, giữ thứ tự root, thứ tự mẫu, bỏ khóa `b` và lọc chữ số ở fallback như cũ. Không gộp đường `DigitOCR`, AutoIt luma, OCR HUD/battle, OpenCV grayscale hoặc HSV. Bỏ `np.pad` không thể chạy sau `bincount(minlength=16)` và regex thợ xây hẹp hơn, trùng với nhánh đã thử. Pixel check dùng chung sai số lớn nhất theo kênh; tương đương kiểm cả ba kênh không quá ngưỡng. Không đổi mã màu, kho sticky hoặc điều kiện Dark Elixir.
+- **Giữ nguyên có chủ ý:** matcher region/multiscale/đa điểm/Clan Games có khác biệt về màu, nội suy, điểm trả về, chọn điểm, biên hoặc debug, nên không gộp. Không thêm cache đọc template (native/legacy override, mode tải và reload GUI giữ nguyên). Không ghi lên RAW; Debug OFF/ON, lock, cap, rate limit và session giữ nguyên. Không đụng ADB backend, OCR samples/ONNX, template, Win32, UIAutomator2, cấu hình hay gameplay.
+
+#### Kiểm kê capture và Dune
+
+- AST trên `source/` và entry runtime: **185** lời gọi `.grab()`, **2** `.grab_full()`, **2** lời gọi trực tiếp qua `_error_popup_original_grab()`, **9** `.screenshot()` (2 trong Vision, 7 ở GUI/tool/debug/web), **1** `.capture_region()`. Đây là điểm gọi, không phải số ảnh trong một trận.
+- **0 capture bỏ hoặc thêm.** Fresh và temporal: startup, hai frame ổn định loot, xác nhận sau tap/swipe/đóng popup, giao trận và đổi hồ sơ. Debug/preview/live evidence vẫn lấy frame riêng. Frame đã có vẫn được chuyền ở cùng lượt nhận diện HUD/OCR/AllTroops. `main._watched_grab` cập nhật logic/full frame và submit cho watchdog; giữ lượt grab bỏ kết quả, initial/full-shape capture và nhánh kiểm popup trực tiếp bằng frame mới. Không cache ảnh hay làm mới bằng cách thay đổi thời điểm.
+- LOC vật lý / số hàm AST: `vision.py` **1.845/76 → 1.830/77**; toàn `source/vision/` **3.468/137 → 3.445/139**; first-party `source/` + `runtime/run_bot.py` **29.924/1.387 → 29.901/1.389**.
+- CC theo audit: `Vision.__init__` **30→27**, `load_digit_templates` **7→4** (helper **5**), `is_home_village` **16→14**, `village_covered` **8→7**, `read_builders_free` **26→25**, `check_pixel` **8→2**, `pixel_distance` **6→1** (helper chung **6**). Matcher công khai **15→1**, thân dùng chung mới **17**, thay cho matcher cũ + `_marker_lit` **4**; không tính việc chuyển thân hàm là giảm CC.
+- Dune **106 module**, symbol **1.355→1.357**; **0 cycles / 0 upward / 0 blocker mới hoặc nặng hơn**; duplicate exact/renamed/near **2/3/18**, unused imports **4**, dead **7 (6 documented)** giữ nguyên. Báo cáo state ownership trùng sau khi bỏ số dòng dịch chuyển. Cảnh báo kích thước Vision không còn; các cảnh báo cũ khác giữ nguyên. Không cập nhật baseline.
+
+#### Trước/sau trên cùng MEmu native 860×732 / 160 DPI
+
+Vision/OCR dùng **cùng 8 PNG RAW thật** chụp ở preflight; ảnh được lặp cho các mẫu xử lý. Capture + decode đo live riêng, không dùng lại dữ liệu PNG cũ. Thời gian ms, p95 nearest-rank; kho là một mẫu gồm 128 lần gọi để tránh nhiễu đồng hồ.
+
+| Phép đo | n / warmup mỗi lượt | Trước: median · p95 · min–max | Sau: median · p95 · min–max |
+|---|---:|---:|---:|
+| ADB PNG capture + decode | 8 / 1 | 1200,45 · 1643,45 · 1009,01–1643,45 | 1411,84 · 1577,40 · 1005,24–1577,40 |
+| Template loading (Vision init, gồm nạp OCR) | 8 / 2 | 322,50 · 455,36 · 290,66–455,36 | 358,83 · 462,73 · 297,16–462,73 |
+| Template matching 4 dấu | 32 / 4 | 2,172 · 3,665 · 1,780–3,802 | 2,340 · 3,474 · 1,448–3,760 |
+| Home detection | 32 / 4 | 4,963 · 7,730 · 3,477–8,002 | 2,987 · 4,415 · 2,148–5,995 |
+| OCR Gold/Elixir/Dark | 32 / 4 | 12,396 · 19,013 · 8,608–19,855 | 12,001 · 16,425 · 9,551–23,161 |
+| Storage instant ×128 | 32 / 4 | 3,393 · 4,772 · 2,557–4,831 | 3,327 · 5,380 · 2,477–5,871 |
+| Home detection + OCR, Debug OFF | 8 / 2 | 19,307 · 21,183 · 16,773–21,183 | 15,835 · 17,830 · 13,955–17,830 |
+| Home detection + OCR, Debug ON, RAW/Overlay | 8 / 2 | 218,454 · 226,405 · 206,073–226,405 | 222,048 · 250,301 · 196,488–250,301 |
+
+Home detection giảm median trong phép đo này, phù hợp số phép match thực tế giảm một nửa. Chênh lệch capture **INCONCLUSIVE**: probe riêng đi lên trong khi median batch 6 ảnh đi xuống (**1272,26→1033,19 ms**); capture backend không đổi. Các chênh lệch còn lại chưa đủ để kết luận tăng tốc, không suy ra tốc độ toàn bot.
+
+#### Kết quả kiểm chứng và giới hạn
+
+- **PASS:** `validate.bat`, `validate_runtime.bat --port 21523 --samples 6` đều exit **0** trước/sau. ADB thật `127.0.0.1:21523`, **6/6** frame native mỗi lượt, Vision nhận làng chính, Debug Log + RAW/Overlay đạt; `git diff --check` exit **0**.
+- **PASS:** JSON trước/sau trùng toàn bộ trên **8/8** RAW: Gold **8.133.082**, Elixir **7.092.608**, Dark **310.000** (đối chiếu HUD bằng mắt); builder free **1**; kho instant **false/false/true**; 94 pixel checks, bar ratios, kích thước và trạng thái làng/không che không đổi. Bốn mẫu `attack_button`, `build_button`, `shop_button_home`, `magic_items` khớp tọa độ **(64,707)/(797,675)/(810,369)/(700,694)** ở frame đầu, bốn điểm NCC khoảng **0,99996–0,99998**, từng điểm và tọa độ giống nhau trước/sau. Hash **275** template chung, **25** mẫu UI digit và **20** mẫu battle digit giống nhau; **40/40** PNG debug RAW/Overlay mỗi lượt đo (gồm warmup) khớp checksum trước/sau. Không đưa ảnh/log/JSON generated vào Git.
+- **PASS:** GUI production mở và Close idle **3/3** bằng `runtime/run_bot.py` (2 `pythonw.exe`, 1 `python.exe`), cả launcher và GUI đều exit **0** mỗi lượt. Có `form ready`, diagnostics `[LAUNCH]`, faults **0 byte**; worker không chạy. Stylesheet Activity Log ngoài phạm vi M6.2.
+- **NOT_RUN:** trận đấu, Builder Base, popup thực và storage tooltip chưa quan sát trong đợt này; Close khi worker chạy, watchdog live, auto-restart và phân biệt timer từ phiên worker cũ/mới chưa được kiểm chứng. Không suy từ HUD sang các detector khác. Không có lỗi chặn trong phạm vi đã chạy; không làm M6.3.
+
 ## 13. Lộ trình còn lại
 
 1. Giữ gate tĩnh sau M3 và kiểm output không làm `reports/` bẩn.

@@ -161,8 +161,6 @@ class AutoItOcr:
         # 16 rổ theo luma >> 4, dùng làm spatial hash.
         bins = luma >> BUCKET_SHIFT
         bucket_count = np.bincount(bins.ravel(), minlength=16)
-        if bucket_count.size < 16:
-            bucket_count = np.pad(bucket_count, (0, 16 - bucket_count.size))
 
         # aCost[i] = số pixel trong ảnh có luma nằm trong ±35 của i.
         levels = np.arange(256, dtype=np.int32)

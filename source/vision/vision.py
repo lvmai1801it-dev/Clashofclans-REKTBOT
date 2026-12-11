@@ -91,18 +91,21 @@ class Vision:
             roots.append(resolve_resource_path(str(base)))
         return roots
 
+    def _load_digit_folder(A, folder, target, *, numeric_only=False):
+        for png in folder.glob('*.png'):
+            digit = png.stem[0]
+            if numeric_only and digit not in '0123456789':
+                continue
+            img = A._imread_unicode_safe(png, cv2.IMREAD_GRAYSCALE)
+            if img is not None:
+                _, img = cv2.threshold(img, 180, 255, cv2.THRESH_BINARY)
+                target.setdefault(digit, []).append(img)
+
     def load_digit_templates(A):
         A.DIGIT_UI = {}
         A.DIGIT_BATTLE = {}
-        for folder, target in ((A._template_path('digits/ui'), A.DIGIT_UI),
-                               (A._template_path('digits/battle'), A.DIGIT_BATTLE)):
-            for png in Path(folder).glob('*.png'):
-                digit = png.stem[0]          # first char of file name is the digit label
-                img = A._imread_unicode_safe(png, cv2.IMREAD_GRAYSCALE)
-                if img is None:
-                    continue
-                _, img = cv2.threshold(img, 180, 255, cv2.THRESH_BINARY)
-                target.setdefault(digit, []).append(img)
+        A._load_digit_folder(A._template_path('digits/ui'), A.DIGIT_UI)
+        A._load_digit_folder(A._template_path('digits/battle'), A.DIGIT_BATTLE)
         if VISION_DEBUG:
             print('[VISION] UI digits:', {k: len(v) for k, v in A.DIGIT_UI.items()})
             print('[VISION] Battle digits:', {k: len(v) for k, v in A.DIGIT_BATTLE.items()})
@@ -155,17 +158,8 @@ class Vision:
             old_base = Path('templates')
             for root_dir in (app_root() / old_base, bundle_root() / old_base):
                 folder = root_dir / 'digits' / 'battle'
-                if not folder.is_dir():
-                    continue
-                for png in folder.glob('*.png'):
-                    digit = png.stem[0]
-                    if digit not in '0123456789':
-                        continue
-                    img = A._imread_unicode_safe(png, cv2.IMREAD_GRAYSCALE)
-                    if img is None:
-                        continue
-                    _, img = cv2.threshold(img, 180, 255, cv2.THRESH_BINARY)
-                    A.DIGIT_BATTLE.setdefault(digit, []).append(img)
+                if folder.is_dir():
+                    A._load_digit_folder(folder, A.DIGIT_BATTLE, numeric_only=True)
         A.home_digit_templates = {}
         A._home_counter_ocr = None
         A._autoit_ocr = None
@@ -563,19 +557,6 @@ class Vision:
             return cx, cy
         return None
 
-    def _marker_lit(A, screen, key, region, min_ratio=0.8):
-        """True when the best match of `key` in `region` is about as bright as the template itself
-        (a darkened match means a window or menu is covering the village)."""
-        tpl = A.templates[key]['img']
-        tpl_gray = tpl if tpl.ndim == 2 else cv2.cvtColor(tpl, cv2.COLOR_BGR2GRAY)
-        x1, y1, x2, y2 = region
-        roi = cv2.cvtColor(screen[y1:y2, x1:x2], cv2.COLOR_BGR2GRAY)
-        if roi.shape[0] < tpl_gray.shape[0] or roi.shape[1] < tpl_gray.shape[1]:
-            return False
-        _mn, _mx, _ml, loc = cv2.minMaxLoc(cv2.matchTemplate(roi, tpl_gray, cv2.TM_CCOEFF_NORMED))
-        patch = roi[loc[1]:loc[1] + tpl_gray.shape[0], loc[0]:loc[0] + tpl_gray.shape[1]]
-        return float(patch.mean()) >= min_ratio * float(tpl_gray.mean())
-
     def village_covered(A, screen=None):
         """True when the home HUD buttons match but are dimmed, i.e. a window/menu is on top.
 
@@ -588,11 +569,10 @@ class Vision:
             return False
         matched = dark = 0
         for key, region in HOME_MARKERS:
-            if not A.match_template(screen, key, 0.8, region=region):
-                continue
-            matched += 1
-            if not A._marker_lit(screen, key, region):
-                dark += 1
+            lit = A._match_template(screen, key, 0.8, region, check_light=True)
+            if lit is not None:
+                matched += 1
+                dark += not lit
         return matched >= 2 and dark >= 2
 
     def is_home_village(A, screen=None):
@@ -601,8 +581,7 @@ class Vision:
         if A.compact_display:
             if screen is None or screen.shape[:2] != (732, 860):
                 return False
-            return sum(bool(A.match_template(screen, key, 0.8, region=region))
-                       and A._marker_lit(screen, key, region)
+            return sum(A._match_template(screen, key, 0.8, region, check_light=True) is True
                        for key, region in HOME_MARKERS) >= 2
         h, w, _c = screen.shape
         region = (int(w * 0.5), int(h * 0.5), w, h)       # bottom-right quadrant
@@ -621,8 +600,7 @@ class Vision:
         # A marker only counts at full brightness: an open window (upgrade, Battle menu...) darkens
         # everything behind it, and template matching alone ignores brightness.
         hits = [k for k, region in HOME_MARKERS
-                if k in A.templates and A.match_template(screen, k, 0.8, region=region)
-                and A._marker_lit(screen, k, region)]
+                if k in A.templates and A._match_template(screen, k, 0.8, region, check_light=True)]
         if len(hits) >= 2:
             if VISION_DEBUG:
                 print(f'[VISION] HOME VILLAGE DETECTED via {hits} ✅')
@@ -1215,8 +1193,6 @@ class Vision:
                     continue
                 text = ocr.read(band, 'coc-upgrademenu-count')
                 m = re.search(r'(\d)\s*#\s*(\d)', text.replace(' ', ''))
-                if not m:
-                    m = re.search(r'(\d)#(\d)', text.replace(' ', ''))
                 if m:
                     free, total = int(m.group(1)), int(m.group(2))
                     if 0 <= free <= total and total > 0:
@@ -1372,7 +1348,10 @@ class Vision:
         return stars
 
     def match_template(E, screen, template_key, threshold=0.85, region=None):
-        box, img, key = region, screen, template_key
+        return E._match_template(screen, template_key, threshold, region)
+
+    def _match_template(E, img, key, threshold, box, *, check_light=False):
+        """Match once; home markers reuse the grayscale peak for their brightness check."""
         tpl = E.templates.get(key)
         if not tpl:
             tpl = E.cc_request_templates.get(key)
@@ -1413,6 +1392,12 @@ class Vision:
         cy = max_loc[1] + tpl['h'] // 2 + offset[1]
         if VISION_DEBUG:
             print(f'[VISION] {key} match {max_val:.2f} at {(cx, cy)}')
+        if check_light:
+            if key not in E.templates:
+                raise KeyError(key)  # brightness is defined only for the original home template
+            x, y = max_loc
+            patch = roi_gray[y:y + th, x:x + tw]
+            return float(patch.mean()) >= 0.8 * float(tpl_gray.mean())
         return cx, cy
 
     def collect_collectors(B, region=None, threshold=0.85):

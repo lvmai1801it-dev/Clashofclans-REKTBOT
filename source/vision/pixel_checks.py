@@ -36,17 +36,8 @@ def check_pixel(screen, key, capture=None):
     Tra ve True/False. False neu khong co entry hoac toa do ngoai anh.
     """
     spec = PIXEL_CHECKS.get(key)
-    if spec is None or screen is None:
-        return False
-    x, y, rgb, tol = spec
-    h, w = screen.shape[:2]
-    if not (0 <= x < w and 0 <= y < h):
-        return False
-    b, g, r = (int(v) for v in screen[y, x][:3])
-    er = abs(r - ((rgb >> 16) & 0xFF))
-    eg = abs(g - ((rgb >> 8) & 0xFF))
-    eb = abs(b - (rgb & 0xFF))
-    return er <= tol and eg <= tol and eb <= tol
+    distance = _pixel_distance(screen, spec)
+    return distance is not None and distance <= spec[3]
 
 
 def pixel_distance(screen, key):
@@ -54,7 +45,10 @@ def pixel_distance(screen, key):
 
     Dung de hieu chinh: gia tri cang nho cang gan mau goc.
     """
-    spec = PIXEL_CHECKS.get(key)
+    return _pixel_distance(screen, PIXEL_CHECKS.get(key))
+
+
+def _pixel_distance(screen, spec):
     if spec is None or screen is None:
         return None
     x, y, rgb, _tol = spec
