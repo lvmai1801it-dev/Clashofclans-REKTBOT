@@ -328,6 +328,7 @@ Snapshot công cụ mặc định đi vào `generated/` bị Git bỏ qua: audit
 | `6a25798` | M2.5 recovery, W5 correctness, sửa phân loại bằng chứng |
 | `010b178` | Test Cleanup, ADB đọc-only và native Close idle |
 | `e41155c` | M4: đơn giản hoá runtime lifecycle và recovery ownership |
+| `db2d0e4` | M5: bỏ vendor uiautomator2, dùng gói pip |
 
 Mốc `010b178` giữ 37 báo cáo Markdown trước hợp nhất. Dùng `git ls-tree -r --name-only 010b178 -- reports` để liệt kê.
 Ví dụ đọc bản gốc từ lịch sử mà không phục hồi snapshot vào checkout:
