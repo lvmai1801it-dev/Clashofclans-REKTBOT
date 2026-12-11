@@ -181,13 +181,14 @@ def _mask_center(cls, shape):
     return (float(centroids[i][0]), float(centroids[i][1]))
 
 
-def deploy_ring(frame, center=None, source_log=None):
+def deploy_ring(frame, center=None, source_log=None, *, allow_fallback=True):
     """[(x, y), ...] drop points just outside the forbidden zone, ordered around the base.
 
     ONNX model first; without it the red-line border; without that the outer edges. The ONNX
     ring uses the best of the requested origin (Town Hall) and the geometric centre of the
     class-1 area, so an off-centre Town Hall cannot shrink coverage. All points are validated
     after generation and de-duplicated. `source_log` gets the actual selected source only.
+    With allow_fallback=False, an insufficient ONNX ring returns no points.
     The mask used is remembered for last_mask(), so callers can re-check jittered points."""
     global _last_mask, _last_cls, _last_stats
     mask = forbidden_mask(frame) if ENABLED['on'] else None
@@ -211,14 +212,16 @@ def deploy_ring(frame, center=None, source_log=None):
         if len(points) >= MIN_RING_POINTS:
             source = f'deploy_zone.onnx ({len(points)} points)'
 
-    if len(points) < MIN_RING_POINTS:
+    if not allow_fallback and len(points) < MIN_RING_POINTS:
+        points = []
+    if allow_fallback and len(points) < MIN_RING_POINTS:
         red = _dedupe(_redline_ring(frame))
         raw = len(red)
         points = [p for p in red if is_safe_point(p, frame.shape, mask)]
         if len(points) >= MIN_RING_POINTS:
             source = f'red line ({len(points)} points)'
 
-    if len(points) < MIN_RING_POINTS:
+    if allow_fallback and len(points) < MIN_RING_POINTS:
         edge = _dedupe(_edge_ring())
         raw = len(edge)
         points = [p for p in edge if is_safe_point(p, frame.shape, mask)]

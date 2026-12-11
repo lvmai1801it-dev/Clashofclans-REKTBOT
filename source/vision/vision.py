@@ -319,8 +319,11 @@ class Vision:
                     scores.pop(n, None)
         return found, matches, scores
 
-    def detect_tabs(A):
-        screen = A.grab()
+    def detect_tabs(A, screen=None):
+        if screen is None:
+            screen = A.grab()
+        if screen is None:
+            return {}
         h, w, _c = screen.shape
         if (w, h) == (860, 732):
             region = (0, fp.TROOP_BAR_Y, w, h)

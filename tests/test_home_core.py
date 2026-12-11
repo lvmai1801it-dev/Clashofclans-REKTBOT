@@ -19,7 +19,7 @@ from core import control  # noqa: E402
 from core import fixed_points as fp  # noqa: E402
 import home_core      # noqa: E402
 
-DETACHED = ('walls', 'upgrades', 'collect', 'donate', 'helperhut', 'obstacles', 'rewards',
+DETACHED = ('upgrades', 'collect', 'donate', 'helperhut', 'obstacles', 'rewards',
             'supertroop', 'clangames', 'capital', 'ranked', 'war', 'smart', 'scheduler')
 RUN_TIMEOUT = 5.0
 _RUN_ALLTROOPS = home_core.alltroops.run_attack
@@ -190,14 +190,14 @@ class HomeCoreTest(unittest.TestCase):
         self.cfg = {'SELECTED_ATTACK_STRATEGY': 'alltroops', 'ATTACK_MIN_GOLD': 1_000_000,
                     'ATTACK_MIN_ELIXIR': 0, 'ATTACK_MIN_DARK': 0}
 
-    def run_core(self, cfg=None):
+    def run_core(self, cfg=None, **opts):
         """Run the core on a thread with a hard timeout, so a loop bug fails instead of hanging."""
         box = {}
 
         def target():
             try:
                 box['result'] = home_core.run(None, self.vision, cfg or self.cfg, self.stats,
-                                              self.world.pause_if_needed)
+                                              self.world.pause_if_needed, **opts)
             except BaseException as exc:              # noqa: BLE001 - reported below
                 box['error'] = exc
 
@@ -225,6 +225,12 @@ class HomeCoreTest(unittest.TestCase):
         self.assertEqual(states[:6], ['HOME', 'PREPARE', 'SEARCH', 'ATTACK', 'BATTLE', 'RETURN_HOME'])
         self.assertEqual(sum('cycle_finished' in line for line in self.logs), 2)
         self.assertIsNone(self.vision.cached_siege_tab)     # reset after Return Home
+
+    def test_switch_handoff_only_after_five_completed_home_cycles(self):
+        self.world.cycles = 10
+        self.assertEqual(self.run_core(max_cycles=5), 'SWITCH_PROFILE')
+        self.assertEqual(self.stats.total_attacks, 5)
+        self.assertEqual(self.world.taps.count('return_home'), 5)
 
     def test_state_log_format_is_stable(self):
         self.run_core()

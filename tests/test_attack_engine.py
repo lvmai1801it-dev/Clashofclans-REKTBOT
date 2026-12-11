@@ -71,6 +71,21 @@ class DeployZoneValidationTest(unittest.TestCase):
         for x, y in ring:
             self.assertTrue(deploy_zone.is_safe_point((x, y), SHAPE, mask))
 
+    def test_onnx_only_returns_no_points_without_running_fallbacks(self):
+        mask = np.zeros(SHAPE, bool)
+        with patch.object(deploy_zone, 'forbidden_mask', side_effect=[None, mask]), \
+                patch.object(deploy_zone, '_onnx_ring', return_value=_ring(3)), \
+                patch.object(deploy_zone, '_redline_ring') as redline, \
+                patch.object(deploy_zone, '_edge_ring') as edge:
+            for _ in range(2):
+                log = []
+                self.assertEqual(deploy_zone.deploy_ring(_frame(), center=(430, 366),
+                                                        source_log=log, allow_fallback=False), [])
+                self.assertEqual(log, ['no validated drop points'])
+        self.assertEqual(deploy_zone.last_stats()['validated'], 0)
+        redline.assert_not_called()
+        edge.assert_not_called()
+
     def test_fallback_order_red_line_then_outer_edges(self):
         with patch.object(deploy_zone, 'forbidden_mask', return_value=None), \
                 patch.object(deploy_zone, '_redline_ring', return_value=[]), \
@@ -392,7 +407,8 @@ class RunAttackIntegrationTest(unittest.TestCase):
         counts = snapshot if snapshot is not None else {'troop_giant': 4, 'troop_archer': 18,
                                                        'event_yeti': 4, 'spell_rage': 2}
         mask = np.zeros(SHAPE, bool)
-        def ring(_frame, center, source_log):
+        def ring(_frame, center, source_log, *, allow_fallback):
+            self.assertFalse(allow_fallback)
             source_log.append('deploy_zone.onnx (12 points)' if valid_source else 'outer deploy edges')
             return points
         with patch.object(alltroops, 'set_attack_runtime_settings'), \

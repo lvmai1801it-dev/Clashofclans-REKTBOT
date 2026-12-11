@@ -290,6 +290,42 @@ def _resolve_emulator_executable(emulator_key=None):
     return found
 
 
+def zoom_out_memu(adb):
+    """Send the native zoom to the exact MEmu instance connected over ADB."""
+    exe = _resolve_emulator_executable('memu')
+    if not exe:
+        return False
+    memuc = Path(exe).with_name('memuc.exe')
+    if not memuc.is_file():
+        return False
+    identity_cmd = 'cat /proc/sys/kernel/random/boot_id'
+    boot_id = adb.adb(['shell', *identity_cmd.split()]).strip()
+    if not boot_id:
+        return False
+
+    def command(*args):
+        return _run_subprocess([str(memuc), *args], capture_output=True,
+                               text=True, errors='replace', timeout=4)
+
+    try:
+        running = command('listvms', '--running')
+        if running.returncode != 0:
+            return False
+        indexes = [line.split(',', 1)[0].strip() for line in running.stdout.splitlines()]
+        matches = []
+        for index in filter(str.isdecimal, indexes):
+            identity = command('-i', index, 'execcmd', identity_cmd)
+            if identity.returncode == 0 and boot_id in identity.stdout.splitlines():
+                matches.append(index)
+        if len(matches) != 1:
+            return False
+        result = command('zoomout', '-i', matches[0])
+        return result.returncode == 0 and 'SUCCESS' in result.stdout
+    except OSError as exc:
+        print(f'[ZOOM] memuc failed: {exc}')
+        return False
+
+
 def is_emulator_running(emulator_key=None):
     key = _normalize_emulator_key(emulator_key)
     targets = {name.lower() for name in EMULATOR_CONFIGS[key]['process_names']}

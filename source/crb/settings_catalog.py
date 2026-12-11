@@ -182,8 +182,8 @@ SETTINGS = [
        'Each home-village cycle spends spare gold/elixir upgrading walls (walls.upgrade_walls); skipped for 1 h once no wall is left to upgrade.',
        widget='upgrade_walls', saved_by='update_general'),
     _s('WALL_START_FILL_PERCENT', 'Start at this storage level (%)', 'int', 90, P, 'General: Wall Upgrades',
-       'Start upgrading walls once the gold or elixir bar reaches this percentage. Measured from '
-       'the bar itself, so it is the same on every account without a storage capacity setting.',
+       'Start upgrading walls once the gold or elixir balance reaches this percentage of its Max. '
+       'The bot reads Max from the storage tooltip.',
        depends_on='UPGRADE_WALLS', min=1, max=100, step=5,
        widget='wall_start_fill', saved_by='update_general'),
     _s('WALL_STOP_FILL_PERCENT', 'Stop at this storage level (%)', 'int', 5, P, 'General: Wall Upgrades',

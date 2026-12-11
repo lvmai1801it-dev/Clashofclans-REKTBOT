@@ -533,6 +533,8 @@ def _check_compact_display(vision=None):
                 reason = 'ready'
                 break
             previous_resources = resources
+        elif actions.claim_home_star_bonus(adb, vision, frame):
+            deadline = max(deadline, time.monotonic() + 8)
         elif vision.match_template(frame, 'attack_screen_confirm', 0.9,
                                    region=fp.BATTLE_MENU_HEADER_REGION):
             # The Battle menu is open: it is not a ready village. Report it so the caller can
@@ -549,14 +551,14 @@ def _check_compact_display(vision=None):
             print('[860x732] Inactivity dialog detected. Reloading Clash of Clans.')
             reloaded = True
             deadline = time.monotonic() + 45
-        elif actions.is_home_menu_open(frame) or vision.village_covered(frame):
+        elif (close := actions.find_red_close_button(vision, frame)) or vision.village_covered(frame):
             # A menu (Build, shop, ...) is on top of the village: is_home_village() says no
             # because the HUD is dimmed. Close it instead of reporting the village missing.
             if not menu_seen:
                 print('[860x732] Window covering the village detected, closing it.')
                 menu_seen = True
-            if actions.is_home_menu_open(frame):
-                actions.close_home_menu(adb, vision)
+            if close:
+                adb.tap_raw(*close)
             else:
                 adb.back()
             time.sleep(1.0)
@@ -1174,13 +1176,8 @@ def main(stats):
 
                 new_ui_intro.run_new_ui_intro_if_present(vision)
 
-                if active_config.get('MULTI_VILLAGE_ENABLED', False):
-                    # Detached from the native core (Agent 2): no switching between cycles.
-                    print('[MAIN]Multi-village switching is detached from the native core; '
-                          'staying on this account')
-                elif check_and_switch_profile_if_needed(profile_manager, adb, vision, global_config, recovery,
-                                                        clan_games):
-                    continue
+                quota = (active_config.get('VILLAGE_SWITCH_AFTER_BATTLES', 0)
+                         if active_config.get('MULTI_VILLAGE_ENABLED') and len(active_profiles) > 1 else 0)
 
                 frame = vision.grab()
                 if vision.match_template(frame, 'bb_detection', 0.85) and not active_config.get('BB_ONLY', False):
@@ -1222,7 +1219,21 @@ def main(stats):
                     cfg=active_config,
                     stats=stats,
                     pause_if_needed=pause_if_needed,
+                    max_cycles=quota,
                 )
+                if result == 'SWITCH_PROFILE':
+                    previous_index = current_profile_index
+                    switched = check_and_switch_profile_if_needed(
+                        profile_manager, adb, vision, global_config, recovery, clan_games, force=True)
+                    if not switched or previous_index == current_profile_index or _home_handoff_blocked(active_config):
+                        print('[PROFILE] Switch not verified after battle quota; stopping')
+                        BotControl.end_session()
+                        break
+                    continue
+                if result == 'RECOVERY' and quota:
+                    print('[PROFILE] Uncertain home cycle; stopping instead of resetting the battle quota')
+                    BotControl.end_session()
+                    break
                 if result == 'RECOVERY':
                     recovery.run(adb, vision, pause_if_needed)
                     time.sleep(2)

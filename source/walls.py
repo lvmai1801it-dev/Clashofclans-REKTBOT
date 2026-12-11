@@ -1,6 +1,7 @@
 # walls.py -- reconstructed from statically-decrypted Pyarmor bytecode (ACBot Basic v1.6.7)
 # Python 3.10. Pyarmor enter/exit wrappers stripped; local names re-chosen from usage.
 import time
+from math import ceil
 import random
 import numpy as np
 import cv2
@@ -9,6 +10,7 @@ from core.defaults import WALL_START_FILL_PERCENT, WALL_STOP_FILL_PERCENT
 from core import debug_dump
 from core import fixed_points as fp
 from utils.runtime_paths import resolve_writable_path
+from vision.home_storage import fill as storage_fill_ratio, read_current
 
 
 MAX_SCROLLS = 8
@@ -35,6 +37,11 @@ _no_walls_until = 0.0
 # Safety cap per visit. The stop reserve normally ends the loop; this catches a run where
 # misread balances make every wall look affordable.
 MAX_WALL_UPGRADES_PER_VISIT = 20
+
+
+def reset_village_cache():
+    global _no_walls_until
+    _no_walls_until = 0.0
 # 860x732 measured: selecting a wall shows "Info / Select / Upgrade More" plus three tiles
 # (gold price, elixir price, Wall Ring in gems). Only the two resource tiles may be tapped.
 COMPACT_WALL = True
@@ -152,15 +159,14 @@ def _read_storage_amounts(vision, screen=None):
 def _wall_confirmation(vision, screen):
     """('single'|'batch'|'other', button) for the open upgrade window.
 
-    The title is not template-checked any more: the 860 dialog draws "Upgrade Wall to
-    Level N?" at a different size than the row text the old crop matched, so the check
-    rejected a dialog that was plainly correct. The window close X plus a green Confirm
-    button carrying a resource price identifies the wall dialog well enough.
+    Verify the invariant "Upgrade Wall to" portion; the level digits may change.
     """
     from upgrades import WINDOW_CLOSE_REGION, _green_confirm
 
     if not vision.match_template(screen, 'upgrade_window_close', 0.55, region=WINDOW_CLOSE_REGION):
         return None, None
+    if not vision.match_template(screen, 'wall_confirm_title', 0.87, region=(225, 107, 510, 156)):
+        return 'other', None
     return 'single', _green_confirm(vision, screen)
 
 
@@ -276,7 +282,21 @@ def find_wall_entry(adb, vision, pause_if_needed=None):
     return False
 
 
-def _confirm_wall_purchase(adb, vision, stats, button, cost_region, count, resource):
+def _confirmed_wall_price(vision, screen, resource):
+    # Badge and price are on Confirm, not the cheaper Gold Pass preview above.
+    hsv = cv2.cvtColor(screen[567:597, 671:700], cv2.COLOR_BGR2HSV)
+    lo, hi = (16, 34) if resource == 'GOLD' else (137, 175)
+    badge = ((hsv[..., 0] >= lo) & (hsv[..., 0] <= hi) &
+             (hsv[..., 1] >= 130) & (hsv[..., 2] >= 155))
+    if badge.mean() < .12:
+        return None
+    box = (557, 567, 668, 596)
+    glyph = vision._read_autoit_counter(screen, box, 'coc-ms', loot=True)
+    digits = vision._read_compact_home_counter(screen, box)
+    return glyph if glyph == digits and isinstance(glyph, int) and glyph > 0 else None
+
+
+def _confirm_wall_purchase(adb, vision, stats, button, cost_region, count, resource, budget=None):
     from upgrades import _close_window
 
     if _wall_cost_red(vision, cost_region):
@@ -315,6 +335,12 @@ def _confirm_wall_purchase(adb, vision, stats, button, cost_region, count, resou
         if window_open in ('single', 'other'):
             _close_window(vision)
         return 'aborted'
+    price = _confirmed_wall_price(vision, last_screen, resource)
+    if price is None or budget is None or price > budget:
+        print(f'[WALL] {resource}: price={price} spendable={budget}; not confirming')
+        _close_window(vision)
+        return 'reserve'
+    print(f'[WALL] Verified single Wall: {resource} price={price:,}; spendable={budget:,}')
     click_point_raw(adb, confirm)
     time.sleep(1.0)
     after = _wall_frame(vision)
@@ -334,10 +360,10 @@ def _confirm_wall_purchase(adb, vision, stats, button, cost_region, count, resou
                     caption=f'{resource}: {count} segment(s) upgraded')
     if stats is not None:
         stats.walls_upgraded += count
-    return 'upgraded'
+    return price
 
 
-def perform_wall_upgrade(adb, vision, stats, use_gold, use_elixir):
+def perform_wall_upgrade(adb, vision, stats, use_gold, use_elixir, *, budget=None):
     """Upgrade ONE wall segment with gold or elixir.
 
     The batch path (Select Row + Upgrade More + the +/- count buttons) is not implemented for
@@ -370,7 +396,7 @@ def perform_wall_upgrade(adb, vision, stats, use_gold, use_elixir):
     if _wall_cost_red(v, cost_region):
         print(f'[WALL] {resource} price is red: not affordable')
         return None
-    return _confirm_wall_purchase(dev, v, stats, button, cost_region, 1, resource)
+    return _confirm_wall_purchase(dev, v, stats, button, cost_region, 1, resource, budget)
 
 
 def _fill_limits(cfg):
@@ -398,7 +424,16 @@ def _storage_fill(vision, screen=None):
     return {name: float(ratios.get(name, 0.0) or 0.0) for name in ('gold', 'elixir', 'dark')}
 
 
-def upgrade_walls(adb, vision, stats=None, cfg=None, pause_if_needed=None):
+def _verified_wall_balance(vision, frame, resource, observed, expected):
+    if observed == expected:
+        return observed
+    if getattr(frame, 'shape', ())[:2] != (732, 860):
+        return None
+    region = fp.HOME_GOLD_REGION if resource == 'gold' else fp.HOME_ELIXIR_REGION
+    return expected if vision._read_compact_home_counter(frame, region) == expected else None
+
+
+def upgrade_walls(adb, vision, stats=None, cfg=None, pause_if_needed=None, *, storage_max=None):
     """Spend spare gold / elixir on walls while a storage bar is above the start level."""
     global _no_walls_until
     pause = pause_if_needed
@@ -410,8 +445,14 @@ def upgrade_walls(adb, vision, stats=None, cfg=None, pause_if_needed=None):
 
     start_fill, stop_fill = _fill_limits(cfg)
     # Read the counters with the menu closed (it is closed on entry to this state).
+    def read_amounts(frame):
+        if storage_max is None:
+            return _read_storage_amounts(v, screen=frame)
+        amounts = read_current(v, frame, storage_max)
+        return amounts['gold'], amounts['elixir']
+
     screen = v.grab()
-    gold_amount, elixir_amount = _read_storage_amounts(v, screen=screen)
+    gold_amount, elixir_amount = read_amounts(screen)
     if gold_amount is None and elixir_amount is None:
         print('[WALL]Could not read the storages, skipping wall upgrades this cycle')
         return None
@@ -420,12 +461,17 @@ def upgrade_walls(adb, vision, stats=None, cfg=None, pause_if_needed=None):
     def _shown(value):
         return f'{value:,}' if value is not None else 'unreadable'
 
-    fills = _storage_fill(v, screen)
+    def fill_ratios(values, frame):
+        if storage_max is None:
+            return _storage_fill(v, frame)
+        return {name: storage_fill_ratio(amount, storage_max.get(name)) or 0.0 for name, amount in values.items()}
+
+    amounts = {'gold': gold_amount, 'elixir': elixir_amount}
+    fills = fill_ratios(amounts, screen)
     print(f'[WALL]Storages: gold {_shown(gold_amount)} ({fills["gold"]:.0%}), '
           f'elixir {_shown(elixir_amount)} ({fills["elixir"]:.0%}) '
           f'(start {start_fill:.0%}, stop {stop_fill:.0%})')
 
-    amounts = {'gold': gold_amount, 'elixir': elixir_amount}
     eligible = [name for name, amount in amounts.items()
                 if amount is not None and fills[name] >= start_fill]
     last_prices = {}
@@ -451,8 +497,8 @@ def upgrade_walls(adb, vision, stats=None, cfg=None, pause_if_needed=None):
             print(f'[WALL]{resource}: balance unreadable, skipping this resource')
         elif fill <= stop_fill:
             print(f'[WALL]{resource}: bar at {fill:.0%}, at the {stop_fill:.0%} stop level')
-        elif last_price is not None and amount - last_price < 0:
-            print(f'[WALL]{resource}: balance did not drop, skipping this resource')
+        elif storage_max is None and last_price is not None and amount < last_price:
+            print(f'[WALL]{resource}: another wall would reach below the reserve')
         else:
             print(f'[WALL]{resource}: {amount:,} available ({fill:.0%}), '
                   f'stop at {stop_fill:.0%}')
@@ -466,35 +512,35 @@ def upgrade_walls(adb, vision, stats=None, cfg=None, pause_if_needed=None):
                 break
 
             try:
+                maximum = (storage_max or {}).get(name)
+                budget = amount - ceil(maximum * stop_fill) if maximum is not None else None
                 outcome = perform_wall_upgrade(dev, v, st, use_gold=name == 'gold',
-                                               use_elixir=name == 'elixir')
+                                               use_elixir=name == 'elixir', budget=budget)
             except _WallScreenUnavailable:
                 print('[WALL] ADB returned only blank frames while checking wall controls or price')
                 break
             if outcome == 'aborted':
                 break
-            if outcome == 'upgraded':
+            if isinstance(outcome, int) and outcome > 0:
                 upgraded += 1
-                new_screen = v.grab()
-                new_gold, new_elixir = _read_storage_amounts(v, screen=new_screen)
-                amounts = {'gold': new_gold, 'elixir': new_elixir}
-                fills = _storage_fill(v, new_screen)
-                after_amount = amounts[name]
-                if after_amount is None or after_amount >= amount:
-                    # A mine/collector can tick during the purchase, so the counter may read
-                    # higher. That invalidates THIS resource's price estimate, not the other
-                    # one: skipping only this resource still lets e.g. elixir be spent.
-                    print(f'[WALL]{resource}: could not verify a lower balance, '
-                          f'moving on to the other resource')
-                    last_prices.pop(name, None)
+                expected = amount - outcome
+                after_amount = None
+                for _ in range(3):
+                    new_screen = v.grab()
+                    new_gold, new_elixir = read_amounts(new_screen)
+                    amounts = {'gold': new_gold, 'elixir': new_elixir}
+                    after_amount = _verified_wall_balance(v, new_screen, name, amounts[name], expected)
+                    if after_amount is not None:
+                        break
+                    time.sleep(0.25)
+                amounts[name] = after_amount
+                fills = fill_ratios(amounts, new_screen)
+                if after_amount is None:
+                    print(f'[WALL]{resource}: could not verify debit {outcome:,}; stop using this resource')
                     eligible.pop(0)
                     continue
-
-                # Wall price OCR is unreliable. Use the last confirmed debit to estimate
-                # whether there is room for another wall above the stop level.
-                price = amount - after_amount
-                last_prices[name] = price
-                print(f'[WALL]{resource} spent {price:,} | balance {after_amount:,} '
+                last_prices[name] = outcome
+                print(f'[WALL]{resource} spent {outcome:,} | balance {after_amount:,} '
                       f'({fills[name]:.0%})')
                 continue
 
@@ -506,7 +552,8 @@ def upgrade_walls(adb, vision, stats=None, cfg=None, pause_if_needed=None):
               + time.strftime('%H:%M', time.localtime(_no_walls_until)))
     # Always reset the camera/menu state: the battle deploy points assume the reference zoom,
     # so skipping this when nothing was upgraded would leave the camera zoomed in.
-    close_home_menu_and_reset(dev, v)
+    if menu_used:
+        close_home_menu_and_reset(dev, v)
     # Only claim it "finished" when the wall search actually ran. Otherwise the line printed
     # right after "Insufficient loot", which read as if an upgrade had happened.
     if upgraded:

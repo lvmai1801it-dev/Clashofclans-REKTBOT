@@ -14,14 +14,35 @@ from core.fixed_points import (
 )
 
 
-def is_home_menu_open(screen):
-    img = screen
-    if img is None or img.size == 0:
+def _has_red_close_background(crop):
+    if crop is None or crop.size == 0:
         return False
-    x1, y1, x2, y2 = fp.HOME_MENU_OPEN_CHECK_REGION
-    crop = img[y1:y2, x1:x2].astype(int)
     b, g, r = crop[:, :, 0], crop[:, :, 1], crop[:, :, 2]
     return float(((r > 170) & (g < 90) & (b < 90)).mean()) >= fp.HOME_MENU_OPEN_MIN_RED_FRACTION
+
+
+def is_home_menu_open(screen):
+    if screen is None:
+        return False
+    x1, y1, x2, y2 = fp.HOME_MENU_OPEN_CHECK_REGION
+    return _has_red_close_background(screen[y1:y2, x1:x2])
+
+
+def find_red_close_button(vision, screen):
+    # Find the red X anywhere in an 860x732 frame; return its ADB coordinates.
+    key = 'upgrade_window_close'
+    if screen is None or screen.shape[:2] != (732, 860) or key not in vision.templates:
+        return None
+    pos = vision.match_template(screen, key, 0.88)
+    if pos is None:
+        return None
+    x, y = pos
+    tpl = vision.templates[key]
+    w, h = tpl['w'], tpl['h']
+    left, top = x - w // 2, y - h // 2
+    if _has_red_close_background(screen[top:top + h, left:left + w]):
+        return pos
+    return None
 
 
 def close_home_menu(adb, vision=None):
@@ -41,11 +62,31 @@ def close_home_menu_and_reset(adb, vision):
     time.sleep(0.4)
 
 
+def claim_home_star_bonus(adb, vision, screen):
+    """Tap Claim only on the identified 860x732 Star Bonus reward screen."""
+    if getattr(screen, 'shape', ())[:2] != (732, 860):
+        return False
+    if not vision.match_template(screen, 'home_star_bonus_title', 0.88, region=(165, 150, 700, 235)):
+        return False
+    button = vision.match_template(screen, 'home_star_bonus_claim', 0.88, region=(288, 482, 573, 600))
+    if not button:
+        print('[HOME] Star Bonus screen visible, but Claim did not match')
+        return False
+    print(f'[HOME] Star Bonus Received: Claim at {button}')
+    click_point_raw(adb, button)
+    vision.home_claim_pending = True
+    time.sleep(0.9)
+    return True
+
+
 def dismiss_home_star_bonus(adb, vision, timeout=3.0):
     v = vision
     deadline = time.time() + timeout
     while time.time() < deadline:
-        if v.match_template(v.grab(), 'home_star_bonus', 0.85):
+        screen = v.grab()
+        if claim_home_star_bonus(adb, v, screen):
+            return True
+        if getattr(screen, 'shape', ())[:2] != (732, 860) and v.match_template(screen, 'home_star_bonus', 0.85):
             print('[HOME]Star bonus received, tapping Okay')
             click_point(adb, fp.HOME_STAR_BONUS_OKAY)
             time.sleep(1.0)
@@ -98,18 +139,31 @@ def dismiss_welcome_back(adb, vision, screen=None):
 
 def dismiss_home_popups(adb, vision, rounds=3):
     """Close windows over the home village: the red close X, and the Okay of the Welcome Back window.
-    Returns 'close', 'okay' or None.
+    Returns 'close', 'okay', 'star_bonus' or None.
     A generic green Okay is deliberately NOT tapped: across 737 saved screens it matched confirmation
     dialogs ("End battle?", "Remove challenge?"), and an Okay can confirm spending gems."""
     tapped = None
     for _ in range(rounds):
-        if dismiss_welcome_back(adb, vision):
+        screen = vision.grab()
+        if claim_home_star_bonus(adb, vision, screen):
+            return 'star_bonus'
+        if (getattr(vision, 'home_claim_pending', False) is True
+                and getattr(screen, 'shape', ())[:2] == (732, 860)
+                and (find_streak_reward_chest(vision, screen) or looks_like_snack_table(screen))
+                and village_buttons_hidden(vision, screen)
+                and resolve_reward_scene(adb, vision, allow_hits=True)):
+            return 'star_bonus_followup'
+        if dismiss_welcome_back(adb, vision, screen=screen):
             tapped = 'okay'
             continue
-        close = vision.match_template(vision.grab(), 'upgrade_window_close', 0.6, region=WINDOW_CLOSE_REGION)
+        if getattr(vision, 'compact_display', False):
+            close, tap = find_red_close_button(vision, screen), click_point_raw
+        else:
+            close = vision.match_template(screen, 'upgrade_window_close', 0.6, region=WINDOW_CLOSE_REGION)
+            tap = click_point
         if close:
             print('[HOME]Window over the village, tapping its close X')
-            click_point(adb, close)
+            tap(adb, close)
             tapped = 'close'
             time.sleep(1.0)
             continue
@@ -121,7 +175,7 @@ def dismiss_home_popups(adb, vision, rounds=3):
 # village buttons): tap the pack a few times, the snack appears, then a green Continue button closes it.
 # It is the same Continue button as on the chest screen, so the chest template finds it.
 REWARD_CONTINUE_SCALES = [1.0, 0.97, 0.94, 0.9, 0.86, 0.82, 0.78, 0.74, 1.04, 1.08]
-# Measured on 860x732: the chest sits at x 330..510, y 255..425 — the old box was the empty
+# Measured on 860x732: the chest sits at x 330..510, y 255..425 â€” the old box was the empty
 # right half of the table, so every "tap the pack" hit nothing.
 REWARD_PACK_TAPS = 6                        # maximum taps per reveal pass
 

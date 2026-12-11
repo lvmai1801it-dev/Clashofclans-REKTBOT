@@ -5,18 +5,20 @@
 # One step at a time, each with one precondition, one action, one confirmation and a finite budget.
 # Stop is honoured by adb.check_stop() raising inside pause_if_needed(); Pause blocks there too.
 #
-# Deliberately NOT here (temporarily detached, see reports/CORE_REBUILD_AGENT2.md): walls,
-# upgrades, collect, donate, helper hut, obstacles, rewards, super troops, clan games, capital
-# raids, ranked, clan war, smart features and multi-village switching. Only the AllTroops attack
+# Deliberately NOT here (temporarily detached, see reports/CORE_REBUILD_AGENT2.md):
+# building upgrades, collect, donate, helper hut, obstacles, rewards, super troops, clan games, capital
+# raids, ranked, clan war and smart features. Only the AllTroops attack
 # engine runs; any other strategy is reported and stops the loop instead of switching silently.
 import time
 
 from core import debug_log, fixed_points as fp
-from actions import (click_point, dismiss_home_popups, dismiss_home_star_bonus,
+from actions import (claim_home_star_bonus, click_point, dismiss_home_popups, dismiss_home_star_bonus,
                      resolve_chest_reward_sequence, tap_return_home)
 from emulator.adb import save_treasure_screenshot, tap
 from attack import alltroops
 from emulator.ui2_zoom import zoom_out
+from vision import home_storage
+import walls
 
 HOME, PREPARE, SEARCH, ATTACK, BATTLE, RETURN_HOME = (
     'HOME', 'PREPARE', 'SEARCH', 'ATTACK', 'BATTLE', 'RETURN_HOME')
@@ -33,8 +35,8 @@ HIGH_LOOT = 2_000_000      # attack this base even when a filter says otherwise
 
 
 def _detached_notice():
-    print('[HOME_CORE] detached from this loop: walls, upgrades, collect, donate, helper hut, '
-          'obstacles, rewards, super troops, clan games, capital, ranked, war, smart, multi-village')
+    print('[HOME_CORE] detached from this loop: building upgrades, collect, donate, helper hut, '
+          'obstacles, rewards, super troops, clan games, capital, ranked, war, smart')
 
 
 def _wait(seconds, pause_if_needed):
@@ -60,7 +62,7 @@ def _home(adb, vision, pause_if_needed):
     for _ in range(HOME_FRAMES):
         pause_if_needed()
         frame = vision.grab()
-        if vision.is_home_village(frame):
+        if not vision.is_on_builder_base(frame) and vision.is_home_village(frame):
             debug_log.debuglog_img('home', 'navigation', frame, 'confirmed',
                                    marks=(('state', None, 'Expected: HOME | Actual: HOME'),))
             return True
@@ -68,17 +70,83 @@ def _home(adb, vision, pause_if_needed):
             print('[HOME_CORE] state=HOME expected=home actual=builder_base '
                   '(mode switching is detached)')
             return False
-        dismiss_home_popups(adb, vision)
+        handled = dismiss_home_popups(adb, vision)
+        if handled:
+            print(f'[HOME_CORE] HOME covered by {handled}; checking village again')
         time.sleep(POLL)
+    debug_log.debuglog_img('home', 'navigation', frame, 'unknown_screen')
     print(f'[HOME_CORE] state=HOME expected=home actual=unknown retries={HOME_FRAMES} '
           f'timeout={HOME_FRAMES * POLL:.0f}s')
     return False
 
 
-def _prepare(vision):
-    """PREPARE: report resource counters on the confirmed home village."""
-    gold, elixir, dark = vision.read_loot() or (None, None, None)
-    print(f'[HOME_CORE] home_loot={gold}/{elixir}/{dark}')
+def _prepare(adb, vision, cfg, stats, pause_if_needed, storage_max):
+    frame = vision.grab()
+    if frame is None or not vision.is_home_village(frame) or vision.is_on_builder_base(frame):
+        if not _home(adb, vision, pause_if_needed):
+            return False
+        frame = vision.grab()
+        if frame is None or not vision.is_home_village(frame) or vision.is_on_builder_base(frame):
+            return False
+    if getattr(vision, 'home_claim_pending', False) is True:
+        # Claim briefly replaces the normal HUD with Treasury counters while loot flies.
+        previous = None
+        for _ in range(8):
+            pause_if_needed()
+            f = vision.grab()
+            values = vision.read_loot(f) if f is not None and vision.is_home_village(f) else None
+            if values and values[0] is not None and values[1] is not None and values == previous:
+                frame = f
+                vision.home_claim_pending = False
+                print('[HOME_CORE] HUD counters stable after Star Bonus Claim')
+                break
+            previous = values
+            time.sleep(0.65)
+        else:
+            print('[HOME_CORE] HUD counters did not settle after Star Bonus Claim')
+            return False
+    amounts = home_storage.read_current(vision, frame, storage_max)
+    print(f'[HOME_CORE] home_loot={amounts["gold"]}/{amounts["elixir"]}/{amounts["dark"]}')
+    if getattr(frame, 'shape', ())[:2] != (732, 860):
+        return True
+
+    for name, amount in amounts.items():
+        cap = storage_max.get(name)
+        if amount is not None and (cap is None or amount > cap):
+            pause_if_needed()
+            storage_max.pop(name, None)
+            cap, frame = home_storage.read_max(adb, vision, name, amount)
+            if frame is None or not vision.is_home_village(frame) or vision.is_on_builder_base(frame):
+                print('[HOME_CORE] PREPARE could not recover the main village HUD')
+                return False
+            if cap is not None:
+                storage_max[name] = cap
+    amounts = home_storage.read_current(vision, frame, storage_max)
+    full = {name: (ratio >= 1) if (ratio := home_storage.fill(value, storage_max.get(name)))
+            is not None else None for name, value in amounts.items()}
+    print(f'[HOME_CORE] storage_current={amounts} storage_max={storage_max} full={full}')
+    if cfg.get('UPGRADE_WALLS'):
+        start, _stop = walls._fill_limits(cfg)
+        fills = {name: home_storage.fill(amounts[name], storage_max.get(name)) or 0
+                 for name in ('gold', 'elixir')}
+        eligible = [name for name, ratio in fills.items() if ratio >= start]
+        print(f'[HOME_CORE] wall gate: start={start:.0%}, eligible={eligible}')
+        if eligible:
+            frame = vision.grab()
+            if frame is None or not vision.is_home_village(frame) or vision.is_on_builder_base(frame):
+                return False
+            settled = home_storage.read_current(vision, frame, storage_max)
+            if any(settled[name] != amounts[name] for name in eligible):
+                print('[HOME_CORE] wall gate: eligible balance not stable')
+                return True
+            free = vision.read_builders_free(frame)
+            if free is None or free < 1:
+                print('[HOME_CORE] wall gate: no verified free builder')
+                return True
+            walls.upgrade_walls(adb, vision, stats, cfg, pause_if_needed, storage_max=storage_max)
+            frame = vision.grab()
+            return vision.is_home_village(frame) and not vision.is_on_builder_base(frame)
+    return True
 
 
 @debug_log.debug_trace('home')
@@ -129,7 +197,14 @@ def _search(adb, vision, cfg, pause_if_needed):
 def _attack(adb, vision, cfg):
     """ATTACK: confirm the battle after zoom, then hand it to AllTroops."""
     try:
-        zoom_out()
+        if getattr(adb, 'EMULATOR_NAME', '') == 'memu':
+            from emulator.startup import zoom_out_memu
+            if not zoom_out_memu(adb):
+                print('[HOME_CORE] MEmu zoom not sent; stopping instead of dragging the map')
+                return 'END_CONDITION'
+            print('[HOME_CORE] MEmu native zoom-out sent')
+        else:
+            zoom_out()
         time.sleep(0.8)
         if not vision.is_in_battle():
             print('[HOME_CORE] state=ATTACK expected=battle actual=unknown')
@@ -143,11 +218,56 @@ def _attack(adb, vision, cfg):
         return 'RECOVERY'
 
 
+def _compact_reward_choice(vision, screen):
+    # Match the header and choose only a recognized reward within its card.
+    if not vision.match_template(screen, 'pick_battle_reward', 0.87, region=fp.PICK_BATTLE_REWARD_REGION):
+        return None
+    slots = ((95, 291), (325, 540), (550, 775))
+    full = [vision.match_template(screen, 'battle_reward_full', 0.87, region=(left, 230, right, 316))
+            for left, right in slots]
+    for (left, right), filled in zip(slots, full):
+        if not filled:
+            currency = vision.match_template(screen, 'battle_reward_currency', 0.84,
+                                             region=(left, 412, right, 510))
+            if currency:
+                return 'material', (currency[0], currency[1] - 55)
+    if not any(full):
+        return None
+    for (left, right), filled in zip(slots, full):
+        if filled:
+            continue
+        # Check a known troop label: the spell reward uses a similar x-count icon.
+        for key in ('battle_reward_troop_frost_yeti', 'battle_reward_troop_ice_minion',
+                    'battle_reward_troop_frostmites', 'battle_reward_troop_cookie', 'battle_reward_troop_ice_hound'):
+            label = vision.match_template(screen, key, 0.85, region=(left, 408, right, 510))
+            if label:
+                return key.removeprefix('battle_reward_troop_'), (label[0], label[1] - 78)
+    return None
+
+
 def _claim_battle_reward(adb, vision):
     """The in-battle reward picker blocks the result screen until it is tapped."""
     if not fp.PICK_BATTLE_REWARD_ENABLED:
         return False
     screen = vision.grab()
+    if screen is None:
+        return False
+    if getattr(screen, 'shape', ())[:2] == (732, 860):
+        choice = _compact_reward_choice(vision, screen)
+        if choice is None:
+            if (getattr(vision, 'event_popup_captured', False) is not True
+                    and vision.match_template(screen, 'pick_battle_reward', 0.87,
+                                              region=fp.PICK_BATTLE_REWARD_REGION)):
+                alltroops.capture_reward_evidence(screen, 'unclassified-picker')
+                vision.event_popup_captured = True
+            return False
+        kind, point = choice
+        print(f'[HOME_CORE] choosing event reward {kind} at {point}')
+        adb.tap_raw(*point)
+        time.sleep(1.0)
+        if kind != 'material':
+            alltroops.deploy_reward_troop(vision, kind)
+        return True
     pick = vision.match_template(screen, 'pick_battle_reward', fp.PICK_BATTLE_REWARD_THRESHOLD,
                                  region=fp.PICK_BATTLE_REWARD_REGION)
     end = None if pick else vision.match_template(
@@ -205,17 +325,22 @@ def _return_home(adb, vision, pause_if_needed):
     deadline = time.time() + RETURN_HOME_TIMEOUT
     while time.time() < deadline:
         pause_if_needed()
-        if vision.is_home_village():
+        frame = vision.grab()
+        if vision.is_home_village(frame) and not vision.is_on_builder_base(frame):
             dismiss_home_star_bonus(adb, vision)
             vision.cached_siege_tab = None
             return 'ok'
+        if claim_home_star_bonus(adb, vision, frame):
+            continue
+        if getattr(vision, 'home_claim_pending', False) is True:
+            dismiss_home_popups(adb, vision, rounds=1)
         time.sleep(POLL)
     print(f'[HOME_CORE] state=RETURN_HOME expected=home actual=unknown '
           f'timeout={RETURN_HOME_TIMEOUT}s')
     return 'RECOVERY'
 
 
-def run(adb, vision, cfg, stats, pause_if_needed):
+def run(adb, vision, cfg, stats, pause_if_needed, *, max_cycles=0):
     """Run home-village cycles until Stop ('RECOVERY'/'END_CONDITION' hand back to main)."""
     strategy = str(cfg.get('SELECTED_ATTACK_STRATEGY', '') or '').strip()
     if strategy != 'alltroops':
@@ -226,13 +351,17 @@ def run(adb, vision, cfg, stats, pause_if_needed):
         print('[HOME_CORE] LOOTMAX_ENABLED is set but 50% Loot Maxxing is detached; '
               'AllTroops runs instead')
     _detached_notice()
+    storage_max = {}  # These capacities belong to this home-village run only.
+    walls.reset_village_cache()
+    cycles = 0
     while True:
         pause_if_needed()
         print('[HOME_CORE] state=HOME')
         if not _home(adb, vision, pause_if_needed):
             return 'RECOVERY'
         print('[HOME_CORE] state=PREPARE')
-        _prepare(vision)
+        if not _prepare(adb, vision, cfg, stats, pause_if_needed, storage_max):
+            return 'RECOVERY'
         print('[HOME_CORE] state=SEARCH')
         found = _search(adb, vision, cfg, pause_if_needed)
         if found == 'retry':
@@ -244,6 +373,7 @@ def run(adb, vision, cfg, stats, pause_if_needed):
         if outcome != 'ok':
             return outcome
         print('[HOME_CORE] state=BATTLE')
+        previous_attacks = stats.total_attacks
         outcome = _battle(adb, vision, cfg, stats, pause_if_needed, strategy)
         if outcome != 'ok':
             return outcome
@@ -251,4 +381,10 @@ def run(adb, vision, cfg, stats, pause_if_needed):
         outcome = _return_home(adb, vision, pause_if_needed)
         if outcome != 'ok':
             return outcome
-        print('[HOME_CORE] cycle_finished')
+        if max_cycles and stats.total_attacks != previous_attacks + 1:
+            print('[HOME_CORE] No verified result for the battle quota; stopping safely')
+            return 'RECOVERY'
+        cycles += 1
+        print(f'[HOME_CORE] cycle_finished count={cycles}')
+        if max_cycles and cycles >= max_cycles:
+            return 'SWITCH_PROFILE'

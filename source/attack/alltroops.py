@@ -4,8 +4,7 @@
 #   wave 1  tanks and wall breakers, with the siege machine as the spearhead
 #   wave 2  healers, then every other troop / event card
 #   wave 3  heroes, then their abilities
-# Spells are NEVER used: spell cards are left untouched, hidden spell cards behind the bar's
-# scroll arrow are skipped, and nothing is cast at the end of the battle.
+# Cast the visible Rage stack after troops and heroes, before waiting on hero abilities.
 #
 # All deployment uses a random selection of the validated ONNX ring's sides per battle:
 # ATTACK_DIRECTIONS (1..4) picks how many; a card's troop count is split evenly over them and
@@ -23,7 +22,8 @@ from attack.attacklogic import (BASE_CENTRE, BAR_SCROLL_BACK, BAR_SCROLL_LEFT, b
                                 deploy_heroes, deploy_siege_if_present, deploy_troop,
                                 read_battle_snapshot, retap_heroes, set_attack_runtime_settings,
                                 wait, wait_before_retap)
-from core import debug_log
+from core import debug_log, fixed_points as fp
+from utils.runtime_paths import resolve_writable_path
 
 _DEBUG_COLORS = {
     'zone': (60, 60, 220),
@@ -342,8 +342,56 @@ def _wave_army(tabs, snapshot, spread, record):
     return pts
 
 
+def _rage_after_troops(vision, initial_tabs, sides, drops, target, count_hint=None):
+    if not drops or 'spell_rage' not in initial_tabs or not vision.is_in_battle():
+        return False
+    frame = vision.grab()
+    if frame is None or vision.match_template(frame, 'pick_battle_reward', 0.87,
+                                               region=fp.PICK_BATTLE_REWARD_REGION):
+        return False
+    tab = (vision.detect_tabs(frame) or {}).get('spell_rage')
+    if not tab or not _lit_card(frame, tab):
+        return False
+    count = count_hint if isinstance(count_hint, int) and 1 <= count_hint <= 15 else vision.read_troop_count(tab, frame)
+    if not isinstance(count, int) or not 1 <= count <= 15:
+        return False
+
+    # Form one row per occupied side, slightly ahead of the deployed troops.
+    deployed = set(drops)
+    fronts = []
+    for _name, side in sides:
+        hits = [p for p in side if p in deployed]
+        if hits:
+            fronts.append(hits if len(hits) > 1 else side)
+    if not fronts:
+        return False
+    cast = []
+    for front, quantity in zip(fronts, _split(count, fronts)):
+        a, b = front[0], front[-1]
+        for i in range(quantity):
+            fraction = (i + 0.5) / quantity
+            point = tuple(round(0.66 * (a[j] + (b[j] - a[j]) * fraction) + 0.34 * target[j])
+                          for j in (0, 1))
+            if point not in cast and deploy_zone.is_safe_point(point, frame.shape):
+                cast.append(point)
+    if not cast:
+        return False
+    deploy_troop(tab, cast, exact=True)
+    print(f'[ALLTROOPS] Rage after troops and heroes: {len(cast)}/{count} sent in line at {cast}')
+    return True
+
+
+def _lit_card(frame, point):
+    x, y = map(int, point)
+    icon = frame[y - 12:y + 12, x - 14:x + 14]
+    if not icon.size:
+        return False
+    sat = cv2.cvtColor(icon, cv2.COLOR_BGR2HSV)[..., 1]
+    return np.count_nonzero(sat >= 45) >= sat.size * 0.17
+
+
 def _wave_heroes(tabs, points, th_pos, record):
-    """Wave 3: heroes on the two selected-side spots nearest the core, then their abilities."""
+    """Wave 3: deploy heroes on the selected-side spots nearest the core."""
     main_heroes, duke_heroes = _hero_lists(tabs)
     heroes = main_heroes + duke_heroes
     if not heroes:
@@ -355,9 +403,107 @@ def _wave_heroes(tabs, points, th_pos, record):
         deploy_heroes(tabs, point, group)
         pts.append(point)
         record([point] * len(group))          # one tap per hero in the group
-    wait_before_retap(HERO_RETAP_SECONDS)
-    retap_heroes(tabs, heroes)
     return pts
+
+
+def capture_reward_evidence(frame, label):
+    if getattr(frame, 'shape', ())[:2] != (732, 860):
+        return
+    path = resolve_writable_path(f'logs/event-evidence/{time.time_ns()}-{label}.png')
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if cv2.imwrite(str(path), frame):
+            print(f'[ALLTROOPS] Saved reward evidence: {path.name}')
+    except (OSError, cv2.error) as exc:
+        print(f'[ALLTROOPS] Could not save reward evidence: {type(exc).__name__}')
+
+
+def _reward_card(vision, frame, key):
+    if frame is None or frame.shape[:2] != (732, 860):
+        return None
+    if vision.match_template(frame, 'pick_battle_reward', 0.87, region=fp.PICK_BATTLE_REWARD_REGION):
+        return None
+    point = (vision.detect_tabs(frame) or {}).get(key)
+    count = vision.read_troop_count(point, frame) if point else None
+    # Do not turn an empty, flashing or misread tile into guessed taps.
+    return (point, count) if isinstance(count, int) and 1 <= count <= 60 else None
+
+
+def _event_flanks(main_sides, eligible):
+    # Prioritize a free side next to the primary attack.
+    if not main_sides:
+        return ()
+    primary = main_sides[0][0]
+    adjacent = [side for side in ('NE', 'SE', 'SW', 'NW') if
+                (side[0] == primary[0]) != (side[1] == primary[1])
+                and all(side != name for name, _ in main_sides)]
+    return tuple(sorted(adjacent, key=lambda side: -len(eligible.get(side, ()))))
+
+
+def deploy_reward_troop(vision, kind):
+    """Deploy just the newly claimed reinforcement after the reward overlay closes."""
+    flanks = getattr(vision, 'event_flanks', ())
+    if not flanks:
+        print(f'[ALLTROOPS] reward {kind}: no separate flank planned, not deployed')
+        return False
+    key = 'event_yeti' if kind == 'frost_yeti' else f'event_{kind}'
+    if key not in vision.tab_templates:
+        print(f'[ALLTROOPS] reward {kind}: no verified troop-bar template, not deployed')
+        wait(0.65)  # New tile can flash white immediately after the claim.
+        capture_reward_evidence(vision.grab(), f'{kind}-missing-tab')
+        return False
+    for _ in range(4):
+        frame = vision.grab()
+        card = _reward_card(vision, frame, key)
+        if card is not None:
+            break
+        wait(0.45)
+    else:
+        print(f'[ALLTROOPS] reward {kind}: no readable troop count, not deployed')
+        capture_reward_evidence(frame, f'{kind}-unreadable-count')
+        return False
+
+    # Destruction can make the fresh ring cut across walls. Keep the original outer
+    # positions and use the new ONNX mask only to revalidate them, never move them inward.
+    mask = deploy_zone.forbidden_mask(frame)
+    if mask is None:
+        print(f'[ALLTROOPS] reward {kind}: no fresh ONNX mask, not deployed')
+        return False
+    sides = {name: [p for p in points if deploy_zone.is_safe_point(p, frame.shape, mask)]
+             for name, points in vision.event_ring.items()}
+    sides = {name: points for name, points in sides.items() if len(points) >= 2}
+    flank = next((name for name in flanks if name in sides), None)
+    if flank is None:
+        print(f'[ALLTROOPS] reward {kind}: no valid points on planned flanks {flanks}, not deployed')
+        capture_reward_evidence(frame, f'{kind}-no-valid-flank')
+        return False
+    if not vision.is_in_battle():
+        print(f'[ALLTROOPS] reward {kind}: could not confirm battle screen, not deployed')
+        return False
+    # Re-check after inference in case a new popup opened or the tile changed.
+    live = _reward_card(vision, vision.grab(), key)
+    if live is None:
+        print(f'[ALLTROOPS] reward {kind}: card changed before deployment, not deployed')
+        return False
+    tab, remaining = live
+    count = min(card[1], remaining)
+    taps = _spread(sides[flank], count)
+    deploy_troop(tab, taps, exact=True)
+    print(f'[ALLTROOPS] reward deployment: {count}x {kind} flank={flank} taps={taps}')
+    # A visually active card after the first batch can mean some taps hit the red zone.
+    # Retry toward the outside of the original side, not at any rejected interior point.
+    outer = max(sides[flank], key=lambda p: math.dist(p, vision.event_center))
+    for _ in range(min(count, 6)):
+        frame = vision.grab()
+        if frame is None or vision.match_template(frame, 'pick_battle_reward', 0.87,
+                                                   region=fp.PICK_BATTLE_REWARD_REGION):
+            break
+        pos = (vision.detect_tabs(frame) or {}).get(key)
+        if not pos or not _lit_card(frame, pos) or not vision.is_in_battle():
+            break
+        deploy_troop(pos, [outer], exact=True)
+        print(f'[ALLTROOPS] retry active reward {kind} at outer point {outer}')
+    return True
 
 
 NO_TROOPS = 'no_troops'
@@ -365,6 +511,9 @@ NO_TROOPS = 'no_troops'
 
 def run_attack(adb, vision, active_config=None):
     v = vision
+    v.event_flanks = ()   # each battle starts with no plan, even after a failed attack
+    v.event_popup_captured = False
+    v.event_ring = {}
     set_attack_runtime_settings(active_config)
     print('=== ALLTROOPS ATTACK START ===')
     tabs = v.detect_tabs() or {}
@@ -375,7 +524,10 @@ def run_attack(adb, vision, active_config=None):
 
     source = []
     frame0 = v.grab()
-    ring = deploy_zone.deploy_ring(frame0, center=(int(th_pos[0]), int(th_pos[1])), source_log=source)
+    rage = tabs.get('spell_rage')
+    initial_rage = v.read_troop_count(rage, frame0) if rage and frame0 is not None else None
+    ring = deploy_zone.deploy_ring(frame0, center=(int(th_pos[0]), int(th_pos[1])),
+                                   source_log=source, allow_fallback=False)
     zone_mask = deploy_zone.last_mask()
     stats = deploy_zone.last_stats()
     center = stats.get('mask_center') or stats.get('origin') or th_pos
@@ -394,6 +546,10 @@ def run_attack(adb, vision, active_config=None):
     if not points:
         print('[ALLTROOPS] no valid ONNX side; deployment skipped')
         return 'alltroops'
+    v.event_center = center
+    v.event_ring = _sides(ring, center, frame0.shape, zone_mask)
+    v.event_flanks = _event_flanks(sides, v.event_ring)
+    print(f'[ALLTROOPS] battle plan: main={side} event={"+".join(v.event_flanks) or "none"}')
     if len(sides) < want:
         print(f'[ALLTROOPS] only {len(sides)} of {want} requested sides are valid; using those')
 
@@ -422,11 +578,15 @@ def run_attack(adb, vision, active_config=None):
     # ---------------------------------------------- waves 1-3 in the order AllTroops has always used
     siege_point, wave1_pts = _wave_tanks(v, tabs, snapshot, points, th_pos, spread, record)
     wave2_pts = _wave_army(tabs, snapshot, spread, record)
-    wave3_pts = _wave_heroes(tabs, points, th_pos, record)
-
     hidden_pts = _deploy_hidden_troops(v, tabs, spread)
     wave2_pts += hidden_pts
     record(hidden_pts)
+    wave3_pts = _wave_heroes(tabs, points, th_pos, record)
+    used_rage = _rage_after_troops(v, tabs, sides, wave2_pts or wave1_pts, th_pos, initial_rage)
+    if wave3_pts:
+        main_heroes, duke_heroes = _hero_lists(tabs)
+        wait_before_retap(HERO_RETAP_SECONDS)
+        retap_heroes(tabs, main_heroes + duke_heroes)
     side_pts = {name: len(pts) for name, pts in sides}
     debug_log.debuglog_img(
         'attack', 'alltroops', frame0, 'waves', render=lambda canvas: _draw_waves_debug(
@@ -442,5 +602,5 @@ def run_attack(adb, vision, active_config=None):
     print(f'[ALLTROOPS] distribution: dirs={len(sides)}/{want} sides={side}'
           f' points/side={side_pts} troops/side={per_side}'
           f' taps={sum(used.values())} points_tapped={len(used)}')
-    print('=== ALLTROOPS DEPLOY DONE (no spells used) ===')
+    print(f'=== ALLTROOPS DEPLOY DONE (Rage: {"sent" if used_rage else "not used"}) ===')
     return 'alltroops'
