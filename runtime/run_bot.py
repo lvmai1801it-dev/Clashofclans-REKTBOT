@@ -32,7 +32,6 @@ SOURCE = RUNTIME.parent / "source"
 # A farm instance (source/smart/farm.py) keeps its settings and logs in its own folder.
 DATA = Path(os.environ.get("CRB_INSTANCE_DIR") or RUNTIME)
 os.environ["APP_LAUNCH_DIR"] = str(DATA)
-os.environ.setdefault("UIAUTOMATOR2_DATA", str(RUNTIME / "Tools" / "uiautomator2_data"))
 sys.path.insert(0, str(SOURCE))
 os.chdir(DATA)
 

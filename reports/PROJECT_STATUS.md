@@ -230,6 +230,9 @@ Nghiên cứu cấu trúc MyBot là tài liệu tham chiếu trách nhiệm, kh�
 | M4 | `validate.bat` | Exit **0**: audit 0 blocker mới, syntax + import production đạt |
 | M4 | `validate_runtime.bat` | Exit **0**; ADB chỉ đọc, frame **860×732/160 DPI**, HUD làng chính + OCR + Debug Log + RAW/Overlay đều có |
 | M4 | GUI production idle Close (`runtime/run_bot.py`) | **PASS 3/3** cửa sổ bot đóng ở lượt đầu, exit **0** mỗi tiến trình, không còn cửa sổ sót |
+| M5 | `validate.bat` | Exit **0**: audit 0 blocker mới, syntax + import production đạt |
+| M5 | `validate_runtime.bat` | Exit **0**; ADB chỉ đọc, frame **860×732/160 DPI**, HUD làng chính + OCR + Debug Log + RAW/Overlay đều có |
+| M5 | GUI production idle Close (`runtime/run_bot.py`) | **PASS 3/3** exit **0** sau khi xoá vendor |
 
 M2.5: `main.main` CC **124→121**, `_check_compact_display` **37→36**, `vision.py` **1.846→1.845 LOC**.
 `upgrade_walls` **129→106 LOC / CC 34→24**; `run_attack` CC **27→19**, `deploy_ring` **28→25**, `_prepare` **40→22**.
@@ -282,6 +285,19 @@ Snapshot công cụ mặc định đi vào `generated/` bị Git bỏ qua: audit
 - **FAIL:** không có hạng mục nào fail trong phạm vi đã chạy.
 - **NOT_RUN:** Start/Pause/Resume/Stop trên app thật, Close khi worker active, auto-restart thật khi timer đang chờ, gameplay/đổi tài khoản — không có ủy quyền ghi vào game; không suy từ idle PASS sang worker-active PASS. Tiến trình bị `terminate()` cưỡng bức (sau 30 s không dừng được) vẫn là giới hạn đã biết: `finally` của worker có thể không chạy nên latch chỉ được dọn khi app khởi động lại.
 - Commit: `refactor: simplify runtime lifecycle and recovery ownership` trên `lvmai/custom-ui-fixes` (xem mục 14).
+
+### Vendor Simplification M5
+
+- **Vendor đã xoá:** `runtime/Tools/uiautomator2_data/` (32 file tracked, 6.216 dòng Python; trên đĩa 49 file gồm APK/JAR không tracked và `__pycache__`). Đối chiếu lại tại HEAD này: giống hệt pip `uiautomator2==3.5.0` ở 8 file nhị phân, khác line-ending ở 26 file, khác nội dung thật ở **1 file** — `core.py` thêm `daemon=True` vào constructor nhưng upstream đã đặt `t.daemon = True` ở dòng kế tiếp (no-op). Không có thay đổi vendor nào ảnh hưởng hành vi cần giữ lại.
+- **Loader đã đơn giản hoá** (`source/emulator/ui2_zoom.py` **418 → 309 LOC**, hàm 18 → 14): bỏ `_setup_external_ui2_if_frozen`, `_import_external_uiautomator2` (xoá/ghi đè `sys.modules`), `_patch_uiautomator2_resource_lookup` (monkey-patch `with_package_resource`) và các state `_EXTERNAL_UI2_DIR/_PIP_UI2_DIR`. `_ensure_uiautomator2_ready()` chỉ còn lazy import gói pip; thuật toán zoom/gesture/retry và tọa độ không đổi. Bỏ import thừa `sys`/`os` sau khi loader biến mất.
+- **Reference vendor đã bỏ:** `UIAUTOMATOR2_DATA` trong `runtime/run_bot.py`; scope `runtime/Tools/uiautomator2_data/` trong `source/updates/engine.py` (update không còn chạm thư mục này — bản nâng cấp cũ giữ thư mục thừa vô hại trên đĩa, không xoá dữ liệu người dùng). Quét toàn repo sau khi xoá: **0 reference** tới `uiautomator2_data`/`UIAUTOMATOR2_DATA`/các hàm loader trong `source/`, `runtime/`, `launcher/`, `installer/`, `tools/`, `benchmarks/`, `.github/`.
+- **Package-only đã kiểm chứng:** venv cô lập cài mới `uiautomator2==3.5.0` import trực tiếp từ site-packages; `RPCUnknownError`, `with_package_resource`, APK (1.873.729 B) và `u2.jar` (3.707.643 B) đều có; `adbutils` tương thích. Origin thực tế sau xoá: `.venv/.../site-packages/uiautomator2`. License upstream là MIT (không kèm file LICENSE trong cả vendor lẫn wheel).
+- **Đóng gói/cập nhật (VERIFIED tĩnh):** mọi đường cài mới đều cài từ `requirements.txt` (`launcher/bootstrap.ps1`, `bootstrap.sh:78` `uv pip install -r requirements.txt`, installer/Unix package) nên không cần vendor để chạy; `build_update.py` lấy file theo scope nên không còn đóng gói vendor. Unix/offline end-to-end = **NOT_RUN** (chỉ đọc code).
+- **Dependency (`requirements.txt`, không đổi version):** ACTIVE trực tiếp — PySide6, OpenCV, NumPy, psutil, pytesseract, requests, onnxruntime, uiautomator2. Chỉ dùng gián tiếp qua uiautomator2: adbutils, Pillow, lxml, retry2 (giữ pin, không xoá). ADB/Tesseract là binary ngoài (`runtime/Tools/platform-tools` giữ nguyên).
+- Số đo: first-party LOC **30.043 → 29.932**, hàm **1.390 → 1.386**; audit **106 module / 1.354 symbol, cycles 0, upward 0, duplicate 2/3/18, unused 4, dead 7** như baseline. Không `--update-baseline`.
+- **PASS:** `validate.bat` exit 0; `validate_runtime.bat` exit 0 (860×732/160 DPI, HUD + OCR + Debug Log + RAW/Overlay); GUI production idle Close **3/3 exit 0** sau khi xoá vendor.
+- **NOT_RUN:** gesture zoom thật qua UI2 (cần tiêm input vào game — ngoài phạm vi được phép; import + resource + tương đương byte là bằng chứng thay thế, không suy ra gesture PASS). Không có blocker còn lại cho việc xoá vendor.
+- Commit: `refactor: simplify uiautomator2 vendor dependency` trên `lvmai/custom-ui-fixes` (xem mục 14).
 
 ## 13. Lộ trình còn lại
 

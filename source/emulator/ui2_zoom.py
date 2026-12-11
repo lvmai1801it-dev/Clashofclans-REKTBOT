@@ -4,16 +4,12 @@
 # Local variable names were obfuscated (_var_var_N) and have been renamed; function, argument,
 # attribute and global names are original.  Nested function `B` keeps its (minified) name.
 import time
-import sys
-import os
-import contextlib
-import importlib.util
-from pathlib import Path
 from emulator import adb
 
-# RECON: these three were stored with STORE_GLOBAL at module level (module-scope `global` decl).
-_EXTERNAL_UI2_DIR = None
-_PIP_UI2_DIR = None      # pip-installed uiautomator2 (site-packages) kept as an asset fallback
+# uiautomator2 is used exactly as installed from requirements.txt (pip package 3.5.0).
+# The vendored copy formerly shipped with the app was removed in M5: it differed from
+# the wheel only by line endings and a no-op daemon=True in core.py (upstream already sets
+# t.daemon = True on the next line), and its APK/JAR assets were never git-tracked.
 u2 = None
 RPCUnknownError = Exception  # placeholder until uiautomator2.exceptions.RPCUnknownError is imported
 UI2_DEBUG = False
@@ -24,113 +20,9 @@ def _ui2_log(message):
         print(f'[UI2] {message}')
 
 
-def _setup_external_ui2_if_frozen():
-    """Locate an external 'Tools/uiautomator2_data' folder (bundled uiautomator2 package + assets)."""
-    global _EXTERNAL_UI2_DIR
-    candidates = []
-    launch_dir = os.environ.get('APP_LAUNCH_DIR')
-    if launch_dir:
-        candidates.append(Path(launch_dir) / 'Tools' / 'uiautomator2_data')
-    candidates.append(Path(sys.argv[0]).resolve().parent / 'Tools' / 'uiautomator2_data')
-    candidates.append(Path.cwd() / 'Tools' / 'uiautomator2_data')
-    if getattr(sys, 'frozen', False):
-        candidates.append(Path(sys.executable).parent / 'Tools' / 'uiautomator2_data')
-    _ui2_log('External data lookup candidates:')
-    for idx, cand in enumerate(candidates, start=1):
-        _ui2_log(f'  {idx}. {cand}')
-    for cand in candidates:
-        if cand.exists() and cand.is_dir():
-            _EXTERNAL_UI2_DIR = cand
-            os.environ['UIAUTOMATOR2_DATA'] = str(cand)
-            _ui2_log(f'Using external data folder: {cand}')
-            break
-    if _EXTERNAL_UI2_DIR is None:
-        _ui2_log('No external uiautomator2_data folder found; using package resources')
-    return _EXTERNAL_UI2_DIR
-
-
-def _patch_uiautomator2_resource_lookup():
-    """Redirect uiautomator2's with_package_resource() to files in the external folder when present."""
-    if _EXTERNAL_UI2_DIR is None:
-        return
-    try:
-        import uiautomator2.utils as ui2_utils
-        import uiautomator2.core as ui2_core
-    except Exception as e:
-        _ui2_log(f'Could not patch resource lookup: {e}')
-        return
-    original = ui2_utils.with_package_resource
-
-    @contextlib.contextmanager
-    def B(filename):
-        name = filename
-        external = _EXTERNAL_UI2_DIR / name
-        if external.exists():
-            yield external
-            return
-        pip_file = _PIP_UI2_DIR / name if _PIP_UI2_DIR else None
-        if pip_file is not None and pip_file.exists():
-            # The external folder ships without binaries (git-ignored): fall back to the pip copy.
-            _ui2_log(f'Using pip package asset for {name}')
-            yield pip_file
-            return
-        with original(name) as res:
-            yield res
-
-    ui2_utils.with_package_resource = B
-    ui2_core.with_package_resource = B
-    _ui2_log('Patched resource lookup for external assets')
-
-
-def _import_external_uiautomator2():
-    """Load the uiautomator2 package from <_EXTERNAL_UI2_DIR>/__init__.py, replacing any cached copy."""
-    global u2, RPCUnknownError, _PIP_UI2_DIR
-    if _EXTERNAL_UI2_DIR is None:
-        return False
-    init_py = _EXTERNAL_UI2_DIR / '__init__.py'
-    if not init_py.exists():
-        _ui2_log(f'External package missing: {init_py}')
-        return False
-    try:
-        pip_mod = sys.modules.get('uiautomator2')
-        if pip_mod is not None and getattr(pip_mod, '__file__', None):
-            _PIP_UI2_DIR = Path(pip_mod.__file__).resolve().parent
-        if _PIP_UI2_DIR is None:
-            import importlib.util as _ilu
-            spec = _ilu.find_spec('uiautomator2')
-            if spec is not None and spec.submodule_search_locations:
-                cand = Path(list(spec.submodule_search_locations)[0])
-                if cand != _EXTERNAL_UI2_DIR and (cand / 'assets').is_dir():
-                    _PIP_UI2_DIR = cand
-        for mod_name in list(sys.modules.keys()):
-            if mod_name == 'uiautomator2' or mod_name.startswith('uiautomator2.'):
-                del sys.modules[mod_name]
-        spec = importlib.util.spec_from_file_location(
-            'uiautomator2', str(init_py),
-            submodule_search_locations=[str(_EXTERNAL_UI2_DIR)])
-        if spec is None or spec.loader is None:
-            _ui2_log('Failed to build module spec for external uiautomator2')
-            return False
-        module = importlib.util.module_from_spec(spec)
-        sys.modules['uiautomator2'] = module
-        spec.loader.exec_module(module)
-        u2 = module
-        from uiautomator2.exceptions import RPCUnknownError as _rpc_err
-        RPCUnknownError = _rpc_err
-        _ui2_log(f'Loaded external package from: {_EXTERNAL_UI2_DIR}')
-        return True
-    except Exception as e:
-        _ui2_log(f'External package import failed: {e}')
-        return False
-
-
 def _ensure_uiautomator2_ready():
     global u2, RPCUnknownError
     if u2 is not None:
-        return True
-    _setup_external_ui2_if_frozen()
-    if _import_external_uiautomator2():
-        _patch_uiautomator2_resource_lookup()
         return True
     try:
         import uiautomator2 as ui2_mod
@@ -140,7 +32,6 @@ def _ensure_uiautomator2_ready():
         return False
     u2 = ui2_mod
     RPCUnknownError = _rpc_err
-    _patch_uiautomator2_resource_lookup()
     return True
 
 
