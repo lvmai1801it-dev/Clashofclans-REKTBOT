@@ -227,6 +227,9 @@ Nghiên cứu cấu trúc MyBot là tài liệu tham chiếu trách nhiệm, kh�
 | Hợp nhất | `tools/audit.py` mặc định | Exit 0; **103 module / 1.357 symbol**, **0 cycles / 0 upward / 0 blocker mới**; ghi trong `generated/audit/` |
 | Hợp nhất | Benchmark riêng config I/O và config suite | Exit 0 mỗi lệnh; partial **INCONCLUSIVE**, config benchmark **NO_BASELINE**; chỉ xác nhận đường xuất |
 | Hợp nhất | ADB thật, Close GUI, gameplay | **NOT_RUN**, không phải phạm vi đợt này |
+| M4 | `validate.bat` | Exit **0**: audit 0 blocker mới, syntax + import production đạt |
+| M4 | `validate_runtime.bat` | Exit **0**; ADB chỉ đọc, frame **860×732/160 DPI**, HUD làng chính + OCR + Debug Log + RAW/Overlay đều có |
+| M4 | GUI production idle Close (`runtime/run_bot.py`) | **PASS 3/3** cửa sổ bot đóng ở lượt đầu, exit **0** mỗi tiến trình, không còn cửa sổ sót |
 
 M2.5: `main.main` CC **124→121**, `_check_compact_display` **37→36**, `vision.py` **1.846→1.845 LOC**.
 `upgrade_walls` **129→106 LOC / CC 34→24**; `run_attack` CC **27→19**, `deploy_ring` **28→25**, `_prepare` **40→22**.
@@ -236,8 +239,8 @@ Snapshot công cụ mặc định đi vào `generated/` bị Git bỏ qua: audit
 
 ## 12. Vấn đề đã biết
 
-- Phạm vi Close đã kiểm: idle trên Windows; worker active / auto-restart chưa xác minh.
-- Không có bằng chứng sạch cho auto-restart khi timer đã xếp hàng rồi nhấn Stop/Close.
+- Phạm vi Close đã kiểm: idle trên Windows (M4 xác minh lại 3 lần, mục M4 bên dưới); worker active / auto-restart trên app thật chưa xác minh.
+- Auto-restart: callback cũ nay tự kiểm tra lúc bắn (đã sửa ở M4); việc nhấn Stop/Close thật khi timer đang chờ vẫn **NOT_RUN** trên app thật.
 - HUD che/tối có thể làm probe đọc-only không xác nhận OCR, exit 3; không nên sửa game để lách phép kiểm.
 - Không có suite offline cũ trong gate hiện tại: audit + compile/import không chứng minh mọi hồi quy gameplay.
 - DPI 125%/150%, hidden/minimized trên emulator thật và nhiều HWND đồng thời còn giới hạn Win32.
@@ -262,6 +265,23 @@ Snapshot công cụ mặc định đi vào `generated/` bị Git bỏ qua: audit
 - **PASS M3, ADB thật chỉ đọc:** `validate_runtime.bat` exit **0**; 6/6 frame **860×732 / 160 DPI** trên MEmu, xác nhận HUD làng chính và OCR Gold/Elixir, Debug Log, RAW/Overlay. Không tap, không đổi tài khoản.
 - **PASS M3, GUI production idle:** mở và đóng cửa sổ thật **3/3** với MEmu online (hai `pythonw.exe`, một `python.exe`), exit tiến trình GUI và launcher đều **0**. Lịch sử 9/9 ở đợt trước là phép đo riêng.
 - **NOT_RUN:** Start/Pause/Resume/Stop, Close khi worker đang chạy hoặc auto-restart, gameplay và đổi tài khoản. Không có ủy quyền ghi vào game và không suy từ PASS idle sang worker active. Không tự triển khai M4.
+
+### Runtime & Lifecycle Cleanup M4
+
+| Hạng mục | Trước | Sau |
+|---|---|---|
+| Auto-restart/argument hẹn giờ | `QTimer.singleShot(30000, win.start_bot)` chỉ kiểm tra `user_stop` lúc lên lịch | Callback kiểm tra lại lúc bắn: cửa sổ còn là cửa sổ hiện tại (chống timer của cửa sổ cũ sau khi đổi ngôn ngữ), chưa Stop/Close, worker chưa chạy; áp dụng cả autostart 3 s |
+| Worker hook trong `run_bot.py` | Ghi diag “worker started/returned” trùng STATUS diag + session log | Bỏ 2 dòng diag trùng; giữ `BOT-CRASH` (traceback đầy đủ trong diagnostics) cho exception thoát khỏi `BotWorker.run()` |
+| Logging ownership | 5 đường: process diagnostics (`run_bot`), faulthandler, session log (`BotWorker` TeeStream), debug session (RAW/Overlay), GUI `LogSink` | Không đổi kiến trúc; chỉ bỏ dòng diag trùng ở trên. Không thêm screenshot/debug nào |
+| Recovery ownership | App restart (`run_bot` timer) / worker recovery (`BotWorker._run_main_with_device_recovery`) / ADB reconnect (`ensure_connected`) / popup watcher subprocess + `pause_if_needed` / device recovery (`recovery.run`) | Giữ nguyên các tầng này — khác trách nhiệm, không hợp nhất trong M4. `stop_error_popup_watchdog_for_cleanup()` được gọi ở các điểm vòng đời khác nhau (idempotent) và giữ nguyên vì `main()` tạo lại watcher khi vào lại |
+| Shutdown | `raise SystemExit(code)` sau `cleanup_children()` (không hồi phục `os._exit`) | Giữ nguyên; idle Close đo lại 3/3 exit 0 |
+| Stop latch / BotControl API | — | Không đổi; không thêm biến global hay API mới |
+
+- Số đo trước/sau (audit + AST): module **106**, symbol **1.357**, cycles **0**, upward **0**, duplicate **2/3/18**, unused **4**, dead **7 (6 documented)** — không đổi. First-party LOC (`source/` + `runtime/run_bot.py`) **30.020 → 30.043** (+23 dòng cho guard lúc timer bắn và callback, trừ 2 dòng diag đã bỏ); hàm **1.387 → 1.390** (3 closure mới trong `run_bot.py`). Đây là tăng có chủ ý để bịt race, không phải thêm abstraction; không giảm LOC bằng cách làm mất hành vi nào đã kiểm chứng.
+- **PASS:** `validate.bat` exit 0; `validate_runtime.bat` exit 0 (ADB chỉ đọc: 860×732/160 DPI, HUD làng chính, home OCR, Debug Log, RAW/Overlay); GUI production idle Close **3/3 exit 0** qua `runtime/run_bot.py`.
+- **FAIL:** không có hạng mục nào fail trong phạm vi đã chạy.
+- **NOT_RUN:** Start/Pause/Resume/Stop trên app thật, Close khi worker active, auto-restart thật khi timer đang chờ, gameplay/đổi tài khoản — không có ủy quyền ghi vào game; không suy từ idle PASS sang worker-active PASS. Tiến trình bị `terminate()` cưỡng bức (sau 30 s không dừng được) vẫn là giới hạn đã biết: `finally` của worker có thể không chạy nên latch chỉ được dọn khi app khởi động lại.
+- Commit: `refactor: simplify runtime lifecycle and recovery ownership` trên `lvmai/custom-ui-fixes` (xem mục 14).
 
 ## 13. Lộ trình còn lại
 

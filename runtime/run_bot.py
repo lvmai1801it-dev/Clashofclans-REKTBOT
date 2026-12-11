@@ -115,10 +115,10 @@ def _install_worker_hooks():
     original_run = BotWorker.run
 
     def run(self):
-        diag("BOT", "worker started")
+        # Started/returned transitions already reach diagnostics via the STATUS hook in _run_crb
+        # and the session log; only an escaping exception needs the full traceback here.
         try:
             original_run(self)
-            diag("BOT", "worker returned normally")
         except BaseException:
             diag("BOT-CRASH", traceback.format_exc())
             print("[DIAG] Bot thread crashed; full traceback in " + DIAG_PATH.name)
@@ -166,9 +166,18 @@ def _run_crb(opts):
     from PySide6.QtCore import QTimer
     import crb.app
 
-    state = {"restarts": []}
+    state = {"restarts": [], "current": None}
 
     def hook(win):
+        state["current"] = win
+
+        def still_current():
+            # A single-shot queued before a language rebuild (or a Stop/Close) must not fire
+            # into the old window: the new window owns a fresh worker and its own timers.
+            return (state["current"] is win and not getattr(win, "user_stop", False)
+                    and not getattr(win, "_stopping", False)
+                    and not win.worker.isRunning())
+
         win.worker.status.connect(lambda s: diag("STATUS", s))
         QTimer.singleShot(1500, _report_started)
 
@@ -185,12 +194,26 @@ def _run_crb(opts):
             state["restarts"].append(now)
             diag("BOT", f"unexpected stop; auto-restart {len(state['restarts'])}/{opts.auto_restart} in 30 s")
             print("[DIAG] Unexpected stop; restarting in 30 s")
-            QTimer.singleShot(30000, win.start_bot)
+
+            def restart():
+                if still_current():
+                    win.start_bot()
+                else:
+                    diag("BOT", "auto-restart skipped (window replaced or stop/close requested)")
+
+            QTimer.singleShot(30000, win, restart)
 
         win.worker.finished.connect(on_finished)
         if opts.autostart:
             diag("BOT", "autostart in 3 s")
-            QTimer.singleShot(3000, win.start_bot)
+
+            def autostart():
+                if still_current():
+                    win.start_bot()
+                else:
+                    diag("BOT", "autostart skipped (window replaced or stop/close requested)")
+
+            QTimer.singleShot(3000, win, autostart)
 
     crb.app.run(hook)
 
