@@ -16,7 +16,7 @@ from emulator.adb import tap, swipe, save_treasure_screenshot
 import actions
 from actions import resolve_chest_reward_sequence
 from core import fixed_points as fp
-from vision.error_popup_watcher import ErrorPopupWatcher
+from vision.error_popup_watcher import ERROR_POPUPS, ErrorPopupWatcher
 import home.home_core as home_core
 from core import recovery
 import new_ui_intro
@@ -24,7 +24,7 @@ import new_ui_intro
 # RECON: the module body uses STORE_GLOBAL for the names below, which implies a
 # module-level `global` declaration in the original source.
 global active_config, active_profiles, last_profile_switch, current_profile_index
-global pending_under_attack_check
+global pending_under_attack_check, global_config
 
 PACKAGE = 'com.supercell.clashofclans'
 MAX_STARTUP_RELAUNCHES = 3         # then stop with a clear message (e.g. the game needs an update)
@@ -34,6 +34,7 @@ GLOBAL_STATS = None
 GLOBAL_VISION = None
 MAIN_DEBUG = False
 active_config = {}
+global_config = {}          # merged-from config root; _switch_after_battle_quota merges profiles onto it
 active_profiles = []
 last_profile_switch = None
 current_profile_index = 0
@@ -405,7 +406,6 @@ def check_and_switch_profile_if_needed(profile_manager, adb, vision, global_conf
         BotControl.emit_config(active_config, next_profile)
         if clan_games:
             clan_games.active_config = active_config
-        if clan_games:
             clan_games.cached_cg_super = None
             clan_games.cg_super_selected = False
             clan_games.cached_cg_edit_challenge = None
@@ -542,11 +542,10 @@ def _check_compact_display(vision=None):
             print('[860x732] Multiplayer menu detected. Close it to check village resources.')
             reason = 'battle_menu'
             break
-        elif not reloaded and _inactivity_dialog(vision, frame) is not None:
+        elif not reloaded and (button := _inactivity_dialog(vision, frame)) is not None:
             # Checked before the generic "window covering the village" branch: the inactivity
             # dialog also dims the HUD, and adb.back() does not dismiss it - only its RELOAD
             # GAME button does (seen live 7 Dec: Back left the dialog up and startup timed out).
-            button = _inactivity_dialog(vision, frame)
             adb.tap_raw(*button)
             print('[860x732] Inactivity dialog detected. Reloading Clash of Clans.')
             reloaded = True
@@ -614,6 +613,18 @@ def _check_compact_display(vision=None):
     return reason == 'ready', reason
 
 
+def _return_home_from_builder_base(vision):
+    """Pan to the boat and tap it. The settle loop and the post-settle check in main() share this
+    exact sequence; builder_base.go_home() is a different flow (boat search by pans/templates)."""
+    swipe(*fp.BUILDER_SWIPE_DOWN)
+    time.sleep(0.5)
+    swipe(*fp.BUILDER_SWIPE_LEFT)
+    time.sleep(0.5)
+    bb_home = vision.match_template(vision.grab(), 'bb_home', 0.6)
+    if bb_home:
+        tap(*bb_home)
+
+
 def _switch_after_battle_quota(profile_manager, vision, recovery, clan_games):
     """A requested switch only succeeds after a different profile's handoff is confirmed."""
     previous_index = current_profile_index
@@ -626,7 +637,7 @@ def _switch_after_battle_quota(profile_manager, vision, recovery, clan_games):
 
 
 def main(stats):
-    global pending_under_attack_check, active_config, active_profiles
+    global pending_under_attack_check, active_config, active_profiles, global_config
     global handoff_recoveries
     global current_profile_index, last_profile_switch
 
@@ -824,13 +835,7 @@ def main(stats):
                             x1, y1, x2, y2 = fp.ERROR_POPUP_CHECK_REGION
                             crop = full_frame[y1:y2, x1:x2]
                             if crop.size:
-                                for popup_key, button_key, is_hard in (
-                                    ('error_rating', 'error_rating_button', False),
-                                    ('error_client', 'error_client_button', True),
-                                    ('error_connection', 'error_connection_button', True),
-                                    ('error_device', 'error_device_button', True),
-                                    ('error_inactivity', 'error_inactivity_button', True),
-                                ):
+                                for popup_key, button_key, is_hard in ERROR_POPUPS:
                                     popup_match = vision.match_template(crop, popup_key, vision._error_popup_popup_threshold)
                                     if not popup_match:
                                         continue
@@ -1159,13 +1164,7 @@ def main(stats):
                             print('[MAIN]Builder Base with BB_ONLY on, staying here')
                             break
                         print('[MAIN]Detected Builder Base during settle, returning to home village')
-                        swipe(*fp.BUILDER_SWIPE_DOWN)
-                        time.sleep(0.5)
-                        swipe(*fp.BUILDER_SWIPE_LEFT)
-                        time.sleep(0.5)
-                        bb_home = vision.match_template(vision.grab(), 'bb_home', 0.6)
-                        if bb_home:
-                            tap(*bb_home)
+                        _return_home_from_builder_base(vision)
                         time.sleep(1)
                         continue
                     if vision.match_template(settle_frame, 'maintenance_break', 0.85):
@@ -1191,14 +1190,7 @@ def main(stats):
                 frame = vision.grab()
                 if vision.match_template(frame, 'bb_detection', 0.85) and not active_config.get('BB_ONLY', False):
                     print('[HOME]Detected Builder Base, returning to home village')
-                    swipe(*fp.BUILDER_SWIPE_DOWN)
-                    time.sleep(0.5)
-                    swipe(*fp.BUILDER_SWIPE_LEFT)
-                    time.sleep(0.5)
-                    bb_frame = vision.grab()
-                    bb_home = vision.match_template(bb_frame, 'bb_home', 0.6)
-                    if bb_home:
-                        tap(*bb_home)
+                    _return_home_from_builder_base(vision)
                     continue
 
                 _set_runtime_recovery_state(mode='farming')
