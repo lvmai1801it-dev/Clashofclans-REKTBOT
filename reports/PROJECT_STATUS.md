@@ -240,6 +240,7 @@ Snapshot công cụ mặc định đi vào `generated/` bị Git bỏ qua: audit
 ### Source Migration M3 (đang triển khai)
 
 - `village/`: di chuyển 12 module, 16 câu import Python được chuyển; dynamic import chores lấy đúng submodule, giữ nguyên DETACHED. Remap 50 finding identities (chỉ định danh/đường dẫn). `validate.bat` đạt, không có lỗi chặn mới.
+- `home/`: di chuyển `home_core` và `battle_end`, cập nhật 2 câu import Python; chuẩn hóa AST xác nhận không đổi state machine/recovery. Remap 4 finding identities; `validate.bat` đạt.
 
 ## 13. Lộ trình còn lại
 

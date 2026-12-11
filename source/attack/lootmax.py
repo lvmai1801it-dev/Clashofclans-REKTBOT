@@ -622,7 +622,7 @@ def _deploy_spells_and_abilities(vision, tabs, snapshot, unknown, th, spots, dep
 
 def _finish(vision, cfg, human):
     """Wait for 1 star + the target damage (randomised), then end the battle like a player would."""
-    import battle_end
+    import home.battle_end as battle_end
     base = int(cfg.get('LOOTMAX_TARGET_DAMAGE', DEFAULT_TARGET) or DEFAULT_TARGET)
     target = base + (random.randint(0, 6) if human else 0)
     _log(f'ending at {target}% with 1 star')

@@ -17,7 +17,7 @@ import actions
 from actions import resolve_chest_reward_sequence
 from core import fixed_points as fp
 from vision.error_popup_watcher import ErrorPopupWatcher
-import home_core
+import home.home_core as home_core
 from core import recovery
 import new_ui_intro
 

@@ -22,7 +22,7 @@ Module chỉ được import cùng tầng hoặc tầng thấp hơn:
 | 0 | `utils` |
 | 1 | `core` (`fixed_points`, `defaults`, `control`, `stats`, `debug_dump`), `vision` (glyph/OCR regions, pixel + storage checks), `cg_tree_gen` |
 | 2 | `emulator` (`adb`, `zoomnorm`, `ui2_zoom`), `vision.vision`, `actions`, `vision.error_popup_watcher`, `core.scheduler` |
-| 3 | `emulator.startup`, `home_core`, `village`, `builder_base`, `battle_end`, `new_ui_intro`, `attack`, `smart`, `profiles`, `updates`, `gen_tree`, `core.recovery` |
+| 3 | `emulator.startup`, `home`, `village`, `builder_base`, `new_ui_intro`, `attack`, `smart`, `profiles`, `updates`, `gen_tree`, `core.recovery` |
 | 4 | `main`, `ui`, `crb` |
 
 Quy tắc:

@@ -638,9 +638,9 @@
     "count": 1
    },
    {
-    "id": "attack.lootmax -> battle_end",
+    "id": "attack.lootmax -> home.battle_end",
     "file": "source/attack/lootmax.py",
-    "symbol": "battle_end",
+    "symbol": "home.battle_end",
     "kind": "lazy-import",
     "metrics": {},
     "count": 1
@@ -2400,8 +2400,8 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/battle_end.py _end_battle | source/village/collect.py _collect_cart",
-    "file": "source/battle_end.py",
+    "id": "NEAR_BLOCK:source/home/battle_end.py _end_battle | source/village/collect.py _collect_cart",
+    "file": "source/home/battle_end.py",
     "symbol": "_end_battle",
     "kind": "block-duplicate",
     "metrics": {
@@ -2412,8 +2412,8 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/battle_end.py _end_battle | source/village/collect.py collect_bb_cart",
-    "file": "source/battle_end.py",
+    "id": "NEAR_BLOCK:source/home/battle_end.py _end_battle | source/village/collect.py collect_bb_cart",
+    "file": "source/home/battle_end.py",
     "symbol": "_end_battle",
     "kind": "block-duplicate",
     "metrics": {
@@ -2424,8 +2424,8 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/battle_end.py _end_battle | source/village/obstacles.py _remove_selected",
-    "file": "source/battle_end.py",
+    "id": "NEAR_BLOCK:source/home/battle_end.py _end_battle | source/village/obstacles.py _remove_selected",
+    "file": "source/home/battle_end.py",
     "symbol": "_end_battle",
     "kind": "block-duplicate",
     "metrics": {

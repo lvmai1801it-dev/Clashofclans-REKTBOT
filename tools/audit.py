@@ -52,8 +52,8 @@ LAYERS = {
         'vision.vision', 'actions', 'vision.error_popup_watcher',
         'core.scheduler'},
     3: {'village', 'builder_base',
-        'battle_end', 'new_ui_intro', 'emulator.startup', 'attack', 'smart', 'profiles',
-        'updates', 'gen_tree', 'home_core', 'core.recovery'},
+        'home', 'new_ui_intro', 'emulator.startup', 'attack', 'smart', 'profiles',
+        'updates', 'gen_tree', 'core.recovery'},
     4: {'main', 'ui', 'crb'},
 }
 LAYER_OF = {name: layer for layer, names in LAYERS.items() for name in names}
