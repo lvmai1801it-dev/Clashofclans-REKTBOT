@@ -299,6 +299,38 @@ Snapshot công cụ mặc định đi vào `generated/` bị Git bỏ qua: audit
 - **NOT_RUN:** gesture zoom thật qua UI2 (cần tiêm input vào game — ngoài phạm vi được phép; import + resource + tương đương byte là bằng chứng thay thế, không suy ra gesture PASS). Không có blocker còn lại cho việc xoá vendor.
 - Commit: `refactor: simplify uiautomator2 vendor dependency` trên `lvmai/custom-ui-fixes` (xem mục 14).
 
+### M5: kiểm chứng độc lập trên MEmu
+
+Phiên **2026-12-12 (UTC+07)**, nhánh `lvmai/custom-ui-fixes`, HEAD thực tế `786f8e752e030dbf16b9fc1f54a713ecda6871bc`, trùng với mốc yêu cầu. Các kết quả dưới đây là phép chạy mới, không dùng PASS của đợt M5 trước.
+
+| Hạng mục | Trạng thái | Kết quả và bằng chứng |
+|---|---|---|
+| Môi trường | **PASS** | Python **3.12.10** từ `.venv`; MEmu và MEmuHeadless đang chạy; ADB **127.0.0.1:21523** ở trạng thái `device`; kích thước **860×732 / 160 DPI**, không sửa cấu hình hiển thị. |
+| Origin UIAutomator2 | **PASS** | Loader production `emulator.ui2_zoom` nạp **3.5.0** từ `.venv/Lib/site-packages/uiautomator2/__init__.py`; không có thư mục vendor cũ `runtime/Tools/uiautomator2_data/`. |
+| APK/JAR | **PASS** | Đọc bằng `with_package_resource` từ gói đã cài; kiểm CRC thành công cho `app-uiautomator.apk` (**1.873.729 B**) và `u2.jar` (**3.707.643 B**). Probe package/OCR exit **0**. |
+| `validate.bat` | **PASS** | Exit **0**: audit **106 module / 1.354 symbol**, **0 cycle / 0 upward / 0 blocker mới hoặc nặng hơn**; compile và import production đạt. Cảnh báo baseline vẫn còn, không cập nhật baseline. |
+| `validate_runtime.bat --port 21523 --samples 6` | **PASS** | Exit **0**, **6/6** PNG thật giải mã đúng **860×732**. Vision xác nhận làng chính; Gold/Elixir đạt gate. Debug Log có event `capture`; RAW giống frame theo từng pixel, Overlay đúng kích thước và có đánh dấu. Batch này không chấm Dark riêng. |
+| Vision và template matching | **PASS** | Probe bổ sung **6/6** frame thật xác nhận làng chính; cả 4 mẫu `attack_button`, `build_button`, `shop_button_home`, `magic_items` khớp ở ngưỡng **0,80** và qua lọc độ sáng HUD. |
+| OCR Gold / Elixir / Dark | **PASS** | `Vision.read_loot` đọc **6/6** cho cả 3 kho: **8.133.082 / 7.092.608 / 310.000**. Đối chiếu bằng mắt trên ảnh HUD frame đầu và cuối; cả hai đều khớp. |
+| Kết nối UI2 thật | **PASS** | `ui2_zoom._get_device()` kết nối đúng serial; RPC `deviceInfo` trả **860×732**, rotation **0**, SDK **28**, màn hình bật. Thời gian kết nối và đọc info **3.125 ms**. |
+| Gesture UI2 ngoài game | **PASS** | **1 lần vuốt thực tế được xác minh** trong Android Settings, exit **0**: RPC trả `True`, danh sách cuộn và xuất hiện mục như `Storage`, `Accessibility`; quay lại foreground ban đầu. Không đổi cài đặt/tài khoản hay gửi input vào game. Lượt thăm dò trước exit **1** ở assertion của probe, chưa có bằng chứng vuốt; lần xác nhận chờ Settings tải, xác minh package và lấy vùng cuộn từ hierarchy thật. |
+| GUI startup và Close idle | **PASS** | Chạy `runtime/run_bot.py` với instance tạm và ADB thật: **3/3** form native hiển thị (`form ready`), lần lượt **2,95 / 4,02 / 4,38 giây**; hai lượt `pythonw.exe`, một lượt `python.exe`. Đóng đúng cửa sổ của PID GUI; cả GUI con và launcher mỗi lượt đều exit **0 / 0x00000000**. Không cần terminate, không còn cửa sổ thử, không khởi động worker. |
+| Diagnostics và native teardown idle | **PASS** | **3/3** có `[LAUNCH]`; mỗi file faults đều **0 byte**, không có uncaught/thread crash. Có **4 QtWarningMsg/lượt** về stylesheet của `QTextEdit`; chuỗi stylesheet Activity Log tại `source/crb/form_window.py:284–285` thừa một dấu `}` ở đoạn literal. Không chặn GUI hay exit; không sửa source trong đợt kiểm chứng. |
+| Gesture pinch/zoom trong game | **NOT_RUN** | Vuốt Android Settings chỉ chứng minh UI2 inject và UI phản hồi; không chứng minh pinch trong game hay đường fallback zoom của bot. |
+| Start/Pause/Resume/Stop, Close active, auto-restart | **NOT_RUN** | Không có môi trường được cô lập khỏi gameplay một cách an toàn khi khởi động worker production. Không bấm Start, không đánh trận, không chuyển tài khoản. |
+
+**Đo thời gian mới** (mỗi hàng 6 mẫu; median và khoảng min–max, không so tốc độ với M5 trước):
+
+| Phép đo | Median | Min–max |
+|---|---:|---:|
+| ADB `exec-out screencap -p` + OpenCV decode, batch chính thức | 1.421,42 ms | 1.313,49–1.762,59 ms |
+| Capture + decode, probe bổ sung | 1.347,18 ms | 1.167,53–1.718,09 ms |
+| `Vision.read_loot` cho cả 3 kho, không gồm capture/khởi tạo Vision | 15,16 ms | 14,43–34,18 ms |
+
+**Lỗi trong đợt chạy:** probe cửa sổ ban đầu exit **1** cả 3 lượt, dù stdout có `form ready`: dò HWND trên PID Python venv launcher thay vì PID tiến trình Qt con; instance TEMP cũng không tự tìm thấy ADB trong repo. Các exit **1** là do công cụ thử terminate sau timeout, không phải native crash. Ba lượt xác nhận ở trên tìm HWND trong cây tiến trình, lấy exit riêng từ PID GUI và chỉ thêm thư mục ADB thật vào PATH của tiến trình thử. Không xác nhận lỗi hồi quy UI2 từ kết quả này; không khôi phục vendor.
+
+Chỉ cập nhật báo cáo này. Không sửa source, không tạo test/fixture, không cập nhật baseline, không ghi đè cấu hình người dùng, không thực hiện M6.
+
 ## 13. Lộ trình còn lại
 
 1. Giữ gate tĩnh sau M3 và kiểm output không làm `reports/` bẩn.

@@ -1,0 +1,17 @@
+.......................................................................F:\ForkCOC\Clashofclans-REKTBOT\tools\bench_config.py:8: SyntaxWarning: invalid escape sequence '\S'
+  .venv\Scripts\python.exe -u tools\bench_config.py
+[audit] ERROR: missing baseline file: C:\Users\PC\AppData\Local\Temp\tmp_pf9gm4n\missing.json
+F:\ForkCOC\Clashofclans-REKTBOT\tools\bench_config.py:8: SyntaxWarning: invalid escape sequence '\S'
+  .venv\Scripts\python.exe -u tools\bench_config.py
+[audit] ERROR: corrupt baseline JSON (C:\Users\PC\AppData\Local\Temp\tmp_pf9gm4n\corrupt.json): Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+F:\ForkCOC\Clashofclans-REKTBOT\tools\bench_config.py:8: SyntaxWarning: invalid escape sequence '\S'
+  .venv\Scripts\python.exe -u tools\bench_config.py
+[audit] ERROR: invalid baseline version (C:\Users\PC\AppData\Local\Temp\tmp_pf9gm4n\bad_ver.json): 99
+F:\ForkCOC\Clashofclans-REKTBOT\tools\bench_config.py:8: SyntaxWarning: invalid escape sequence '\S'
+  .venv\Scripts\python.exe -u tools\bench_config.py
+[audit] ERROR: invalid baseline schema (C:\Users\PC\AppData\Local\Temp\tmp_pf9gm4n\bad_rules.json): rules must be an object
+.......F:\ForkCOC\Clashofclans-REKTBOT\tools\bench_config.py:8: SyntaxWarning: invalid escape sequence '\S'
+  .venv\Scripts\python.exe -u tools\bench_config.py
+.F:\ForkCOC\Clashofclans-REKTBOT\tools\bench_config.py:8: SyntaxWarning: invalid escape sequence '\S'
+  .venv\Scripts\python.exe -u tools\bench_config.py
+....
