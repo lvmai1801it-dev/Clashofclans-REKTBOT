@@ -80,13 +80,42 @@ def _home(adb, vision, pause_if_needed):
     return False
 
 
+def _main_hud(vision, frame):
+    return frame is not None and vision.is_home_village(frame) and not vision.is_on_builder_base(frame)
+
+
+def _upgrade_walls_if_ready(adb, vision, cfg, stats, pause_if_needed, storage_max, amounts):
+    """Do not enter the wall menu without stable eligible balances and a verified builder."""
+    start, _stop = walls._fill_limits(cfg)
+    fills = {name: home_storage.fill(amounts[name], storage_max.get(name)) or 0
+             for name in ('gold', 'elixir')}
+    eligible = [name for name, ratio in fills.items() if ratio >= start]
+    print(f'[HOME_CORE] wall gate: start={start:.0%}, eligible={eligible}')
+    if eligible:
+        frame = vision.grab()
+        if not _main_hud(vision, frame):
+            return False
+        settled = home_storage.read_current(vision, frame, storage_max)
+        if any(settled[name] != amounts[name] for name in eligible):
+            print('[HOME_CORE] wall gate: eligible balance not stable')
+            return True
+        free = vision.read_builders_free(frame)
+        if free is None or free < 1:
+            print('[HOME_CORE] wall gate: no verified free builder')
+            return True
+        walls.upgrade_walls(adb, vision, stats, cfg, pause_if_needed, storage_max=storage_max)
+        frame = vision.grab()
+        return vision.is_home_village(frame) and not vision.is_on_builder_base(frame)
+    return True
+
+
 def _prepare(adb, vision, cfg, stats, pause_if_needed, storage_max):
     frame = vision.grab()
-    if frame is None or not vision.is_home_village(frame) or vision.is_on_builder_base(frame):
+    if not _main_hud(vision, frame):
         if not _home(adb, vision, pause_if_needed):
             return False
         frame = vision.grab()
-        if frame is None or not vision.is_home_village(frame) or vision.is_on_builder_base(frame):
+        if not _main_hud(vision, frame):
             return False
     if getattr(vision, 'home_claim_pending', False) is True:
         # Claim briefly replaces the normal HUD with Treasury counters while loot flies.
@@ -116,7 +145,7 @@ def _prepare(adb, vision, cfg, stats, pause_if_needed, storage_max):
             pause_if_needed()
             storage_max.pop(name, None)
             cap, frame = home_storage.read_max(adb, vision, name, amount)
-            if frame is None or not vision.is_home_village(frame) or vision.is_on_builder_base(frame):
+            if not _main_hud(vision, frame):
                 print('[HOME_CORE] PREPARE could not recover the main village HUD')
                 return False
             if cap is not None:
@@ -125,28 +154,8 @@ def _prepare(adb, vision, cfg, stats, pause_if_needed, storage_max):
     full = {name: (ratio >= 1) if (ratio := home_storage.fill(value, storage_max.get(name)))
             is not None else None for name, value in amounts.items()}
     print(f'[HOME_CORE] storage_current={amounts} storage_max={storage_max} full={full}')
-    if cfg.get('UPGRADE_WALLS'):
-        start, _stop = walls._fill_limits(cfg)
-        fills = {name: home_storage.fill(amounts[name], storage_max.get(name)) or 0
-                 for name in ('gold', 'elixir')}
-        eligible = [name for name, ratio in fills.items() if ratio >= start]
-        print(f'[HOME_CORE] wall gate: start={start:.0%}, eligible={eligible}')
-        if eligible:
-            frame = vision.grab()
-            if frame is None or not vision.is_home_village(frame) or vision.is_on_builder_base(frame):
-                return False
-            settled = home_storage.read_current(vision, frame, storage_max)
-            if any(settled[name] != amounts[name] for name in eligible):
-                print('[HOME_CORE] wall gate: eligible balance not stable')
-                return True
-            free = vision.read_builders_free(frame)
-            if free is None or free < 1:
-                print('[HOME_CORE] wall gate: no verified free builder')
-                return True
-            walls.upgrade_walls(adb, vision, stats, cfg, pause_if_needed, storage_max=storage_max)
-            frame = vision.grab()
-            return vision.is_home_village(frame) and not vision.is_on_builder_base(frame)
-    return True
+    return not cfg.get('UPGRADE_WALLS') or _upgrade_walls_if_ready(
+        adb, vision, cfg, stats, pause_if_needed, storage_max, amounts)
 
 
 @debug_log.debug_trace('home')

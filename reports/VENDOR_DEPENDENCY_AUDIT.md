@@ -58,8 +58,8 @@ không module nào khác). Chuỗi khởi tạo `_ensure_uiautomator2_ready()` (
 4. Nếu external không có: `import uiautomator2` bình thường từ pip package (dòng 135-144);
    vẫn patch resource lookup để dùng external asset nếu có.
 
-`.venv\Lib\site-packages\uiautomator2` **tồn tại** (pip fallback hoạt động) — verify bằng test
-thư mục, không chạy code.
+**VERIFIED (kiểm tra thư mục trong đợt audit trước):** `.venv\Lib\site-packages\uiautomator2` tồn tại;
+điều đó chỉ xác nhận có package cục bộ, không xác nhận fallback đã nạp asset hoặc zoom thành công.
 
 ## 4. Runtime callers (ai dùng ui2_zoom)
 
@@ -96,14 +96,10 @@ Chức năng dùng: `zoom_out`, `zoom_out_multi`, `zoom_out_verified`, `zoom_out
 
 ## 6. Có cần duy trì bản vendor? (đánh giá)
 
-**Cần — KEEP.** Lý do:
-1. Không thể chỉ dựa pip package: bot **frozen/app bundle** (macOS .app, .deb) không cài pip trong
-   app; loader đọc external dir trước pip (ui2_zoom.py:127-144). CI buildUnix đóng gói thư mục
-   runtime/ nguyên vẹn — vendor code phải có sẵn trong package.
-2. Vendor giúp bot hoạt động khi pip install thất bại (launcher offline) — ui2_zoom vẫn chạy
-   external code; chỉ asset binary (apk/jar) thiếu thì lấy từ pip.
-3. Bản sửa thật sự chỉ 1 file (và là no-op), tức vendor hiện **gần như pristine** — chi phí
-   maintain thấp; không cần nâng cấp/đổi cách.
+**KEEP trong M2.5; không gỡ hoặc sửa vendor.**
+1. **VERIFIED (đọc mã):** `.app` và `.deb` đóng gói payload/launcher, chạy qua `launcher/bootstrap.sh` để tạo/tái dùng `.crb/venv` Python 3.12 và cài dependency khi cần. Đây không phải gói Python frozen (`tools/build_unix_packages.py`, `launcher/user_install.sh:49`, `launcher/bootstrap.sh:54–81`).
+2. **VERIFIED (đọc mã):** loader ưu tiên source vendor; APK/JAR không được Git theo dõi, có nhánh fallback tới asset trong pip package. Source vendor không thay thế thư viện phụ thuộc hay các binary bị thiếu.
+3. **INFERRED:** môi trường đã cài đủ dependency và asset có thể chạy không cần tải lại; vendor một mình không bảo đảm cài mới offline hoặc chạy khi pip install thất bại.
 
 **Đề xuất kỹ thuật (không làm trong phase này):**
 - `core.py` — SIMPLIFY: hoàn upstream (no-op patch) hoặc giữ nguyên nếu muốn giữ comment tại chỗ.
@@ -112,9 +108,8 @@ Chức năng dùng: `zoom_out`, `zoom_out_multi`, `zoom_out_verified`, `zoom_out
 - `__pycache__` trong vendor — DELETE_CANDIDATE (cleanup có kiểm soát, phải chắc `.gitignore`
   đã che; hiện không track nên an toàn về git).
 
-## 7. Đã xác minh vs NOT_RUN
+## 7. VERIFIED / INFERRED / NOT_RUN
 
-- **Đã xác minh**: diff byte-level toàn bộ 35 file upstream (wheel PyPI), file git-track,
-  loader code + callers + tầng Dune, license từ METADATA wheel.
-- **NOT_RUN**: chạy thật `_ensure_uiautomator2_ready()` trên emulator (cấm trong phase audit);
-  xác nhận APK/jar thực sự tải được từ pip khi thiếu (chỉ verify thư mục site-packages tồn tại).
+- **VERIFIED (đợt audit trước):** diff byte-level 35 file upstream, trạng thái git-track, loader/callers và license từ metadata wheel.
+- **INFERRED:** điều kiện offline phụ thuộc cache, dependency và binary asset có sẵn; không kết luận hỗ trợ offline.
+- **NOT_RUN:** cài mới/khởi chạy offline trên máy sạch; chạy `_ensure_uiautomator2_ready()` và kiểm chứng nạp APK/JAR từ fallback pip trên emulator.

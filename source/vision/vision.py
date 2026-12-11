@@ -320,8 +320,7 @@ class Vision:
         return found, matches, scores
 
     def detect_tabs(A, screen=None):
-        if screen is None:
-            screen = A.grab()
+        screen = A.grab() if screen is None else screen
         if screen is None:
             return {}
         h, w, _c = screen.shape

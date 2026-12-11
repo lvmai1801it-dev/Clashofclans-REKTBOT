@@ -509,23 +509,9 @@ def deploy_reward_troop(vision, kind):
 NO_TROOPS = 'no_troops'
 
 
-def run_attack(adb, vision, active_config=None):
-    v = vision
-    v.event_flanks = ()   # each battle starts with no plan, even after a failed attack
-    v.event_popup_captured = False
-    v.event_ring = {}
-    set_attack_runtime_settings(active_config)
-    print('=== ALLTROOPS ATTACK START ===')
-    tabs = v.detect_tabs() or {}
-    if not any(name.startswith(('troop_', 'event_')) for name in tabs):
-        return NO_TROOPS
-    snapshot = read_battle_snapshot(v, tabs, prefixes=('troop_', 'event_'), log_prefix='ALLTROOPS')
-    th_pos = v.get_townhall_pos() or BASE_CENTRE
-
+def _plan_attack(frame0, th_pos, active_config):
+    """Build and log the ONNX deployment plan before any troop is deployed."""
     source = []
-    frame0 = v.grab()
-    rage = tabs.get('spell_rage')
-    initial_rage = v.read_troop_count(rage, frame0) if rage and frame0 is not None else None
     ring = deploy_zone.deploy_ring(frame0, center=(int(th_pos[0]), int(th_pos[1])),
                                    source_log=source, allow_fallback=False)
     zone_mask = deploy_zone.last_mask()
@@ -543,6 +529,26 @@ def run_attack(adb, vision, active_config=None):
                            render=lambda canvas: _draw_classes_debug(canvas, deploy_zone.last_classes()))
     print(f'[ALLTROOPS] {note} | directions requested={want} effective={len(sides)}'
           f' sides={side} total={len(ring)} points={len(points)}')
+    return ring, center, want, sides, side, points, zone_mask
+
+
+def run_attack(adb, vision, active_config=None):
+    v = vision
+    v.event_flanks = ()   # each battle starts with no plan, even after a failed attack
+    v.event_popup_captured = False
+    v.event_ring = {}
+    set_attack_runtime_settings(active_config)
+    print('=== ALLTROOPS ATTACK START ===')
+    tabs = v.detect_tabs() or {}
+    if not any(name.startswith(('troop_', 'event_')) for name in tabs):
+        return NO_TROOPS
+    snapshot = read_battle_snapshot(v, tabs, prefixes=('troop_', 'event_'), log_prefix='ALLTROOPS')
+    th_pos = v.get_townhall_pos() or BASE_CENTRE
+
+    frame0 = v.grab()
+    rage = tabs.get('spell_rage')
+    initial_rage = v.read_troop_count(rage, frame0) if rage and frame0 is not None else None
+    ring, center, want, sides, side, points, zone_mask = _plan_attack(frame0, th_pos, active_config)
     if not points:
         print('[ALLTROOPS] no valid ONNX side; deployment skipped')
         return 'alltroops'

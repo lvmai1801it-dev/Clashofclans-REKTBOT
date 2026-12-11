@@ -68,11 +68,11 @@ Hàm/class dài nhất (audit index, CC=1 là class lớn; CC cao chỉ ở hàm
 
 ## 3. Entrypoints
 
-41 file .py có `if __name__ == '__main__'`. Nhóm theo vai trò:
+Số 41 file `.py` có khối `__main__` là số đếm lịch sử; chưa đếm lại trong M2.5. Nhóm theo vai trò:
 
 | Nhóm | Files |
 |---|---|
-| Runtime bootstrap (production) | `runtime/run_bot.py` (200 LOC — không có khối `__main__`, được Start script gọi `python run_bot.py`) |
+| Runtime bootstrap (production) | **VERIFIED (đọc mã):** `runtime/run_bot.py` (200 LOC): `def main()` ở dòng 130, khối `if __name__ == "__main__":` ở dòng 198 gọi `_finish_update_first()` rồi `main()` (199–200). Start script gọi `python run_bot.py`. |
 | Ứng dụng / CLI nội bộ | `source/main.py`, `source/test_switch_cases.py`, `source/crb/settings_catalog.py`, `source/updates/engine.py` (CLI verify/install-dir cho CI) |
 | Dev tools | 20 file trong `tools/` (audit, bench_config, build_unix_packages, build_update, check_runtime_report, crop_templates, glyph_trainer, live_adb_check, live_bb_only, live_main_handoff, live_main_ocr_fail, live_runtime_test, live_set_bb_only, test_main_handoff, test_wall_thresholds, win32_capture_fixture, win32_capture_research, ci_smoke...) |
 | Tests | 18 file `tests/test_*.py` |

@@ -181,6 +181,12 @@ def _mask_center(cls, shape):
     return (float(centroids[i][0]), float(centroids[i][1]))
 
 
+def _validated_ring(frame, candidates, mask):
+    ring = _dedupe(candidates)
+    raw = len(ring)
+    return [p for p in ring if is_safe_point(p, frame.shape, mask)], raw
+
+
 def deploy_ring(frame, center=None, source_log=None, *, allow_fallback=True):
     """[(x, y), ...] drop points just outside the forbidden zone, ordered around the base.
 
@@ -205,26 +211,21 @@ def deploy_ring(frame, center=None, source_log=None, *, allow_fallback=True):
         if geo is not None and all(abs(geo[0] - c[0]) + abs(geo[1] - c[1]) > 2 for c in centers):
             centers.append(geo)
         for c in centers:
-            ring_c = _dedupe(_onnx_ring(frame, c, mask))
-            valid_c = [p for p in ring_c if is_safe_point(p, frame.shape, mask)]
+            valid_c, raw_c = _validated_ring(frame, _onnx_ring(frame, c, mask), mask)
             if len(valid_c) > len(points):
-                points, raw, origin = valid_c, len(ring_c), c
+                points, raw, origin = valid_c, raw_c, c
         if len(points) >= MIN_RING_POINTS:
             source = f'deploy_zone.onnx ({len(points)} points)'
 
     if not allow_fallback and len(points) < MIN_RING_POINTS:
         points = []
     if allow_fallback and len(points) < MIN_RING_POINTS:
-        red = _dedupe(_redline_ring(frame))
-        raw = len(red)
-        points = [p for p in red if is_safe_point(p, frame.shape, mask)]
+        points, raw = _validated_ring(frame, _redline_ring(frame), mask)
         if len(points) >= MIN_RING_POINTS:
             source = f'red line ({len(points)} points)'
 
     if allow_fallback and len(points) < MIN_RING_POINTS:
-        edge = _dedupe(_edge_ring())
-        raw = len(edge)
-        points = [p for p in edge if is_safe_point(p, frame.shape, mask)]
+        points, raw = _validated_ring(frame, _edge_ring(), mask)
         if points:
             source = f'outer deploy edges (fallback, {len(points)} points)'
 

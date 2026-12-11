@@ -85,7 +85,7 @@ def _top(rgb, *, tool=False):
 
 def _pixels_match(frame, rgb):
     return (frame is not None and frame.shape == (732, 860, 3) and frame.dtype == np.uint8
-            and bool(np.all(frame[16:-16:32, 16:-16:32] == rgb[::-1])))
+            and bool(np.all(frame == rgb[::-1])))
 
 
 def _matrix_row(name, hwnd, rgb, expected=''):
@@ -168,8 +168,8 @@ def _discovery(windows):
 
 def _benchmark(hwnd, samples):
     # Warm up each backend before counting resources and recording timings.
-    for backend in wc.BACKENDS:
-        wc.capture(hwnd, backend)
+    warmup = {backend: _pixels_match(wc.capture(hwnd, backend)[0], _A)
+              for backend in wc.BACKENDS}
     before = wc.gui_resource_counts()
     results = {}
     for backend in wc.BACKENDS:
@@ -177,7 +177,8 @@ def _benchmark(hwnd, samples):
         durations = sorted(info['duration_ms'] for _, info in runs)
         results[backend] = {'samples_ms': durations, 'median_ms': median(durations),
                             'p95_ms': durations[(95 * samples + 99) // 100 - 1],
-                            'correct': sum(_pixels_match(frame, _A) for frame, _ in runs)}
+                            'correct': sum(_pixels_match(frame, _A) for frame, _ in runs),
+                            'warmup_correct': warmup[backend]}
     return results, before, wc.gui_resource_counts()
 
 
@@ -195,7 +196,7 @@ def _resources(proc):
 
 
 def _soak(backend, captures, seconds=None):
-    """W5 soak on a counter fixture: repaint per capture, verify sampled pixels, never keep frames.
+    """W5 soak on a counter fixture: repaint per capture, verify all pixels, never keep frames.
 
     Resource snapshots at 0/10/20/.../100% so a slow leak shows as a trend, not just endpoints."""
     import psutil
@@ -209,13 +210,13 @@ def _soak(backend, captures, seconds=None):
     api_failures = black_frames = incorrect = 0
     milestones = []
     counter = 0
-    deadline = _time.time() + seconds if seconds else None
-    started_at = _time.time()
+    started_at = _time.monotonic()
+    deadline = started_at + seconds if seconds else None
     try:
         milestones.append({'at_captures': 0, **_resources(proc)})
         next_mark = max(1, captures // 10) if captures else 50
         while True:
-            if seconds and _time.time() >= deadline:
+            if seconds and _time.monotonic() >= deadline:
                 break
             if captures and counter >= captures:
                 break
@@ -232,20 +233,30 @@ def _soak(backend, captures, seconds=None):
             counter += 1
             if counter % next_mark == 0 or (seconds and counter % 1000 == 0):
                 milestones.append({'at_captures': counter,
-                                   'elapsed_s': round(_time.time() - started_at, 1),
+                                   'elapsed_s': round(_time.monotonic() - started_at, 1),
                                    **_resources(proc)})
-        milestones.append({'at_captures': counter, 'elapsed_s': round(_time.time() - started_at, 1),
+        milestones.append({'at_captures': counter, 'elapsed_s': round(_time.monotonic() - started_at, 1),
                            **_resources(proc)})
     finally:
         window.close()
         QApplication.sync()
+    # Allow measured Qt/USER queue and RSS warm-up fluctuation, not GDI handle growth.
+    checks = {
+        'gdi_flat': all(m['gdi'] == milestones[0]['gdi'] for m in milestones),
+        'user_span_at_most_8': max(m['user'] for m in milestones) - min(m['user'] for m in milestones) <= 8,
+        'rss_growth_at_most_5_mb': max(m['rss_mb'] for m in milestones) - milestones[0]['rss_mb'] <= 5,
+        'rss_post_warmup_growth_at_most_2_mb': max(m['rss_mb'] for m in milestones[1:]) - milestones[1]['rss_mb'] <= 2,
+    }
+    complete = counter > 0 and (not captures or counter == captures)
+    ok = complete and not (api_failures or black_frames or incorrect) and all(checks.values())
     ordered = sorted(durations)
-    return {'backend': backend, 'captures': counter, 'api_failures': api_failures,
+    return {'status': 'PASS' if ok else 'FAIL', 'resource_checks': checks,
+            'backend': backend, 'captures': counter, 'api_failures': api_failures,
             'black_frames': black_frames, 'incorrect_pixels': incorrect,
             'median_ms': median(ordered) if ordered else None,
             'p95_ms': _percentile(ordered, 95), 'p99_ms': _percentile(ordered, 99),
             'min_ms': ordered[0] if ordered else None, 'max_ms': ordered[-1] if ordered else None,
-            'duration_s': round(_time.time() - started_at, 1), 'milestones': milestones}
+            'duration_s': round(_time.monotonic() - started_at, 1), 'milestones': milestones}
 
 
 def _freshness(windows):
@@ -263,14 +274,16 @@ def _freshness(windows):
     b, bh = fresh_window()
     sequence = []
     for n in range(30):
-        for w, hwnd, tag in ((a, ah, 'A'), (b, bh, 'B')):
-            w.set_counter(n)
+        for slot, (w, hwnd, tag) in enumerate(((a, ah, 'A'), (b, bh, 'B'))):
+            encoded = 2 * n + slot  # disjoint colour sequences expose HWND swaps
+            w.set_counter(encoded)
             frame, info = wc.capture(hwnd, wc.PRINTWINDOW_FULL)
-            sequence.append({'counter': n, 'window': tag,
-                             'match': _pixels_match(frame, counter_rgb(n)),
+            sequence.append({'counter': n, 'window': tag, 'expected_rgb': counter_rgb(encoded),
+                             'match': _pixels_match(frame, counter_rgb(encoded)),
                              'reason': info['reason']})
-    rows['counter_sequence'] = {'checked': len(sequence),
-                                'matched': sum(1 for s in sequence if s['match']),
+    matched = sum(s['match'] for s in sequence)
+    rows['counter_sequence'] = {'status': 'PASS' if matched == len(sequence) else 'FAIL',
+                                'checked': len(sequence), 'matched': matched,
                                 'stale_or_wrong': [s for s in sequence if not s['match']][:3]}
 
     a.resize(400, 300)
@@ -292,25 +305,34 @@ def _freshness(windows):
     parent.setFixedSize(900, 780)
     parent.show()
     windows.append(parent)
-    _place(parent, 120, 120, (900, 780))
-    child.setFixedSize(860, 732)
-    child.move(20, 24)
+    phwnd = _place(parent, 120, 120, (900, 780))
     child.show()
+    chwnd = _place(child, 20, 24)
     child.set_counter(42)
-    chwnd = int(child.winId())
+    frame, info = wc.capture(chwnd, wc.PRINTWINDOW_FULL)
+    rows['parent_visible'] = {'status': 'PASS' if _pixels_match(frame, counter_rgb(42)) else 'FAIL',
+                              'reason': info['reason']}
+
     parent.showMinimized()
     QApplication.sync()
     frame, info = wc.capture(chwnd, wc.PRINTWINDOW_FULL)
-    rows['minimized_parent'] = {'status': 'PASS' if frame is None else 'FAIL',
-                                'reason': info['reason'], 'state': wc.window_state(chwnd)}
+    state, parent_state = wc.window_state(chwnd), wc.window_state(phwnd)
+    rejected = frame is None and info['reason'] in ('minimized', 'hidden_window', 'black_frame')
+    rows['minimized_parent'] = {
+        'status': 'PASS' if parent_state['minimized'] and state['valid'] and rejected else 'FAIL',
+        'reason': info['reason'], 'state': state, 'parent_state': parent_state,
+    }
     parent.showNormal()
     _place(parent, 120, 120, (900, 780))
     child.set_counter(43)
     parent.hide()
     QApplication.sync()
     frame, info = wc.capture(chwnd, wc.PRINTWINDOW_FULL)
-    rows['hidden_parent'] = {'status': 'PASS' if frame is None else 'FAIL',
-                             'reason': info['reason'], 'state': wc.window_state(chwnd)}
+    state, parent_state = wc.window_state(chwnd), wc.window_state(phwnd)
+    rejected = frame is None and info['reason'] == 'hidden_window'
+    hidden = parent_state['valid'] and not parent_state['visible'] and state['valid']
+    rows['hidden_parent'] = {'status': 'PASS' if hidden and rejected else 'FAIL',
+                             'reason': info['reason'], 'state': state, 'parent_state': parent_state}
     parent.show()
     _place(parent, 120, 120, (900, 780))
     child.set_counter(44)
@@ -322,7 +344,6 @@ def _freshness(windows):
     frame, info = wc.capture(chwnd, wc.PRINTWINDOW_FULL)
     rows['parent_destroyed'] = {'status': 'PASS' if frame is None and info['reason'] == 'invalid_hwnd'
                                 else 'FAIL', 'reason': info['reason']}
-    rows['dpi_awareness_restored'] = wc.thread_dpi_awareness()
     return rows
 
 
@@ -338,6 +359,8 @@ def main():
                         help='limit --soak-captures to one backend')
     parser.add_argument('--freshness', action='store_true', help='run the W5 freshness checks')
     args = parser.parse_args()
+    if min(args.soak_captures, args.soak_seconds) < 0:
+        parser.error('soak counts and durations must not be negative')
     app = QApplication([])
     if app.platformName() != 'windows':
         raise SystemExit('Use the Windows Qt platform on an interactive desktop.')
@@ -351,31 +374,30 @@ def main():
         scale = {96: '100%', 120: '125%', 144: '150%'}.get(dpi)
         visible_ok = all(x['status'] == 'PASS' for x in rows[0]['backends'].values())
         report = dict(matrix=rows, timings=timings, qt_awareness_before=awareness,
-                      qt_awareness_after=wc.thread_dpi_awareness(), fixture_dpi=dpi,
+                      fixture_dpi=dpi,
                       scaling={key: ('PASS' if visible_ok else 'FAIL') if key == scale else 'NOT_RUN'
                                for key in ('100%', '125%', '150%')},
                       resources_before=before, resources_after=after)
         report['discovery'] = _discovery(windows)
         ok = all(result['status'] == 'PASS' for row in rows for result in row['backends'].values())
-        ok = ok and before == after and all(r['correct'] == args.samples for r in timings.values())
-        ok = ok and report['qt_awareness_after'] == awareness and rows[3]['ws_ex_toolwindow']
+        ok = ok and before == after and all(r['warmup_correct'] and r['correct'] == args.samples
+                                           for r in timings.values())
+        ok = ok and scale is not None and rows[3]['ws_ex_toolwindow']
         ok = ok and report['discovery']['status'] == 'PASS'
-        report['status'] = 'PASS' if ok else 'FAIL'
         if args.freshness:
-            report['freshness'] = _freshness(windows)
-            fresh = report['freshness']
-            seq = fresh['counter_sequence']
-            fresh_ok = seq['matched'] == seq['checked']
-            fresh_ok = fresh_ok and all(fresh[k]['status'] == 'PASS' for k in
-                                        ('resized_400x300', 'resize_back', 'parent_restored',
-                                         'parent_destroyed'))
-            report['status'] = 'PASS' if ok and fresh_ok else 'FAIL'
+            fresh = report['freshness'] = _freshness(windows)
+            ok = ok and all(check['status'] == 'PASS' for check in fresh.values())
         if args.soak_captures:
             targets = (args.soak_backend,) if args.soak_backend else wc.BACKENDS
             report['soak_captures'] = {backend: _soak(backend, args.soak_captures)
                                        for backend in targets}
+            ok = ok and all(r['status'] == 'PASS' for r in report['soak_captures'].values())
         if args.soak_seconds:
             report['soak_seconds'] = _soak(wc.PRINTWINDOW_FULL, 0, seconds=args.soak_seconds)
+            ok = ok and report['soak_seconds']['status'] == 'PASS'
+        report['qt_awareness_after'] = wc.thread_dpi_awareness()
+        ok = ok and report['qt_awareness_after'] == awareness
+        report['status'] = 'PASS' if ok else 'FAIL'
         text = json.dumps(report, indent=2)
         if args.report:
             args.report.write_text(text + '\n', encoding='utf-8')

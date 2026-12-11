@@ -484,7 +484,6 @@ def _check_compact_display(vision=None):
     loading_seen = False
     home_seen = False
     home_lost = False
-    bb_seen = False
     menu_seen = False
     reward_seen = False
     previous_resources = None
@@ -582,9 +581,7 @@ def _check_compact_display(vision=None):
         elif vision.is_on_builder_base(frame):
             # Mode is not known yet at this point; main() decides after loading the profile
             # (BB_ONLY). Report it instead of sailing home here.
-            if not bb_seen:
-                print('[860x732] Builder Base detected at startup (mode decided after profile load).')
-                bb_seen = True
+            print('[860x732] Builder Base detected at startup (mode decided after profile load).')
             reason = 'builder_base'
             break
         if time.monotonic() >= deadline or time.monotonic() >= hard_deadline:
@@ -614,6 +611,17 @@ def _check_compact_display(vision=None):
             break
         time.sleep(1)
     return reason == 'ready', reason
+
+
+def _switch_after_battle_quota(profile_manager, vision, recovery, clan_games):
+    """A requested switch only succeeds after a different profile's handoff is confirmed."""
+    previous_index = current_profile_index
+    switched = check_and_switch_profile_if_needed(
+        profile_manager, adb, vision, global_config, recovery, clan_games, force=True)
+    if not switched or previous_index == current_profile_index or _home_handoff_blocked(active_config):
+        print('[PROFILE] Switch not verified after battle quota; stopping')
+        return False
+    return True
 
 
 def main(stats):
@@ -1222,19 +1230,15 @@ def main(stats):
                     max_cycles=quota,
                 )
                 if result == 'SWITCH_PROFILE':
-                    previous_index = current_profile_index
-                    switched = check_and_switch_profile_if_needed(
-                        profile_manager, adb, vision, global_config, recovery, clan_games, force=True)
-                    if not switched or previous_index == current_profile_index or _home_handoff_blocked(active_config):
-                        print('[PROFILE] Switch not verified after battle quota; stopping')
+                    if not _switch_after_battle_quota(profile_manager, vision, recovery, clan_games):
                         BotControl.end_session()
                         break
                     continue
-                if result == 'RECOVERY' and quota:
-                    print('[PROFILE] Uncertain home cycle; stopping instead of resetting the battle quota')
-                    BotControl.end_session()
-                    break
                 if result == 'RECOVERY':
+                    if quota:
+                        print('[PROFILE] Uncertain home cycle; stopping instead of resetting the battle quota')
+                        BotControl.end_session()
+                        break
                     recovery.run(adb, vision, pause_if_needed)
                     time.sleep(2)
                     continue

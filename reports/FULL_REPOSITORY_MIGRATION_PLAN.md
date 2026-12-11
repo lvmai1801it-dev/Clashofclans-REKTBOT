@@ -85,7 +85,11 @@
 | 4.9 | `make_art.py` render wizard BMP từ logo (dev tool, cần PySide6 offscreen) | make_art.py:1-53 | none | **KEEP** |
 | 4.10 | bootstrap.ps1: `Start-Sleep -Seconds 2` sau Start-Process (106-108) — chỉ để in thông báo; `Read-Host` trong catch (116) — interactive OK vì chạy từ .bat double-click | bootstrap.ps1 | none | **KEEP** |
 | 4.11 | CI macOS test dùng `--no-launch` + ci_smoke; Linux tương tự; tag phải khớp VERSION | build-installers.yml:33-37,88-93,129-135 | none | **KEEP** |
-| 4.12 | bootstrap.sh `nohup ... >/dev/null 2>&1 &` — stdout launcher mất; diagnostics log của run_bot bù lại | bootstrap.sh:97 | Thấp | **KEEP** |
+| 4.12 | bootstrap.sh `nohup ... >/dev/null 2>&1 &` — stdout/stderr bị chuyển hướng; diagnostics chỉ có sau khi `run_bot.py` mở file log | bootstrap.sh:97; run_bot.py:80–93,147 | Không bao phủ lỗi xảy ra trước `_open_diagnostics()` | **KEEP** |
+
+**VERIFIED (đọc mã):** `.app` và `.deb` là gói launcher/payload, không phải bản Python frozen. `.app` gọi `user_install.sh` khi cài hoặc `bootstrap.sh` khi dùng lại; `.deb` gọi `user_install.sh`. `user_install.sh:49` chuyển sang `bootstrap.sh`; script này tạo/tái dùng `.crb/venv` Python 3.12 và cài yêu cầu khi cần (`tools/build_unix_packages.py:77–95,119–126`; `launcher/bootstrap.sh:13,54–81`). `--no-launch` phục vụ kiểm tra setup và không phải bằng chứng chạy GUI đầy đủ.
+
+**INFERRED:** Lần cài mới có thể cần mạng hoặc cache/asset đã chuẩn bị; không có bằng chứng vendor bảo đảm chạy offline. **NOT_RUN:** cài và chạy `.app`/`.deb` end-to-end trên máy sạch trong lượt rà soát này.
 
 ## 3. RESOURCE AUDIT (Task 5)
 
@@ -227,7 +231,7 @@ Nguyên tắc: **không ép di chuyển để đẹp thư mục**; chỉ MOVE kh
   (`scratch_unittest.log`) cho thấy **tới điểm ngắt chưa có test nào FAIL** (các dòng
   `[audit] ERROR: ...` là stderr kỳ vọng của `test_audit_tool.py`). Bỏ dở theo yêu cầu, không tốn
   thêm token. M3 phải chạy `validate.bat` trọn vẹn trước khi merge.
-- **Audit gate đỏ (đã biết, không che)**: `tools/audit.py` BLOCKING vs baseline từ commit
-  `c424627` sẵn có — CC `main.main` 121→124, CC `_check_compact_display` 36→37 (156 dòng),
-  `vision.py` 1840→1846 dòng, `upgrade_walls` 129 dòng. Phase này **không update baseline**
-  (đúng quy tắc); M3 phải xử lý các mức này (fix hoặc `--update-baseline` tường minh khi chấp nhận nợ).
+- **Audit gate lịch sử:** Các số dưới đây thuộc công việc trước M2.5, không phải lần đo HEAD hiện tại.
+  Tại `c424627`, báo cáo ban đầu ghi CC `main.main` 121→124, CC `_check_compact_display` 36→37 (156 dòng),
+  `vision.py` 1840→1846 dòng, `upgrade_walls` 129 dòng. Xem `QUALITY_GATE_RECOVERY_M2_5.md`
+  để biết kết quả đo lại và blocker còn lại trước M3. Không cập nhật baseline để bỏ qua vi phạm.

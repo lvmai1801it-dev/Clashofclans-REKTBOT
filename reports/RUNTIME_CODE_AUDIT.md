@@ -13,9 +13,9 @@
 |---|---|---|---|---|
 | 1.1 | run_bot đặt app root, **chdir về instance dir** trước khi import module bot | run_bot.py:29-37 (`DATA = CRB_INSTANCE_DIR or RUNTIME`, `APP_LAUNCH_DIR`, `os.chdir(DATA)`, `sys.path.insert(SOURCE)`) | none | **KEEP** |
 | 1.2 | `UIAUTOMATOR2_DATA` env set theo `runtime/Tools/uiautomator2_data` | run_bot.py:35 | none — khớp loader ui2_zoom.py:27-49 | **KEEP** |
-| 1.3 | Diagnostics mở **trước** khi import module bot (`_open_diagnostics` trong `main()`, trước `crb.app`) | run_bot.py:147 → `from PySide6...` sau đó | none | **KEEP** |
+| 1.3 | `main()` mở diagnostics trước khi import module bot | **VERIFIED (đọc mã):** `def main()` tại dòng 130; `_open_diagnostics()` tại 147; guard `if __name__ == "__main__":` tại 198 gọi update hook rồi `main()` | Không bao phủ lỗi trước `_open_diagnostics()` | **KEEP** |
 | 1.4 | GUI tạo qua `crb.app.run(hook)`; loop rebuild window khi đổi ngôn ngữ | app.py:77-88 (`while True: WindowClass() → hook → show → exec`) | none | **KEEP** |
-| 1.5 | App thoát bằng `os._exit(code)` sau `faulthandler.disable()` + 0.5 s sleep | app.py:95-102 | Giải pháp có chủ đích cho AV teardown của uiautomator2 reader (comment 91-94) | **KEEP** |
+| 1.5 | App gọi `os._exit(code)` sau `faulthandler.disable()` + 0,5 s sleep | app.py:91–102 | **VERIFIED (đọc mã):** workaround hiện có, không phải bằng chứng lỗi teardown đã được giải quyết | **KEEP** |
 
 ## 2. Update recovery
 
@@ -34,13 +34,13 @@
 
 | Kênh | File | Bằng chứng |
 |---|---|---|
-| **Pre-session** (trước khi debug session bắt đầu) | `logs/diagnostics-<stamp>.log` + `logs/faults-<stamp>.log` | run_bot.py:80-93 (`diag()` lock-guarded, append, line-buffered), 84-85 (faulthandler) |
+| **Diagnostics cấp process** (trước và trong debug session) | `logs/diagnostics-<stamp>.log` + `logs/faults-<stamp>.log` | run_bot.py:80–93 (diagnostics lock-guarded, append, line-buffered; fault handler), 111–127 (worker), 149–155 (Qt), 172,176 (status/finished) |
 | **Session log** (stdout tee) | `logs/log-<stamp>.txt` | bot_worker.py:120-130 (`resolve_writable_path('logs/log-...')`, TeeStream) |
 | **Feature debug** (unified debug system) | `logs/log-<stamp>_<uuid>/debug.log` + images | debug_log.py:106-160 (`_event`, `debuglog`, `debuglog_img`; MAX_EVENTS 10k, MAX_BYTES 64 MB, DEBUG_MAX_IMAGES), prune 7 ngày (49-58 + bot_worker.py:120) |
 
 | # | Finding | Bằng chứng | Rủi ro | Đề xuất |
 |---|---|---|---|---|
-| 3.1 | `diag()` chỉ hoạt động **khi chưa** có debug session (multiprocessing children re-import không log) | run_bot.py:43 comment + 88-90 (`if _diag is None: return`) | none | **KEEP** — đúng yêu cầu "không xóa diagnostic log phục vụ startup crash" |
+| 3.1 | `diag()` vẫn hoạt động trong session; chỉ bỏ qua khi `_diag is None` | **VERIFIED (đọc mã):** `_diag` ban đầu `None`, được mở trong `main()`; không phụ thuộc trạng thái debug session; process con chỉ re-import không tự mở log | Không suy ra mọi lỗi native được log | **KEEP** |
 | 3.2 | `diag("STATUS", s)` mirror toàn bộ `worker.status` vào diagnostics log | run_bot.py:172 | Thấp — dư I/O khi bot chạy, nhưng hữu ích khi không có session log | **KEEP** (có thể gate theo flag sau) |
 | 3.3 | Qt warnings/criticals vào diag qua `qInstallMessageHandler` | run_bot.py:149-155 | none | **KEEP** |
 | 3.4 | `win32_capture.capture` ghi `debuglog` + `debuglog_img` mỗi lần capture | win32_capture.py:331-335 | Thấp — chỉ tốn khi DEBUG_IMAGE bật (debug_log chỉ ghi khi `_session` active) | **KEEP** |
@@ -82,7 +82,7 @@ ghi `diag("BOT", "worker started"/"worker returned normally")`, `diag("BOT-CRASH
 
 Đánh giá: ba tầng **không trùng lặp logic** (đơn vị thời gian và loại lỗi khác nhau); counters
 độc lập. Rủi ro chồng lấn: tầng app restart trong khi tầng worker vẫn recover — nhưng tầng app
-chỉ chạy sau khi worker `finished` (worker đã raise quá hạn). **KEEP**.
+chỉ đăng ký hẹn giờ sau khi worker `finished`. **VERIFIED (đọc mã):** hook bỏ qua lúc `user_stop` đã bật; callback `QTimer.singleShot(30000, win.start_bot)` không kiểm tra lại cờ tại điểm hẹn. **INFERRED:** Stop/Close sau khi đã lên lịch cần kiểm chứng riêng. **NOT_RUN:** tương tác Stop/Close với auto-restart bật, gồm tình huống hẹn giờ đang chờ. Harness `validate_runtime.bat` chỉ chạy `startup,lifecycle`, không chứng minh đường đi này. **KEEP** trong M2.5.
 
 ## 7. Stop/Close lifecycle
 
@@ -131,17 +131,16 @@ run_bot.py:136-146: `--headless` → `QT_QPA_PLATFORM=offscreen`, `CRB_HEADLESS=
 
 ## 11. Native crash handling
 
-- `faulthandler.enable(faults, all_threads=True)` (run_bot.py:84-85) — ghinative traceback vào
-  `logs/faults-<stamp>.log`, phục vụ crash **trước** debug session. **KEEP** (đúng yêu cầu bảo lưu).
-- app.py:97-101: disable faulthandler trước `os._exit` để không log AV teardown (AV đã biết,
-  validate_runtime.bat:39-47 ghi 0xC0000005 / 0xC0000409 là PASS_WITH_WARNING, có mốc
-  reports/AGENT1_QUALITY_GATE.md).
+- `faulthandler.enable(faults, all_threads=True)` (run_bot.py:84–85) — ghi native traceback vào
+  `logs/faults-<stamp>.log` khi handler còn được bật, cả trước lẫn trong debug session. **KEEP**.
+- **VERIFIED (đọc mã):** `app.py:97–101` tắt faulthandler trước `os._exit`; `validate_runtime.bat` nhận diện hai mã teardown `0xC0000005` / `0xC0000409` là `PASS_WITH_WARNING` khi dữ liệu harness đạt.
+  Workaround hiện có không chứng minh native teardown sạch. Nguyên nhân/khắc phục triệt để vẫn chưa giải quyết; mã thoát thực tế của lượt M2.5 ghi trong báo cáo gate.
 
 ## 12. Log trùng lặp — kết luận
 
-- Ba kênh log (§3) phủ **các cửa sổ thời gian khác nhau**: diagnostics/faults = trước session;
-  session log = trong session; debug_log = per-feature khi bật flag. Không có kênh nào trùng
-  mục đích → không xóa gì.
+- Ba kênh log (§3) khác phạm vi, **có thể cùng ghi trong session**: diagnostics/faults theo process;
+  session log thu stdout trong phiên worker; debug log ghi event/ảnh theo tính năng và cấu hình.
+  Không xóa kênh nào.
 - Điểm dư duy nhất: `diag("STATUS")` mirror (3.2) + `main.profile_loot_status = {}` clear ở
   **2 nơi** (bot_worker.py:117 và 156) — vô hại, **MERGE_CANDIDATE** nhẹ (không làm trong phase này).
 
@@ -158,10 +157,8 @@ run_bot.py:136-146: `--headless` → `QT_QPA_PLATFORM=offscreen`, `CRB_HEADLESS=
 | bot_worker terminate fallback (bot_worker.py:225-237) | **KEEP** |
 | `main.profile_loot_status = {}` ×2 (bot_worker.py:117,156) | **MERGE_CANDIDATE** (nhẹ) |
 
-## 14. Đã xác minh vs NOT_RUN
+## 14. VERIFIED / INFERRED / NOT_RUN
 
-- **Đã xác minh**: đọc toàn văn run_bot.py, app.py, bot_worker.py, control.py, debug_log.py,
-  runtime_paths.py; các đoạn engine.py (854-960, 1-130), client.py (grep KEEP_PIDS/report_started);
-  đối chiếu AGENTS.md Phase 4/4.1.
-- **NOT_RUN**: chạy thật --headless / auto-restart / update apply trên máy (cấm — phase audit);
-  kiểm chứng runtime_logs.md mỗi dòng diag ở runtime (chỉ đọc code).
+- **VERIFIED (đọc mã):** đường vào `run_bot.py`, vòng đời diagnostics, wiring auto-restart/Stop/Close và workaround teardown.
+- **INFERRED:** callback hẹn giờ và lỗi native teardown là các rủi ro còn lại, không phải kết quả test hành vi mới.
+- **NOT_RUN:** `--headless` / áp dụng update thật; auto-restart bật cùng Stop/Close; thử nghiệm riêng để xác nhận từng nguồn diagnostics thực sự tạo bản ghi trong phiên.

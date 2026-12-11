@@ -433,6 +433,42 @@ def _verified_wall_balance(vision, frame, resource, observed, expected):
     return expected if vision._read_compact_home_counter(frame, region) == expected else None
 
 
+def _wall_balances(vision, frame, storage_max):
+    if storage_max is None:
+        return _read_storage_amounts(vision, screen=frame)
+    amounts = read_current(vision, frame, storage_max)
+    return amounts['gold'], amounts['elixir']
+
+
+def _wall_fill_ratios(vision, frame, storage_max, amounts):
+    if storage_max is None:
+        return _storage_fill(vision, frame)
+    return {name: storage_fill_ratio(amount, storage_max.get(name)) or 0.0 for name, amount in amounts.items()}
+
+
+def _wall_skip_reason(resource, amount, fill, stop_fill, storage_max, last_price):
+    if amount is None:
+        return f'[WALL]{resource}: balance unreadable, skipping this resource'
+    if fill <= stop_fill:
+        return f'[WALL]{resource}: bar at {fill:.0%}, at the {stop_fill:.0%} stop level'
+    if storage_max is None and last_price is not None and amount < last_price:
+        return f'[WALL]{resource}: another wall would reach below the reserve'
+    return None
+
+
+def _read_wall_debit(vision, storage_max, resource, expected):
+    """Retry the balance after confirmation; an unreadable debit must stop this resource."""
+    for _ in range(3):
+        frame = vision.grab()
+        gold, elixir = _wall_balances(vision, frame, storage_max)
+        amounts = {'gold': gold, 'elixir': elixir}
+        balance = _verified_wall_balance(vision, frame, resource, amounts[resource], expected)
+        if balance is not None:
+            break
+        time.sleep(0.25)
+    return frame, amounts, balance
+
+
 def upgrade_walls(adb, vision, stats=None, cfg=None, pause_if_needed=None, *, storage_max=None):
     """Spend spare gold / elixir on walls while a storage bar is above the start level."""
     global _no_walls_until
@@ -445,14 +481,8 @@ def upgrade_walls(adb, vision, stats=None, cfg=None, pause_if_needed=None, *, st
 
     start_fill, stop_fill = _fill_limits(cfg)
     # Read the counters with the menu closed (it is closed on entry to this state).
-    def read_amounts(frame):
-        if storage_max is None:
-            return _read_storage_amounts(v, screen=frame)
-        amounts = read_current(v, frame, storage_max)
-        return amounts['gold'], amounts['elixir']
-
     screen = v.grab()
-    gold_amount, elixir_amount = read_amounts(screen)
+    gold_amount, elixir_amount = _wall_balances(v, screen, storage_max)
     if gold_amount is None and elixir_amount is None:
         print('[WALL]Could not read the storages, skipping wall upgrades this cycle')
         return None
@@ -461,13 +491,8 @@ def upgrade_walls(adb, vision, stats=None, cfg=None, pause_if_needed=None, *, st
     def _shown(value):
         return f'{value:,}' if value is not None else 'unreadable'
 
-    def fill_ratios(values, frame):
-        if storage_max is None:
-            return _storage_fill(v, frame)
-        return {name: storage_fill_ratio(amount, storage_max.get(name)) or 0.0 for name, amount in values.items()}
-
     amounts = {'gold': gold_amount, 'elixir': elixir_amount}
-    fills = fill_ratios(amounts, screen)
+    fills = _wall_fill_ratios(v, screen, storage_max, amounts)
     print(f'[WALL]Storages: gold {_shown(gold_amount)} ({fills["gold"]:.0%}), '
           f'elixir {_shown(elixir_amount)} ({fills["elixir"]:.0%}) '
           f'(start {start_fill:.0%}, stop {stop_fill:.0%})')
@@ -492,13 +517,9 @@ def upgrade_walls(adb, vision, stats=None, cfg=None, pause_if_needed=None, *, st
         resource = name.upper()
         amount = amounts[name]
         fill = fills[name]
-        last_price = last_prices.get(name)
-        if amount is None:
-            print(f'[WALL]{resource}: balance unreadable, skipping this resource')
-        elif fill <= stop_fill:
-            print(f'[WALL]{resource}: bar at {fill:.0%}, at the {stop_fill:.0%} stop level')
-        elif storage_max is None and last_price is not None and amount < last_price:
-            print(f'[WALL]{resource}: another wall would reach below the reserve')
+        reason = _wall_skip_reason(resource, amount, fill, stop_fill, storage_max, last_prices.get(name))
+        if reason:
+            print(reason)
         else:
             print(f'[WALL]{resource}: {amount:,} available ({fill:.0%}), '
                   f'stop at {stop_fill:.0%}')
@@ -524,17 +545,9 @@ def upgrade_walls(adb, vision, stats=None, cfg=None, pause_if_needed=None, *, st
             if isinstance(outcome, int) and outcome > 0:
                 upgraded += 1
                 expected = amount - outcome
-                after_amount = None
-                for _ in range(3):
-                    new_screen = v.grab()
-                    new_gold, new_elixir = read_amounts(new_screen)
-                    amounts = {'gold': new_gold, 'elixir': new_elixir}
-                    after_amount = _verified_wall_balance(v, new_screen, name, amounts[name], expected)
-                    if after_amount is not None:
-                        break
-                    time.sleep(0.25)
+                new_screen, amounts, after_amount = _read_wall_debit(v, storage_max, name, expected)
                 amounts[name] = after_amount
-                fills = fill_ratios(amounts, new_screen)
+                fills = _wall_fill_ratios(v, new_screen, storage_max, amounts)
                 if after_amount is None:
                     print(f'[WALL]{resource}: could not verify debit {outcome:,}; stop using this resource')
                     eligible.pop(0)
