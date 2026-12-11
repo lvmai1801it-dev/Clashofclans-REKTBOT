@@ -256,7 +256,9 @@ class HomeCoreTest(unittest.TestCase):
                 snapshot.assert_not_called()
                 deploy.assert_not_called()
                 self.assertEqual(self.world.tab_reads, ['search'])
-                self.assertEqual(self.world.taps, [fp.HOME_FIND_BATTLE_BUTTON, fp.HOME_CONFIRM_ATTACK_BUTTON])
+                self.assertEqual(self.world.taps, [fp.HOME_FIND_BATTLE_BUTTON,
+                                                   fp.HOME_FIND_A_MATCH_BUTTON,
+                                                   fp.HOME_CONFIRM_ATTACK_BUTTON])
                 self.assertEqual(self.stats.total_attacks, 0)
                 self.assertTrue(any('state=ATTACK expected=troop cards actual=none' in line
                                     for line in self.logs))
