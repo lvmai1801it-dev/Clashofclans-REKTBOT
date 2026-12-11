@@ -138,18 +138,18 @@ Nghiên cứu cấu trúc MyBot là tài liệu tham chiếu trách nhiệm, kh�
 | Diagnostics | **VERIFIED tĩnh:** mở trước import bot; worker status/finished/crash và Qt vẫn ghi trong session; callback không phụ thuộc debug session |
 | Unix packaging | **VERIFIED tĩnh:** `.app` và `.deb` đóng gói launcher/payload; `user_install.sh` chuyển sang bootstrap tạo/tái dùng venv Python 3.12 |
 | Vendor UI2 | **VERIFIED lịch sử:** source so với wheel 3.5.0; khác nội dung đáng kể ở `core.py` là tham số daemon đã được đặt lại ngay liền sau |
-| Assets UI2 | **VERIFIED tĩnh:** APK/JAR không do Git theo dõi ở thư mục vendor; loader có đường tìm asset bên ngoài/pip |
+| Assets UI2 | **VERIFIED (M5):** APK/JAR do gói pip cung cấp qua package resources; thư mục vendor đã xoá, loader không còn đường tìm asset bên ngoài |
 | Offline | **INFERRED:** cài offline phụ thuộc cache và binary/dependency đã có; vendor không tự bảo đảm offline |
-| Install thật | **NOT_RUN:** packaged Unix trên máy sạch và fallback vendor end-to-end trong môi trường sạch offline |
+| Install thật | **NOT_RUN:** packaged Unix trên máy sạch chưa chạy end-to-end; vendor UI2 đã bỏ ở M5 nên không còn fallback vendor để kiểm chứng |
 | Native teardown | Đã sửa và xác minh **idle Close** ở mốc `010b178`; chưa xác minh Close với worker active hay auto-restart |
-| Auto-restart | **VERIFIED tĩnh:** guard `user_stop` lúc lập lịch; callback đã xếp hàng không kiểm lại cờ tại điểm hẹn |
+| Auto-restart | **VERIFIED tĩnh:** callback hẹn giờ kiểm tra lại `user_stop`/`_stopping`/worker-running tại điểm hẹn (M4) và thuộc về cửa sổ hiện tại; cửa sổ cũ không tự khởi động lại worker của nó |
 | Auto-restart + Stop/Close | **NOT_RUN:** không suy ra PASS từ idle Close hoặc worker stub lịch sử |
 
 - `APP_LAUNCH_DIR` / `CRB_INSTANCE_DIR` định vị data và là hợp đồng launcher/update; không đổi.
 - Run-bot shell entrypoint và module `source/main.py` có trách nhiệm khác nhau.
 - Native teardown lịch sử `0xC0000005` và `0xC0000409` thuộc lần dùng `os._exit`; không gộp với lỗi ADB/game.
 - Workaround cũ đã được thay bằng `raise SystemExit(code)`, giữ cleanup và mã thoát; faulthandler không bị tắt chỉ để che fault.
-- Giữ vendor và platform-tools/NOTICE. Không loại vendor theo suy luận từ một lượt chạy.
+- Vendor UI2 đã xoá ở M5 (xem mục M5 bên dưới); giữ platform-tools/NOTICE. Không khôi phục vendor khi chưa có bằng chứng mới.
 
 ## 8. Debug system
 
@@ -247,7 +247,7 @@ Snapshot công cụ mặc định đi vào `generated/` bị Git bỏ qua: audit
 - HUD che/tối có thể làm probe đọc-only không xác nhận OCR, exit 3; không nên sửa game để lách phép kiểm.
 - Không có suite offline cũ trong gate hiện tại: audit + compile/import không chứng minh mọi hồi quy gameplay.
 - DPI 125%/150%, hidden/minimized trên emulator thật và nhiều HWND đồng thời còn giới hạn Win32.
-- Unix install end-to-end/offline vendor chưa chứng minh; không xoá vendor hoặc asset dựa trên giả định.
+- Unix install end-to-end/offline chưa chứng minh; vendor UI2 đã bỏ ở M5 nên offline chỉ còn dựa vào cacheWheelhouse sẵn có, không dựa vào vendor trong repo.
 - Legacy template key chưa rà hết; giữ vì có fallback đang dùng.
 - Kích thước file/duplicate và debt được baseline ghi nhận vẫn tồn tại; không sửa chỉ vì thấy màu cảnh báo.
 - Cảnh báo escape cũ của docstring `tools/bench_config.py` đã hết sau khi chuẩn hóa đường dẫn ví dụ; thuật toán benchmark giữ nguyên.
@@ -331,6 +331,18 @@ Phiên **2026-12-12 (UTC+07)**, nhánh `lvmai/custom-ui-fixes`, HEAD thực tế
 
 Chỉ cập nhật báo cáo này. Không sửa source, không tạo test/fixture, không cập nhật baseline, không ghi đè cấu hình người dùng, không thực hiện M6.
 
+### Main & Core Logic Refactor M6.1
+
+- **Bug thật đã sửa:** `_switch_after_battle_quota()` dùng `global_config` chưa từng được gán làm biến module trong `main.main()` → `NameError` mỗi lần quota chuyển tài khoản. Nay `global_config` là module global được `main()` gán lúc load config; đã kiểm chứng bằng mô phỏng switch thật (index tăng sau switch thành công, handoff `ready`, config merge giữ marker của global). Ngoài phạm vi bug này không đổi chính sách chuyển tài khoản hay quota.
+- **Trùng lặp đã bỏ:** danh sách popup của local fallback trong watchdog nay dùng chung `ERROR_POPUPS` với subprocess detector (cùng thứ tự/độ nhạy/phân loại hard-soft); `_check_compact_display` gọi `_inactivity_dialog` một lần thay vì hai; chuỗi swipe/tap về làng từ Builder Base dùng chung `_return_home_from_builder_base()` ở cả hai điểm trong vòng lặp chính (đã đối chiếu: khác với `builder_base.go_home()` vốn tìm thuyền bằng pans/template khác — không thay thế bằng hàm đó); hai khối `if clan_games:` liên tiếp trong `check_and_switch_profile_if_needed` gộp làm một.
+- **Giữ nguyên có chủ ý:** các capture thừa trong vòng lặp chính (một grab bị bỏ kết quả mỗi vòng) không bị xoá vì chúng có side effect qua `vision.grab` đã được bọc bởi popup watcher; hai cơ chế recovery (worker-level và `recovery.run`) khác trách nhiệm nên không hợp nhất trong M6.1.
+- **Auto-restart còn lại (M4):** callback cũ tồn tại qua một lần Start thủ công đã được guard lúc bắn ở M4 (`user_stop`/`_stopping`/đang chạy/cửa sổ hiện tại) — kiểm chứng tĩnh PASS, chạy thật vẫn **NOT_RUN**. File handle `faulthandler` trong `run_bot.py`: đã kiểm chứng bằng tiến trình con — CPython giữ file sau khi local ref bị drop, traceback vẫn ghi đầy đủ; không phải lỗi, không đổi code.
+- **Hygiene:** `scratch_unittest.log` bỏ khỏi Git (vẫn giữ bản local, thêm vào `.gitignore`); `runtime/templates_860x732/maintenance_break.png` giữ nguyên — Vision loader nạp nó (275 template, có key `maintenance_break`) và `main.py` dùng key này ở startup/settle/maintenance.
+- Số đo: `main.py` **1.259 → 1.251 LOC**, `main()` **628 → 609 LOC** (nhánh đo bằng AST 118 → 116), toàn first-party **29.932 → 29.924 LOC** so với sau M5; hàm **+1** (helper BB-return dùng chung). Audit sau M6.1: **106 module / 1.354 symbol, 0 cycles / 0 upward / 0 blocker mới** như trước khi sửa (ngoài phần M5). Không `--update-baseline`.
+- **PASS:** `validate.bat` exit 0; `validate_runtime.bat` exit 0 (860×732/160 DPI, HUD + OCR + Debug Log + RAW/Overlay); GUI idle Close **3/3 exit 0** ở lượt đo M6.1 (xem mục 11).
+- **NOT_RUN:** worker thật Start/Pause/Resume/Stop, Close khi worker active, auto-restart thật, startup/handoff/watchdog trên game thật — không suy từ idle/ADB read-only. Không đổi gameplay, state machine hay thứ tự thao tác.
+- Commit: `refactor: simplify main orchestration and core logic` + commit hygiene riêng trên `lvmai/custom-ui-fixes` (xem mục 14).
+
 ## 13. Lộ trình còn lại
 
 1. Giữ gate tĩnh sau M3 và kiểm output không làm `reports/` bẩn.
@@ -361,6 +373,8 @@ Chỉ cập nhật báo cáo này. Không sửa source, không tạo test/fixtur
 | `010b178` | Test Cleanup, ADB đọc-only và native Close idle |
 | `e41155c` | M4: đơn giản hoá runtime lifecycle và recovery ownership |
 | `db2d0e4` | M5: bỏ vendor uiautomator2, dùng gói pip |
+| `245d6f9` | M6.1: bỏ scratch log khỏi Git (giữ bản local) |
+| `787d9cd` | M6.1: đơn giản hoá điều phối main và logic lõi |
 
 Mốc `010b178` giữ 37 báo cáo Markdown trước hợp nhất. Dùng `git ls-tree -r --name-only 010b178 -- reports` để liệt kê.
 Ví dụ đọc bản gốc từ lịch sử mà không phục hồi snapshot vào checkout:
