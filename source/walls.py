@@ -115,10 +115,6 @@ def cost_region_from_elixir_button(elixir_btn):
     return _cost_check_region(elixir_btn, COST_CHECK_X_OFFSET, COST_CHECK_Y_OFFSET)
 
 
-def cost_region_from_add_button(add1_btn):
-    return _cost_check_region(add1_btn, ADD1_CHECK_X_OFFSET, ADD1_CHECK_Y_OFFSET)
-
-
 def save_cost_roi_debug_image(vision, region, tag):
     """Cost ROI frame, written only while DEBUG_IMAGES is on (logs/debug/walls/)."""
     if not debug_dump.enabled():

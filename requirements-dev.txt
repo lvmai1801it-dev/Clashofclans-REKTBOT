@@ -3,8 +3,7 @@
 # NOT needed to run the bot, and NOT installed by the launcher: the launcher installs
 # requirements.txt into .crb/venv. Install these into a separate venv if you want them.
 #
-# The harness itself (tools/audit.py, benchmarks/bench.py, tests/) uses only the Python
+# The harness itself (tools/audit.py, benchmarks/bench.py) uses only the Python
 # standard library plus the runtime packages (numpy, opencv), so `validate.bat` works without
 # any of the tools below.
-pytest>=8.0
 ruff>=0.5

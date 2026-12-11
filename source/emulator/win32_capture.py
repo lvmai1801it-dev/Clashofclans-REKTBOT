@@ -165,12 +165,6 @@ def _window_state(hwnd, aware, valid):
             'client_origin_screen': _client_origin(hwnd) if physical else None}
 
 
-def window_state(hwnd):
-    """Read-only HWND state; unverified client coordinates are not reported."""
-    with _native_dpi() as aware:
-        return _window_state(hwnd, aware, bool(hwnd and _user32.IsWindow(hwnd)))
-
-
 def is_native_size(hwnd):
     return client_size(hwnd) == _NATIVE_SIZE
 

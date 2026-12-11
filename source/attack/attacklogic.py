@@ -106,13 +106,6 @@ def get_troop_drop_width(default_width):
     return default_width
 
 
-def jitter(x, y):
-    # Defined but not called by any attack module reconstructed here.
-    dx = random.randint(-7, 6)
-    dy = random.randint(-4, 5)
-    return (x + dx, y + dy)
-
-
 def closest_side_midpoint(th_pos, sides):
     tx, ty = th_pos
     best = None

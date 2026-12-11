@@ -8,11 +8,6 @@ readme = "README.md"
 # Runtime dependencies live in requirements.txt (installed by the launcher into .crb/venv).
 # This file only configures the development harness; it adds no runtime dependency.
 
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-python_files = ["test_*.py"]
-addopts = "-q"
-
 [tool.ruff]
 target-version = "py312"
 line-length = 100

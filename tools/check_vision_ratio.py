@@ -1,48 +1,33 @@
-"""Validate vision.get_loot_bar_fill_ratios() on the real saved frames."""
+"""Inspect storage-bar ratios on caller-supplied real 860x732 screenshots."""
+import argparse
+from pathlib import Path
+import os
 import sys
 
-sys.path.insert(0, r'F:\ForkCOC\Clashofclans-REKTBOT\source')
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'source'))
+os.environ.setdefault('APP_LAUNCH_DIR', str(ROOT / 'runtime'))
 
 import cv2
+from vision.vision import Vision
 
-from core import control
-control.BotControl.running = True
-from emulator import adb
-from vision import vision as vision_mod
-adb.set_host('127.0.0.1')
-adb.set_port(21523)
-adb._CACHED_TARGET = '127.0.0.1:21523'
 
-v = vision_mod.Vision(display_size=(860, 732))
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('frames', nargs='+', type=Path)
+    args = parser.parse_args()
+    vision = Vision(display_size=(860, 732))
+    failed = False
+    for path in args.frames:
+        frame = cv2.imread(str(path))
+        if frame is None or frame.shape[:2] != (732, 860):
+            print(f'{path.name}: expected a readable 860x732 frame', file=sys.stderr)
+            failed = True
+            continue
+        ratios = vision.get_loot_bar_fill_ratios(frame)
+        print(f'{path.name}: ' + ', '.join(f'{name}={ratio:.1%}' for name, ratio in ratios.items()))
+    return int(failed)
 
-FRAMES = [
-    ('MaiCongChua A', (6_349_960, 12_824_709, 310_000),
-     r'F:\ForkCOC\Clashofclans-REKTBOT\runtime\logs\live_switch_before_1796588153.png'),
-    ('MaiCongChua B', (7_529_739, 14_098_855, 310_000),
-     r'F:\ForkCOC\Clashofclans-REKTBOT\runtime\logs\recovered_1796588580.png'),
-    ('MaiIT001', (5_443_466, 721_483, 148_864),
-     r'F:\ForkCOC\Clashofclans-REKTBOT\runtime\logs\live_preflight_frame.png'),
-]
 
-lines = []
-seen = {}
-for tag, amounts, path in FRAMES:
-    img = cv2.imread(path)
-    ratios = v.get_loot_bar_fill_ratios(img)
-    lines.append(f'=== {tag}')
-    for name, amount in zip(('gold', 'elixir', 'dark'), amounts):
-        r = ratios[name]
-        cap = amount / r if r > 0.03 else 0
-        lines.append(f'  {name:6s} {amount:>10,} -> {r:6.1%}  implied cap={cap:,.0f}')
-        seen.setdefault((tag.split()[0], name), []).append((amount, r))
-    lines.append('')
-
-lines.append('--- monotonic same account ---')
-for key, vals in seen.items():
-    if len(vals) > 1:
-        ok = all(b[1] > a[1] for a, b in zip(vals, vals[1:]))
-        lines.append(f'{key}: {["{:,.0f}->{:.1%}".format(a, r) for a, r in vals]} '
-                     f'{"OK" if ok else "BAD"}')
-
-with open(r'C:\Users\PC\AppData\Local\Temp\vision_ratio.txt', 'w', encoding='utf-8') as f:
-    f.write('\n'.join(lines))
+if __name__ == '__main__':
+    raise SystemExit(main())

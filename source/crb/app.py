@@ -88,15 +88,5 @@ def run(window_hook=None):
             break
         # The language was changed (Appearance page): rebuild the window in the new language.
     cleanup_children()
-    # uiautomator2's reader thread sits in a native read until its adb child (just ended above) closes;
-    # give it a moment, and keep faulthandler from logging the process teardown itself (an access
-    # violation reported while os._exit unloads modules under a blocked thread, 11 Nov). All state is
-    # saved by now.
-    import time
-    time.sleep(0.5)
-    try:
-        import faulthandler
-        faulthandler.disable()
-    except Exception:
-        pass
-    os._exit(code)
+    # Let Python/PySide finalize normally; abrupt CRT exit crashed in Qt on Windows.
+    raise SystemExit(code)

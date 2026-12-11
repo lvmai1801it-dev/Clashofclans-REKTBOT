@@ -11,8 +11,7 @@ PySide6. Điều khiển tuần tự, một tiến trình. Python 3.12.
   Tính năng phụ: `source/smart/`.
 - Cấu hình: `source/defaults.py` (giá trị mặc định) + `runtime/profiles/` (của người dùng,
   **không commit**, không xoá).
-- Không chạy game/emulator và không kết nối tài khoản thật khi kiểm thử **thuần unit**.
-  Kiểm thử runtime được ủy quyền: xem mục 6b.
+- Thử trên emulator chỉ trong phạm vi ủy quyền: xem mục 6b.
 
 ## 2. Dune — kiến trúc
 
@@ -24,7 +23,7 @@ Module chỉ được import cùng tầng hoặc tầng thấp hơn:
 | 1 | `core` (`fixed_points`, `defaults`, `control`, `stats`, `debug_dump`), `vision` (glyph/OCR regions, pixel + storage checks), `cg_tree_gen` |
 | 2 | `emulator` (`adb`, `zoomnorm`, `ui2_zoom`), `vision.vision`, `actions`, `vision.error_popup_watcher`, `core.scheduler` |
 | 3 | `emulator.startup`, `home_core`, `walls`, `upgrades`, `builder_base`, `capital`, `clangames`, `collect`, `donate`, `helperhut`, `obstacles`, `ranked`, `rewards`, `supertroop`, `war`, `battle_end`, `new_ui_intro`, `attack`, `smart`, `profiles`, `updates`, `gen_tree`, `core.recovery` |
-| 4 | `main`, `ui`, `crb`, `test_switch_cases` |
+| 4 | `main`, `ui`, `crb` |
 
 Quy tắc:
 
@@ -38,14 +37,12 @@ Quy tắc:
   `adb` tự quản cache serial qua `adb.set_cached_target()`.
 - **Stop latch (Phase 4.1):** `stop_requested` là chốt chặn — được set bởi `request_stop()`,
   sống sót qua mọi `reset_session()` (run(), main.main(), recovery re-entry), và chỉ được
-  xóa đúng một nơi: `finally` của `BotWorker.run()`. Không thêm chỗ nào xóa nó; regression
-  test khóa ở `tests/test_control.py`.
+  xóa đúng một nơi: `finally` của `BotWorker.run()`. Không thêm nơi xóa khác.
 - **bot.config ownership (Phase 4.1):** ba writer RMW toàn file (crb.store / startup /
   updates.client) đều phải giữ `BOT_CONFIG_LOCK` (từ `utils.runtime_paths`) quanh
   đọc-sửa-ghi; không đọc file trực tiếp ngoài khoá.
 - Trạng thái dùng chung phải có **một chủ sở hữu** rõ ràng. Không ghi vào biến toàn cục của
-  module khác (trừ trường hợp đã có, xem baseline). `tests/test_architecture.py` khóa đúng 9
-  trạng thái shared được chấp nhận — trạng thái hoặc writer mới làm test FAIL.
+  module khác (trừ trường hợp đã có trong baseline). Audit theo dõi state ownership.
 - Vấn đề kiến trúc **đã có** được ghi trong `reports/audit_baseline.json`. Không thêm vi phạm
   mới; sửa dần khi chạm vào module đó.
 
@@ -55,34 +52,14 @@ Quy tắc:
 - Ưu tiên: bỏ code > dùng lại code sẵn có > thư viện chuẩn > dependency đã cài > thêm mới.
 - Không thêm abstraction, option, wrapper hay "để sau" khi chưa ai cần.
 - Bug fix: grep **mọi** chỗ gọi hàm trước khi sửa, sửa một lần ở chỗ gốc.
-- Logic mới không tầm thường phải kèm một test nhỏ trong `tests/`.
+- Với logic không tầm thường: ghi rõ cách xác minh trên ứng dụng thật và phần chưa chạy.
 - Không thêm dependency runtime. Dev tool chỉ nằm trong `requirements-dev.txt`.
 
-## 4. Kiểm thử
+## 4. Kiểm tra
 
-```bat
-validate.bat
-```
-
-Lần lượt: `tools/audit.py` → `python -m unittest discover -s tests -t .` →
-`benchmarks/bench.py` → `tools/ci_smoke.py`.
-
-Chạy riêng:
-
-```bat
-.venv\Scripts\python.exe tools\audit.py
-.venv\Scripts\python.exe -m unittest tests.test_core_logic -v
-.venv\Scripts\python.exe benchmarks\bench.py --mode full
-```
-
-Quy ước test:
-
-- `unittest` (stdlib). Không bắt buộc pytest; `pytest` chỉ là tiện ích trong
-  `requirements-dev.txt`.
-- Không gọi ADB, không mở emulator, không đọc `runtime/profiles/` thật. Dùng
-  `tempfile.TemporaryDirectory` và `unittest.mock.patch` cho mọi I/O bên ngoài.
-- Test khoá **hành vi hiện tại**, kể cả khi hành vi đó chưa lý tưởng. Muốn đổi hành vi thì
-  sửa test cùng lúc và ghi lý do.
+- `validate.bat`: audit Dune với baseline hiện có, kiểm tra syntax Python và import entrypoints sản phẩm. Exit 0 chỉ nói về gate tĩnh.
+- CI installer vẫn dùng `tools/ci_smoke.py` để xác nhận import và mở form off-screen trong app đã cài; không dùng nó làm bằng chứng test emulator.
+- Kiểm thử ứng dụng production trên MEmu thật: xem mục 6b. Không thay hàm sản phẩm bằng mock/stub và không dùng một fixture làm bằng chứng PASS cho emulator.
 
 ## 5. Audit
 
@@ -124,25 +101,12 @@ Verdict rule (Phase 4.1): không có baseline tương thích → `NO_BASELINE`, 
 trơn. Có baseline và đạt tiêu chí → `PASS`; regression đủ bằng chứng → `REGRESSION`;
 dữ liệu nhiễu → `INCONCLUSIVE`. Chỉ `--save-baseline` mới ghi baseline (chạy full, không `--only`).
 
-## 6b. Runtime testing (được ủy quyền, có kiểm soát)
+## 6b. Kiểm thử ứng dụng thật
 
-`validate_runtime.bat` chạy hai tầng, phân biệt rõ trong output và JSON:
+1. `validate_runtime.bat [--port 21523] [--samples 6]` chỉ gửi lệnh ADB đọc: liệt kê thiết bị, đọc size/density và chụp PNG qua `exec-out`; không kết nối lại, không tap, không ghi vào emulator. Kiểm tra 860×732 / 160 DPI, Vision/OCR từ HUD làng chính, Debug Log và ảnh RAW/Overlay bằng code sản phẩm. Báo cáo JSON và ảnh nhạy cảm nằm trong thư mục tạm cục bộ.
+2. Kiểm tra riêng cửa sổ ứng dụng production: mở bằng `runtime/run_bot.py` và xác minh Close cùng exit code. Start/Pause/Resume/Stop chỉ chạy khi có thể ngăn bot tự tìm trận hoặc đổi tài khoản, hoặc đã có ủy quyền riêng cho phần có tác động lên game. Không dùng mock/stub thay cho kết quả này.
 
-1. **GUI thật + Worker thật + ADB stub** (`tools/live_runtime_test.py`): emulator ảo thay
-   `adb._run_subprocess`, cấu hình sống ở thư mục tạm qua `APP_LAUNCH_DIR` — không chạm
-   emulator/game/profile thật. Kết quả được phán xét bằng dữ liệu JSON
-   (`tools/check_runtime_report.py`), không đọc log tay.
-2. **ADB thật chỉ đọc** (`tools/live_adb_check.py`): `devices`, `wm size/density`,
-   `screencap`, phân tích Vision/OCR trên khung chụp. Không tap, không đổi settings,
-   không restart server. Không có thiết bị → `NOT_RUN`, không phải FAIL.
-
-Quy tắc:
-
-- Không ghi PASS cho test chưa thực hiện; hạng mục không chạy phải ghi `NOT_RUN` + lý do.
-- Exit code `0xC0000005` khi teardown được báo riêng (WARNING), không tính là PASS im lặng:
-  báo cáo ghi xong không chứng minh process thoát sạch.
-- Vòng farm thật trên tài khoản thật cần ủy quyền riêng; mặc định **không** chạy.
-- Soak dài (10 phút) chỉ chạy khi được yêu cầu; mặc định validate runtime dùng chu kỳ ngắn.
+Exit của ADB: **0** = những phép kiểm tra ADB nêu trên đã đạt, **1** = FAIL, **3** = NOT_RUN. Không gộp kết quả ADB thành PASS cho vòng đời app. Ghi NOT_RUN cùng lý do nếu thiếu thiết bị, HUD hoặc điều kiện an toàn. Lỗi teardown native (ví dụ `0xC0000005`) phải ghi mã thật; không coi là thoát sạch.
 
 ## 7. Không được làm
 

@@ -397,37 +397,6 @@ def _pinch(spread_from, spread_to, debug=False):
     return False
 
 
-def zoom_out_verified(vision, debug=False):
-    """Zoom out and report whether the IMAGE proves the camera reached the reference view.
-
-    Returns (sent, confirmed):
-      sent      - the pinch gesture was delivered to the emulator
-      confirmed - a picture taken afterwards measures the reference scale
-
-    The reference for 860x732 is zoomnorm.TARGET_COMPACT (0.92), the scale the 860 templates
-    were cut at (measured 6 Dec: 0.920 with zero spread). A picture that shows no Town Hall, or
-    a scale outside tolerance, is NOT a confirmation - the caller must keep map-coordinate work
-    waiting rather than run it on an unknown scale.
-    """
-    sent = zoom_out(debug=debug)
-    if not sent:
-        return False, False
-    try:
-        from emulator import zoomnorm
-        scale, score, _pos = zoomnorm.measure_scale(vision)
-    except Exception as exc:
-        print(f'[ZOOM] verify failed: {exc.__class__.__name__}: {exc}')
-        return True, False
-    if scale is None:
-        print('[ZOOM] no Town Hall in view, zoom NOT confirmed')
-        return True, False
-    target = zoomnorm.TARGET_COMPACT if getattr(vision, 'compact_display', False) else zoomnorm.TARGET
-    ok = abs(scale - target) <= zoomnorm.TOLERANCE
-    print(f'[ZOOM] scale {scale:.3f} score {score:.3f} target {target:.2f} -> '
-          f'{"confirmed" if ok else "NOT confirmed"}')
-    return True, ok
-
-
 def zoom_out_home(vision, debug=False):
     """Zoom out, then zoom back in to the reference scale when the home scenery zooms out further
     than the classic one (zoomnorm.py). Use at the home village only."""

@@ -55,7 +55,7 @@ LAYERS = {
         'donate', 'helperhut', 'obstacles', 'ranked', 'rewards', 'supertroop', 'war',
         'battle_end', 'new_ui_intro', 'emulator.startup', 'attack', 'smart', 'profiles',
         'updates', 'gen_tree', 'home_core', 'core.recovery'},
-    4: {'main', 'ui', 'crb', 'test_switch_cases'},
+    4: {'main', 'ui', 'crb'},
 }
 LAYER_OF = {name: layer for layer, names in LAYERS.items() for name in names}
 
@@ -1620,31 +1620,38 @@ def dead_code(symbols: list[Symbol], modules: dict[str, ModuleInfo]) -> list[dic
     still has usage >= 1; only usage == 0 means nothing refers to it.
     """
     usage: Counter = Counter()
-    for info in modules.values():
-        for node in ast.walk(info.tree):
+
+    def record(tree):
+        loaded_names = set()
+        aliases = []
+        for node in ast.walk(tree):
             if isinstance(node, ast.Name):
                 usage[node.id] += 1
+                if isinstance(node.ctx, ast.Load):
+                    loaded_names.add(node.id)
             elif isinstance(node, ast.Attribute):
                 usage[node.attr] += 1
             elif isinstance(node, ast.Constant) and isinstance(node.value, str):
                 usage[node.value] += 1
-    # Tools, tests, benchmarks and the launcher call source functions too; a name used only from
-    # there is not dead. `runtime/Tools/*` is third-party (uiautomator2) and would drown the counts,
-    # so only runtime/*.py is read.
-    for folder, pattern in (('tools', '**/*.py'), ('tests', '**/*.py'),
-                            ('benchmarks', '**/*.py'), ('runtime', '*.py')):
+            elif isinstance(node, ast.ImportFrom):
+                aliases.extend(alias for alias in node.names if alias.asname)
+        # "from utils import wait_until as _wait" is a call to wait_until only
+        # if the importing module actually uses the alias.
+        for alias in aliases:
+            if alias.asname in loaded_names:
+                usage[alias.name] += 1
+
+    for info in modules.values():
+        record(info.tree)
+    # Tools, benchmarks and the launcher call source functions too; a name used only from
+    # there is not dead. Out-of-tree vendor code is not scanned.
+    for folder, pattern in (('tools', '**/*.py'), ('benchmarks', '**/*.py'), ('runtime', '*.py')):
         for path in sorted((ROOT / folder).glob(pattern)):
             try:
                 tree = ast.parse(path.read_text(encoding='utf-8'), filename=str(path))
             except (OSError, SyntaxError):
                 continue
-            for node in ast.walk(tree):
-                if isinstance(node, ast.Name):
-                    usage[node.id] += 1
-                elif isinstance(node, ast.Attribute):
-                    usage[node.attr] += 1
-                elif isinstance(node, ast.Constant) and isinstance(node.value, str):
-                    usage[node.value] += 1
+            record(tree)
     findings = []
     documented = _documented_names()
     for sym in symbols:
@@ -2297,7 +2304,7 @@ def write_report(path: Path, *, modules, symbols, duplicates, cycles, upward, un
     add(f'- Thư mục nguồn: `source/` ({len(modules)} module, '
         f'{len(symbols)} class/hàm, {sum(len(i.imports) for i in modules.values())} import '
         f'cấp module, {lazy_count} import trong hàm)')
-    add('- Phạm vi chỉ mục: chỉ `source/`. `tools/` và `tests/` được đọc để kiểm tra hàm có '
+    add('- Phạm vi chỉ mục: chỉ `source/`. `tools/`, `benchmarks/` và launcher được đọc để kiểm tra hàm có '
         'được dùng hay không, nhưng không nằm trong chỉ mục.')
     add('- Chế độ: **chỉ đọc**. Không sửa `source/`, không chạy game, không kết nối tài khoản.')
     add('')
@@ -2418,7 +2425,7 @@ def write_report(path: Path, *, modules, symbols, duplicates, cycles, upward, un
     add('')
     add('### 5.2 Hàm cấp module không được tham chiếu')
     add('')
-    add('`confirmed` = không xuất hiện ở bất kỳ file .py nào (source/tools/tests/benchmarks/runtime); '
+    add('`confirmed` = không xuất hiện ở bất kỳ file .py nào (source/tools/benchmarks/runtime); '
         '`documented` = còn được nhắc trong docs/CHANGELOG nên có thể là API gọi tay.')
     add('')
     add(md_table(['File', 'Dòng', 'Tên', 'Mức'],

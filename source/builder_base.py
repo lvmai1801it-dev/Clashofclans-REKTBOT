@@ -389,29 +389,6 @@ def read_report(vision, screen=None):
     }
 
 
-def run_only(adb, vision, cfg, stats=None, pause_if_needed=None):
-    """Builder Base only mode (BB_ONLY): stay on the Builder Base and battle back to back.
-
-    Runs BB_ATTACKS_PER_VISIT battles, then returns so the caller can run the scheduler / end
-    conditions. Returns 'done' or 'RECOVERY'."""
-    if not go_to_builder_base(vision):
-        return 'skipped' if not _on_bb(vision) else 'RECOVERY'
-    _close_dialogs(vision)
-    _dismiss_bonus(vision)
-    _bb_chores(vision, cfg)
-    attacks = int(cfg.get('BB_ATTACKS_PER_VISIT', 3) or 3)
-    for i in range(attacks):
-        _log(f'Builder Base only: battle {i + 1}/{attacks}')
-        if not attack_once(vision, pause_if_needed):
-            return 'RECOVERY'
-        if stats is not None:
-            stats.total_attacks += 1      # end conditions count these battles
-        if not _wait(lambda: _on_bb(vision), 15):
-            return 'RECOVERY'
-    _bb_collect_after(vision, cfg)
-    return 'done'
-
-
 def run(adb, vision, cfg, pause_if_needed=None):
     """Visit the Builder Base, make up to BB_ATTACKS_PER_VISIT battles, return home.
 
