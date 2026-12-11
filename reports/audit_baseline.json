@@ -654,48 +654,48 @@
     "count": 1
    },
    {
-    "id": "builder_base -> attack",
-    "file": "source/builder_base.py",
+    "id": "builder_base.base -> attack",
+    "file": "source/builder_base/base.py",
     "symbol": "attack",
     "kind": "lazy-import",
     "metrics": {},
     "count": 1
    },
    {
-    "id": "builder_base -> attack.deploy_zone",
-    "file": "source/builder_base.py",
+    "id": "builder_base.base -> attack.deploy_zone",
+    "file": "source/builder_base/base.py",
     "symbol": "attack.deploy_zone",
     "kind": "lazy-import",
     "metrics": {},
     "count": 1
    },
    {
-    "id": "builder_base -> village.collect",
-    "file": "source/builder_base.py",
+    "id": "builder_base.base -> village.collect",
+    "file": "source/builder_base/base.py",
     "symbol": "village.collect",
     "kind": "lazy-import",
     "metrics": {},
     "count": 2
    },
    {
-    "id": "builder_base -> village.upgrades",
-    "file": "source/builder_base.py",
+    "id": "builder_base.base -> village.upgrades",
+    "file": "source/builder_base/base.py",
     "symbol": "village.upgrades",
     "kind": "lazy-import",
     "metrics": {},
     "count": 1
    },
    {
-    "id": "builder_base -> ocr_regions",
-    "file": "source/builder_base.py",
+    "id": "builder_base.base -> ocr_regions",
+    "file": "source/builder_base/base.py",
     "symbol": "ocr_regions",
     "kind": "lazy-import",
     "metrics": {},
     "count": 1
    },
    {
-    "id": "builder_base -> storage_checks",
-    "file": "source/builder_base.py",
+    "id": "builder_base.base -> storage_checks",
+    "file": "source/builder_base/base.py",
     "symbol": "storage_checks",
     "kind": "lazy-import",
     "metrics": {},
@@ -1086,9 +1086,9 @@
     "count": 1
    },
    {
-    "id": "main -> builder_base",
+    "id": "main -> builder_base.base",
     "file": "source/main.py",
-    "symbol": "builder_base",
+    "symbol": "builder_base.base",
     "kind": "lazy-import",
     "metrics": {},
     "count": 1
@@ -1510,9 +1510,9 @@
     "count": 2
    },
    {
-    "id": "vision -> builder_base",
+    "id": "vision -> builder_base.base",
     "file": "source/vision/vision.py",
-    "symbol": "builder_base",
+    "symbol": "builder_base.base",
     "kind": "lazy-import",
     "metrics": {},
     "count": 1
@@ -5016,8 +5016,8 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/builder_base.py _match_multiscale | source/village/capital.py _find_airship",
-    "file": "source/builder_base.py",
+    "id": "NEAR_BLOCK:source/builder_base/base.py _match_multiscale | source/village/capital.py _find_airship",
+    "file": "source/builder_base/base.py",
     "symbol": "_match_multiscale",
     "kind": "block-duplicate",
     "metrics": {

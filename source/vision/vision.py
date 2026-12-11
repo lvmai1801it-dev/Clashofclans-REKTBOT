@@ -1100,7 +1100,7 @@ class Vision:
         if img is None:
             return None
         try:
-            import builder_base
+            import builder_base.base as builder_base
             return builder_base.read_report(A, img)
         except Exception:
             return None

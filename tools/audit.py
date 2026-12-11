@@ -73,7 +73,7 @@ DEAD_CODE_EXEMPT_NAMES = {
 DETACHED_ENTRY_POINTS = {
     ('source/attack/attacklogic.py', 'sweep_leftover_troops'),
     ('source/attack/scripted.py', 'strategy_modules'),
-    ('source/builder_base.py', 'on_builder_base'),
+    ('source/builder_base/base.py', 'on_builder_base'),
     ('source/village/ranked.py', 'handle_battle_menu'),
     ('source/village/ranked.py', 'run_match'),
     ('source/smart/__init__.py', 'on_search_loot'),

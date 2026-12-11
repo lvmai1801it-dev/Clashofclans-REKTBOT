@@ -246,7 +246,7 @@ def _ensure_mode_screen(vision, cfg):
     frame = vision.grab()
     at_bb = frame is not None and vision.is_on_builder_base(frame)
     if at_bb:
-        import builder_base
+        import builder_base.base as builder_base
         print('[STARTUP] Builder Base with BB_ONLY off: going home')
         if not builder_base.go_home(vision):
             print('[STARTUP] Could not leave the Builder Base, recovering')

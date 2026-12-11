@@ -65,6 +65,7 @@ Quy tắc:
 
 - `reports/PROJECT_STATUS.md` là báo cáo tổng hợp duy nhất. Cập nhật file này sau mỗi phase; không tạo Markdown riêng theo phase.
 - `reports/audit_baseline.json` là baseline Dune v2; giữ riêng, không gộp vào Markdown. Chỉ thay baseline khi được phê duyệt rõ, không chạy `--update-baseline` để che vi phạm.
+- Migration package: only remap baseline paths and symbol identities after explicit approval; keep schema, counts, severity and metrics unchanged.
 - `tools/audit.py` đọc baseline tại đường dẫn trên và ghi chi tiết vào `generated/audit/` mặc định. Dùng `--reports <thư mục>` để đổi chỗ xuất; `validate.bat` dùng thư mục tạm. File Markdown/JSON ở đầu ra này không phải tài liệu nguồn.
 - `benchmarks/bench.py` và `tools/bench_config.py` ghi mặc định vào `generated/benchmarks/`; nghiên cứu Win32 ghi vào `generated/win32/`. `--out` vẫn dùng được với công cụ hỗ trợ, ngoài thư mục báo cáo nguồn. Kết quả và ảnh ADB chỉ lưu tạm.
 - Giữ dữ liệu thô ở máy khi cần. Không commit log, ảnh debug, Markdown sinh tự động hoặc JSON generated.

@@ -1,7 +1,7 @@
 # REKTBOT — Trạng thái dự án
 
 - Nhánh: `lvmai/custom-ui-fixes`; mốc mã nguồn đầu vào của đợt hợp nhất: `010b178c979439e5e671d8d35823acefb523c73b`.
-- Tài liệu này thay các báo cáo Markdown theo từng đợt; lịch sử gốc vẫn đọc được qua Git ở mục 14.
+- Tài liệu này thay các báo cáo Markdown theo từng đợt; lịch sử gốc vẫn đọc được qua Git ở mục 14. M3 đã hoàn tất trong phạm vi mô tả bên dưới.
 - Đợt hợp nhất chỉ dọn tài liệu và nơi xuất báo cáo. **Không thực hiện M3**, không tích hợp Win32, không kiểm thử game thật trong đợt này.
 - **VERIFIED**: có mã nguồn hoặc kết quả quan sát đủ chứng cứ; ghi rõ kiểm tra tĩnh hay lần chạy nào.
 - **INFERRED**: suy luận từ mã/hợp đồng, chưa phải bằng chứng chạy.
@@ -110,7 +110,7 @@ Nghiên cứu cấu trúc MyBot là tài liệu tham chiếu trách nhiệm, kh�
 - Gate lịch sử M2: **270 unit test**, **28 scenario rows / 20 chu kỳ Start/Stop** GUI + ADB stub.
 - Tier ADB thật khi đó chỉ đọc; teardown báo cảnh báo riêng.
 - `runtime/run_bot.py` không đổi vị trí ở M1, M2, M2.5 hay hợp nhất.
-- **M3 NOT_RUN**: đề xuất nhóm nghiệp vụ theo trách nhiệm vẫn chỉ là lộ trình.
+- M3 hoàn tất việc gom module theo trách nhiệm, xem phần xác minh bên dưới.
 
 ## 6. Full Repository Audit
 
@@ -181,6 +181,15 @@ Nghiên cứu cấu trúc MyBot là tài liệu tham chiếu trách nhiệm, kh�
 | Toàn màn 125%/150%, hai MEmu | **NOT_RUN** trong các ca thật tương ứng, không suy ra từ unit mock hoặc fixture 96 DPI |
 | Production fallback/tích hợp | **NOT_RUN**; ADB vẫn là đường hiện hành |
 
+**Benchmark W2 lịch sử trên MEmu**, median theo báo cáo `010b178:reports/WIN32_CAPTURE_RESEARCH_V1.md`; **không phải** phép đo vừa chạy trong M3:
+
+| Backend | Median W2 |
+|---|---:|
+| ADB PNG | 938.77 ms |
+| BitBlt | 11.86 ms |
+| MyBot Combined | 13.78 ms |
+| PrintWindow Full | 28.20 ms |
+
 - Standalone `source/emulator/win32_capture.py` và `tools/win32_capture_research.py` còn giữ.
 - Đợt cleanup đã bỏ `tools/win32_capture_fixture.py` và suite W5; dữ liệu lịch sử không phải gate hiện hành.
 - M2.5 đã sửa fresh/soak có hiệu lực với exit/report, kiểm parent hidden/minimized và so toàn khung hình phân biệt hai fixture.
@@ -237,20 +246,32 @@ Snapshot công cụ mặc định đi vào `generated/` bị Git bỏ qua: audit
 - Kích thước file/duplicate và debt được baseline ghi nhận vẫn tồn tại; không sửa chỉ vì thấy màu cảnh báo.
 - Cảnh báo escape cũ của docstring `tools/bench_config.py` đã hết sau khi chuẩn hóa đường dẫn ví dụ; thuật toán benchmark giữ nguyên.
 
-### Source Migration M3 (đang triển khai)
+### Source Migration M3 (hoàn tất)
 
-- `village/`: di chuyển 12 module, 16 câu import Python được chuyển; dynamic import chores lấy đúng submodule, giữ nguyên DETACHED. Remap 50 finding identities (chỉ định danh/đường dẫn). `validate.bat` đạt, không có lỗi chặn mới.
-- `home/`: di chuyển `home_core` và `battle_end`, cập nhật 2 câu import Python; chuẩn hóa AST xác nhận không đổi state machine/recovery. Remap 4 finding identities; `validate.bat` đạt.
+| Package | Module đã chuyển | Câu import Python đổi | Identity baseline remap | Gate |
+|---|---|---:|---:|---|
+| `village/` (`4fd5211`) | capital, clangames, collect, donate, helperhut, obstacles, ranked, rewards, supertroop, upgrades, walls, war | 16 | 50 | PASS |
+| `home/` (`b14fd57`) | home_core, battle_end | 2 | 4 | PASS |
+| `builder_base/` (commit `refactor: migrate builder base module`) | builder_base.py → builder_base/base.py | 2 | 9 | PASS |
+
+- Tổng **15 module** được chuyển bằng `git mv`, **20 câu import Python** được sửa. Ngoài ra đổi một điểm dynamic import và 6 tên module của installer smoke. Sáu tính năng DETACHED vẫn tắt, kiểm tra đúng module được gọi và không có shim.
+- **57 identity riêng biệt** thay đổi trên baseline cuối (2 long-function, 3 complexity, 1 renamed-duplicate, 1 near-duplicate, 24 lazy-import, 26 block-duplicate). Các lượt có identity trùng nhau nên tổng 50 + 4 + 9 không phải số duy nhất. Chỉ đổi các trường định danh/đường dẫn; schema, mức độ, metric và count nguyên vẹn. Không dùng `--update-baseline`.
+- `source/`: root **20 → 5 file Python** (actions, cg_tree_gen, gen_tree, main, new_ui_intro); tổng **29.816 → 29.820 LOC**, chênh bốn dòng là ba package docstring và một import loader. Chuẩn hóa đường dẫn import để so AST: phần điều khiển, state machine và nghiệp vụ không đổi.
+- Cả ba lần `validate.bat` exit **0**; `git diff --check` sạch. Cuối M3: **106 module / 1.357 symbol**, **0 cycles / 0 upward / 0 blocker mới**. Duplicate exact/renamed/near **2/3/18**, dead code **7** (6 đã được ghi nhận), unused imports **4**, không đổi so với preflight. Shared-state giữ nguyên owner, readers/writers và loại ghi; chỉ lệch số dòng vì thêm import.
+- Rà AST Python first-party và kiểm tra module thực: không còn import legacy trỏ vào file cũ. Tập file đóng gói update có đủ 15 module + 3 package markers, không còn module cũ. Không dời `logs/bb_state.json`, không chạm runtime, launcher, installer, OCR/ONNX/template/vendor.
+- **PASS M3, ADB thật chỉ đọc:** `validate_runtime.bat` exit **0**; 6/6 frame **860×732 / 160 DPI** trên MEmu, xác nhận HUD làng chính và OCR Gold/Elixir, Debug Log, RAW/Overlay. Không tap, không đổi tài khoản.
+- **PASS M3, GUI production idle:** mở và đóng cửa sổ thật **3/3** với MEmu online (hai `pythonw.exe`, một `python.exe`), exit tiến trình GUI và launcher đều **0**. Lịch sử 9/9 ở đợt trước là phép đo riêng.
+- **NOT_RUN:** Start/Pause/Resume/Stop, Close khi worker đang chạy hoặc auto-restart, gameplay và đổi tài khoản. Không có ủy quyền ghi vào game và không suy từ PASS idle sang worker active. Không tự triển khai M4.
 
 ## 13. Lộ trình còn lại
 
-1. Giữ gate tĩnh trên checkout sau hợp nhất, không cập nhật baseline; kiểm output không làm `reports/` bẩn.
+1. Giữ gate tĩnh sau M3 và kiểm output không làm `reports/` bẩn.
 2. Chỉ chạy lifecycle Start/Pause/Resume/Stop/Close worker active khi phạm vi an toàn được duyệt.
 3. Đo riêng auto-restart đang chờ và Stop/Close; ghi exit từng tiến trình, không suy từ idle.
 4. Kiểm package Unix và vendor fallback trên môi trường sạch khi cần; không thay runtime contract.
 5. Muốn tiếp tục Win32 phải có matrix host/giả lập thật ở nhiều DPI/state, freshness và soak; không gắn production trước khi đủ chứng cứ.
-6. M3 chỉ khi được yêu cầu riêng: chốt dependency map, có smoke/validation tương xứng và migration từng nhóm nhỏ.
-7. Khi làm M3 phải giữ `runtime/run_bot.py`, path, profile, tài nguyên, tọa độ, OCR, ONNX và vendor ngoài scope.
+6. M3 đã xong; nếu có phase sau, chỉ bắt đầu khi người dùng yêu cầu riêng.
+7. Với các phase tiếp theo, tiếp tục giữ `runtime/run_bot.py`, path, profile, tài nguyên, tọa độ, OCR, ONNX và vendor ngoài scope.
 8. Không tự merge, force-push hay mở rộng sang gameplay.
 
 ## 14. Commit và cách đọc bằng chứng lịch sử
