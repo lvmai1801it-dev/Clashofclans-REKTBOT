@@ -4,11 +4,12 @@ from emulator.startup import get_selected_emulator, start_adb, ensure_emulator_c
 from emulator import adb
 import time
 import threading
+from importlib import import_module
 from vision.vision import Vision
 from core.stats import Stats
 from profiles.profile_manager import ProfileManager
 from profiles.config_manager import ConfigManager
-from clangames import ClanGames
+from village.clangames import ClanGames
 from core import control, debug_log
 from core.control import BotControl
 from emulator.adb import tap, swipe, save_treasure_screenshot
@@ -431,7 +432,7 @@ def _disable_unmigrated_chores():
     on the 860 screen can land on any building (the helper hut spends gems), so they stay off."""
     for name in ('collect', 'helperhut', 'supertroop', 'obstacles', 'rewards', 'donate'):
         try:
-            mod = __import__(name)
+            mod = import_module(f"village.{name}")
         except Exception:
             continue
         if getattr(mod, '_COMPACT_DISABLED', False):

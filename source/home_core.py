@@ -18,7 +18,7 @@ from emulator.adb import save_treasure_screenshot, tap
 from attack import alltroops
 from emulator.ui2_zoom import zoom_out
 from vision import home_storage
-import walls
+import village.walls as walls
 
 HOME, PREPARE, SEARCH, ATTACK, BATTLE, RETURN_HOME = (
     'HOME', 'PREPARE', 'SEARCH', 'ATTACK', 'BATTLE', 'RETURN_HOME')

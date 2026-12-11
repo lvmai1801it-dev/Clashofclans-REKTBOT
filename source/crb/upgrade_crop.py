@@ -8,7 +8,7 @@ from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import (QComboBox, QDialog, QFileDialog, QHBoxLayout, QLabel,
                                QMessageBox, QPushButton, QRubberBand, QVBoxLayout)
 
-import upgrades
+import village.upgrades as upgrades
 from crb.devices import screenshot_image
 from crb.i18n import t
 

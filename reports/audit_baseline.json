@@ -16,8 +16,8 @@
     "count": 1
    },
    {
-    "id": "source/clangames.py ClanGames.run",
-    "file": "source/clangames.py",
+    "id": "source/village/clangames.py ClanGames.run",
+    "file": "source/village/clangames.py",
     "symbol": "ClanGames.run",
     "kind": "long-function",
     "metrics": {
@@ -26,8 +26,8 @@
     "count": 1
    },
    {
-    "id": "source/clangames.py ClanGames.apply_cg_edit_if_needed",
-    "file": "source/clangames.py",
+    "id": "source/village/clangames.py ClanGames.apply_cg_edit_if_needed",
+    "file": "source/village/clangames.py",
     "symbol": "ClanGames.apply_cg_edit_if_needed",
     "kind": "long-function",
     "metrics": {
@@ -108,8 +108,8 @@
     "count": 1
    },
    {
-    "id": "source/clangames.py ClanGames.run",
-    "file": "source/clangames.py",
+    "id": "source/village/clangames.py ClanGames.run",
+    "file": "source/village/clangames.py",
     "symbol": "ClanGames.run",
     "kind": "complexity",
     "metrics": {
@@ -118,8 +118,8 @@
     "count": 1
    },
    {
-    "id": "source/clangames.py ClanGames.apply_cg_edit_if_needed",
-    "file": "source/clangames.py",
+    "id": "source/village/clangames.py ClanGames.apply_cg_edit_if_needed",
+    "file": "source/village/clangames.py",
     "symbol": "ClanGames.apply_cg_edit_if_needed",
     "kind": "complexity",
     "metrics": {
@@ -198,8 +198,8 @@
     "count": 1
    },
    {
-    "id": "source/upgrades.py _run_tab",
-    "file": "source/upgrades.py",
+    "id": "source/village/upgrades.py _run_tab",
+    "file": "source/village/upgrades.py",
     "symbol": "_run_tab",
     "kind": "complexity",
     "metrics": {
@@ -324,9 +324,9 @@
     "count": 1
    },
    {
-    "id": "source/walls.py cost_region_from_elixir_button | source/walls.py cost_region_from_gold_button",
-    "file": "source/walls.py",
-    "symbol": "cost_region_from_gold_button",
+    "id": "source/village/walls.py cost_region_from_elixir_button | source/village/walls.py cost_region_from_gold_button",
+    "file": "source/village/walls.py",
+    "symbol": "cost_region_from_elixir_button",
     "kind": "renamed-duplicate",
     "metrics": {
      "members": 2
@@ -336,8 +336,8 @@
   ],
   "dune.near-duplicate": [
    {
-    "id": "source/capital.py _save <-> source/helperhut.py _save",
-    "file": "source/capital.py",
+    "id": "source/village/capital.py _save <-> source/village/helperhut.py _save",
+    "file": "source/village/capital.py",
     "symbol": "_save <-> _save",
     "kind": "near-duplicate",
     "metrics": {
@@ -670,17 +670,17 @@
     "count": 1
    },
    {
-    "id": "builder_base -> collect",
+    "id": "builder_base -> village.collect",
     "file": "source/builder_base.py",
-    "symbol": "collect",
+    "symbol": "village.collect",
     "kind": "lazy-import",
     "metrics": {},
     "count": 2
    },
    {
-    "id": "builder_base -> upgrades",
+    "id": "builder_base -> village.upgrades",
     "file": "source/builder_base.py",
-    "symbol": "upgrades",
+    "symbol": "village.upgrades",
     "kind": "lazy-import",
     "metrics": {},
     "count": 1
@@ -702,49 +702,49 @@
     "count": 1
    },
    {
-    "id": "capital -> ui2_zoom",
-    "file": "source/capital.py",
+    "id": "village.capital -> ui2_zoom",
+    "file": "source/village/capital.py",
     "symbol": "ui2_zoom",
     "kind": "lazy-import",
     "metrics": {},
     "count": 1
    },
    {
-    "id": "capital -> adb",
-    "file": "source/capital.py",
+    "id": "village.capital -> adb",
+    "file": "source/village/capital.py",
     "symbol": "adb",
     "kind": "lazy-import",
     "metrics": {},
     "count": 1
    },
    {
-    "id": "clangames -> main",
-    "file": "source/clangames.py",
+    "id": "village.clangames -> main",
+    "file": "source/village/clangames.py",
     "symbol": "main",
     "kind": "lazy-import",
     "metrics": {},
     "count": 1
    },
    {
-    "id": "clangames -> profiles.config_manager",
-    "file": "source/clangames.py",
+    "id": "village.clangames -> profiles.config_manager",
+    "file": "source/village/clangames.py",
     "symbol": "profiles.config_manager",
     "kind": "lazy-import",
     "metrics": {},
     "count": 1
    },
    {
-    "id": "collect -> zoomnorm",
-    "file": "source/collect.py",
+    "id": "village.collect -> zoomnorm",
+    "file": "source/village/collect.py",
     "symbol": "zoomnorm",
     "kind": "lazy-import",
     "metrics": {},
     "count": 1
    },
    {
-    "id": "collect -> upgrades",
-    "file": "source/collect.py",
-    "symbol": "upgrades",
+    "id": "village.collect -> village.upgrades",
+    "file": "source/village/collect.py",
+    "symbol": "village.upgrades",
     "kind": "lazy-import",
     "metrics": {},
     "count": 1
@@ -910,9 +910,9 @@
     "count": 1
    },
    {
-    "id": "crb.form_window -> upgrades",
+    "id": "crb.form_window -> village.upgrades",
     "file": "source/crb/form_window.py",
-    "symbol": "upgrades",
+    "symbol": "village.upgrades",
     "kind": "lazy-import",
     "metrics": {},
     "count": 3
@@ -1046,8 +1046,8 @@
     "count": 1
    },
    {
-    "id": "donate -> control",
-    "file": "source/donate.py",
+    "id": "village.donate -> control",
+    "file": "source/village/donate.py",
     "symbol": "control",
     "kind": "lazy-import",
     "metrics": {},
@@ -1110,8 +1110,8 @@
     "count": 1
    },
    {
-    "id": "obstacles -> zoomnorm",
-    "file": "source/obstacles.py",
+    "id": "village.obstacles -> zoomnorm",
+    "file": "source/village/obstacles.py",
     "symbol": "zoomnorm",
     "kind": "lazy-import",
     "metrics": {},
@@ -1150,8 +1150,8 @@
     "count": 1
    },
    {
-    "id": "ranked -> actions",
-    "file": "source/ranked.py",
+    "id": "village.ranked -> actions",
+    "file": "source/village/ranked.py",
     "symbol": "actions",
     "kind": "lazy-import",
     "metrics": {},
@@ -1310,9 +1310,9 @@
     "count": 2
    },
    {
-    "id": "smart.economy -> walls",
+    "id": "smart.economy -> village.walls",
     "file": "source/smart/economy.py",
-    "symbol": "walls",
+    "symbol": "village.walls",
     "kind": "lazy-import",
     "metrics": {},
     "count": 1
@@ -1470,16 +1470,16 @@
     "count": 1
    },
    {
-    "id": "upgrades -> pixel_checks",
-    "file": "source/upgrades.py",
+    "id": "village.upgrades -> pixel_checks",
+    "file": "source/village/upgrades.py",
     "symbol": "pixel_checks",
     "kind": "lazy-import",
     "metrics": {},
     "count": 1
    },
    {
-    "id": "upgrades -> smart",
-    "file": "source/upgrades.py",
+    "id": "village.upgrades -> smart",
+    "file": "source/village/upgrades.py",
     "symbol": "smart",
     "kind": "lazy-import",
     "metrics": {},
@@ -1518,16 +1518,16 @@
     "count": 1
    },
    {
-    "id": "walls -> upgrades",
-    "file": "source/walls.py",
-    "symbol": "upgrades",
+    "id": "village.walls -> village.upgrades",
+    "file": "source/village/walls.py",
+    "symbol": "village.upgrades",
     "kind": "lazy-import",
     "metrics": {},
     "count": 3
    },
    {
-    "id": "war -> actions",
-    "file": "source/war.py",
+    "id": "village.war -> actions",
+    "file": "source/village/war.py",
     "symbol": "actions",
     "kind": "lazy-import",
     "metrics": {},
@@ -1668,8 +1668,8 @@
     "count": 1
    },
    {
-    "id": "INTRA_FUNCTION_CLONE:source/clangames.py ClanGames._handle_cg_troops | source/clangames.py ClanGames._handle_cg_troops",
-    "file": "source/clangames.py",
+    "id": "INTRA_FUNCTION_CLONE:source/village/clangames.py ClanGames._handle_cg_troops | source/village/clangames.py ClanGames._handle_cg_troops",
+    "file": "source/village/clangames.py",
     "symbol": "ClanGames._handle_cg_troops",
     "kind": "block-duplicate",
     "metrics": {
@@ -1680,8 +1680,8 @@
     "count": 2
    },
    {
-    "id": "EXACT_BLOCK:source/clangames.py ClanGames._busy | source/clangames.py ClanGames._failed",
-    "file": "source/clangames.py",
+    "id": "EXACT_BLOCK:source/village/clangames.py ClanGames._busy | source/village/clangames.py ClanGames._failed",
+    "file": "source/village/clangames.py",
     "symbol": "ClanGames._busy",
     "kind": "block-duplicate",
     "metrics": {
@@ -1764,8 +1764,8 @@
     "count": 1
    },
    {
-    "id": "RENAMED_BLOCK:source/clangames.py ClanGames._find_best_edit_match | source/vision/error_popup_watcher.py _match_center",
-    "file": "source/clangames.py",
+    "id": "RENAMED_BLOCK:source/village/clangames.py ClanGames._find_best_edit_match | source/vision/error_popup_watcher.py _match_center",
+    "file": "source/village/clangames.py",
     "symbol": "ClanGames._find_best_edit_match",
     "kind": "block-duplicate",
     "metrics": {
@@ -1776,8 +1776,8 @@
     "count": 1
    },
    {
-    "id": "RENAMED_BLOCK:source/clangames.py ClanGames._failed | source/vision/vision.py Vision.is_cost_red",
-    "file": "source/clangames.py",
+    "id": "RENAMED_BLOCK:source/village/clangames.py ClanGames._failed | source/vision/vision.py Vision.is_cost_red",
+    "file": "source/village/clangames.py",
     "symbol": "ClanGames._failed",
     "kind": "block-duplicate",
     "metrics": {
@@ -1788,8 +1788,8 @@
     "count": 1
    },
    {
-    "id": "INTRA_FUNCTION_CLONE:source/clangames.py ClanGames.apply_cg_edit_if_needed | source/clangames.py ClanGames.apply_cg_edit_if_needed",
-    "file": "source/clangames.py",
+    "id": "INTRA_FUNCTION_CLONE:source/village/clangames.py ClanGames.apply_cg_edit_if_needed | source/village/clangames.py ClanGames.apply_cg_edit_if_needed",
+    "file": "source/village/clangames.py",
     "symbol": "ClanGames.apply_cg_edit_if_needed",
     "kind": "block-duplicate",
     "metrics": {
@@ -1860,8 +1860,8 @@
     "count": 1
    },
    {
-    "id": "RENAMED_BLOCK:source/clangames.py ClanGames.__init__ | source/farming.py run_farming | source/main.py check_and_switch_profile_if_needed",
-    "file": "source/clangames.py",
+    "id": "RENAMED_BLOCK:source/village/clangames.py ClanGames.__init__ | source/farming.py run_farming | source/main.py check_and_switch_profile_if_needed",
+    "file": "source/village/clangames.py",
     "symbol": "ClanGames.__init__",
     "kind": "block-duplicate",
     "metrics": {
@@ -1872,8 +1872,8 @@
     "count": 1
    },
    {
-    "id": "EXACT_BLOCK:source/clangames.py ClanGames._find_best_edit_match | source/clangames.py ClanGames._match_edit_region_with_reason",
-    "file": "source/clangames.py",
+    "id": "EXACT_BLOCK:source/village/clangames.py ClanGames._find_best_edit_match | source/village/clangames.py ClanGames._match_edit_region_with_reason",
+    "file": "source/village/clangames.py",
     "symbol": "ClanGames._find_best_edit_match",
     "kind": "block-duplicate",
     "metrics": {
@@ -1920,8 +1920,8 @@
     "count": 1
    },
    {
-    "id": "RENAMED_BLOCK:source/ranked.py run_match | source/war.py run",
-    "file": "source/ranked.py",
+    "id": "RENAMED_BLOCK:source/village/ranked.py run_match | source/village/war.py run",
+    "file": "source/village/ranked.py",
     "symbol": "run_match",
     "kind": "block-duplicate",
     "metrics": {
@@ -2016,8 +2016,8 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/clangames.py ClanGames._busy | source/clangames.py ClanGames._failed",
-    "file": "source/clangames.py",
+    "id": "NEAR_BLOCK:source/village/clangames.py ClanGames._busy | source/village/clangames.py ClanGames._failed",
+    "file": "source/village/clangames.py",
     "symbol": "ClanGames._busy",
     "kind": "block-duplicate",
     "metrics": {
@@ -2028,8 +2028,8 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/collect.py _find_all | source/obstacles.py find_obstacles",
-    "file": "source/collect.py",
+    "id": "NEAR_BLOCK:source/village/collect.py _find_all | source/village/obstacles.py find_obstacles",
+    "file": "source/village/collect.py",
     "symbol": "_find_all",
     "kind": "block-duplicate",
     "metrics": {
@@ -2040,8 +2040,8 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/capital.py _save | source/helperhut.py _save",
-    "file": "source/capital.py",
+    "id": "NEAR_BLOCK:source/village/capital.py _save | source/village/helperhut.py _save",
+    "file": "source/village/capital.py",
     "symbol": "_save",
     "kind": "block-duplicate",
     "metrics": {
@@ -2400,7 +2400,7 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/battle_end.py _end_battle | source/collect.py _collect_cart",
+    "id": "NEAR_BLOCK:source/battle_end.py _end_battle | source/village/collect.py _collect_cart",
     "file": "source/battle_end.py",
     "symbol": "_end_battle",
     "kind": "block-duplicate",
@@ -2412,7 +2412,7 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/battle_end.py _end_battle | source/collect.py collect_bb_cart",
+    "id": "NEAR_BLOCK:source/battle_end.py _end_battle | source/village/collect.py collect_bb_cart",
     "file": "source/battle_end.py",
     "symbol": "_end_battle",
     "kind": "block-duplicate",
@@ -2424,7 +2424,7 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/battle_end.py _end_battle | source/obstacles.py _remove_selected",
+    "id": "NEAR_BLOCK:source/battle_end.py _end_battle | source/village/obstacles.py _remove_selected",
     "file": "source/battle_end.py",
     "symbol": "_end_battle",
     "kind": "block-duplicate",
@@ -2436,8 +2436,8 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/collect.py _collect_cart | source/collect.py collect_bb_cart",
-    "file": "source/collect.py",
+    "id": "NEAR_BLOCK:source/village/collect.py _collect_cart | source/village/collect.py collect_bb_cart",
+    "file": "source/village/collect.py",
     "symbol": "_collect_cart",
     "kind": "block-duplicate",
     "metrics": {
@@ -2448,8 +2448,8 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/collect.py _collect_cart | source/obstacles.py _remove_selected",
-    "file": "source/collect.py",
+    "id": "NEAR_BLOCK:source/village/collect.py _collect_cart | source/village/obstacles.py _remove_selected",
+    "file": "source/village/collect.py",
     "symbol": "_collect_cart",
     "kind": "block-duplicate",
     "metrics": {
@@ -2460,8 +2460,8 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/collect.py collect_bb_cart | source/obstacles.py _remove_selected",
-    "file": "source/collect.py",
+    "id": "NEAR_BLOCK:source/village/collect.py collect_bb_cart | source/village/obstacles.py _remove_selected",
+    "file": "source/village/collect.py",
     "symbol": "collect_bb_cart",
     "kind": "block-duplicate",
     "metrics": {
@@ -2508,8 +2508,8 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/clangames.py ClanGames._handle_cg_troops | source/vision/vision.py Vision.find_request_available",
-    "file": "source/clangames.py",
+    "id": "NEAR_BLOCK:source/village/clangames.py ClanGames._handle_cg_troops | source/vision/vision.py Vision.find_request_available",
+    "file": "source/village/clangames.py",
     "symbol": "ClanGames._handle_cg_troops",
     "kind": "block-duplicate",
     "metrics": {
@@ -2532,8 +2532,8 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/upgrades.py _try_card | source/upgrades.py _try_card",
-    "file": "source/upgrades.py",
+    "id": "NEAR_BLOCK:source/village/upgrades.py _try_card | source/village/upgrades.py _try_card",
+    "file": "source/village/upgrades.py",
     "symbol": "_try_card",
     "kind": "block-duplicate",
     "metrics": {
@@ -2544,8 +2544,8 @@
     "count": 3
    },
    {
-    "id": "NEAR_BLOCK:source/clangames.py ClanGames.reset_army_slot | source/farming.py run_farming",
-    "file": "source/clangames.py",
+    "id": "NEAR_BLOCK:source/village/clangames.py ClanGames.reset_army_slot | source/farming.py run_farming",
+    "file": "source/village/clangames.py",
     "symbol": "ClanGames.reset_army_slot",
     "kind": "block-duplicate",
     "metrics": {
@@ -3696,8 +3696,8 @@
     "count": 3
    },
    {
-    "id": "NEAR_BLOCK:source/clangames.py ClanGames._tap_remove | source/clangames.py ClanGames.apply_cg_edit_if_needed",
-    "file": "source/clangames.py",
+    "id": "NEAR_BLOCK:source/village/clangames.py ClanGames._tap_remove | source/village/clangames.py ClanGames.apply_cg_edit_if_needed",
+    "file": "source/village/clangames.py",
     "symbol": "ClanGames._tap_remove",
     "kind": "block-duplicate",
     "metrics": {
@@ -3708,8 +3708,8 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/collect.py _close_popup | source/helperhut.py _close",
-    "file": "source/collect.py",
+    "id": "NEAR_BLOCK:source/village/collect.py _close_popup | source/village/helperhut.py _close",
+    "file": "source/village/collect.py",
     "symbol": "_close_popup",
     "kind": "block-duplicate",
     "metrics": {
@@ -3720,8 +3720,8 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/clangames.py ClanGames.run | source/clangames.py ClanGames._trash_active_challenge",
-    "file": "source/clangames.py",
+    "id": "NEAR_BLOCK:source/village/clangames.py ClanGames.run | source/village/clangames.py ClanGames._trash_active_challenge",
+    "file": "source/village/clangames.py",
     "symbol": "ClanGames.run",
     "kind": "block-duplicate",
     "metrics": {
@@ -3948,8 +3948,8 @@
     "count": 2
    },
    {
-    "id": "NEAR_BLOCK:source/collect.py _close_popup | source/upgrades.py _close_window",
-    "file": "source/collect.py",
+    "id": "NEAR_BLOCK:source/village/collect.py _close_popup | source/village/upgrades.py _close_window",
+    "file": "source/village/collect.py",
     "symbol": "_close_popup",
     "kind": "block-duplicate",
     "metrics": {
@@ -5016,7 +5016,7 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/builder_base.py _match_multiscale | source/capital.py _find_airship",
+    "id": "NEAR_BLOCK:source/builder_base.py _match_multiscale | source/village/capital.py _find_airship",
     "file": "source/builder_base.py",
     "symbol": "_match_multiscale",
     "kind": "block-duplicate",
@@ -5088,8 +5088,8 @@
     "count": 1
    },
    {
-    "id": "NEAR_BLOCK:source/helperhut.py _close | source/upgrades.py _close_window",
-    "file": "source/helperhut.py",
+    "id": "NEAR_BLOCK:source/village/helperhut.py _close | source/village/upgrades.py _close_window",
+    "file": "source/village/helperhut.py",
     "symbol": "_close",
     "kind": "block-duplicate",
     "metrics": {

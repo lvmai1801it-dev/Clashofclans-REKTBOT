@@ -552,7 +552,7 @@ class FormMainWindow(QMainWindow):
 
     def _ctl_types_tree(self, key, label, cfg):
         from crb.widgets import MultiCheckTree
-        from upgrades import UPGRADE_TREE
+        from village.upgrades import UPGRADE_TREE
         tree = [(ck, cl, [(ik, il) for ik, il in kids]) for ck, cl, kids in UPGRADE_TREE]
         w = MultiCheckTree(tree, 'Choose upgrade types', 'All types')
         w.setValue(str(cfg.get(key, '') or ''))
@@ -621,7 +621,7 @@ class FormMainWindow(QMainWindow):
         self._add_row(g, row, *self._ctl_spin('WALL_STOP_FILL_PERCENT', 'Stop walls at storage %', cfg)); row += 1
         self._deps.append(('UPGRADE_WALLS', ['WALL_START_FILL_PERCENT', 'WALL_STOP_FILL_PERCENT']))
 
-        from upgrades import UPGRADE_TREE
+        from village.upgrades import UPGRADE_TREE
         type_tabs = QTabWidget()
         type_tabs.setStyleSheet('QTabBar::tab { padding: 3px 6px; font-size: 11px; }')
         type_tabs.setToolTip(t('For a restricted selection, capture building names in Debug → Upgrade templates.'))
@@ -676,7 +676,7 @@ class FormMainWindow(QMainWindow):
         return page
 
     def _sync_type_cbs_from_cfg(self, cfg):
-        from upgrades import UPGRADE_TREE
+        from village.upgrades import UPGRADE_TREE
         raw = str(cfg.get('AUTO_UPGRADE_TYPES', '') or '').strip().lower()
         if not raw:
             picked = set(self._type_cbs.keys())

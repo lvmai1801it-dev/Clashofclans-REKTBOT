@@ -138,7 +138,7 @@ def collect_bb_cart(vision):
     # The info bar has a green "Collect" button (same look as the home loot cart's).
     button = vision.match_template(bar, 'collect_cart_button', 0.75, region=BB_CART_BUTTON_REGION)
     if not button:
-        from upgrades import _green_button
+        from village.upgrades import _green_button
         button = _green_button(bar)
     if not button:
         os.makedirs('logs', exist_ok=True)

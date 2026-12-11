@@ -9,7 +9,7 @@ from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFileDialog, QHBoxLayout, QLabel,
                                QPushButton, QSpinBox, QVBoxLayout)
 
-import upgrades
+import village.upgrades as upgrades
 from crb.i18n import t
 from smart import planner
 

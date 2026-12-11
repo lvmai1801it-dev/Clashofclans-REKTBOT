@@ -324,8 +324,8 @@ def attack_once(vision, pause_if_needed=None):
 
 def _bb_chores(vision, cfg):
     """Collect and upgrade while on the Builder Base (Pro: BB collectors, master builder, Star Lab)."""
-    import collect
-    import upgrades
+    import village.collect as collect
+    import village.upgrades as upgrades
     if cfg.get('COLLECT_RESOURCES', False):
         collect.run_bb(vision)
     if upgrades.due(cfg, 'bb_builders') or upgrades.due(cfg, 'bb_lab'):
@@ -337,7 +337,7 @@ def _bb_collect_after(vision, cfg):
     """Collect the Builder Base gold mines / elixir collectors again after the battles."""
     if not cfg.get('COLLECT_RESOURCES', False):
         return
-    import collect
+    import village.collect as collect
     _close_dialogs(vision)
     zoom_out()
     time.sleep(0.5)

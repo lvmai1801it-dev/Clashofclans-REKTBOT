@@ -51,8 +51,7 @@ LAYERS = {
     2: {'emulator', 'emulator.adb', 'emulator.zoomnorm', 'emulator.ui2_zoom',
         'vision.vision', 'actions', 'vision.error_popup_watcher',
         'core.scheduler'},
-    3: {'walls', 'upgrades', 'builder_base', 'capital', 'clangames', 'collect',
-        'donate', 'helperhut', 'obstacles', 'ranked', 'rewards', 'supertroop', 'war',
+    3: {'village', 'builder_base',
         'battle_end', 'new_ui_intro', 'emulator.startup', 'attack', 'smart', 'profiles',
         'updates', 'gen_tree', 'home_core', 'core.recovery'},
     4: {'main', 'ui', 'crb'},
@@ -75,8 +74,8 @@ DETACHED_ENTRY_POINTS = {
     ('source/attack/attacklogic.py', 'sweep_leftover_troops'),
     ('source/attack/scripted.py', 'strategy_modules'),
     ('source/builder_base.py', 'on_builder_base'),
-    ('source/ranked.py', 'handle_battle_menu'),
-    ('source/ranked.py', 'run_match'),
+    ('source/village/ranked.py', 'handle_battle_menu'),
+    ('source/village/ranked.py', 'run_match'),
     ('source/smart/__init__.py', 'on_search_loot'),
     ('source/smart/__init__.py', 'on_home'),
     ('source/smart/__init__.py', 'on_battle_end'),
@@ -1028,7 +1027,7 @@ _GUI_BOILERPLATE_MARKERS = frozenset({
 
 # Manually verified classifications from Phase 3 code review (keyed by clone_kind + endpoints + min_nodes).
 VERIFIED_BLOCK_NOTES: dict[tuple, tuple[str, str]] = {
-    ('INTRA_FUNCTION_CLONE', 'source/clangames.py', 'ClanGames._handle_cg_troops', 150): (
+    ('INTRA_FUNCTION_CLONE', 'source/village/clangames.py', 'ClanGames._handle_cg_troops', 150): (
         'TRUE_CLONE',
         'Đã xác minh thủ công: vòng lặp tap+HSV 20 lần bị lặp nguyên khối giữa lượt đầu và lượt thử lại.',
     ),
@@ -1036,7 +1035,7 @@ VERIFIED_BLOCK_NOTES: dict[tuple, tuple[str, str]] = {
         'TRUE_CLONE',
         'Đã xác minh thủ công: điều kiện lọc pixel vàng lặp nguyên khối trên cửa sổ và toàn ảnh.',
     ),
-    ('EXACT_BLOCK', 'source/clangames.py', 'ClanGames._busy', 'source/clangames.py', 'ClanGames._failed', 100): (
+    ('EXACT_BLOCK', 'source/village/clangames.py', 'ClanGames._busy', 'source/village/clangames.py', 'ClanGames._failed', 100): (
         'TRUE_CLONE',
         'Đã xác minh thủ công: khối cắt ROI màu quanh CLAN_GAMES_COLOR_TEST trùng nhau.',
     ),

@@ -222,7 +222,7 @@ def idle_gate(cfg, vision, full, pause_if_needed=None):
     # pixel check for dark too, so "dark full" is a real reading and not a permanent False.
     if not all(full.get(k) for k in ('gold', 'elixir', 'dark')):
         return None
-    import walls
+    import village.walls as walls
     if (cfg.get('UPGRADE_WALLS') and getattr(walls, 'COMPACT_WALL', False)
             and (vision.read_builders_free() or 0) > 0):
         return None                                # walls will take the overflow in a moment

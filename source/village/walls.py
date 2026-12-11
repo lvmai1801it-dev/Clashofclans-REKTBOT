@@ -157,7 +157,7 @@ def _wall_confirmation(vision, screen):
 
     Verify the invariant "Upgrade Wall to" portion; the level digits may change.
     """
-    from upgrades import WINDOW_CLOSE_REGION, _green_confirm
+    from village.upgrades import WINDOW_CLOSE_REGION, _green_confirm
 
     if not vision.match_template(screen, 'upgrade_window_close', 0.55, region=WINDOW_CLOSE_REGION):
         return None, None
@@ -203,7 +203,7 @@ def find_upgrade_buttons(vision, screen=None):
 
 
 def find_wall_entry(adb, vision, pause_if_needed=None):
-    from upgrades import open_menu
+    from village.upgrades import open_menu
 
     def menu_visible(screen):
         return screen is not None and (is_home_menu_open(screen) or vision.match_template(
@@ -293,7 +293,7 @@ def _confirmed_wall_price(vision, screen, resource):
 
 
 def _confirm_wall_purchase(adb, vision, stats, button, cost_region, count, resource, budget=None):
-    from upgrades import _close_window
+    from village.upgrades import _close_window
 
     if _wall_cost_red(vision, cost_region):
         print(f'[WALL] {resource} price is red')

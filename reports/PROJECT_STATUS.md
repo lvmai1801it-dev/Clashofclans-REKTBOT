@@ -237,6 +237,10 @@ Snapshot công cụ mặc định đi vào `generated/` bị Git bỏ qua: audit
 - Kích thước file/duplicate và debt được baseline ghi nhận vẫn tồn tại; không sửa chỉ vì thấy màu cảnh báo.
 - Cảnh báo escape cũ của docstring `tools/bench_config.py` đã hết sau khi chuẩn hóa đường dẫn ví dụ; thuật toán benchmark giữ nguyên.
 
+### Source Migration M3 (đang triển khai)
+
+- `village/`: di chuyển 12 module, 16 câu import Python được chuyển; dynamic import chores lấy đúng submodule, giữ nguyên DETACHED. Remap 50 finding identities (chỉ định danh/đường dẫn). `validate.bat` đạt, không có lỗi chặn mới.
+
 ## 13. Lộ trình còn lại
 
 1. Giữ gate tĩnh trên checkout sau hợp nhất, không cập nhật baseline; kiểm output không làm `reports/` bẩn.
