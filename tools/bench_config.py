@@ -5,8 +5,8 @@ Measures the bot.config read path (ui_prefs / load_prefs / _load_bot_config) and
 write path with and without the BOT_CONFIG_LOCK, on the same temp fixture, same machine.
 Raw samples, median, p95 nearest-rank, min/max, spread, git revision, verdict.
 
-  .venv\Scripts\python.exe -u tools\bench_config.py
-Writes reports\benchmark_config.json. Verdict rule as benchmarks/bench.py:
+  .venv/Scripts/python.exe -u tools/bench_config.py
+Writes generated/benchmarks/benchmark_config.json. Verdict rule as benchmarks/bench.py:
 NO_BASELINE without a compatible saved baseline; INCONCLUSIVE when spread > 40%.
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'source'))
 
-OUT = ROOT / 'reports' / 'benchmark_config.json'
+OUT = ROOT / 'generated' / 'benchmarks' / 'benchmark_config.json'
 P95 = 'nearest-rank: sorted[min(n-1, ceil(0.95*n)-1)]'
 
 
@@ -97,6 +97,7 @@ def main() -> int:
     payload = {'environment': env, 'results': results,
                'unlocked_reference': {'raw_json_parse_no_lock': unlocked,
                                       'lock_overhead_pct_of_read': overhead_pct}}
+    OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding='utf-8')
 
     print(f'[config-bench] report -> {OUT.relative_to(ROOT)}')

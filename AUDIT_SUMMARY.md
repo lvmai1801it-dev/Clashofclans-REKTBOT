@@ -1,7 +1,7 @@
 # Clash Rekt Bot - Code Audit Report
 
 > **Đã thay thế (2026-12).** Báo cáo này viết tay và số dòng đã lệch so với code hiện tại.
-> Báo cáo tự động, có baseline và kiểm chứng được nằm ở [`reports/AUDIT_HARNESS.md`](reports/AUDIT_HARNESS.md);
+> Tình trạng dự án hiện tại nằm ở [`reports/PROJECT_STATUS.md`](reports/PROJECT_STATUS.md); audit chi tiết được sinh cục bộ, không track Git.
 > cách chạy ở [`AGENTS.md`](AGENTS.md) (`validate.bat`). Giữ file này làm bản ghi lịch sử.
 
 ## What this repo does:

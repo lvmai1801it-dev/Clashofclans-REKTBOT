@@ -1,0 +1,281 @@
+# REKTBOT — Trạng thái dự án
+
+- Nhánh: `lvmai/custom-ui-fixes`; mốc mã nguồn đầu vào của đợt hợp nhất: `010b178c979439e5e671d8d35823acefb523c73b`.
+- Tài liệu này thay các báo cáo Markdown theo từng đợt; lịch sử gốc vẫn đọc được qua Git ở mục 14.
+- Đợt hợp nhất chỉ dọn tài liệu và nơi xuất báo cáo. **Không thực hiện M3**, không tích hợp Win32, không kiểm thử game thật trong đợt này.
+- **VERIFIED**: có mã nguồn hoặc kết quả quan sát đủ chứng cứ; ghi rõ kiểm tra tĩnh hay lần chạy nào.
+- **INFERRED**: suy luận từ mã/hợp đồng, chưa phải bằng chứng chạy.
+- **NOT_RUN**: không chạy, không chuyển thành PASS. Kết quả lịch sử không phải kết quả của checkout hiện tại.
+- **PASS_WITH_WARNING**: bước cũ kết thúc với cảnh báo được ghi rõ; không đồng nghĩa tiến trình con thoát sạch.
+
+## 1. Tổng quan dự án
+
+REKTBOT là ứng dụng Python **3.12** + PySide6, dùng ADB để chạy bot Clash of Clans trên giả lập Android.
+Ứng dụng có launcher, GUI, worker, các mô-đun thị giác và chức năng theo từng chế độ.
+Cấu hình tệp, hồ sơ người dùng và tài nguyên runtime được giữ riêng với mã nguồn và tài liệu.
+
+| Thành phần | Vai trò |
+|---|---|
+| `source/` | Mã ứng dụng, điều phối, GUI, xử lý ảnh, gameplay, update |
+| `runtime/run_bot.py` | Bootstrap ứng dụng, diagnostics và hook vòng đời |
+| `runtime/` | Template, glyph OCR, ONNX, CSV, asset, công cụ và dữ liệu cục bộ |
+| `launcher/`, `installer/` | Chuẩn bị môi trường, khởi chạy/cài đặt đa nền tảng |
+| `tools/`, `benchmarks/` | Audit, chẩn đoán, build/smoke và đo hiệu năng |
+| `reports/` | Tài liệu trạng thái được theo dõi và baseline đầu vào; không phải nơi giữ snapshot máy |
+
+- Hợp đồng của core hiện tại: **860×732 native**, không đổi tọa độ để làm vừa ảnh.
+- Trạng thái ADB đo lịch sử trên MEmu dùng **160 DPI**; đó không phải DPI Win32 của cửa sổ host.
+- Python đo ở M2.5 và đợt live trước: **3.12.10**. Không nâng Python hoặc thêm dependency ở đợt hợp nhất.
+- Không đưa hồ sơ, cấu hình riêng, log, ảnh màn hình chưa lọc hoặc dữ liệu tài khoản lên Git.
+
+## 2. Kiến trúc hiện tại
+
+```text
+Start script / installer
+  launcher/bootstrap.ps1 hoặc bootstrap.sh
+    runtime/run_bot.py
+      startup update hook -> diagnostics -> crb.app / FormMainWindow
+        BotWorker / BotControl
+          main.main -> emulator startup + handoff profile + watchdog
+            home_core -> actions + Vision + ADB
+              attack / walls / các luồng đã được nối
+```
+
+- `crb/` quản lý cấu hình/UI; `ui/` chứa worker và giao tiếp vòng đời. GUI không thay trực tiếp hợp đồng sở hữu state của worker.
+- `home_core` là vòng làng chính native; tài nguyên và trạng thái UI dùng để xác nhận trước khi thao tác.
+- Vòng đời làng chính: về làng → chuẩn bị → tìm → đánh → theo dõi trận → quay lại.
+- Những phương thức không được core gọi không mặc nhiên là tính năng đang chạy. Đối chiếu call graph trước khi dựa vào báo cáo cũ.
+- `vision/`: template matching, OCR glyph AutoIt/MyBot, nhận dạng HUD/thẻ và trợ giúp đọc kho.
+- `attack/`: CSV/AllTroops và lập kế hoạch từ vùng cấm ONNX; không đổi đường biên gameplay ở đợt hợp nhất.
+- `emulator/`: ADB, kiểm độ phân giải, zoom/startup; Win32 capture là nghiên cứu standalone, không phải đường production.
+- Native popup handling có tìm nút X đỏ, xử lý Star Bonus Claim có xác nhận title, rồi đọc lại HUD ổn định.
+- Tính năng chuyển hồ sơ theo quota có điều kiện, không suy diễn rằng mặc định GUI đã bật hoặc mọi hồ sơ đã xác minh.
+
+## 3. Dune + Ponytail
+
+Dune: module chỉ import cùng tầng hoặc tầng thấp hơn; giữ identity baseline v2 và soi cả package-qualified name.
+Tầng đi từ 0 lên 4; import trễ là mục thông tin, không là giấy phép tạo vòng ở cấp module.
+
+| Tầng | Nhóm điển hình |
+|---|---|
+| 0 | `utils/` |
+| 1 | `core`: constants/control/stats; primitive `vision`, glyph/OCR và pixel |
+| 2 | ADB, zoom, `vision.vision`, `actions`, scheduler và popup watcher |
+| 3 | Startup giả lập, `home_core`, attack, walls, profiles, updates, recovery và các nghiệp vụ |
+| 4 | `main`, `ui`, `crb` |
+
+- `BotControl` sở hữu running/hold/worker; dùng API thay gán thuộc tính toàn cục từ module khác.
+- Stop latch sống qua reset/re-entry; đường hoàn tất worker chịu trách nhiệm clear, không clear bừa ở caller khác.
+- ADB tự sở hữu cached target; thiết bị được nhận diện qua API, không qua ghi trực tiếp cache.
+- Đọc/ghi `bot.config` dùng `BOT_CONFIG_LOCK`; writer RMW giữ lock, reader không đọc khi tệp đang dở.
+- Audit v2 so sánh identity, metric và số lần xuất hiện. Lỗi mới/nặng hơn chặn; dung sai LOC không phải clean debt.
+- Không cập nhật baseline để bỏ qua lỗi; nếu cùng tên nhưng khác vị trí/trách nhiệm, truy nguyên trước khi đổi identity.
+- Ponytail: bỏ dư thừa trước, dùng lại helper đúng trách nhiệm, không tách hàm chỉ để qua số đo.
+- Ứng viên duplicate cần kiểm tra side effects, lock, I/O, nhánh lỗi và thứ tự; boilerplate GUI không tự động là nợ cần gom.
+
+## 4. Các giai đoạn đã hoàn tất
+
+| Mốc | Kết quả giữ lại |
+|---|---|
+| Harness v1 / Phase 2 | Audit, benchmark offline, smoke; bỏ import và dead code được xác minh |
+| Phase 3 | Cải thiện detector duplicate, phân lớp confidence, baseline v2, báo cáo state và block clone |
+| Phase 4/4.1 | Dune/state ownership, stop latch, config lock; sửa benchmark báo PASS khi thiếu baseline |
+| Quality Gate hardening | Runtime checker lịch sử bắt thiếu field/cycle, lỗi config consistency và cảnh báo teardown |
+| Native core rebuild | Chuyển vòng làng chính sang native 860×732; tách legacy không còn tham gia core |
+| Attack engine 1.x | Ràng buộc điểm ONNX, phân bố theo độ dài cung và cạnh, cải thiện safety/count |
+| M1 / M2 | Di chuyển core/vision/emulator theo từng bước, không dời bootstrap runtime |
+| Debug v1 | Session log + event + RAW/Overlay có cap và khóa, không phụ thuộc MyBot runtime |
+| Win32 W2–W5 | Đo backend, DPI/state, resource safety; standalone, không tích hợp |
+| Full Repository Audit | Kiểm kê ngoài source, phân tích launcher/vendor/runtime/resource và đề xuất M3 |
+| M2.5 | Khôi phục 8 finding blocking về 0, sửa false PASS W5, giữ baseline |
+| Test Cleanup & Live Validation | Dọn suite/probe cũ, bỏ 7 dead helpers có chứng cứ, sửa Close idle Windows |
+| Hợp nhất báo cáo | Một tài liệu hiện trạng; snapshot sinh tự động tách khỏi lịch sử tài liệu |
+
+Những lần test cũ chứng minh nhánh tương ứng tại thời điểm đo, không được cộng dồn với checks hiện nay.
+Các thay đổi gameplay tại `c424627` là lịch sử riêng; M2.5 chỉ refactor bảo toàn hành vi.
+Nghiên cứu cấu trúc MyBot là tài liệu tham chiếu trách nhiệm, không là chỉ định sao chép cây thư mục.
+
+## 5. Source Migration M1/M2
+
+**M1 — core và vision**
+- `66a8d39`: sửa resolver Dune cho module package trước khi chuyển file.
+- `85c34e0`: đưa constants/control/stats và shared core vào `source/core/`.
+- `b5d2853`: đưa Vision, glyph OCR và các trợ giúp liên quan vào `source/vision/`.
+- Rewire caller qua import package; không tạo shim rộng hoặc đổi hành vi đồng thời.
+- Gate lịch sử M1: **269 unit test**, Dune sạch; runtime stub đạt với cảnh báo native đã biết.
+
+**M2 — emulator**
+- `4dd428c`: nhóm ADB, zoom và startup vào `source/emulator/`, giữ API/caller chính.
+- ADB target/cache giữ ownership; runtime assets/config/profile vẫn cùng path.
+- Gate lịch sử M2: **270 unit test**, **28 scenario rows / 20 chu kỳ Start/Stop** GUI + ADB stub.
+- Tier ADB thật khi đó chỉ đọc; teardown báo cảnh báo riêng.
+- `runtime/run_bot.py` không đổi vị trí ở M1, M2, M2.5 hay hợp nhất.
+- **M3 NOT_RUN**: đề xuất nhóm nghiệp vụ theo trách nhiệm vẫn chỉ là lộ trình.
+
+## 6. Full Repository Audit
+
+- Audit toàn repo ở `95939cb` nhìn từ mã `c424627`: gồm source, runtime, launcher, installer, tools, tests, benchmarks và CI.
+- Số chụp lịch sử: source **104 tập tin Python / khoảng 30.076 LOC**, tools **34 / 8.571 LOC**, tests **27 / 4.623 LOC** trước cleanup.
+- Các số lịch sử không phải inventory HEAD mới; cleanup đã xóa suite và probe, không nội suy tổng LOC hiện tại.
+- Audit tự động Dune/complexity tập trung `source/`; đọc caller từ thư mục khác khi phân tích usage.
+- Đọc source runtime và launcher là việc riêng: không nhầm phạm vi audit Python với coverage của toàn repo.
+- Các nhóm inventory: first-party, vendor, resource, generated, user-data. Chỉ đếm user-data ở audit cũ, không mở nội dung.
+- `templates_860x732/` là bộ chính; `templates/` còn fallback digits/battle, chưa kiểm từng key nên không xóa.
+- Giữ ONNX `runtime/models/deploy_zone.onnx`, glyph `OcrSamples/`, CSV và assets GUI đang được loader trỏ tới.
+- Tệp model tại mốc inventory khoảng 73,9 MB; đây là dữ liệu build/runtime, không phải output audit.
+- `runtime/logs/` là đầu ra người dùng, khác thư mục snapshot công cụ kỹ thuật; không gom hoặc xóa.
+- Ứng viên audit tồn tại: file lớn, duplicate và lazy import. Phải tách **finding** khỏi **blocker mới/nặng hơn**.
+- Bằng chứng FULL_REPOSITORY_* tại mục 14 giữ bảng inventory, dependency/path, resource và các phép rà chưa chạy.
+- Baseline vẫn ở `reports/audit_baseline.json`; không đổi ngưỡng hoặc khởi tạo baseline trong đợt hợp nhất.
+- Kiểm kê **37 Markdown / 10 JSON** tại `010b178`: gom nội dung còn giá trị vào master, xóa 37 Markdown cũ và 9 JSON sinh tự động/lịch sử. Chỉ baseline JSON có caller bắt buộc cho Quality Gate.
+
+## 7. Runtime và vendor
+
+| Phạm vi | Phân loại và kết luận |
+|---|---|
+| Entrypoint | **VERIFIED tĩnh:** `def main()` ở `runtime/run_bot.py:130`; guard `__main__` dòng **198**, gọi update hook rồi `main()` ở 199–200 |
+| Update/bootstrap | **VERIFIED tĩnh:** recovery trước khi mở GUI; farm instance có data root riêng và bỏ qua update recovery |
+| Diagnostics | **VERIFIED tĩnh:** mở trước import bot; worker status/finished/crash và Qt vẫn ghi trong session; callback không phụ thuộc debug session |
+| Unix packaging | **VERIFIED tĩnh:** `.app` và `.deb` đóng gói launcher/payload; `user_install.sh` chuyển sang bootstrap tạo/tái dùng venv Python 3.12 |
+| Vendor UI2 | **VERIFIED lịch sử:** source so với wheel 3.5.0; khác nội dung đáng kể ở `core.py` là tham số daemon đã được đặt lại ngay liền sau |
+| Assets UI2 | **VERIFIED tĩnh:** APK/JAR không do Git theo dõi ở thư mục vendor; loader có đường tìm asset bên ngoài/pip |
+| Offline | **INFERRED:** cài offline phụ thuộc cache và binary/dependency đã có; vendor không tự bảo đảm offline |
+| Install thật | **NOT_RUN:** packaged Unix trên máy sạch và fallback vendor end-to-end trong môi trường sạch offline |
+| Native teardown | Đã sửa và xác minh **idle Close** ở mốc `010b178`; chưa xác minh Close với worker active hay auto-restart |
+| Auto-restart | **VERIFIED tĩnh:** guard `user_stop` lúc lập lịch; callback đã xếp hàng không kiểm lại cờ tại điểm hẹn |
+| Auto-restart + Stop/Close | **NOT_RUN:** không suy ra PASS từ idle Close hoặc worker stub lịch sử |
+
+- `APP_LAUNCH_DIR` / `CRB_INSTANCE_DIR` định vị data và là hợp đồng launcher/update; không đổi.
+- Run-bot shell entrypoint và module `source/main.py` có trách nhiệm khác nhau.
+- Native teardown lịch sử `0xC0000005` và `0xC0000409` thuộc lần dùng `os._exit`; không gộp với lỗi ADB/game.
+- Workaround cũ đã được thay bằng `raise SystemExit(code)`, giữ cleanup và mã thoát; faulthandler không bị tắt chỉ để che fault.
+- Giữ vendor và platform-tools/NOTICE. Không loại vendor theo suy luận từ một lượt chạy.
+
+## 8. Debug system
+
+| Kênh | Tuổi thọ / dữ liệu |
+|---|---|
+| Diagnostics + faults | Cấp process, có trước và trong session; dùng khi lỗi khởi động hoặc thread/Qt |
+| Session stdout tee | Cấp worker, log text; đóng trong finally |
+| Event/ảnh tính năng | `debug_log` theo session; RAW, overlay ROI/tap, mẫu OCR và preview có kiểm soát |
+
+- `debuglog` / `debuglog_img` dùng chung thay in ảnh tự phát từ cả luồng.
+- RAW giữ pixel gốc; overlay vẽ trên bản sao, không làm thay đổi đầu vào Vision/OCR.
+- ROI/tap/model mask có thể dùng để debug trên ảnh; không đổi transform sang tọa độ khác trong đợt hợp nhất.
+- Cơ chế ghi giới hạn số event/byte/ảnh và rate-limit; lọc trường có thể chứa bí mật.
+- Dữ liệu ảnh/log do người dùng quản lý và không dùng làm snapshot Git.
+- Chi phí debug lịch sử trên fixture nhiễu 860×732, OpenCV 8 thread: OFF median **0,0022 ms**, ON **78,34 ms**.
+- Không diễn giải hai con số fixture là độ trễ trận thật; ảnh lớn và ghi đĩa có thể tốn đáng kể.
+
+## 9. Kết luận nghiên cứu Win32
+
+| Phép đo lịch sử | Kết luận, đúng phạm vi |
+|---|---|
+| MEmu 96 DPI, HWND con native | Visible/occluded/restored có ảnh đúng với BitBlt và PrintWindow Full; không dùng wrapper 899×763 |
+| PrintWindow cờ 0/1 | Có ảnh đen dù API trả success, không dùng làm mặc định |
+| MEmu minimized thật | **FAIL** trong phép đo W2; BitBlt đen, PrintWindow-full không có ảnh |
+| Fixture hidden/minimized | Từ chối an toàn là kết quả chính, không chứng minh đọc ảnh thành công ở trạng thái đó |
+| Fixture W4 | 36/36 check sau đồng bộ repaint; hai cửa sổ màu khác, kiểm resource không tăng ở lượt ngắn |
+| W5 lịch sử | Có dữ liệu soak; tổng PASS cũ không đáng dùng nếu freshness/soak không được đưa vào verdict |
+| M2.5 W5 | 96 DPI: JSON/exit đồng nhất, freshness **60/60**, 30 capture mỗi backend, timed 39 capture; short soak |
+| Toàn màn 125%/150%, hai MEmu | **NOT_RUN** trong các ca thật tương ứng, không suy ra từ unit mock hoặc fixture 96 DPI |
+| Production fallback/tích hợp | **NOT_RUN**; ADB vẫn là đường hiện hành |
+
+- Standalone `source/emulator/win32_capture.py` và `tools/win32_capture_research.py` còn giữ.
+- Đợt cleanup đã bỏ `tools/win32_capture_fixture.py` và suite W5; dữ liệu lịch sử không phải gate hiện hành.
+- M2.5 đã sửa fresh/soak có hiệu lực với exit/report, kiểm parent hidden/minimized và so toàn khung hình phân biệt hai fixture.
+- W2/W4 dùng desktop/fixture theo các trạng thái đã quan sát, không đồng nhất với mọi host/emulator.
+- Đợt hợp nhất không chạy Win32, không bật capture thay ADB và không thay đổi backend.
+
+## 10. Test Cleanup và Live Validation
+
+- `010b178` bỏ **53 file / 8.392 LOC** test/probe: 28 thuộc tests, 1 CLI test trong source, 24 công cụ/fixture và runtime checker cũ.
+- Kiểm caller hành động trước khi xóa; 7 helper chỉ còn test caller đã bỏ thật, không thêm tham chiếu giả.
+- Kiểm trùng alias của audit được sửa để không báo sai import gốc đang dùng; baseline không đổi.
+- `validate.bat`: audit, syntax Python và import production; không chạy unittest/suite stub đã xóa.
+- `tools/ci_smoke.py` giữ riêng cho kiểm tra GUI offscreen/installer; không thay vòng đời thật.
+- `validate_runtime.bat` hiện chỉ ADB thật đọc-only: **0 PASS, 1 FAIL, 3 NOT_RUN**; foreground/HUD không sẵn có thể làm NOT_RUN.
+- Không tap, restart ADB, đổi cấu hình emulator, tự đổi tài khoản hoặc chạy game trong read-only.
+- Kết quả thực đã có tại đợt trước, **không tái chạy trong hợp nhất**:
+  - Idle Close GUI Windows: **9/9** exit 0; 6 checkout kiểm thử và **3/3 checkout thật** (1 python, 2 pythonw).
+  - ADB thật sau cleanup: exit 0, **6/6** frame native **860×732 / 160 DPI**, HUD làng chính, OCR Gold/Elixir, debug RAW/Overlay hợp lệ.
+  - Trung vị chụp + giải mã **919,52 ms** trong lượt đó, không dùng làm benchmark so sánh.
+  - Lượt ADB trước đó báo exit 3 vì auto-check chưa xác nhận HUD sẵn; OCR đọc đúng ảnh riêng không nâng verdict batch.
+- **NOT_RUN** tại đợt live trước và đợt hợp nhất: mở Start/Pause/Resume/Stop có worker active, Close khi worker đang chạy, Start có auto-restart.
+- Lý do: Start chưa có chế độ bảo đảm không tác động gameplay; kết quả passive không thay test hành động có ủy quyền.
+
+## 11. Quality Gate gần nhất
+
+| Mốc | Lệnh hoặc phép thử | Kết quả |
+|---|---|---|
+| M2.5 `6a25798` | Audit trước/sau | **8 → 0** blocker, **0 cycles / 0 upward** trước và sau |
+| M2.5 | `validate.bat` cũ | Exit 0, **317/317** unit test, benchmark 5 NO_BASELINE + 2 INCONCLUSIVE, smoke đạt |
+| M2.5 | Runtime stub cũ | Exit batch 0 **PASS_WITH_WARNING**; 28 rows / 20 cycles, child `0xC0000005`; ADB độc lập đọc-only |
+| Cleanup `010b178` | `validate.bat` mới | Exit 0, audit 0 blocker, syntax và import production đạt |
+| Cleanup | Installer smoke riêng | Exit 0, import 26 module và mở form |
+| Cleanup | Runtime ADB và GUI idle riêng | Exit 0 mỗi bước trong lượt xác nhận, phạm vi mục 10 |
+| Hợp nhất | `validate.bat` | Exit 0: audit, syntax và imports |
+| Hợp nhất | `tools/audit.py` mặc định | Exit 0; **103 module / 1.357 symbol**, **0 cycles / 0 upward / 0 blocker mới**; ghi trong `generated/audit/` |
+| Hợp nhất | Benchmark riêng config I/O và config suite | Exit 0 mỗi lệnh; partial **INCONCLUSIVE**, config benchmark **NO_BASELINE**; chỉ xác nhận đường xuất |
+| Hợp nhất | ADB thật, Close GUI, gameplay | **NOT_RUN**, không phải phạm vi đợt này |
+
+M2.5: `main.main` CC **124→121**, `_check_compact_display` **37→36**, `vision.py` **1.846→1.845 LOC**.
+`upgrade_walls` **129→106 LOC / CC 34→24**; `run_attack` CC **27→19**, `deploy_ring` **28→25**, `_prepare` **40→22**.
+Số đo theo audit ở mốc đó, không lấy làm số đo lại với HEAD đã qua cleanup.
+Benchmark hiện là công cụ tùy chọn; **NO_BASELINE** và **INCONCLUSIVE** không chứng minh nhanh hơn/chậm hơn.
+Snapshot công cụ mặc định đi vào `generated/` bị Git bỏ qua: audit ở `generated/audit/`, Win32 và frame ở `generated/win32/`; benchmark/config ở `generated/benchmarks/`. `validate.bat` ghi audit vào TEMP, công cụ ADB giữ TEMP. Không commit artifact cục bộ. Các lệnh có tùy chọn xuất từ chối ghi vào `reports/`. Đóng gói Unix từ checkout cũng bỏ qua `generated/`.
+
+## 12. Vấn đề đã biết
+
+- Phạm vi Close đã kiểm: idle trên Windows; worker active / auto-restart chưa xác minh.
+- Không có bằng chứng sạch cho auto-restart khi timer đã xếp hàng rồi nhấn Stop/Close.
+- HUD che/tối có thể làm probe đọc-only không xác nhận OCR, exit 3; không nên sửa game để lách phép kiểm.
+- Không có suite offline cũ trong gate hiện tại: audit + compile/import không chứng minh mọi hồi quy gameplay.
+- DPI 125%/150%, hidden/minimized trên emulator thật và nhiều HWND đồng thời còn giới hạn Win32.
+- Unix install end-to-end/offline vendor chưa chứng minh; không xoá vendor hoặc asset dựa trên giả định.
+- Legacy template key chưa rà hết; giữ vì có fallback đang dùng.
+- Kích thước file/duplicate và debt được baseline ghi nhận vẫn tồn tại; không sửa chỉ vì thấy màu cảnh báo.
+- Cảnh báo escape cũ của docstring `tools/bench_config.py` đã hết sau khi chuẩn hóa đường dẫn ví dụ; thuật toán benchmark giữ nguyên.
+
+## 13. Lộ trình còn lại
+
+1. Giữ gate tĩnh trên checkout sau hợp nhất, không cập nhật baseline; kiểm output không làm `reports/` bẩn.
+2. Chỉ chạy lifecycle Start/Pause/Resume/Stop/Close worker active khi phạm vi an toàn được duyệt.
+3. Đo riêng auto-restart đang chờ và Stop/Close; ghi exit từng tiến trình, không suy từ idle.
+4. Kiểm package Unix và vendor fallback trên môi trường sạch khi cần; không thay runtime contract.
+5. Muốn tiếp tục Win32 phải có matrix host/giả lập thật ở nhiều DPI/state, freshness và soak; không gắn production trước khi đủ chứng cứ.
+6. M3 chỉ khi được yêu cầu riêng: chốt dependency map, có smoke/validation tương xứng và migration từng nhóm nhỏ.
+7. Khi làm M3 phải giữ `runtime/run_bot.py`, path, profile, tài nguyên, tọa độ, OCR, ONNX và vendor ngoài scope.
+8. Không tự merge, force-push hay mở rộng sang gameplay.
+
+## 14. Commit và cách đọc bằng chứng lịch sử
+
+| Commit | Nội dung |
+|---|---|
+| `4206fb2`, `63def14` | Engineering Harness và Phase 2 |
+| `7df7fb7`, `7d52cdc`, `d002da7` | Audit verification, Dune/state ownership và vòng đời cũ |
+| `57d488b`, `c684113`, `dddb0c5` | Quality gate checker, lifecycle và config safety |
+| `cc598b6`, `ae791ff`, `6e52b57`, `f0f92ea`, `1dac7ac` | ONNX/AllTroops, safety và phân bố |
+| `de96fa2`, `b611b67` | Native 860×732 và vòng làng chính |
+| `389395f`, `66a8d39`, `85c34e0`, `b5d2853`, `d88d832` | MyBot đối chiếu và Migration M1 |
+| `4dd428c` | Migration M2 emulator |
+| `9fe0d26` | Unified Debug |
+| `15b7022`, `0b88d9b`, `0538ab9`, `52ff090` | Nghiên cứu Win32 và module standalone |
+| `c424627` | Làng chính, game flow, OCR kho/tường, quà trận và các template |
+| `95939cb` | Full Repository Audit ngoài phạm vi source |
+| `6a25798` | M2.5 recovery, W5 correctness, sửa phân loại bằng chứng |
+| `010b178` | Test Cleanup, ADB đọc-only và native Close idle |
+
+Mốc `010b178` giữ 37 báo cáo Markdown trước hợp nhất. Dùng `git ls-tree -r --name-only 010b178 -- reports` để liệt kê.
+Ví dụ đọc bản gốc từ lịch sử mà không phục hồi snapshot vào checkout:
+
+```text
+git show 010b178:reports/FULL_REPOSITORY_INVENTORY.md
+git show 010b178:reports/FULL_REPOSITORY_MIGRATION_PLAN.md
+git show 010b178:reports/RUNTIME_CODE_AUDIT.md
+git show 010b178:reports/VENDOR_DEPENDENCY_AUDIT.md
+git show 010b178:reports/QUALITY_GATE_RECOVERY_M2_5.md
+git show 010b178:reports/LIVE_VALIDATION_TRANSITION.md
+```
+
+Tên file trong các lệnh trên là **đường dẫn ở commit lịch sử**, không phải tài liệu còn nằm trong checkout.

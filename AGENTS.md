@@ -61,16 +61,13 @@ Quy tắc:
 - CI installer vẫn dùng `tools/ci_smoke.py` để xác nhận import và mở form off-screen trong app đã cài; không dùng nó làm bằng chứng test emulator.
 - Kiểm thử ứng dụng production trên MEmu thật: xem mục 6b. Không thay hàm sản phẩm bằng mock/stub và không dùng một fixture làm bằng chứng PASS cho emulator.
 
-## 5. Audit
+## 5. Audit và báo cáo
 
-`tools/audit.py` chỉ đọc. Kết quả:
-
-- `reports/AUDIT_HARNESS.md` — báo cáo tổng quan tiếng Việt.
-- `reports/BLOCK_DUPLICATES.md` + `reports/block_duplicates.json` — trùng lặp khối lệnh.
-- `reports/STATE_OWNERSHIP.md` — quyền sở hữu trạng thái dùng chung và config/JSON.
-- `reports/audit_index.json` — chỉ mục class/hàm/method/import kèm file và dòng.
-- `reports/audit_findings.json` — dữ liệu máy đọc đầy đủ (không cắt xén).
-- `reports/audit_baseline.json` — baseline Dune v2 (theo dõi identity + metric + số lần xuất hiện).
+- `reports/PROJECT_STATUS.md` là báo cáo tổng hợp duy nhất. Cập nhật file này sau mỗi phase; không tạo Markdown riêng theo phase.
+- `reports/audit_baseline.json` là baseline Dune v2; giữ riêng, không gộp vào Markdown. Chỉ thay baseline khi được phê duyệt rõ, không chạy `--update-baseline` để che vi phạm.
+- `tools/audit.py` đọc baseline tại đường dẫn trên và ghi chi tiết vào `generated/audit/` mặc định. Dùng `--reports <thư mục>` để đổi chỗ xuất; `validate.bat` dùng thư mục tạm. File Markdown/JSON ở đầu ra này không phải tài liệu nguồn.
+- `benchmarks/bench.py` và `tools/bench_config.py` ghi mặc định vào `generated/benchmarks/`; nghiên cứu Win32 ghi vào `generated/win32/`. `--out` vẫn dùng được với công cụ hỗ trợ, ngoài thư mục báo cáo nguồn. Kết quả và ảnh ADB chỉ lưu tạm.
+- Giữ dữ liệu thô ở máy khi cần. Không commit log, ảnh debug, Markdown sinh tự động hoặc JSON generated.
 
 Quy tắc cổng chất lượng:
 

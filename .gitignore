@@ -22,3 +22,6 @@ runtime/debug_*/
 .commandcode/
 .claude/
 .cursor/
+
+# Local audit, benchmark and Win32 diagnostics
+/generated/

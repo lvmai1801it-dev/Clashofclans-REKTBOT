@@ -22,7 +22,7 @@ BUNDLE_ID = 'io.github.priyanshugetrekt.clashrektbot'
 WINDOWS_ONLY = ('runtime/Tools/adb', 'runtime/Tools/tesseract', 'Start Clash Rekt Bot.bat')
 
 
-BUILD_DIRS = ('build', 'dmg', 'dist')     # output folders inside the tree when building from a checkout
+BUILD_DIRS = ('build', 'dmg', 'dist', 'generated')     # output folders inside the tree when building from a checkout
 
 
 def _payload(tree, dest, version):

@@ -15,7 +15,7 @@ Usage:
   ... --matrix                                                             # window state matrix,
                                                                            # user sets each state
 Everything is read-only: no taps, no settings, no window-state changes by the tool itself.
-Frames + JSON go to runtime/logs/benchmark_capture/, summary to reports/.
+Frames and JSON go to generated/win32/ by default.
 """
 from __future__ import annotations
 
@@ -36,8 +36,8 @@ import numpy as np  # noqa: E402
 
 from emulator import win32_capture as _wc  # noqa: E402  (single verified discovery implementation)
 
-CAPTURE_DIR = ROOT / 'runtime' / 'logs' / 'benchmark_capture'
-REPORT_OUT = ROOT / 'reports' / 'win32_capture_results.json'
+REPORT_OUT = ROOT / 'generated' / 'win32' / 'win32_capture_results.json'
+CAPTURE_DIR = REPORT_OUT.parent / 'frames'
 GAME_W, GAME_H = 860, 732
 SRCCOPY = 0x00CC0020
 PW_CLIENTONLY = 1
@@ -722,6 +722,10 @@ def main(argv=None):
                         help='stop the benchmark early when this file appears (Stop behavior check)')
     parser.add_argument('--out', default=None, help='write the JSON here instead of the default report')
     args = parser.parse_args(argv)
+    out_path = (Path(args.out) if args.out else REPORT_OUT).resolve()
+    if out_path.is_relative_to(ROOT / 'reports'):
+        parser.error('--out must be outside the repository reports/ directory')
+    out_path.parent.mkdir(parents=True, exist_ok=True)
 
     make_dpi_aware()
     from emulator import startup
@@ -737,9 +741,9 @@ def main(argv=None):
     candidates = unique
     if not candidates:
         out = {'verdict': 'NOT_RUN', 'reason': 'no emulator window found', 'generated': time.strftime('%Y-%m-%d %H:%M:%S')}
-        (Path(args.out) if args.out else REPORT_OUT).write_text(
+        out_path.write_text(
             json.dumps(out, ensure_ascii=False, indent=1), encoding='utf-8')
-        print('NOT_RUN: no emulator window found; report -> reports/win32_capture_results.json')
+        print(f'NOT_RUN: no emulator window found; report -> {out_path}')
         return 0
     # Prefer a window that owns an exact 860x732 render surface; otherwise the largest visible one.
     def score(c):
@@ -769,8 +773,6 @@ def main(argv=None):
     report['freshness'] = freshness(win)
     report['state_matrix'] = state_matrix(win) if args.matrix else [
         {'status': 'NOT_RUN', 'reason': 'run with --matrix; the tool never changes window state itself'}]
-    out_path = (Path(args.out) if args.out else REPORT_OUT).resolve()
-    out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding='utf-8')
     try:
         shown = out_path.relative_to(ROOT)

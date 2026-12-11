@@ -5,7 +5,7 @@
 # One step at a time, each with one precondition, one action, one confirmation and a finite budget.
 # Stop is honoured by adb.check_stop() raising inside pause_if_needed(); Pause blocks there too.
 #
-# Deliberately NOT here (temporarily detached, see reports/CORE_REBUILD_AGENT2.md):
+# Deliberately NOT here (temporarily detached, see reports/PROJECT_STATUS.md):
 # building upgrades, collect, donate, helper hut, obstacles, rewards, super troops, clan games, capital
 # raids, ranked, clan war and smart features. Only the AllTroops attack
 # engine runs; any other strategy is reported and stops the loop instead of switching silently.

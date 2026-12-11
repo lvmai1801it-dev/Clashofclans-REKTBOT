@@ -8,7 +8,7 @@ INCONCLUSIVE / NOT_RUN).
 
 Usage:
   python benchmarks/bench.py                         # full mode (adaptive repeats)
-  python benchmarks/bench.py --mode quick            # quick mode for validate.bat
+  python benchmarks/bench.py --mode quick            # quick local measurement
   python benchmarks/bench.py --only vision-bar-ratio # partial run (does not overwrite BENCHMARK.md)
   python benchmarks/bench.py --repeats 35            # override repeats (adaptive scaling for slow benches)
 """
@@ -39,7 +39,7 @@ import audit                          # noqa: E402
 from profiles import config_manager   # noqa: E402
 from vision import vision as vision_mod  # noqa: E402
 
-REPORTS = ROOT / 'reports'
+REPORTS = ROOT / 'generated' / 'benchmarks'
 BASELINE_FILE = REPORTS / 'benchmark_baseline.json'
 P95_METHOD = 'nearest-rank: sorted[min(n - 1, ceil(0.95 * n) - 1)]'
 
@@ -250,6 +250,11 @@ def main(argv: list[str]) -> int:
     parser.add_argument('--save-baseline', action='store_true')
     parser.add_argument('--out', default='')
     args = parser.parse_args(argv)
+    source_reports = ROOT / 'reports'
+    if args.out and Path(args.out).resolve().is_relative_to(source_reports):
+        parser.error('--out must be outside the repository reports/ directory')
+    if args.save_baseline and Path(args.baseline).resolve().is_relative_to(source_reports):
+        parser.error('benchmark baseline writes must be outside the repository reports/ directory')
 
     if args.repeats is not None and args.repeats < 1:
         print(f'[bench] ERROR: --repeats must be >= 1 (got {args.repeats})', file=sys.stderr)
@@ -320,10 +325,12 @@ def main(argv: list[str]) -> int:
 
     if only_names:
         out_path = Path(args.out) if args.out else (REPORTS / 'benchmark_partial.json')
+        out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding='utf-8')
         print(f'[bench] partial run saved -> {out_path} (BENCHMARK.md & benchmark.json untouched)')
     else:
         json_out = Path(args.out) if args.out else (REPORTS / 'benchmark.json')
+        json_out.parent.mkdir(parents=True, exist_ok=True)
         json_out.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding='utf-8')
 
         lines = ['# Engineering Harness — Benchmark offline', '']

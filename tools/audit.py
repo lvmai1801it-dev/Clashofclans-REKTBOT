@@ -4,12 +4,12 @@
 Stdlib only (Python 3.12). Read-only: it never edits `source/`.
 
 What it produces
-  reports/AUDIT_HARNESS.md        Vietnamese summary report
-  reports/BLOCK_DUPLICATES.md     Block-level clone candidates & classifications
-  reports/STATE_OWNERSHIP.md      State & config ownership report
-  reports/audit_index.json        every class/function/method/import with file and line
-  reports/audit_findings.json     machine-readable full findings
-  reports/block_duplicates.json   machine-readable block clone findings
+  generated/audit/AUDIT_HARNESS.md        Vietnamese summary report
+  generated/audit/BLOCK_DUPLICATES.md     Block-level clone candidates & classifications
+  generated/audit/STATE_OWNERSHIP.md      State & config ownership report
+  generated/audit/audit_index.json        every class/function/method/import with file and line
+  generated/audit/audit_findings.json     machine-readable full findings
+  generated/audit/block_duplicates.json   machine-readable block clone findings
   reports/audit_baseline.json     Dune baseline (v2), managed explicitly
 
 Usage
@@ -37,8 +37,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / 'source'
-REPORTS = ROOT / 'reports'
-BASELINE = REPORTS / 'audit_baseline.json'
+REPORTS = ROOT / 'generated' / 'audit'
+BASELINE = ROOT / 'reports' / 'audit_baseline.json'
 
 SKIP_DIRS = {'__pycache__', '.git', '.venv', 'build', 'dist'}
 
@@ -70,7 +70,7 @@ DEAD_CODE_EXEMPT_NAMES = {
 }
 # Entry points of the features detached from the native Home Village core (Agent 2 rebuild):
 # their only caller was farming.run_farming, deleted with the old loop. The source stays so Agent 3
-# or a later phase can re-wire them without a rewrite - see reports/CORE_REBUILD_AGENT2.md.
+# or a later phase can re-wire them without a rewrite - see reports/PROJECT_STATUS.md for the current migration status.
 DETACHED_ENTRY_POINTS = {
     ('source/attack/attacklogic.py', 'sweep_leftover_troops'),
     ('source/attack/scripted.py', 'strategy_modules'),
@@ -2366,7 +2366,7 @@ def write_report(path: Path, *, modules, symbols, duplicates, cycles, upward, un
         add('\n'.join(f'- {v}' for v in shown))
         if rule['count'] > len(shown):
             add(f'- … và {rule["count"] - len(shown)} mục nữa (đầy đủ trong '
-                '`reports/audit_findings.json`).')
+                '`audit_findings.json`).')
         add('')
 
     add('## 4. Ứng viên trùng lặp logic')
@@ -2406,13 +2406,13 @@ def write_report(path: Path, *, modules, symbols, duplicates, cycles, upward, un
                       for ratio, a, b in shown_near]))
         if len(duplicates['near']) > len(shown_near):
             add(f'\n*Hiển thị {len(shown_near)}/{len(duplicates["near"])} cặp — '
-                'đầy đủ trong `reports/audit_findings.json`.*')
+                'đầy đủ trong `audit_findings.json`.*')
     else:
         add('Không có.')
     add('')
     add('*Giới hạn đã kiểm: mục này chỉ so khớp **toàn hàm**. Khối lệnh trùng bên trong hàm '
-        'được quét riêng bởi `dune.block-duplicate`; xem `reports/BLOCK_DUPLICATES.md` (kèm đối '
-        'chiếu với phép quét 124 cửa sổ của Phase 2) và `reports/block_duplicates.json` để lấy '
+        'được quét riêng bởi `dune.block-duplicate`; xem `BLOCK_DUPLICATES.md` (kèm đối '
+        'chiếu với phép quét 124 cửa sổ của Phase 2) và `block_duplicates.json` để lấy '
         'đầy đủ 428 nhóm, không bị cắt ở 60 cặp.*')
     add('')
     add('## 5. Code dư thừa')
@@ -2452,12 +2452,12 @@ def write_report(path: Path, *, modules, symbols, duplicates, cycles, upward, un
         add('')
         add('Đây là các trạng thái dùng chung có nhiều nơi ghi hoặc bị ghi ngoài module sở hữu '
             '(chi tiết phân vai OWNER/READER/CONFIRMED_WRITER/SUSPECTED_WRITER và config JSON '
-            'nằm trong `reports/STATE_OWNERSHIP.md`).')
+            'nằm trong `STATE_OWNERSHIP.md`).')
     else:
         add('Không có trạng thái nào bị ghi từ nhiều module.')
     add('')
 
-    add('## 7. Chỉ mục symbol (đầy đủ trong `reports/audit_index.json`)')
+    add('## 7. Chỉ mục symbol (đầy đủ trong `audit_index.json`)')
     add('')
     biggest = sorted([s for s in symbols if s.kind == 'function'],
                      key=lambda s: -s.line_count)[:20]
@@ -2557,7 +2557,7 @@ def write_block_duplicates_report(path: Path, block_dups: dict) -> None:
         for r in block_dups['skipped_reasons'][:30]:
             add(f'- {r}')
         add('')
-    add('## 2. Danh sách nhóm khối trùng lặp (tối đa 80 nhóm hiển thị; đầy đủ trong `reports/block_duplicates.json`)')
+    add('## 2. Danh sách nhóm khối trùng lặp (tối đa 80 nhóm hiển thị; đầy đủ trong `block_duplicates.json`)')
     add('')
     rows = []
     for g in groups[:80]:
@@ -2893,7 +2893,9 @@ def main(argv: list[str]) -> int:
     parser.add_argument('--reports', default=str(REPORTS))
     args = parser.parse_args(argv)
 
-    reports = Path(args.reports)
+    reports = Path(args.reports).resolve()
+    if reports.is_relative_to(BASELINE.parent):
+        parser.error('--reports must be outside the repository reports/ directory')
     reports.mkdir(parents=True, exist_ok=True)
     baseline_path = Path(args.baseline)
 
