@@ -1,0 +1,441 @@
+{
+ "generated": "2026-12-11 01:07:02",
+ "windows": [
+  {
+   "pid": 17116,
+   "title": "(MEmu)",
+   "class": "Qt5152QWindowIcon",
+   "parent_class": "Qt5152QWindowIcon",
+   "client_size": [
+    899,
+    763
+   ],
+   "visible": true,
+   "minimized": false,
+   "foreground": true
+  },
+  {
+   "pid": 17116,
+   "title": "QTrayIconMessageWindow",
+   "class": "Qt5152TrayIconMessageWindowClass",
+   "parent_class": "Qt5152TrayIconMessageWindowClass",
+   "client_size": [
+    1424,
+    720
+   ],
+   "visible": false,
+   "minimized": false,
+   "foreground": false
+  },
+  {
+   "pid": 17116,
+   "title": "",
+   "class": "Chrome_WidgetWin_0",
+   "parent_class": "Chrome_WidgetWin_0",
+   "client_size": [
+    1424,
+    720
+   ],
+   "visible": false,
+   "minimized": false,
+   "foreground": false
+  },
+  {
+   "pid": 17116,
+   "title": "",
+   "class": "Intermediate GL Window",
+   "parent_class": "Intermediate GL Window",
+   "client_size": [
+    120,
+    61
+   ],
+   "visible": false,
+   "minimized": false,
+   "foreground": false
+  },
+  {
+   "pid": 17116,
+   "title": "MEmu",
+   "class": "Qt5152QWindowIcon",
+   "parent_class": "Qt5152QWindowIcon",
+   "client_size": [
+    100,
+    30
+   ],
+   "visible": false,
+   "minimized": false,
+   "foreground": false
+  },
+  {
+   "pid": 17116,
+   "title": "MEmu",
+   "class": "Qt5152QWindowIcon",
+   "parent_class": "Qt5152QWindowIcon",
+   "client_size": [
+    100,
+    30
+   ],
+   "visible": false,
+   "minimized": false,
+   "foreground": false
+  },
+  {
+   "pid": 17116,
+   "title": "MEmu",
+   "class": "Qt5152QWindowIcon",
+   "parent_class": "Qt5152QWindowIcon",
+   "client_size": [
+    100,
+    30
+   ],
+   "visible": false,
+   "minimized": false,
+   "foreground": false
+  },
+  {
+   "pid": 17116,
+   "title": "MEmu",
+   "class": "Qt5152QWindowIcon",
+   "parent_class": "Qt5152QWindowIcon",
+   "client_size": [
+    100,
+    30
+   ],
+   "visible": false,
+   "minimized": false,
+   "foreground": false
+  },
+  {
+   "pid": 17116,
+   "title": "MEmu",
+   "class": "Qt5152QWindowIcon",
+   "parent_class": "Qt5152QWindowIcon",
+   "client_size": [
+    100,
+    30
+   ],
+   "visible": false,
+   "minimized": false,
+   "foreground": false
+  },
+  {
+   "pid": 18724,
+   "title": "MemuHyperv Headless Interface",
+   "class": "MemuHyperv Headless Interface",
+   "parent_class": "MemuHyperv Headless Interface",
+   "client_size": [
+    130,
+    10
+   ],
+   "visible": false,
+   "minimized": false,
+   "foreground": false
+  },
+  {
+   "pid": 17116,
+   "title": "DIEmWin",
+   "class": "DIEmWin",
+   "parent_class": "DIEmWin",
+   "client_size": [
+    120,
+    0
+   ],
+   "visible": false,
+   "minimized": false,
+   "foreground": false
+  },
+  {
+   "pid": 17116,
+   "title": "",
+   "class": "Chrome_SystemMessageWindow",
+   "parent_class": "Chrome_SystemMessageWindow",
+   "client_size": [
+    120,
+    0
+   ],
+   "visible": false,
+   "minimized": false,
+   "foreground": false
+  },
+  {
+   "pid": 17116,
+   "title": "",
+   "class": "Base_PowerMessageWindow",
+   "parent_class": "Base_PowerMessageWindow",
+   "client_size": [
+    0,
+    0
+   ],
+   "visible": false,
+   "minimized": false,
+   "foreground": false
+  },
+  {
+   "pid": 17116,
+   "title": "MSCTFIME UI",
+   "class": "MSCTFIME UI",
+   "parent_class": "MSCTFIME UI",
+   "client_size": [
+    0,
+    0
+   ],
+   "visible": false,
+   "minimized": false,
+   "foreground": false
+  },
+  {
+   "pid": 17116,
+   "title": "Default IME",
+   "class": "IME",
+   "parent_class": "IME",
+   "client_size": [
+    0,
+    0
+   ],
+   "visible": false,
+   "minimized": false,
+   "foreground": false
+  },
+  {
+   "pid": 18724,
+   "title": "Default IME",
+   "class": "IME",
+   "parent_class": "IME",
+   "client_size": [
+    0,
+    0
+   ],
+   "visible": false,
+   "minimized": false,
+   "foreground": false
+  },
+  {
+   "pid": 17116,
+   "title": "Default IME",
+   "class": "IME",
+   "parent_class": "IME",
+   "client_size": [
+    0,
+    0
+   ],
+   "visible": false,
+   "minimized": false,
+   "foreground": false
+  },
+  {
+   "pid": 18724,
+   "title": "Default IME",
+   "class": "IME",
+   "parent_class": "IME",
+   "client_size": [
+    0,
+    0
+   ],
+   "visible": false,
+   "minimized": false,
+   "foreground": false
+  },
+  {
+   "pid": 17116,
+   "title": "Default IME",
+   "class": "IME",
+   "parent_class": "IME",
+   "client_size": [
+    0,
+    0
+   ],
+   "visible": false,
+   "minimized": false,
+   "foreground": false
+  }
+ ],
+ "selected": {
+  "pid": 17116,
+  "title": "(MEmu)",
+  "class": "Qt5152QWindowIcon",
+  "parent_class": "Qt5152QWindowIcon",
+  "client_size": [
+   899,
+   763
+  ],
+  "visible": true,
+  "minimized": false,
+  "foreground": true
+ },
+ "benchmark": {
+  "benchmarks": [
+   {
+    "metrics": {
+     "ok": true,
+     "shape": [
+      763,
+      899,
+      3
+     ],
+     "mean": 44.28,
+     "black_frame": false
+    },
+    "window": {
+     "title": "(MEmu)",
+     "class": "Qt5152QWindowIcon"
+    },
+    "bench": {
+     "method": "win32_bitblt",
+     "n": 10,
+     "failures": 0,
+     "median_ms": 16.52,
+     "p95_ms": 19.08889994956553,
+     "min_ms": 13.13,
+     "max_ms": 19.09,
+     "wall_s": 0.31,
+     "cpu_pct_run": 299.5
+    }
+   },
+   {
+    "metrics": {
+     "ok": false,
+     "shape": [
+      763,
+      899,
+      3
+     ],
+     "mean": 2.4,
+     "black_frame": true
+    },
+    "window": {
+     "title": "(MEmu)",
+     "class": "Qt5152QWindowIcon"
+    },
+    "bench": {
+     "method": "win32_pw_0",
+     "n": 10,
+     "failures": 0,
+     "median_ms": 35.47,
+     "p95_ms": 40.23770010098815,
+     "min_ms": 30.77,
+     "max_ms": 40.24,
+     "wall_s": 0.38,
+     "cpu_pct_run": 93.4
+    }
+   },
+   {
+    "metrics": {
+     "ok": false,
+     "shape": [
+      763,
+      899,
+      3
+     ],
+     "mean": 2.4,
+     "black_frame": true
+    },
+    "window": {
+     "title": "(MEmu)",
+     "class": "Qt5152QWindowIcon"
+    },
+    "bench": {
+     "method": "win32_pw_client",
+     "n": 10,
+     "failures": 0,
+     "median_ms": 35.95,
+     "p95_ms": 44.274099986068904,
+     "min_ms": 29.12,
+     "max_ms": 44.27,
+     "wall_s": 0.39,
+     "cpu_pct_run": 99.1
+    }
+   },
+   {
+    "metrics": {
+     "ok": true,
+     "shape": [
+      763,
+      899,
+      3
+     ],
+     "mean": 44.3,
+     "black_frame": false
+    },
+    "window": {
+     "title": "(MEmu)",
+     "class": "Qt5152QWindowIcon"
+    },
+    "bench": {
+     "method": "win32_pw_full",
+     "n": 10,
+     "failures": 0,
+     "median_ms": 30.76,
+     "p95_ms": 34.374200040474534,
+     "min_ms": 16.61,
+     "max_ms": 34.37,
+     "wall_s": 0.4,
+     "cpu_pct_run": 127.4
+    }
+   },
+   {
+    "metrics": {
+     "ok": true,
+     "shape": [
+      763,
+      899,
+      3
+     ],
+     "mean": 44.26,
+     "black_frame": false
+    },
+    "window": {
+     "title": "(MEmu)",
+     "class": "Qt5152QWindowIcon"
+    },
+    "bench": {
+     "method": "win32_mybot",
+     "n": 10,
+     "failures": 0,
+     "median_ms": 32.28,
+     "p95_ms": 34.63649994228035,
+     "min_ms": 29.49,
+     "max_ms": 34.64,
+     "wall_s": 0.44,
+     "cpu_pct_run": 105.6
+    }
+   }
+  ],
+  "soak": null,
+  "gdi_total": {
+   "before": 0,
+   "after": 0
+  }
+ },
+ "freshness": {
+  "pairs": [
+   {
+    "frames": [
+     0,
+     1
+    ],
+    "diff_ratio": 0.010097
+   },
+   {
+    "frames": [
+     1,
+     2
+    ],
+    "diff_ratio": 0.010055
+   },
+   {
+    "frames": [
+     2,
+     3
+    ],
+    "diff_ratio": 0.010834
+   }
+  ],
+  "note": "diff_ratio 0.0 on every pair means a stale (never-redrawn) frame"
+ },
+ "state_matrix": [
+  {
+   "status": "NOT_RUN",
+   "reason": "run with --matrix; the tool never changes window state itself"
+  }
+ ]
+}

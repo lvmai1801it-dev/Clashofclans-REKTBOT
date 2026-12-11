@@ -89,6 +89,8 @@ def _search(adb, vision, cfg, pause_if_needed):
     out here), 'timeout' = no battle screen inside SEARCH_TIMEOUT."""
     click_point(adb, fp.HOME_FIND_BATTLE_BUTTON)
     time.sleep(1.0)                      # the My Army window needs a full second on 860
+    click_point(adb, fp.HOME_FIND_A_MATCH_BUTTON)
+    time.sleep(1.0)                      # the My Army window needs a full second on 860
     click_point(adb, fp.HOME_CONFIRM_ATTACK_BUTTON)
     print('[HOME_CORE] searching for an opponent')
     deadline = time.time() + SEARCH_TIMEOUT
