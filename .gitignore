@@ -1,6 +1,7 @@
 .crb/
 __pycache__/
 *.pyc
+scratch_unittest.log
 runtime/logs/
 /logs/
 runtime/profiles/
