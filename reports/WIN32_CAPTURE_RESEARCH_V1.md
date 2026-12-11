@@ -42,11 +42,11 @@ Cây cửa sổ thật (đo bằng `EnumChildWindows` + `GetClientRect`/`ClientT
 
 | Backend | API success | Ảnh đúng | Kết luận |
 |---|---|---|---|
-| BitBlt (HWND con) | 50/50 | **50/50 bracket-consistent** | PASS ở visible/occluded/restored; **FAIL ở minimized (frame đen dù API ok)** |
-| PrintWindow flags=3 (PW_CLIENTONLY\|PW_RENDERFULLCONTENT) | 50/50 | **50/50 bracket-consistent** | PASS ở visible/occluded/restored; **FAIL ở minimized (trả None)** |
+| BitBlt (HWND con) | 50/50 | **bracket PASS (frame dau tien)** | PASS ở visible/occluded/restored; **FAIL ở minimized (frame đen dù API ok)** |
+| PrintWindow flags=3 (PW_CLIENTONLY\|PW_RENDERFULLCONTENT) | 50/50 | **bracket PASS (frame dau tien)** | PASS ở visible/occluded/restored; **FAIL ở minimized (trả None)** |
 | PrintWindow flags=0 | 50/50 | đen 50/50 | **FAIL** — API trả true nhưng frame đen |
 | PrintWindow flags=1 (CLIENTONLY) | 50/50 | đen 50/50 | **FAIL** — như trên |
-| MyBot (PW0 rồi BitBlt cùng DC) | 50/50 | **50/50 bracket-consistent** | PASS ở visible (nhờ BitBlt ghi đè PW đen); minimized chưa đo riêng |
+| MyBot (PW0 rồi BitBlt cùng DC) | 50/50 | **bracket PASS (frame dau tien)** | PASS ở visible (nhờ BitBlt ghi đè PW đen); minimized chưa đo riêng |
 | ADB PNG | 50/50 | reference | 939 ms median — chậm hơn Win32 ~35–80 lần |
 
 PW flags 0/1 “thành công” mà đen là bằng chứng không được coi API success = đúng.
@@ -57,11 +57,11 @@ Phiên cuối (generated 10:19, cửa sổ restored + foreground, làng chính i
 
 | Backend | median ms | p95 ms | CPU khi capture | RSS Δ | API fail | Đen | Correct* |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `win32_bitblt` | **11.86** | 16.67 | 0.41 s (16%) | +0.1 MB | 0/50 | 0 | 50/50 bracket |
+| `win32_bitblt` | **11.86** | 16.67 | 0.41 s (16%) | +0.1 MB | 0/50 | 0 | bracket PASS (frame dau) |
 | `win32_pw_0` | 10.61 | 12.93 | 0.56 s (24%) | +0.1 MB | 0/50 | **50/50** | 0/50 |
 | `win32_pw_client` | 11.25 | 19.18 | 0.55 s (21%) | 0.0 MB | 0/50 | **50/50** | 0/50 |
-| `win32_pw_full` | **28.20** | 39.25 | 0.56 s (15%) | 0.0 MB | 0/50 | 0 | 50/50 bracket |
-| `win32_mybot` | 13.78 | 18.57 | 0.56 s (21%) | 0.0 MB | 0/50 | 0 | 50/50 bracket |
+| `win32_pw_full` | **28.20** | 39.25 | 0.56 s (15%) | 0.0 MB | 0/50 | 0 | bracket PASS (frame dau) |
+| `win32_mybot` | 13.78 | 18.57 | 0.56 s (21%) | 0.0 MB | 0/50 | 0 | bracket PASS (frame dau) |
 | `adb_png` | 938.77 | 1,059.05 | 2.98 s (6%) | +0.3 MB | 0/50 | — | reference |
 
 \* Correctness được phán bằng **bracket**: ADB ngay trước + ngay sau frame đầu của mỗi backend.
@@ -109,7 +109,7 @@ Win32 phải coi minimized là “không capture được” và fallback ADB (A
   ⇒ bộ đếm nhạy; 0 ở điểm cân bằng là giá trị thật, không còn là “không đo được”.
   `USER` objects dao động 1↔2 theo thread (message queue), không phải leak của capture.
 - **Soak**: 150 lần PW-Full liên tiếp: 150/150 có frame, 0 đen, GDI Δ=0, USER Δ=0,
-  RSS Δ=+1.7 MB. Correctness trong soak tính theo reference ADB tươi đầu soak vẫn là 0/150 vì
+  RSS Δ=+3.4 MB. Correctness trong soak tính theo reference ADB tươi đầu soak vẫn là 0/150 vì
   cảnh nhà chính có chuyển động (rồng/thú bay, nước) làm diff vượt ngưỡng 0.02 trong vài giây —
   đã kiểm chứng bằng bracket ở mục 3; soak chỉ dùng để khẳng định không đen/không fail/không leak.
 - **Cleanup khi lỗi** (probe riêng, không ghi vào JSON chính): HWND `0/None/999999999`, size

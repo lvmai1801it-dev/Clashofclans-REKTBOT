@@ -34,6 +34,8 @@ sys.path.insert(0, str(ROOT / 'source'))
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 
+from emulator import win32_capture as _wc  # noqa: E402  (single verified discovery implementation)
+
 CAPTURE_DIR = ROOT / 'runtime' / 'logs' / 'benchmark_capture'
 REPORT_OUT = ROOT / 'reports' / 'win32_capture_results.json'
 GAME_W, GAME_H = 860, 732
@@ -139,32 +141,15 @@ def _client_origin_screen(hwnd):
 def find_native_game_child(top_hwnd):
     """The 860x732 Android surface inside an emulator top window, or None.
 
-    The top window client (899x763 on MEmu) carries emulator chrome: a 31 px tab bar on top and a
-    39 px toolbar on the right. The game itself is the visible descendant whose client is exactly
-    GAME_W x GAME_H (MEmu: RenderWindowWindow / subWin). Prefer that surface over the wrapper:
-    capturing the wrapper needs a crop whose offset is only stable while the window is unscaled.
-    Returns (hwnd, info) or (None, {}) — never guesses a rect it did not see.
-    """
-    hits = []
-
-    def visit(hwnd, depth):
-        if depth > 6:
-            return
-        for child in _enum_children(hwnd):
-            size = _client_rect(child)
-            if size == (GAME_W, GAME_H) and user32.IsWindowVisible(child):
-                hits.append((depth, child))
-            visit(child, depth + 1)
-
-    visit(top_hwnd, 0)
-    if not hits:
+    Delegates to emulator.win32_capture.find_native_hwnd (the standalone module) so the research
+    tool and any future consumer share one discovery implementation. Returns (hwnd, info)."""
+    hwnd = _wc.find_native_hwnd(top_hwnd)
+    if not hwnd:
         return None, {}
-    hits.sort(key=lambda kv: (0 if 'Render' in _window_text(kv[1]) else 1, kv[0]))
-    hwnd = hits[0][1]
     return hwnd, {'native_hwnd_title': _window_text(hwnd), 'native_hwnd_class': _class_name(hwnd),
                   'native_client_size': list(_client_rect(hwnd) or (0, 0)),
                   'native_client_origin_screen': _client_origin_screen(hwnd),
-                  'candidates': [[h, _window_text(h)] for _d, h in hits]}
+                  'candidates': [[hwnd, _window_text(hwnd)]]}
 
 
 def find_render_windows(process_names):
@@ -742,6 +727,14 @@ def main(argv=None):
     from emulator import startup
     candidates = [win for key in startup.EMULATOR_CONFIGS if key != 'other'
                   for win in find_render_windows(startup.EMULATOR_CONFIGS[key]['process_names'])]
+    # Emulator configs overlap (same process names under several keys) and re-enumerate the same
+    # top windows; keep each top HWND once.
+    seen_tops, unique = set(), []
+    for cand in candidates:
+        if cand['top_hwnd'] not in seen_tops:
+            seen_tops.add(cand['top_hwnd'])
+            unique.append(cand)
+    candidates = unique
     if not candidates:
         out = {'verdict': 'NOT_RUN', 'reason': 'no emulator window found', 'generated': time.strftime('%Y-%m-%d %H:%M:%S')}
         (Path(args.out) if args.out else REPORT_OUT).write_text(
