@@ -382,6 +382,36 @@ Home detection giảm median trong phép đo này, phù hợp số phép match t
 - **PASS:** GUI production mở và Close idle **3/3** bằng `runtime/run_bot.py` (2 `pythonw.exe`, 1 `python.exe`), cả launcher và GUI đều exit **0** mỗi lượt. Có `form ready`, diagnostics `[LAUNCH]`, faults **0 byte**; worker không chạy. Stylesheet Activity Log ngoài phạm vi M6.2.
 - **NOT_RUN:** trận đấu, Builder Base, popup thực và storage tooltip chưa quan sát trong đợt này; Close khi worker chạy, watchdog live, auto-restart và phân biệt timer từ phiên worker cũ/mới chưa được kiểm chứng. Không suy từ HUD sang các detector khác. Không có lỗi chặn trong phạm vi đã chạy; không làm M6.3.
 
+### M6.3: GUI PySide6, checkbox và Activity Log
+
+- **Mốc:** `d0036cde85b955688be86f521a9809ad287c51db` trên `lvmai/custom-ui-fixes`; working tree sạch lúc preflight. Commit phase: `refactor: simplify GUI widgets and settings binding` (chỉ push khi đủ gate).
+- **Activity Log:** bỏ đúng một dấu `}` thừa trong literal của `QTextEdit`, giữ nguyên màu và theme; không tắt cảnh báo Qt. Rà 32 lời gọi `setStyleSheet` trong form/widgets, không thấy lỗi cân bằng ngoặc khác. Biến màu không dùng trong renderer log đã bỏ; chuỗi log, giới hạn, scrollbar và đường đi tín hiệu không đổi.
+- **Hai cây checkbox:** Building/Hero và Clan Games dùng chung hàm tạo category và đồng bộ checkbox con. Giữ nguyên widget, lưới hai cột, khoảng cách, chữ, tab, signal blocking và một callback sau thao tác Select All. Giữ riêng tính parent và serializer: Building/Hero còn `other`, có category không có con, encode chọn rỗng bằng `none`; Clan Games giữ xử lý `all(empty)` và quy ước chuỗi rỗng hiện có. Widget không đổi sang tri-state. Không đổi default, schema, config timing, profile hoặc locking.
+- **Timer:** lần refresh SharedPrefs sau 600 ms gắn với QObject cửa sổ; timer poll dừng và giải phóng bằng `deleteLater()` khi hoàn thành, không đổi chu kỳ 150 ms; timer thống kê 1 giây dừng khi Close được chấp nhận. Không thêm signal, timer hay thread runtime. Giữ `_remote_bridge` queued, ownership của worker, Stop latch, `user_stop`, `_stopping`, `_close_pending`, Qt shutdown và diagnostics. Hai đường báo Stopped không tương đương vì một đường có thể chạy khi QThread vẫn báo đang chạy. Không mở rộng sang auto-restart, Debug Attack hoặc runtime teardown active.
+- **Ngoài phạm vi thay đổi:** factories cấu hình chung, `BOT_CONFIG_LOCK`, coercion/inheritance, kết xuất stats, screenshot/preview/ROI, Template Tool lưu file, ONNX/OCR, ADB backend, gameplay và cập nhật ứng dụng giữ nguyên. Các công cụ chụp vốn dùng chung đường lấy ảnh, nhưng có handling lỗi/vòng đời khác nhau, không gộp.
+
+| Đo trước → sau | Kết quả |
+|---|---|
+| `form_window.py` LOC / hàm | **1.946 / 104 → 1.893 / 103** |
+| `crb/` LOC / hàm | **7.441 / 307 → 7.388 / 306** |
+| `ui/` LOC / hàm | **238 / 15 → 238 / 15** |
+| First-party `source/` + `runtime/run_bot.py` | **29.901 / 1.389 → 29.848 / 1.388** |
+| CC form | Hai builder **3 + 3 → 3**; hai sync **14 + 12 → 6 + 4**, helper sync **7**; Close **6→6**, poll **3→3** |
+| Điểm gọi `connect` tĩnh | form **43→41**, `crb/` **111→109**, first-party **114→112**; số kết nối runtime của từng cây giữ nguyên theo construction |
+| Điểm tạo timer form | Hai `QTimer`, một `singleShot`, giữ nguyên; timer hoàn thành/Close được dọn |
+| Widget con thực ở cùng trạng thái | **745→745**, số theo từng class, label và hình học control nhìn thấy ở **8/8 tab chính** trùng trong đối chiếu Qt |
+| Audit Dune | **106 module / 1.357 symbol**, **0 cycles / 0 upward / 0 blocker mới/nặng hơn**; duplicate exact/renamed/near **2/3/18→2/3/17**, unused **4**, dead **7** (6 documented); state ownership trùng sau khi bỏ số dòng; không đổi baseline. Kết quả nhóm layout giống nhau vẫn có thể hiện dạng info `GUI_BOILERPLATE`. |
+
+#### Kiểm tra ứng dụng
+
+- **PASS gate tĩnh:** `validate.bat` exit **0** trước/sau, `git diff --check` exit **0**.
+- **PASS production `runtime/run_bot.py`:** trước/sau đều **3/3** cửa sổ native hiển thị và WM_CLOSE khi idle; mỗi lượt chạy hai `pythonw.exe` và một `python.exe`; GUI lẫn launcher đều exit **0**. Có `form ready`, diagnostics `[LAUNCH]`, faults **0 byte**, không khởi động worker. Cảnh báo stylesheet Activity Log **4→0 mỗi lần mở**.
+- **PASS so ảnh mặc định:** chụp cửa sổ production đang hiển thị, trước/sau đều **536×789**, **0/422.904 pixel đổi**. Đối chiếu Qt bổ sung chuyển 8 tab, cùng class/label/geometry. Hai cây khớp kết quả nạp lựa chọn rỗng, `none`, category, child và token lạ, các thao tác Select All/child và giá trị lưu trên instance tạm. Sau Close, stats timer từ active trên bản cũ thành inactive trên bản mới.
+- **Đo startup/RSS, INCONCLUSIVE:** 3 lượt mỗi bên. Từ launch đến cửa sổ hiện (ms): **1627 / 1719 / 1938 → 1924 / 2675 / 2333**; median **1719→2333 ms**. Idle RSS median **117,6→117,5 MiB**. Không tuyên bố tăng tốc; startup sau chậm hơn trong mẫu nhỏ này.
+- **PASS GUI tương tác 13/13, exit 0:** QTest trên cửa sổ PySide6 production, không mock, chạy instance tạm. Mở/chuyển đủ 8 tab cả VI và EN; cả hai cây Select All/child + dependency; chọn profile tạm, checkbox tường bật spin, spin **91→96**, Attack Directions **2**; Save và đổi profile rồi nạp lại đúng JSON, Global không đổi. Activity Log append đúng; 13 nhãn thống kê idle bằng 0; Debug enabled/log và cap **201** lưu đúng. Template Tool mở/đóng không capture. Đổi **VI→EN→VI** qua GUI dựng 3 cửa sổ, timer stats cũ dừng. **14/14** callback nền an toàn hoàn thành, QObject timer con **2→2**, không tích tụ. Không có cảnh báo Qt.
+- **PASS MEmu/OCR:** kiểm lại sau khi HUD làng chính hiển thị, `validate_runtime.bat --port 21523 --samples 6` exit **0**. ADB thật `127.0.0.1:21523`, **6/6** ảnh **860×732 / 160 DPI**, median chụp + giải mã **1.394,64 ms**; Vision nhận làng chính, Debug Log và RAW/Overlay đạt. Đọc trực tiếp `Vision.read_loot` trên RAW của batch và đối chiếu HUD: Gold **7.402.063**, Elixir **6.526.884**, Dark **303.424**; cả ba khớp. Ba lượt trước exit **3** do chưa có HUD làng chính đủ điều kiện OCR; đã thấy popup “Anyone there?” trong lượt đầu. Không gửi thao tác vào game.
+- **NOT_RUN có chủ ý:** Start/Pause/Resume/Stop, Close khi worker active, Debug Attack thật, auto-restart/phiên worker cũ-mới, đánh trận và đổi tài khoản. Không dùng idle Close thay thế các phép kiểm này.
+
 ## 13. Lộ trình còn lại
 
 1. Giữ gate tĩnh sau M3 và kiểm output không làm `reports/` bẩn.

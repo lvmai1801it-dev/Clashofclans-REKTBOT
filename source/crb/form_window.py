@@ -282,7 +282,7 @@ class FormMainWindow(QMainWindow):
         font.setStyleHint(QFont.Monospace)
         self.log_view.setFont(font)
         self.log_view.setStyleSheet(f'QTextEdit {{ background: {LOG_BG}; color: {LOG_FG};'
-                                    ' border: 1px solid #2C3463; }}')
+                                    ' border: 1px solid #2C3463; }')
         log_lay.addWidget(self.log_view, 1)
         lay.addWidget(log_box, 1)
 
@@ -627,7 +627,9 @@ class FormMainWindow(QMainWindow):
         type_tabs.setToolTip(t('For a restricted selection, capture building names in Debug → Upgrade templates.'))
 
         for cat_key, cat_label, kids in UPGRADE_TREE:
-            type_tabs.addTab(self._build_tree_cat_page(cat_key, cat_label, kids), cat_label)
+            page_for_category = self._build_checkbox_category(
+                cat_key, cat_label, kids, self._type_cbs, self._type_cat_cbs, self._on_type_changed)
+            type_tabs.addTab(page_for_category, cat_label)
 
         self.controls['AUTO_UPGRADE_TYPES'] = type_tabs
         self._deps.append(('AUTO_UPGRADE_BUILDINGS', ['AUTO_UPGRADE_KEEP_BUILDERS', 'AUTO_UPGRADE_TYPES']))
@@ -637,7 +639,7 @@ class FormMainWindow(QMainWindow):
         self._sync_type_cbs_from_cfg(cfg)
         return page
 
-    def _build_tree_cat_page(self, cat_key, cat_label, kids):
+    def _build_checkbox_category(self, cat_key, cat_label, kids, children, categories, changed):
         page = QWidget()
         lay = QVBoxLayout(page)
         lay.setContentsMargins(4, 4, 4, 4)
@@ -656,10 +658,10 @@ class FormMainWindow(QMainWindow):
         kid_cbs = []
         for i, (k_key, k_label) in enumerate(kids):
             cb = QCheckBox(k_label)
-            self._type_cbs[k_key] = cb
+            children[k_key] = cb
             kid_cbs.append((k_key, cb))
             grid.addWidget(cb, i // 2, i % 2)
-            cb.toggled.connect(self._on_type_changed)
+            cb.toggled.connect(changed)
 
         lay.addWidget(grid_w)
         lay.addStretch(1)
@@ -669,32 +671,27 @@ class FormMainWindow(QMainWindow):
                 c.blockSignals(True)
                 c.setChecked(checked)
                 c.blockSignals(False)
-            self._on_type_changed()
+            changed()
 
         all_cb.toggled.connect(_on_all_toggled)
-        self._type_cat_cbs[cat_key] = (all_cb, kid_cbs)
+        categories[cat_key] = (all_cb, kid_cbs)
         return page
+
+    @staticmethod
+    def _sync_picker_children(raw, tree, children):
+        tokens = {part.strip() for part in raw.split(',') if part.strip()}
+        picked = {key for cat_key, _label, kids in tree for key, _child_label in kids
+                  if cat_key in tokens or key in tokens}
+        for key, cb in children.items():
+            cb.blockSignals(True)
+            cb.setChecked(not raw or key in picked)
+            cb.blockSignals(False)
+        return tokens
 
     def _sync_type_cbs_from_cfg(self, cfg):
         from village.upgrades import UPGRADE_TREE
         raw = str(cfg.get('AUTO_UPGRADE_TYPES', '') or '').strip().lower()
-        if not raw:
-            picked = set(self._type_cbs.keys())
-        else:
-            p_raw = {x.strip() for x in raw.split(',') if x.strip()}
-            picked = set()
-            for cat_key, _cl, kids in UPGRADE_TREE:
-                if cat_key in p_raw:
-                    picked.update(k for k, _l in kids)
-                else:
-                    for k, _l in kids:
-                        if k in p_raw:
-                            picked.add(k)
-
-        for k, cb in self._type_cbs.items():
-            cb.blockSignals(True)
-            cb.setChecked(k in picked)
-            cb.blockSignals(False)
+        p_raw = self._sync_picker_children(raw, UPGRADE_TREE, self._type_cbs)
 
         for cat_key, (all_cb, kid_cbs) in self._type_cat_cbs.items():
             all_checked = (all(cb.isChecked() for _k, cb in kid_cbs) if kid_cbs
@@ -852,7 +849,9 @@ class FormMainWindow(QMainWindow):
         self._cg_cbs = {}
         self._cg_cat_cbs = {}
         for cat_key, cat_label, kids in CG_CHALLENGE_TREE:
-            cg_tabs.addTab(self._build_cg_cat_page(cat_key, cat_label, kids, cfg), cat_label)
+            page_for_category = self._build_checkbox_category(
+                cat_key, cat_label, kids, self._cg_cbs, self._cg_cat_cbs, self._on_cg_changed)
+            cg_tabs.addTab(page_for_category, cat_label)
         self.controls['CG_SELECTED_CHALLENGES'] = cg_tabs
         self._deps.append(('CLAN_GAMES', ['CG_SELECTED_CHALLENGES']))
         lay.addWidget(cg_tabs, 1)
@@ -860,63 +859,10 @@ class FormMainWindow(QMainWindow):
         self._apply_dependencies(cfg)
         return page
 
-    def _build_cg_cat_page(self, cat_key, cat_label, kids, cfg):
-        page = QWidget()
-        lay = QVBoxLayout(page)
-        lay.setContentsMargins(4, 4, 4, 4)
-        lay.setSpacing(4)
-
-        all_cb = QCheckBox(f'All {cat_label}')
-        all_cb.setStyleSheet('font-weight: bold;')
-        lay.addWidget(all_cb)
-
-        grid_w = QWidget()
-        grid = QGridLayout(grid_w)
-        grid.setContentsMargins(2, 2, 2, 2)
-        grid.setHorizontalSpacing(10)
-        grid.setVerticalSpacing(2)
-
-        kid_cbs = []
-        for i, (k_key, k_label) in enumerate(kids):
-            cb = QCheckBox(k_label)
-            self._cg_cbs[k_key] = cb
-            kid_cbs.append((k_key, cb))
-            grid.addWidget(cb, i // 2, i % 2)
-            cb.toggled.connect(self._on_cg_changed)
-
-        lay.addWidget(grid_w)
-        lay.addStretch(1)
-
-        def _on_all_toggled(checked):
-            for _k, c in kid_cbs:
-                c.blockSignals(True)
-                c.setChecked(checked)
-                c.blockSignals(False)
-            self._on_cg_changed()
-
-        all_cb.toggled.connect(_on_all_toggled)
-        self._cg_cat_cbs[cat_key] = (all_cb, kid_cbs)
-        return page
-
     def _sync_cg_cbs_from_cfg(self, cfg):
         from cg_tree_gen import CG_CHALLENGE_TREE
         raw = str(cfg.get('CG_SELECTED_CHALLENGES', '') or '').strip().lower()
-        if not raw:
-            picked = set(self._cg_cbs.keys())
-        else:
-            p_raw = {x.strip() for x in raw.split(',') if x.strip()}
-            picked = set()
-            for cat_key, _cl, kids in CG_CHALLENGE_TREE:
-                if cat_key in p_raw:
-                    picked.update(k for k, _l in kids)
-                else:
-                    for k, _l in kids:
-                        if k in p_raw:
-                            picked.add(k)
-        for k, cb in self._cg_cbs.items():
-            cb.blockSignals(True)
-            cb.setChecked(k in picked)
-            cb.blockSignals(False)
+        self._sync_picker_children(raw, CG_CHALLENGE_TREE, self._cg_cbs)
         for cat_key, (all_cb, kid_cbs) in self._cg_cat_cbs.items():
             all_checked = all(cb.isChecked() for _k, cb in kid_cbs)
             all_cb.blockSignals(True)
@@ -1205,7 +1151,7 @@ class FormMainWindow(QMainWindow):
                                                     'SCHED_BREAK_LENGTH_MIN', 'SCHED_BREAK_LENGTH_MAX',
                                                     'DEVICE_CONFLICT_WAIT_MINUTES']))
         self._apply_dependencies(cfg)
-        QTimer.singleShot(600, self._refresh_sp_profiles)
+        QTimer.singleShot(600, self, self._refresh_sp_profiles)
         lay.addStretch(1)
         scroll.setWidget(page)
         return scroll
@@ -1667,6 +1613,7 @@ class FormMainWindow(QMainWindow):
         def poll():
             if not th.is_alive():
                 timer.stop()
+                timer.deleteLater()
                 done(holder.get('r'))
         timer.timeout.connect(poll)
         timer.start(150)
@@ -1721,7 +1668,6 @@ class FormMainWindow(QMainWindow):
         self._log_lines.append(line)
         if len(self._log_lines) > 20000:
             del self._log_lines[:5000]
-        color = LOG_FG
         import re
         m = re.match(r'^\s*(\d{2}:\d{2}:\d{2})\s+\[([A-Z0-9_ ]+)\]', line)
         if m:
@@ -1941,6 +1887,7 @@ class FormMainWindow(QMainWindow):
                 self._debug_thread.stop()
             self.stop_bot()
             return
+        self.stats_timer.stop()
         sys.stdout = sys.__stdout__
         sys.stderr = sys.__stderr__
         super().closeEvent(event)
