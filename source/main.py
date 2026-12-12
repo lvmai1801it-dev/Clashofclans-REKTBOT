@@ -631,7 +631,7 @@ def _switch_after_battle_quota(profile_manager, vision, recovery, clan_games):
     switched = check_and_switch_profile_if_needed(
         profile_manager, adb, vision, global_config, recovery, clan_games, force=True)
     if not switched or previous_index == current_profile_index or _home_handoff_blocked(active_config):
-        print('[PROFILE] Switch not verified after battle quota; stopping')
+        print('[PROFILE] Switch not verified; stopping')
         return False
     return True
 
@@ -1184,8 +1184,10 @@ def main(stats):
 
                 new_ui_intro.run_new_ui_intro_if_present(vision)
 
-                quota = (active_config.get('VILLAGE_SWITCH_AFTER_BATTLES', 0)
-                         if active_config.get('MULTI_VILLAGE_ENABLED') and len(active_profiles) > 1 else 0)
+                can_switch = active_config.get('MULTI_VILLAGE_ENABLED') and len(active_profiles) > 1
+                quota = active_config.get('VILLAGE_SWITCH_AFTER_BATTLES', 0) if can_switch else 0
+                switch_at = (last_profile_switch + active_config.get('VILLAGE_SWITCH_MINUTES', 30) * 60
+                             if can_switch and last_profile_switch else None)
 
                 frame = vision.grab()
                 if vision.match_template(frame, 'bb_detection', 0.85) and not active_config.get('BB_ONLY', False):
@@ -1221,6 +1223,7 @@ def main(stats):
                     stats=stats,
                     pause_if_needed=pause_if_needed,
                     max_cycles=quota,
+                    switch_at=switch_at,
                 )
                 if result == 'SWITCH_PROFILE':
                     if not _switch_after_battle_quota(profile_manager, vision, recovery, clan_games):

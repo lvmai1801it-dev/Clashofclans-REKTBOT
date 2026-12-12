@@ -247,7 +247,9 @@ def _compact_reward_choice(vision, screen):
             continue
         # Check a known troop label: the spell reward uses a similar x-count icon.
         for key in ('battle_reward_troop_frost_yeti', 'battle_reward_troop_ice_minion',
-                    'battle_reward_troop_frostmites', 'battle_reward_troop_cookie', 'battle_reward_troop_ice_hound'):
+                    'battle_reward_troop_frostmites', 'battle_reward_troop_cookie',
+                    'battle_reward_troop_ice_hound', 'battle_reward_troop_icegolem',
+                    'battle_reward_troop_ramrider'):
             label = vision.match_template(screen, key, 0.85, region=(left, 408, right, 510))
             if label:
                 return key.removeprefix('battle_reward_troop_'), (label[0], label[1] - 78)
@@ -349,7 +351,7 @@ def _return_home(adb, vision, pause_if_needed):
     return 'RECOVERY'
 
 
-def run(adb, vision, cfg, stats, pause_if_needed, *, max_cycles=0):
+def run(adb, vision, cfg, stats, pause_if_needed, *, max_cycles=0, switch_at=None):
     """Run home-village cycles until Stop ('RECOVERY'/'END_CONDITION' hand back to main)."""
     strategy = str(cfg.get('SELECTED_ATTACK_STRATEGY', '') or '').strip()
     if strategy != 'alltroops':
@@ -368,6 +370,9 @@ def run(adb, vision, cfg, stats, pause_if_needed, *, max_cycles=0):
         print('[HOME_CORE] state=HOME')
         if not _home(adb, vision, pause_if_needed):
             return 'RECOVERY'
+        if switch_at is not None and time.time() >= switch_at:
+            print('[HOME_CORE] profile time reached at verified Home Village')
+            return 'SWITCH_PROFILE'
         print('[HOME_CORE] state=PREPARE')
         if not _prepare(adb, vision, cfg, stats, pause_if_needed, storage_max):
             return 'RECOVERY'

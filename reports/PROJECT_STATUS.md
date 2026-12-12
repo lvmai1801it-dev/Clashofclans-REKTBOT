@@ -412,6 +412,63 @@ Home detection giảm median trong phép đo này, phù hợp số phép match t
 - **PASS MEmu/OCR:** kiểm lại sau khi HUD làng chính hiển thị, `validate_runtime.bat --port 21523 --samples 6` exit **0**. ADB thật `127.0.0.1:21523`, **6/6** ảnh **860×732 / 160 DPI**, median chụp + giải mã **1.394,64 ms**; Vision nhận làng chính, Debug Log và RAW/Overlay đạt. Đọc trực tiếp `Vision.read_loot` trên RAW của batch và đối chiếu HUD: Gold **7.402.063**, Elixir **6.526.884**, Dark **303.424**; cả ba khớp. Ba lượt trước exit **3** do chưa có HUD làng chính đủ điều kiện OCR; đã thấy popup “Anyone there?” trong lượt đầu. Không gửi thao tác vào game.
 - **NOT_RUN có chủ ý:** Start/Pause/Resume/Stop, Close khi worker active, Debug Attack thật, auto-restart/phiên worker cũ-mới, đánh trận và đổi tài khoản. Không dùng idle Close thay thế các phép kiểm này.
 
+### Chẩn đoán popup phần thưởng trận (độc lập M6.3.1)
+
+**Phạm vi:** HEAD và origin `252937bf201b174579c9e6544b513ceecc548a7b`; 2026-12-12 (UTC+07). Hai trận dưới đây do chủ tài khoản tự chơi. Bộ đo chỉ đọc, không bấm, không chọn quà, không sửa code, template, ngưỡng hay tích hợp Win32. Native Android **860×732 / 160 DPI**; cửa sổ Windows đang hiện, Win32 host **96 DPI**. Win32 đối chiếu kích thước và hình ảnh với ADB trên cùng màn hình trước khi dùng.
+
+#### Thời gian, nhận diện và thẻ quà
+
+| Mốc quan sát | Bắt đầu thấy → ảnh cuối còn (UTC+07) | Khoảng hiển thị đo được | NCC tiêu đề, ngưỡng 0,87 | Phân loại lại RAW bằng code chuẩn |
+|---|---|---|---|---|
+| 30%, lượt 1 | 10:10:12,709 → 10:10:14,811 | **2,106–2,358 s** | **0,997061–0,999807**, 21 frame dương | **6/11** Ice Hound, **5/11** không chọn được; RAW có quyết định đầu tiên **+1,019 s** |
+| 30%, lượt 2 | 10:11:20,063 → 10:11:31,724 | **11,679–11,966 s** | **0,997025–0,999967**, 110 frame dương | **51/56** Frost Yeti, **5/56** không chọn được; RAW có quyết định đầu tiên **+1,125 s** |
+| 70% | **NOT_RUN** | Không có popup xác minh | Không có so khớp thực tế | Không có RAW popup đã xác minh |
+| 100% | **NOT_RUN** | Không có popup xác minh | Không có so khớp thực tế | Không có RAW popup đã xác minh |
+
+Khoảng tính theo frame âm/dương kề nhau và timestamp đơn điệu khi hoàn tất capture. Giờ trong bảng là giờ lấy mẫu gần cạnh, không phải timestamp nội bộ của game. Không dùng thời lượng này làm TTL: chưa phân biệt với thời gian người chơi thao tác. Chỉ đủ **2/5** mẫu mốc 30%; chưa đủ ở các mốc khác. RAW trong TEMP, không đưa vào Git. Tại ảnh bắt được tiêu đề đầu tiên, điểm `Full` chỉ **0,355 / 0,381**, nhãn lính tốt nhất **0,185 / 0,214** cho hai lượt. Khi phân loại được, lần đầu lần lượt `Full` **0,998 / 0,993** và nhãn lính **0,979 / 0,956**. Như vậy tiêu đề có mặt trước khi thẻ đủ điều kiện ở hai mẫu thực; không có bằng chứng cần hạ threshold.
+
+#### Các khoảng trống tìm thấy trong source
+
+- `source/home/home_core.py:206–225`: luồng đợi đồng bộ `alltroops.run_attack` chạy xong từ thả quân, Rage đến chờ/retap tướng thì mới chuyển sang BATTLE. `source/attack/alltroops.py:345–351` có nhìn tiêu đề để **bỏ Rage**, không claim. Sleep cố định gồm đợi zoom **0,8 s**, chờ kích kỹ năng tướng mặc định **2,5 s hiệu dụng** hoặc delay cấu hình **1–15 s** khi bật; còn batch ADB, số đợt và nhịp thả quân biến thiên. Không chạy bot trong đợt chẩn đoán để đo tổng blind interval thật.
+- `home_core.py:294–308`: đường bình thường chụp cho `is_battle_end()`, đến `pause_if_needed()`, chụp lại riêng trong `_claim_battle_reward` rồi ngủ `POLL=1 s` khi không claim. Với capture ADB median mẫu **0,91–1,29 s** mỗi frame, ước tính nhịp điển hình **2,82–3,59 s** khi không pause/retry; đây là suy ra từ source + benchmark, không phải timestamp của bot đang chạy. Nó dài hơn cả lượt popup 30% ngắn đã thấy. Kết quả trận được kiểm trước, nên nếu popup xuất hiện cùng dấu hiệu kết quả, có khả năng rẽ ra trước khi kiểm quà; điều kiện đồng xuất hiện chưa được quan sát.
+- Native **860×732** chỉ nhận `pick_battle_reward` (209×35) trong ROI **(270,98,592,221)**, ngưỡng **0,87**. Output runtime xác nhận **không nạp** `pick_end_battle_reward`; PNG cũ (237×33) chỉ nằm dưới `runtime/templates/`, code nhánh legacy mới gọi. Thử PNG legacy offline ở popup 30% chỉ lên **0,408**; không có kết luận về hình ảnh popup 100% thực tế. Native classifier không chạm khi chỉ có tiêu đề, hoặc không nhận đúng thẻ vật liệu/lính theo điều kiện hiện hữu.
+
+#### Chi phí quan sát
+
+Mỗi ô chạy riêng **6 giây trở lên**, **2 warmup**. FPS là số frame đọc thành công / thời gian thực; không làm tròn FPS mục tiêu thành kết quả. Win32 có cửa sổ hiện, không kết luận về minimized. Bộ quan sát chính chạy đồng thời; trận/giao diện và tải MEmu biến động. CPU tính theo một lõi = **100%**, Python là tiến trình benchmark (không gồm tiến trình con ADB), MEmu là tổng MEmu/MEmuHeadless; RAM là RSS median. Timing capture là ADB PNG+decode hoặc Win32 BGR tương ứng.
+
+| Backend | Hz yêu cầu | n / FPS thật | Capture median / p95 ms | Match / OCR median ms | CPU Python / MEmu % | RAM Python / MEmu MiB |
+|---|---:|---:|---:|---:|---:|---:|
+| ADB | 1 | 5/0.78 | 1293.28 / 1643.34 | 1.79 / 5.16 | 4.7 / 259.1 | 43.1 / 2752 |
+| ADB | 2 | 6/0.98 | 966.23 / 1153.00 | 1.74 / 3.42 | 4.1 / 245.5 | 42.7 / 2725 |
+| ADB | 5 | 7/1.09 | 910.19 / 1120.97 | 1.25 / 2.08 | 4.9 / 238.1 | 44.6 / 2715 |
+| ADB | 10 | 6/0.89 | 1132.33 / 1705.08 | 1.70 / 5.71 | 3.7 / 275.9 | 43.1 / 2803 |
+| BITBLT | 1 | 6/1.00 | 14.63 / 21.77 | 1.78 / 4.83 | 2.6 / 160.8 | 42.8 / 2713 |
+| BITBLT | 2 | 12/2.00 | 16.97 / 24.49 | 1.61 / 4.39 | 3.9 / 156.1 | 42.8 / 2703 |
+| BITBLT | 5 | 30/4.96 | 16.52 / 27.75 | 1.91 / 5.37 | 11.6 / 179.1 | 42.8 / 2703 |
+| BITBLT | 10 | 60/9.95 | 17.09 / 22.60 | 1.75 / 4.37 | 20.0 / 168.5 | 42.9 / 2703 |
+| PRINTWINDOW_FULL | 1 | 6/1.00 | 34.71 / 45.50 | 1.51 / 4.07 | 1.8 / 164.8 | 42.9 / 2355 |
+| PRINTWINDOW_FULL | 2 | 12/1.99 | 38.55 / 75.95 | 1.50 / 3.95 | 4.9 / 162.9 | 42.9 / 2342 |
+| PRINTWINDOW_FULL | 5 | 30/4.99 | 29.11 / 33.77 | 1.60 / 3.90 | 10.4 / 158.5 | 42.9 / 2342 |
+| PRINTWINDOW_FULL | 10 | 60/9.95 | 30.45 / 40.50 | 1.78 / 4.20 | 20.2 / 162.0 | 42.9 / 2336 |
+
+Tách xử lý khỏi capture trên **16 RAW popup thật** (16 warmup, 96 lượt mỗi phép, ms median / p95 / min–max): tiêu đề ROI **1,661 / 2,695 / 1,147–2,934**; OCR Damage ROI **4,407 / 55,396 / 2,531–76,776**; chọn thẻ compact **8,062 / 12,417 / 3,780–17,956**. Đo tách trên HUD đang hiện, không đưa OCR vào logic chọn quà. GPU Engine `engtype_3D` đọc được từ MEmu/MEmuHeadless: **8 mẫu engine dương** qua bốn lần đọc, trung bình **28,91%**, peak **59,85%**; không phải mức toàn card hoặc con số chia theo từng tần suất. ADB thực tế không đạt 2/5/10 Hz; Win32 thử nghiệm đạt gần nhịp mục tiêu khi cửa sổ hiện. Không thay backend hay thêm thread/timer/dependency.
+
+### Đợt bổ sung mẫu quà và nối cài đặt UI (sau chẩn đoán)
+
+- **5 trận bot đã hoàn tất về làng** (pilot 1/1, batch kế 4/4 exit 0), chưa phải toàn bộ đợt 20. Không đổi nick/nâng tường thật; kết quả `SWITCH_PROFILE` trong công cụ thử chỉ báo điểm dừng một trận, không được gọi nhánh đổi nick. Bot chọn/thả Frost Yeti, C.O.O.K.I.E và Ice Minion theo log. Hai trường hợp chưa chọn ngay gồm thẻ đang xuất hiện và nhãn tiểu đội chưa có mẫu.
+- **Popup Ice Golem và Ram Rider:** thêm 2 PNG nhãn thật vào `runtime/templates_860x732/` và whitelist hiện có, giữ ngưỡng 0,85. Ice Golem **52/57** frame dương, **0/178** đối chứng dương giả. Ram Rider **48/52**, **0/633** đối chứng; NCC cao nhất trên đối chứng **0,6044**. Các frame đầu có hiệu ứng đang tải thẻ vẫn có thể dưới ngưỡng. Chưa có RAW đã xác thực của ô quân mới sau khi nhận quà nên **chưa thêm native tab Ice Golem/Ram Rider** và chưa tuyên bố auto thả hai loại này đạt.
+- **Mốc 70% thực, bổ sung:** hai lần từ bot thật. Lần 1 **10:24:04,349–10:24:07,177**, khoảng **2,826–3,028 s**, peak NCC **0,999949**; lần 2 **10:27:40,798–10:27:43,944**, khoảng **3,156–3,351 s**, peak **0,999950**. Đo theo frame liền kề và bao gồm thời điểm bot chủ động nhận quà, không phải thời hạn mặc định. Dùng cùng mẫu tiêu đề `pick_battle_reward` như 30%.
+- **Mốc 100%:** có một trận thật lên **100%** (frame `Perfect!` lúc **10:28:29,093**, sau đó log kết quả ba sao). Không có RAW nào trong đợt này xác nhận popup 100%; một số frame Win32 trong chuyển cảnh bị xám, nên không thể kết luận game không hiện popup, thời gian popup hoặc tạo template kết thúc. Giữ mục này **chưa xác nhận** và không hạ threshold.
+- **UI:** nối `VILLAGE_SWITCH_MINUTES` của ô đổi nick vào điểm HOME đã xác nhận, trước PREPARE; không cắt ngang trận. Test hạn giả lập đã tới bằng đồng hồ nhưng lấy HUD thật, trả tín hiệu trước khi tìm trận mà không đổi nick. Ngưỡng tường hiển thị theo đúng chuẩn hóa runtime; test Qt + config tạm lưu/nạp **17 phút**, **bắt đầu 50%, dừng hiệu lực 45%** khi nhập 65% sai quan hệ. Giữ xử lý Gold/Elixir riêng và không chi tường trong đợt thử. Không push hay trộn với M6.3.1.
+
+- **Tiếp tục: 10/20 trận có kết quả xác minh** (batch 5/5 tiếp theo exit 0, không đổi nick/nâng tường). Thêm đúng **template ở thanh quân `event_frostmites.png`** từ RAW sau khi nhận quà ở 70%, không lấy từ popup. **40/40** frame dương; **0/354** đối chứng dương giả (NCC cao nhất 0,535 ở ngưỡng không đổi 0,75); Vision thực đọc **x3 tại (510,673)** trên 3 frame. Chưa xác nhận lần thả Frostmites trực tiếp với mẫu mới. Ice Golem/Ram Rider vẫn thiếu ảnh thanh quân thật đã xác thực. Hai popup không chọn ở batch này hiện kho vật liệu đầy và phần thưởng phải là **phép Santa's Surprise**, không phải lính; không đưa phép vào whitelist lính.
+- Thêm **một** popup 70% tại **10:38:21,744–10:38:26,476** (khoảng quan sát với thao tác nhận quà, không đo TTL tự hết). Trận đó lên **100%** khoảng **10:39:30**; PrintWindow cũng trả ảnh xám đồng nhất trong chuyển cảnh nên vẫn chưa xác nhận popup 100%. Observer tạm cho batch tiếp theo bổ sung ADB chỉ đọc ngay khi frame Win32 xám; app production không đổi backend.
+
+- **15/20 trận đã xác nhận về làng** (batch mới 5/5, không đổi nick/nâng tường). Bot đã chọn và **thả 3 Frostmites** trong trận thật với mẫu tab mới. Ice Golem đã nhận thật; thêm mẫu tab native `event_icegolem.png` từ ảnh thanh quân sau khi hết lóe: **27/27** khớp, **0/384** đối chứng dương giả, Vision đọc **x4 tại (61,672)** trên 3 ảnh. Chưa kiểm chứng thả Ice Golem sau thêm mẫu; chưa bắt được tab Ram Rider.
+- **Xác nhận được popup 100% thật** trong một trận: banner Victory và Pick a Reward xuất hiện thấp hơn so với popup 30/70%. Header cũ chỉ khoảng **0,25–0,27** trong ROI giữa trận; ROI riêng đo trên ảnh thật **(270,197,592,264)** đạt **23/23** với crop native `pick_end_battle_reward.png`, **0/423** đối chứng vượt 0,87. Mẫu frame đã lưu xác nhận hiện từ **10:59:58,118** đến **11:00:26,938** (**ít nhất 28,82 s**, cadence lưu RAW khoảng 1,3 s; không khẳng định TTL). Cả Clay, Wood và Rune trong popup đều có trạng thái Full. Mẫu chỉ được lưu/kiểm offline; **chưa nối tự nhận lúc 100%** và không tự chọn thẻ đầy.
+- Lần thử chạy tiếp phát hiện popup mất kết nối do idle (“Anyone there?”), `HOME_AT_START=False`. Đã dừng observer, **không bấm Reload** và không bắt đầu trận 16; chờ chủ tài khoản trở về làng chính. Không push.
+
 ## 13. Lộ trình còn lại
 
 1. Giữ gate tĩnh sau M3 và kiểm output không làm `reports/` bẩn.

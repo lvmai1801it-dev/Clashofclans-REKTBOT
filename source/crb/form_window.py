@@ -397,6 +397,14 @@ class FormMainWindow(QMainWindow):
         self._apply_dependencies(cfg)
 
     def _apply_dependencies(self, cfg):
+        stop = self.controls.get('WALL_STOP_FILL_PERCENT')
+        if stop is not None:
+            from village.walls import _fill_limits
+            _, reserve = _fill_limits(cfg)
+            blocked = stop.blockSignals(True)
+            stop.setValue(round(reserve * 100))
+            stop.blockSignals(blocked)
+
         multi_on = bool(cfg.get('MULTI_VILLAGE_ENABLED'))
         for master, keys in self._deps:
             on = bool(cfg.get(master))
